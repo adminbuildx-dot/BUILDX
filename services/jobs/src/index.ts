@@ -14,6 +14,13 @@ const [command = "all", ...flags] = process.argv.slice(2);
 const once = flags.includes("--once");
 const POLL_MS = Number(process.env.JOBS_POLL_MS ?? 5000);
 
+if (process.env.DEV_AUTH_BYPASS === "true" && process.env.NODE_ENV !== "production") {
+  log("info", "DEV_AUTH_BYPASS is on (no database), so there are no jobs to run. Exiting.", {
+    hint: "Connect Supabase and set DEV_AUTH_BYPASS=false in .env.local to run jobs.",
+  });
+  process.exit(0);
+}
+
 const db = createJobsDb();
 const provider = getEmailProvider(process.env);
 const cfg = {

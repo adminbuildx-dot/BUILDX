@@ -6,7 +6,8 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "turbo run dev",
+    "dev": "turbo run dev --filter=./apps/*",
+    "dev:all": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
@@ -41,6 +42,9 @@
     "*.{ts,tsx,js,mjs,cjs,json,md,css,yml,yaml}": "prettier --write"
   },
   "pnpm": {
+    "ignoredBuiltDependencies": [
+      "core-js"
+    ],
     "onlyBuiltDependencies": [
       "esbuild",
       "sharp",

@@ -7,7 +7,7 @@
     ".": "./src/lib.ts"
   },
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=../../.env.local src/index.ts all",
+    "dev": "tsx watch --env-file-if-exists=../../.env.development --env-file-if-exists=../../.env.local src/index.ts all",
     "start": "tsx src/index.ts all",
     "once": "tsx src/index.ts all --once",
     "typecheck": "tsc --noEmit",

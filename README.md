@@ -16,13 +16,25 @@ pg_cron) · Cloudflare (Email Routing, Workers, R2, Turnstile) · Resend · Verc
 
 ## Quick start
 
+Works on any laptop with **no setup** (no keys, no database, no Docker):
+
 ```bash
+npm install -g pnpm@10.34.9     # once per laptop
 pnpm install
-cp .env.example .env.local      # fill in keys printed by the next command
-pnpm db:start && pnpm db:reset  # local Supabase + migrations + seed
 pnpm dev                        # web :3000 · portal :3001 · admin :3002
-pnpm jobs:dev                   # email outbox + certificate worker
 ```
+
+Out of the box, `.env.development` (committed, placeholder values only) turns on `DEV_AUTH_BYPASS`:
+you're signed in as a fake super admin and every list is empty. To use real data, create a
+git-ignored `.env.local` with your Supabase keys and `DEV_AUTH_BYPASS=false` (see
+[docs/onboarding.md](docs/onboarding.md)).
+
+| Command          | Starts                                                                |
+| ---------------- | --------------------------------------------------------------------- |
+| `pnpm dev`       | the three websites only                                               |
+| `pnpm dev:all`   | websites + jobs runner + email preview (:3005) + inbound email worker |
+| `pnpm jobs:dev`  | email outbox + certificate worker (needs Supabase)                    |
+| `pnpm email:dev` | email template preview on :3005                                       |
 
 Full guide: [docs/onboarding.md](docs/onboarding.md). Free-tier production deploy: [docs/deployment.md](docs/deployment.md).
 
@@ -47,13 +59,14 @@ e2e/           Playwright (web, portal, admin projects)
 
 ## Scripts
 
-| Command                                                                  | What it does                                           |
-| ------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `pnpm dev` / `build` / `lint` / `typecheck` / `test`                     | Turborepo across all workspaces                        |
-| `pnpm e2e`                                                               | Playwright (starts all three apps)                     |
-| `pnpm db:start` · `db:reset` · `db:test` · `db:types` · `db:diff <name>` | Local Supabase lifecycle, pgTAP tests, type generation |
-| `pnpm email:dev`                                                         | React Email preview on :3005                           |
-| `pnpm jobs:dev`                                                          | Background worker with hot reload                      |
+| Command                                                                  | What it does                                                         |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `pnpm dev`                                                               | The three websites (`pnpm dev:all` adds jobs, email preview, worker) |
+| `pnpm build` / `lint` / `typecheck` / `test`                             | Turborepo across all workspaces                                      |
+| `pnpm e2e`                                                               | Playwright (starts all three apps)                                   |
+| `pnpm db:start` · `db:reset` · `db:test` · `db:types` · `db:diff <name>` | Local Supabase lifecycle, pgTAP tests, type generation               |
+| `pnpm email:dev`                                                         | React Email preview on :3005                                         |
+| `pnpm jobs:dev`                                                          | Background worker with hot reload                                    |
 
 ## Docs
 

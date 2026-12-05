@@ -8,17 +8,36 @@
 
 ## First run
 
+No keys, database or Docker needed to see the apps:
+
 ```bash
+npm install -g pnpm@10.34.9   # once per laptop
 pnpm install
-cp .env.example .env.local
-pnpm db:start            # prints API URL + publishable/secret keys → paste into .env.local
-pnpm db:reset            # applies migrations + seed data
-pnpm db:types            # regenerate packages/db/src/database.types.ts from the local schema
-pnpm dev                 # web :3000 · portal :3001 · admin :3002
-pnpm jobs:dev            # outbox + certificate worker (separate terminal)
+pnpm dev                      # web :3000 · portal :3001 · admin :3002
 ```
 
-Generate the app secrets in `.env.local` with `openssl rand -hex 32`.
+This uses `.env.development` (committed, placeholders only), which sets `DEV_AUTH_BYPASS=true`:
+no sign-in, fake super-admin, empty data. Saving anything shows a "No database" message.
+
+### With a real local database
+
+```bash
+pnpm db:start            # needs Docker Desktop; prints API URL + publishable/secret keys
+pnpm db:reset            # applies migrations + seed data
+pnpm db:types            # regenerate packages/db/src/database.types.ts from the local schema
+```
+
+Then create `.env.local` (git-ignored) with only what you override:
+
+```bash
+DEV_AUTH_BYPASS=false
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_SECRET_KEY=sb_secret_...
+```
+
+and run `pnpm dev` again, plus `pnpm jobs:dev` in a second terminal for emails and certificates.
+For anything shared or deployed, generate real secrets with `openssl rand -hex 32`; the values in
+`.env.development` are public placeholders.
 
 ## Seeded accounts
 
