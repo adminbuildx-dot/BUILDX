@@ -10,11 +10,13 @@ import { PROJECT_TRANSITIONS } from "@buildx/validators";
 import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { MediaUpload } from "./media-upload";
 import { SubmitProjectButton } from "./submit-button";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[id]">): Promise<Metadata> {
   const { id } = await params;
   const project = await getProjectById(await createClient(), id).catch(() => null);
+
   return { title: project?.title ?? "Project" };
 }
 
@@ -30,9 +32,12 @@ const TONE: Record<string, "default" | "success" | "warning" | "danger" | "info"
 
 export default async function ProjectPage({ params }: PageProps<"/projects/[id]">) {
   const { id } = await params;
+
   const access = await requireAccess();
   const supabase = await createClient();
+
   const project = await getProjectById(supabase, id).catch(() => null);
+
   if (!project) notFound();
 
   const [history, { data: reviews }] = await Promise.all([
@@ -44,9 +49,13 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
       .order("created_at", { ascending: false })
       .limit(1),
   ]);
+
   const latestReview = reviews?.[0];
+
   const isMember = project.members.some((m) => m.id === access.userId);
+
   const canSubmit = isMember && PROJECT_TRANSITIONS[project.status].includes("submitted");
+
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://buildxsvce.me";
 
   return (
@@ -58,12 +67,14 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
         actions={
           <div className="flex items-center gap-2">
             <StatusBadge status={project.status} />
+
             {canSubmit ? (
               <SubmitProjectButton
                 projectId={project.id}
                 resubmit={project.status === "revision_required"}
               />
             ) : null}
+
             {project.status === "published" || project.status === "featured" ? (
               <a
                 className="inline-flex items-center gap-1 text-sm underline"
@@ -78,15 +89,19 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
         }
       />
 
+      {isMember ? <MediaUpload projectId={project.id} /> : null}
+
       {project.status === "revision_required" && latestReview ? (
         <Card className="border-warning/50 bg-warning/5">
           <CardHeader>
             <CardTitle>Changes requested</CardTitle>
           </CardHeader>
+
           <CardContent className="grid gap-3 text-sm">
             {latestReview.feedback ? (
               <p className="whitespace-pre-line">{latestReview.feedback}</p>
             ) : null}
+
             {Array.isArray(latestReview.required_changes) &&
             latestReview.required_changes.length ? (
               <ul className="list-disc pl-5">
@@ -107,17 +122,19 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
                 <CardHeader>
                   <CardTitle className="capitalize">{k}</CardTitle>
                 </CardHeader>
+
                 <CardContent className="text-sm whitespace-pre-line">{project[k]}</CardContent>
               </Card>
             ) : null,
           )}
-          {/* TODO(portal): inline editing for drafts (updateProjectSchema), media gallery, links, tags. */}
         </div>
+
         <div className="grid content-start gap-6">
           <Card>
             <CardHeader>
               <CardTitle>Team</CardTitle>
             </CardHeader>
+
             <CardContent className="grid gap-3 text-sm">
               <UserAvatarStack
                 users={project.members.map((m) => ({
@@ -126,6 +143,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
                   avatarUrl: m.avatarUrl,
                 }))}
               />
+
               <ul className="grid gap-1">
                 {project.members.map((m) => (
                   <li key={m.id} className="flex justify-between">
@@ -136,11 +154,13 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
               </ul>
             </CardContent>
           </Card>
+
           {project.techs.length ? (
             <Card>
               <CardHeader>
                 <CardTitle>Stack</CardTitle>
               </CardHeader>
+
               <CardContent className="flex flex-wrap gap-1.5">
                 {project.techs.map((t) => (
                   <Badge key={t} variant="secondary">
@@ -150,10 +170,12 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
               </CardContent>
             </Card>
           ) : null}
+
           <Card>
             <CardHeader>
               <CardTitle>Status history</CardTitle>
             </CardHeader>
+
             <CardContent>
               <Timeline
                 items={history.map((h) => ({

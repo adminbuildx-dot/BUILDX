@@ -16,7 +16,8 @@ import { fieldError, firstError } from "@/lib/action-errors";
 import { createProjectAction } from "../actions";
 
 const selectClass =
-  "h-9 w-full rounded-md border bg-background px-3 text-sm shadow-xs focus-visible:outline-2 focus-visible:outline-ring";
+  "h-10 w-full rounded-md border bg-background px-3 text-sm shadow-xs focus-visible:outline-2 focus-visible:outline-ring";
+
 const list = (v: string) =>
   v
     .split(/[,\n]/)
@@ -25,7 +26,9 @@ const list = (v: string) =>
 
 export function NewProjectForm({ departments }: { departments: { id: string; label: string }[] }) {
   const [kind, setKind] = useState<"solo" | "team">("solo");
+
   const { execute, result, isPending } = useAction(createProjectAction);
+
   const fe = (k: string) => fieldError(result, k);
 
   return (
@@ -33,8 +36,10 @@ export function NewProjectForm({ departments }: { departments: { id: string; lab
       className="grid gap-6"
       onSubmit={(e) => {
         e.preventDefault();
+
         const fd = new FormData(e.currentTarget);
         const s = (k: string) => String(fd.get(k) ?? "");
+
         execute({
           title: s("title"),
           tagline: s("tagline"),
@@ -51,29 +56,49 @@ export function NewProjectForm({ departments }: { departments: { id: string; lab
         });
       }}
     >
+      {/* PROJECT BASICS */}
       <Card>
         <CardHeader>
-          <CardTitle>Basics</CardTitle>
-          <CardDescription>What is it, in one line?</CardDescription>
+          <CardTitle>Project Basics</CardTitle>
+          <CardDescription>Introduce your project with a clear title and tagline.</CardDescription>
         </CardHeader>
+
         <CardContent className="grid gap-5">
-          <FormField id="title" label="Project title" error={fe("title")}>
-            <Input name="title" required maxLength={100} />
+          <FormField
+            id="title"
+            label="Project Title"
+            description="Give your project a meaningful name."
+            error={fe("title")}
+          >
+            <Input
+              name="title"
+              required
+              maxLength={100}
+              placeholder="Example: College Bus Live Tracker"
+            />
           </FormField>
+
           <FormField
             id="tagline"
-            label="Tagline"
-            description="Max 160 characters."
+            label="Project Tagline"
+            description="Describe your project in one sentence. Max 160 characters."
             error={fe("tagline")}
           >
-            <Input name="tagline" required maxLength={160} />
+            <Input
+              name="tagline"
+              required
+              maxLength={160}
+              placeholder="Example: Real-time college bus tracking platform"
+            />
           </FormField>
+
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField id="departmentId" label="Department" error={fe("departmentId")}>
               <select name="departmentId" className={selectClass} required defaultValue="">
                 <option value="" disabled>
-                  Select
+                  Select your department
                 </option>
+
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.label}
@@ -81,91 +106,145 @@ export function NewProjectForm({ departments }: { departments: { id: string; lab
                 ))}
               </select>
             </FormField>
+
             <fieldset className="grid gap-2">
-              <legend className="text-sm font-medium">Built by</legend>
-              <div className="flex gap-2">
-                {(["solo", "team"] as const).map((k) => (
-                  <Button
-                    key={k}
-                    type="button"
-                    variant={kind === k ? "default" : "outline"}
-                    size="sm"
-                    aria-pressed={kind === k}
-                    onClick={() => setKind(k)}
-                  >
-                    {k === "solo" ? "Just me" : "A team"}
-                  </Button>
-                ))}
+              <legend className="text-sm font-medium">Project Ownership</legend>
+
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant={kind === "solo" ? "default" : "outline"}
+                  size="sm"
+                  aria-pressed={kind === "solo"}
+                  onClick={() => setKind("solo")}
+                >
+                  Just Me
+                </Button>
+
+                <Button
+                  type="button"
+                  variant={kind === "team" ? "default" : "outline"}
+                  size="sm"
+                  aria-pressed={kind === "team"}
+                  onClick={() => setKind("team")}
+                >
+                  Team Project
+                </Button>
               </div>
             </fieldset>
           </div>
-          {kind === "team" ? (
+
+          {kind === "team" && (
             <FormField
               id="inviteEmails"
-              label="Invite teammates"
-              description="College emails, comma separated (max 8). They'll get an email invite."
+              label="Invite Teammates"
+              description="Enter college email addresses separated by commas. Maximum 8."
               error={fe("inviteEmails")}
             >
-              <Textarea name="inviteEmails" rows={2} />
+              <Textarea
+                name="inviteEmails"
+                rows={3}
+                placeholder="student1@college.edu, student2@college.edu"
+              />
             </FormField>
-          ) : null}
+          )}
         </CardContent>
       </Card>
 
+      {/* PROJECT STORY */}
       <Card>
         <CardHeader>
-          <CardTitle>Story</CardTitle>
-          <CardDescription>
-            Reviewers score problem, solution and impact against the rubric.
-          </CardDescription>
+          <CardTitle>Project Story</CardTitle>
+          <CardDescription>Explain the purpose and value of your project.</CardDescription>
         </CardHeader>
+
         <CardContent className="grid gap-5">
-          <FormField id="problem" label="Problem" error={fe("problem")}>
-            <Textarea name="problem" rows={4} />
+          <FormField
+            id="problem"
+            label="Problem Statement"
+            description="What real-world problem are you trying to solve?"
+            error={fe("problem")}
+          >
+            <Textarea name="problem" rows={4} placeholder="Describe the problem..." />
           </FormField>
-          <FormField id="solution" label="Solution" error={fe("solution")}>
-            <Textarea name="solution" rows={4} />
+
+          <FormField
+            id="solution"
+            label="Proposed Solution"
+            description="How does your project solve this problem?"
+            error={fe("solution")}
+          >
+            <Textarea name="solution" rows={4} placeholder="Explain your solution..." />
           </FormField>
-          <FormField id="impact" label="Impact" error={fe("impact")}>
-            <Textarea name="impact" rows={3} />
+
+          <FormField
+            id="impact"
+            label="Expected Impact"
+            description="Who benefits from your project?"
+            error={fe("impact")}
+          >
+            <Textarea name="impact" rows={3} placeholder="Describe the expected impact..." />
           </FormField>
         </CardContent>
       </Card>
 
+      {/* LINKS AND TECHNOLOGIES */}
       <Card>
         <CardHeader>
-          <CardTitle>Links & stack</CardTitle>
+          <CardTitle>Links & Technologies</CardTitle>
+          <CardDescription>Share your project resources and technologies.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-5 sm:grid-cols-2">
-          <FormField id="repoUrl" label="Repository URL" error={fe("repoUrl")}>
-            <Input name="repoUrl" type="url" placeholder="https://github.com/…" />
+
+        <CardContent className="grid gap-5">
+          <FormField
+            id="repoUrl"
+            label="GitHub Repository"
+            description="Link to your project's source code."
+            error={fe("repoUrl")}
+          >
+            <Input name="repoUrl" type="url" placeholder="https://github.com/username/project" />
           </FormField>
-          <FormField id="demoUrl" label="Live demo URL" error={fe("demoUrl")}>
-            <Input name="demoUrl" type="url" />
+
+          <FormField
+            id="demoUrl"
+            label="Live Demo"
+            description="Link to your deployed application."
+            error={fe("demoUrl")}
+          >
+            <Input name="demoUrl" type="url" placeholder="https://your-project.vercel.app" />
           </FormField>
-          <FormField id="videoUrl" label="Demo video URL" error={fe("videoUrl")}>
-            <Input name="videoUrl" type="url" placeholder="YouTube or Drive link" />
+
+          <FormField
+            id="videoUrl"
+            label="Demo Video"
+            description="YouTube or Google Drive demonstration link."
+            error={fe("videoUrl")}
+          >
+            <Input name="videoUrl" type="url" placeholder="https://youtube.com/..." />
           </FormField>
+
           <FormField
             id="techStack"
-            label="Tech stack"
-            description="Comma separated"
+            label="Technology Stack"
+            description="Separate technologies using commas."
             error={fe("techStack")}
           >
-            <Input name="techStack" placeholder="Next.js, Supabase, Flutter" />
+            <Input name="techStack" placeholder="Next.js, React, Supabase, Python" />
           </FormField>
-          {/* TODO(portal): cover image + gallery via FileUploader + presignUploadAction (kind projectImage). */}
         </CardContent>
       </Card>
 
+      {/* ERROR MESSAGE */}
       {result.serverError ? (
         <p role="alert" className="text-danger text-sm font-medium">
           {firstError(result)}
         </p>
       ) : null}
+
+      {/* SUBMIT */}
       <div className="flex justify-end">
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Creating…" : "Create draft"}
+          {isPending ? "Creating Draft..." : "Create Project Draft"}
         </Button>
       </div>
     </form>
