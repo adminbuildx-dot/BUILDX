@@ -1,4 +1,4 @@
-import { ProjectsPage } from '@/components/views/ProjectsPage';
+import { ProjectsPage } from "@/components/views/ProjectsPage";
 
 export default function ProjectsRoutePage() {
   return <ProjectsPage />;

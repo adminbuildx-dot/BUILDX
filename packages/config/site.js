@@ -8,6 +8,6 @@ export const site = {
   cdnDomain: "cdn.buildxsvce.me",
   mailSendDomain: "mail.buildxsvce.me",
   inboundDomain: "buildxsvce.me",
-  collegeEmailDomains: ["svce.ac.in"],
+  collegeEmailDomains: ["svce.edu.in"],
   poweredBy: "Powered by GDG on Campus SVCE · Backed by CSM, SVCE",
 };

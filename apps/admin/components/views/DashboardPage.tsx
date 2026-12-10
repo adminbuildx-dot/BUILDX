@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React from 'react';
+import React from "react";
 import {
   Activity,
   ArrowRight,
@@ -16,13 +16,8 @@ import {
   UserCheck,
   UserPlus,
   Users,
-} from 'lucide-react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -30,150 +25,150 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from "@/components/ui/table";
 import {
   ProjectApprovalDonutChart,
   ProjectSubmissionsLineChart,
-} from '@/components/charts/DashboardCharts';
-import { CampusBannerArtwork } from '@/components/common/UiPrimitives';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/charts/DashboardCharts";
+import { CampusBannerArtwork } from "@/components/common/UiPrimitives";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   computeDashboardMetrics,
   computeDepartmentPerformance,
   computeProjectSubmissionsLast6Months,
-} from '@/lib/analytics';
-import type { AuditLogEntry } from '@/types/buildx';
+} from "@/lib/analytics";
+import type { AuditLogEntry } from "@/types/buildx";
 
 function resolveActivityPresentation(entry: AuditLogEntry): {
   title: string;
   icon: React.ComponentType<{ className?: string }>;
   toneClass: string;
 } {
-  if (entry.action === 'Approved') {
+  if (entry.action === "Approved") {
     return {
-      title: 'Project Verified',
+      title: "Project Verified",
       icon: CheckCircle2,
-      toneClass: 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80',
+      toneClass: "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80",
     };
   }
   if (
-    entry.action === 'Ticket Assigned' ||
-    entry.action === 'Ticket Created' ||
-    entry.action === 'Ticket Resolved' ||
-    entry.action === 'Ticket Closed' ||
-    entry.action === 'Ticket Reopened' ||
-    entry.action === 'Ticket Updated'
+    entry.action === "Ticket Assigned" ||
+    entry.action === "Ticket Created" ||
+    entry.action === "Ticket Resolved" ||
+    entry.action === "Ticket Closed" ||
+    entry.action === "Ticket Reopened" ||
+    entry.action === "Ticket Updated"
   ) {
     return {
       title: entry.action,
       icon: Ticket,
-      toneClass: 'bg-blue-50 text-[#1a73e8] ring-1 ring-blue-200/80',
+      toneClass: "bg-blue-50 text-[#1a73e8] ring-1 ring-blue-200/80",
     };
   }
-  if (entry.action === 'Account Updated') {
+  if (entry.action === "Account Updated") {
     const lower = entry.summary.toLowerCase();
-    if (lower.includes('hod') || lower.includes('department')) {
+    if (lower.includes("hod") || lower.includes("department")) {
       return {
-        title: 'HOD Account Updated',
+        title: "HOD Account Updated",
         icon: Users,
-        toneClass: 'bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200/80',
+        toneClass: "bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200/80",
       };
     }
-    if (lower.includes('student')) {
+    if (lower.includes("student")) {
       return {
-        title: lower.includes('created') ? 'New Student Registered' : 'Student Account Updated',
+        title: lower.includes("created") ? "New Student Registered" : "Student Account Updated",
         icon: UserPlus,
-        toneClass: 'bg-sky-50 text-sky-600 ring-1 ring-sky-200/80',
+        toneClass: "bg-sky-50 text-sky-600 ring-1 ring-sky-200/80",
       };
     }
     return {
-      title: 'Account Updated',
+      title: "Account Updated",
       icon: UserCheck,
-      toneClass: 'bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200/80',
+      toneClass: "bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200/80",
     };
   }
-  if (entry.action === 'Submitted') {
+  if (entry.action === "Submitted") {
     return {
-      title: 'Project Submitted',
+      title: "Project Submitted",
       icon: FileCheck2,
-      toneClass: 'bg-blue-50 text-[#1a73e8] ring-1 ring-blue-200/80',
+      toneClass: "bg-blue-50 text-[#1a73e8] ring-1 ring-blue-200/80",
     };
   }
   return {
     title: entry.action,
     icon: Activity,
-    toneClass: 'bg-slate-100 text-slate-600 ring-1 ring-slate-200/80',
+    toneClass: "bg-slate-100 text-slate-600 ring-1 ring-slate-200/80",
   };
 }
 
 export function DashboardPage() {
   const { state, navigate } = useBuildX();
   const currentUser = state.currentUser;
-  const roleId = currentUser?.role ?? 'super_admin';
+  const roleId = currentUser?.role ?? "super_admin";
 
   const metrics = computeDashboardMetrics(state);
   const submissionTrends = computeProjectSubmissionsLast6Months(state.projects);
-  const deptPerformance = computeDepartmentPerformance(
-    state.departments,
-    state.projects,
-  ).slice(0, 5);
+  const deptPerformance = computeDepartmentPerformance(state.departments, state.projects).slice(
+    0,
+    5,
+  );
 
   const roleHeadline =
-    roleId === 'super_admin'
-      ? 'Super Admin!'
-      : roleId === 'admin'
-        ? `${currentUser?.name ?? 'Admin'}!`
-        : roleId === 'principal'
-          ? `${currentUser?.name ?? 'Principal'}!`
-          : roleId === 'hod'
-            ? `${currentUser?.name ?? 'HOD'}!`
-            : `${currentUser?.name ?? 'Student'}!`;
+    roleId === "super_admin"
+      ? "Super Admin!"
+      : roleId === "admin"
+        ? `${currentUser?.name ?? "Admin"}!`
+        : roleId === "principal"
+          ? `${currentUser?.name ?? "Principal"}!`
+          : roleId === "hod"
+            ? `${currentUser?.name ?? "HOD"}!`
+            : `${currentUser?.name ?? "Student"}!`;
 
   const roleDescription =
-    roleId === 'super_admin'
-      ? 'Manage the entire Build-X platform, monitor activities, approve projects, and oversee institutional operations across all departments.'
-      : roleId === 'hod'
-        ? `Oversee ${currentUser?.departmentCode ?? 'department'} project submissions, review statuses, and support tickets.`
-        : roleId === 'principal'
-          ? 'Monitor institutional project approvals, department performance, and verification governance across Build-X.'
-          : 'Monitor Build-X platform activities, review project approvals, and manage institutional operations across departments.';
+    roleId === "super_admin"
+      ? "Manage the entire Build-X platform, monitor activities, approve projects, and oversee institutional operations across all departments."
+      : roleId === "hod"
+        ? `Oversee ${currentUser?.departmentCode ?? "department"} project submissions, review statuses, and support tickets.`
+        : roleId === "principal"
+          ? "Monitor institutional project approvals, department performance, and verification governance across Build-X."
+          : "Monitor Build-X platform activities, review project approvals, and manage institutional operations across departments.";
 
   const kpiCards = [
     {
-      label: 'Total Students',
-      value: metrics.totalStudentsDisplay.toLocaleString('en-US'),
+      label: "Total Students",
+      value: metrics.totalStudentsDisplay.toLocaleString("en-US"),
       icon: Users,
-      href: '/students',
+      href: "/students",
     },
     {
-      label: 'Departments',
+      label: "Departments",
       value: String(metrics.totalDepartments),
       icon: Layers,
-      href: '/departments',
+      href: "/departments",
     },
     {
-      label: 'Total HODs',
+      label: "Total HODs",
       value: String(metrics.assignedHods),
       icon: UserCheck,
-      href: '/departments',
+      href: "/departments",
     },
     {
-      label: 'Principal Accounts',
+      label: "Principal Accounts",
       value: String(metrics.totalPrincipals),
       icon: GraduationCap,
-      href: '/principals',
+      href: "/principals",
     },
     {
-      label: 'Total Projects',
+      label: "Total Projects",
       value: String(metrics.totalProjectsDisplay),
       icon: Box,
-      href: '/projects',
+      href: "/projects",
     },
     {
-      label: 'Pending Approvals',
+      label: "Pending Approvals",
       value: String(metrics.pendingApprovals),
       icon: ShieldCheck,
-      href: '/projects',
+      href: "/projects",
     },
   ];
 
@@ -187,8 +182,7 @@ export function DashboardPage() {
         <CardContent className="relative z-10 flex flex-col items-stretch justify-between gap-4 p-0 md:flex-row md:items-center">
           <div className="max-w-2xl px-6 py-6 sm:px-8 sm:py-7">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-              Welcome,{' '}
-              <span className="text-[#1a73e8]">{roleHeadline}</span>{' '}
+              Welcome, <span className="text-[#1a73e8]">{roleHeadline}</span>{" "}
               <span aria-hidden="true">👑</span>
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">
@@ -210,18 +204,16 @@ export function DashboardPage() {
               key={card.label}
               type="button"
               onClick={() => navigate(card.href)}
-              className="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 text-left shadow-xs transition-all duration-150 hover:border-blue-300 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-[#1a73e8] cursor-pointer"
+              className="group flex cursor-pointer items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 text-left shadow-xs transition-all duration-150 hover:border-blue-300 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-[#1a73e8]"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#1a73e8] ring-1 ring-blue-100 transition-colors group-hover:bg-[#1a73e8] group-hover:text-white">
                 <Icon className="h-5 w-5" />
               </span>
               <div className="min-w-0">
-                <p className="font-display text-2xl font-bold leading-none tracking-tight text-slate-900 tabular-nums">
+                <p className="font-display text-2xl leading-none font-bold tracking-tight text-slate-900 tabular-nums">
                   {card.value}
                 </p>
-                <p className="mt-1.5 truncate text-xs font-medium text-slate-500">
-                  {card.label}
-                </p>
+                <p className="mt-1.5 truncate text-xs font-medium text-slate-500">{card.label}</p>
               </div>
             </button>
           );
@@ -251,7 +243,7 @@ export function DashboardPage() {
                 <TrendingUp className="h-4 w-4" />
               </span>
               <CardTitle className="font-display text-base font-bold text-slate-900">
-                Project Submissions{' '}
+                Project Submissions{" "}
                 <span className="font-normal text-slate-500">(Last 6 Months)</span>
               </CardTitle>
             </div>
@@ -277,8 +269,8 @@ export function DashboardPage() {
             </div>
             <button
               type="button"
-              onClick={() => navigate('/departments')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1a73e8] hover:underline cursor-pointer"
+              onClick={() => navigate("/departments")}
+              className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#1a73e8] hover:underline"
             >
               View Details
               <ArrowRight className="h-3.5 w-3.5" />
@@ -305,13 +297,10 @@ export function DashboardPage() {
                   {deptPerformance.map((dept) => (
                     <TableRow
                       key={dept.id}
-                      onClick={() => navigate('/departments')}
-                      className="border-slate-100 transition-colors hover:bg-blue-50/40 cursor-pointer"
+                      onClick={() => navigate("/departments")}
+                      className="cursor-pointer border-slate-100 transition-colors hover:bg-blue-50/40"
                     >
-                      <TableCell
-                        title={dept.name}
-                        className="px-2 py-3 font-bold text-slate-900"
-                      >
+                      <TableCell title={dept.name} className="px-2 py-3 font-bold text-slate-900">
                         {dept.code}
                       </TableCell>
                       <TableCell className="px-2 py-3 font-medium text-slate-700 tabular-nums">
@@ -351,8 +340,8 @@ export function DashboardPage() {
             </div>
             <button
               type="button"
-              onClick={() => navigate('/logs')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1a73e8] hover:underline cursor-pointer"
+              onClick={() => navigate("/logs")}
+              className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#1a73e8] hover:underline"
             >
               View All
               <ArrowRight className="h-3.5 w-3.5" />
@@ -377,9 +366,7 @@ export function DashboardPage() {
                           <Icon className="h-4 w-4" />
                         </span>
                         <div className="min-w-0">
-                          <p className="text-[13px] font-bold text-slate-900">
-                            {pres.title}
-                          </p>
+                          <p className="text-[13px] font-bold text-slate-900">{pres.title}</p>
                           <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">
                             {entry.summary}
                           </p>
@@ -404,17 +391,13 @@ export function DashboardPage() {
                         <Activity className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-[13px] font-bold text-slate-900">
-                          {act.actor}
-                        </p>
+                        <p className="text-[13px] font-bold text-slate-900">{act.actor}</p>
                         <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">
                           {act.action} {act.target}
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 text-[11px] text-slate-400">
-                      {act.timeLabel}
-                    </span>
+                    <span className="shrink-0 text-[11px] text-slate-400">{act.timeLabel}</span>
                   </li>
                 ))}
               </ul>

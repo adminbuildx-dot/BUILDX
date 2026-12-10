@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { cn } from '@/lib/utils';
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
 interface PopoverContextValue {
   open: boolean;
@@ -41,13 +41,13 @@ export function Popover({
       }
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === "Escape") setOpen(false);
     };
-    document.addEventListener('mousedown', handlePointer);
-    document.addEventListener('keydown', handleKey);
+    document.addEventListener("mousedown", handlePointer);
+    document.addEventListener("keydown", handleKey);
     return () => {
-      document.removeEventListener('mousedown', handlePointer);
-      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener("mousedown", handlePointer);
+      document.removeEventListener("keydown", handleKey);
     };
   }, [open, setOpen]);
 
@@ -71,7 +71,7 @@ export function PopoverTrigger({
   if (render && React.isValidElement(render)) {
     const existingOnClick = render.props.onClick as ((e: React.MouseEvent) => void) | undefined;
     return React.cloneElement(render, {
-      'aria-expanded': open,
+      "aria-expanded": open,
       onClick: (e: React.MouseEvent) => {
         existingOnClick?.(e);
         setOpen(!open);
@@ -87,11 +87,11 @@ export function PopoverTrigger({
 }
 
 export function PopoverContent({
-  align = 'end',
+  align = "end",
   className,
   children,
 }: {
-  align?: 'start' | 'end';
+  align?: "start" | "end";
   className?: string;
   children: React.ReactNode;
 }) {
@@ -100,8 +100,8 @@ export function PopoverContent({
   return (
     <div
       className={cn(
-        'absolute top-full z-50 mt-2 rounded-xl border border-slate-200 bg-white shadow-lg',
-        align === 'end' ? 'right-0' : 'left-0',
+        "absolute top-full z-50 mt-2 rounded-xl border border-slate-200 bg-white shadow-lg",
+        align === "end" ? "right-0" : "left-0",
         className,
       )}
     >

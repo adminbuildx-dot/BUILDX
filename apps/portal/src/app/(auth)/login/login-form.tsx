@@ -86,7 +86,7 @@ export function LoginForm({ next, initialError, googleEnabled, devPasswordEnable
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="you@svce.ac.in"
+            placeholder="you@svce.edu.in"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required

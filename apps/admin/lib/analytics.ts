@@ -14,7 +14,7 @@ import {
   type ProjectStatus,
   type ProjectSubmission,
   type Student,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 export { PERMISSION_SCOPES };
 
@@ -43,8 +43,10 @@ export interface DashboardMetrics {
 
 export function computeDashboardMetrics(state: BuildXState): DashboardMetrics {
   const totalStudentsDisplay = state.departments.reduce((sum, d) => sum + d.studentCount, 0);
-  const activeDepartments = state.departments.filter((d) => d.status === 'Active').length;
-  const assignedHods = state.departments.filter((d) => Boolean(d.hodName && d.hodName.trim())).length;
+  const activeDepartments = state.departments.filter((d) => d.status === "Active").length;
+  const assignedHods = state.departments.filter((d) =>
+    Boolean(d.hodName && d.hodName.trim()),
+  ).length;
   const vacantHods = state.departments.length - assignedHods;
   const activePrincipals = state.principals.filter((p) => p.active).length;
   const institutionsCovered = new Set(
@@ -54,8 +56,8 @@ export function computeDashboardMetrics(state: BuildXState): DashboardMetrics {
 
   const pipeline: Record<ProjectStatus, number> = {
     Pending: 0,
-    'Under Review': 0,
-    'Revision Required': 0,
+    "Under Review": 0,
+    "Revision Required": 0,
     Approved: 0,
     Rejected: 0,
   };
@@ -106,13 +108,13 @@ export function filterStudents(
     ) {
       return false;
     }
-    if (department !== 'all' && s.departmentCode !== department) {
+    if (department !== "all" && s.departmentCode !== department) {
       return false;
     }
-    if (year !== 'all' && String(s.year) !== year) {
+    if (year !== "all" && String(s.year) !== year) {
       return false;
     }
-    if (status !== 'all' && s.status !== status) {
+    if (status !== "all" && s.status !== status) {
       return false;
     }
     return true;
@@ -133,14 +135,14 @@ export function countStudentStatuses(students: Student[]): Record<AccountStatus,
 
 export function filterProjects(
   projects: ProjectSubmission[],
-  statusTab: 'All' | ProjectStatus,
+  statusTab: "All" | ProjectStatus,
   query: string,
   department: string,
   category: string,
 ): ProjectSubmission[] {
   const q = query.trim().toLowerCase();
   return projects.filter((p) => {
-    if (statusTab !== 'All' && p.status !== statusTab) {
+    if (statusTab !== "All" && p.status !== statusTab) {
       return false;
     }
     if (
@@ -152,10 +154,10 @@ export function filterProjects(
     ) {
       return false;
     }
-    if (department !== 'all' && p.departmentCode !== department) {
+    if (department !== "all" && p.departmentCode !== department) {
       return false;
     }
-    if (category !== 'all' && p.category !== category) {
+    if (category !== "all" && p.category !== category) {
       return false;
     }
     return true;
@@ -183,34 +185,34 @@ export function filterProjectsByQuery(
 export function formatCsv(headers: string[], rows: (string | number)[][]): string {
   const escapeCell = (cell: string | number): string => {
     const str = String(cell);
-    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+    if (str.includes(",") || str.includes('"') || str.includes("\n")) {
       return `"${str.replace(/"/g, '""')}"`;
     }
     return str;
   };
-  return [headers.map(escapeCell).join(','), ...rows.map((r) => r.map(escapeCell).join(','))].join(
-    '\n',
+  return [headers.map(escapeCell).join(","), ...rows.map((r) => r.map(escapeCell).join(","))].join(
+    "\n",
   );
 }
 
 export function getInitials(name: string): string {
   const parts = name
-    .replace(/^(Dr\.|Prof\.|Mr\.|Ms\.)\s+/i, '')
+    .replace(/^(Dr\.|Prof\.|Mr\.|Ms\.)\s+/i, "")
     .trim()
     .split(/\s+/)
     .filter(Boolean);
-  if (parts.length === 0) return 'BX';
+  if (parts.length === 0) return "BX";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 export function formatDisplayDate(isoDate: string): string {
-  const parsed = new Date(isoDate.includes('T') ? isoDate : `${isoDate}T00:00:00`);
+  const parsed = new Date(isoDate.includes("T") ? isoDate : `${isoDate}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return isoDate;
-  return parsed.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
+  return parsed.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
   });
 }
 
@@ -227,16 +229,16 @@ export function validateStudentInput(input: {
 }): ValidationResult {
   const errors: Record<string, string> = {};
   if (!input.name.trim()) {
-    errors.name = 'Full name is required.';
+    errors.name = "Full name is required.";
   }
   if (!input.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())) {
-    errors.email = 'Enter a valid institutional email address.';
+    errors.email = "Enter a valid institutional email address.";
   }
   if (!input.studentId.trim() || input.studentId.trim().length < 5) {
-    errors.studentId = 'Student ID must be at least 5 characters.';
+    errors.studentId = "Student ID must be at least 5 characters.";
   }
   if (!input.departmentCode.trim()) {
-    errors.departmentCode = 'Select a department.';
+    errors.departmentCode = "Select a department.";
   }
   return { valid: Object.keys(errors).length === 0, errors };
 }
@@ -248,13 +250,17 @@ export function validateDepartmentInput(input: {
 }): ValidationResult {
   const errors: Record<string, string> = {};
   if (!input.code.trim() || input.code.trim().length < 2) {
-    errors.code = 'Department code is required (e.g. CSE).';
+    errors.code = "Department code is required (e.g. CSE).";
   }
   if (!input.name.trim()) {
-    errors.name = 'Department name is required.';
+    errors.name = "Department name is required.";
   }
-  if (!Number.isFinite(input.establishedYear) || input.establishedYear < 1900 || input.establishedYear > 2030) {
-    errors.establishedYear = 'Enter a valid establishment year.';
+  if (
+    !Number.isFinite(input.establishedYear) ||
+    input.establishedYear < 1900 ||
+    input.establishedYear > 2030
+  ) {
+    errors.establishedYear = "Enter a valid establishment year.";
   }
   return { valid: Object.keys(errors).length === 0, errors };
 }
@@ -267,16 +273,16 @@ export function validatePrincipalInput(input: {
 }): ValidationResult {
   const errors: Record<string, string> = {};
   if (!input.name.trim()) {
-    errors.name = 'Principal name is required.';
+    errors.name = "Principal name is required.";
   }
   if (!input.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())) {
-    errors.email = 'Enter a valid email address.';
+    errors.email = "Enter a valid email address.";
   }
   if (!input.institution.trim()) {
-    errors.institution = 'Institution name is required.';
+    errors.institution = "Institution name is required.";
   }
   if (!input.phone.trim()) {
-    errors.phone = 'Contact phone is required.';
+    errors.phone = "Contact phone is required.";
   }
   return { valid: Object.keys(errors).length === 0, errors };
 }
@@ -289,16 +295,16 @@ export function validateSmtpSettingsInput(input: {
 }): ValidationResult {
   const errors: Record<string, string> = {};
   if (!input.smtpHost.trim()) {
-    errors.smtpHost = 'SMTP host is required.';
+    errors.smtpHost = "SMTP host is required.";
   }
   if (!Number.isInteger(input.port) || input.port < 1 || input.port > 65535) {
-    errors.port = 'Port must be a number between 1 and 65535.';
+    errors.port = "Port must be a number between 1 and 65535.";
   }
   if (!input.senderName.trim()) {
-    errors.senderName = 'Sender name is required.';
+    errors.senderName = "Sender name is required.";
   }
   if (!input.senderEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.senderEmail.trim())) {
-    errors.senderEmail = 'Enter a valid sender email address.';
+    errors.senderEmail = "Enter a valid sender email address.";
   }
   return { valid: Object.keys(errors).length === 0, errors };
 }
@@ -306,7 +312,7 @@ export function validateSmtpSettingsInput(input: {
 export interface BulkEmailRecipient {
   name: string;
   email: string;
-  role: 'Student' | 'HOD' | 'Principal' | 'Custom';
+  role: "Student" | "HOD" | "Principal" | "Custom";
   departmentCode?: string;
   departmentName?: string;
   institution?: string;
@@ -316,7 +322,7 @@ export interface BulkEmailAudienceOptions {
   includeStudents: boolean;
   includeHods: boolean;
   includePrincipals: boolean;
-  accountStatus: 'Active' | 'All';
+  accountStatus: "Active" | "All";
   departmentCode: string;
   projectId?: string;
   customEmailsRaw?: string;
@@ -352,42 +358,42 @@ export function resolveBulkEmailRecipients(
     if (seen.has(normalized)) return;
     seen.add(normalized);
     recipients.push({ ...entry, email: entry.email.trim() });
-    if (entry.role === 'Student') counts.students += 1;
-    else if (entry.role === 'HOD') counts.hods += 1;
-    else if (entry.role === 'Principal') counts.principals += 1;
+    if (entry.role === "Student") counts.students += 1;
+    else if (entry.role === "HOD") counts.hods += 1;
+    else if (entry.role === "Principal") counts.principals += 1;
     else counts.custom += 1;
   };
 
-  if (options.projectId && options.projectId !== 'all') {
+  if (options.projectId && options.projectId !== "all") {
     const projectPeople = getProjectAssociatedRecipients(state, options.projectId);
     for (const person of projectPeople) {
-      if (options.accountStatus === 'Active' && person.statusLabel !== 'Active') continue;
+      if (options.accountStatus === "Active" && person.statusLabel !== "Active") continue;
       if (
-        options.departmentCode !== 'all' &&
+        options.departmentCode !== "all" &&
         person.departmentCode &&
         person.departmentCode !== options.departmentCode
       ) {
         continue;
       }
-      if (person.role === 'Student' && options.includeStudents) {
+      if (person.role === "Student" && options.includeStudents) {
         addRecipient(person);
-      } else if (person.role === 'HOD' && options.includeHods) {
+      } else if (person.role === "HOD" && options.includeHods) {
         addRecipient(person);
-      } else if (person.role === 'Principal' && options.includePrincipals) {
+      } else if (person.role === "Principal" && options.includePrincipals) {
         addRecipient(person);
       }
     }
   } else {
     if (options.includeStudents) {
       for (const student of state.students) {
-        if (options.accountStatus === 'Active' && student.status !== 'Active') continue;
-        if (options.departmentCode !== 'all' && student.departmentCode !== options.departmentCode) {
+        if (options.accountStatus === "Active" && student.status !== "Active") continue;
+        if (options.departmentCode !== "all" && student.departmentCode !== options.departmentCode) {
           continue;
         }
         addRecipient({
           name: student.name,
           email: student.email,
-          role: 'Student',
+          role: "Student",
           departmentCode: student.departmentCode,
           departmentName: deptNameByCode.get(student.departmentCode),
         });
@@ -397,12 +403,12 @@ export function resolveBulkEmailRecipients(
     if (options.includeHods) {
       for (const dept of state.departments) {
         if (!dept.hodEmail || !dept.hodName) continue;
-        if (options.accountStatus === 'Active' && dept.status !== 'Active') continue;
-        if (options.departmentCode !== 'all' && dept.code !== options.departmentCode) continue;
+        if (options.accountStatus === "Active" && dept.status !== "Active") continue;
+        if (options.departmentCode !== "all" && dept.code !== options.departmentCode) continue;
         addRecipient({
           name: dept.hodName,
           email: dept.hodEmail,
-          role: 'HOD',
+          role: "HOD",
           departmentCode: dept.code,
           departmentName: dept.name,
         });
@@ -411,11 +417,11 @@ export function resolveBulkEmailRecipients(
 
     if (options.includePrincipals) {
       for (const principal of state.principals) {
-        if (options.accountStatus === 'Active' && !principal.active) continue;
+        if (options.accountStatus === "Active" && !principal.active) continue;
         addRecipient({
           name: principal.name,
           email: principal.email,
-          role: 'Principal',
+          role: "Principal",
           institution: principal.institution,
         });
       }
@@ -432,9 +438,9 @@ export function resolveBulkEmailRecipients(
         invalidEmails.push(token);
       } else {
         addRecipient({
-          name: token.split('@')[0] || token,
+          name: token.split("@")[0] || token,
           email: token,
-          role: 'Custom',
+          role: "Custom",
         });
       }
     }
@@ -452,60 +458,60 @@ export function formatFormalEmailForRecipient(
     platformName: string;
   },
 ): string {
-  const cleanSubject = options.subject.trim() || '[Enter subject]';
-  const cleanBody = options.body.trim() || '[Enter message]';
+  const cleanSubject = options.subject.trim() || "[Enter subject]";
+  const cleanBody = options.body.trim() || "[Enter message]";
   const cleanSender = options.senderName.trim() || options.platformName;
-  const cleanPlatform = options.platformName.trim() || 'BuildX';
+  const cleanPlatform = options.platformName.trim() || "BuildX";
 
-  if (recipient.role === 'Student') {
+  if (recipient.role === "Student") {
     return [
       `From: ${cleanSender} (${cleanPlatform})`,
       `To: ${recipient.name} <${recipient.email}>`,
       `Subject: ${cleanSubject}`,
-      '',
+      "",
       `Hello ${recipient.name},`,
-      '',
+      "",
       cleanBody,
-      '',
-      'Best regards,',
+      "",
+      "Best regards,",
       cleanSender,
-    ].join('\n');
+    ].join("\n");
   }
 
-  if (recipient.role === 'HOD') {
-    const deptCodeLabel = recipient.departmentCode || 'Department';
+  if (recipient.role === "HOD") {
+    const deptCodeLabel = recipient.departmentCode || "Department";
     return [
       `From: ${cleanSender} (${cleanPlatform})`,
       `To: The HOD (${recipient.name}),`,
       `Head of Department (${deptCodeLabel})`,
-      '',
+      "",
       `Subject: ${cleanSubject}`,
-      '',
-      'Respected Sir/Madam,',
-      '',
+      "",
+      "Respected Sir/Madam,",
+      "",
       cleanBody,
-      '',
-      'Regards,',
+      "",
+      "Regards,",
       cleanSender,
-    ].join('\n');
+    ].join("\n");
   }
 
-  if (recipient.role === 'Principal') {
+  if (recipient.role === "Principal") {
     const collegeLabel = recipient.institution || cleanPlatform;
     return [
       `From: ${cleanSender} (${cleanPlatform})`,
       `To: The Principal (${recipient.name}),`,
       collegeLabel,
-      '',
+      "",
       `Subject: ${cleanSubject}`,
-      '',
-      'Respected Sir/Madam,',
-      '',
+      "",
+      "Respected Sir/Madam,",
+      "",
       cleanBody,
-      '',
-      'Regards,',
+      "",
+      "Regards,",
       cleanSender,
-    ].join('\n');
+    ].join("\n");
   }
 
   const toHeader =
@@ -516,27 +522,27 @@ export function formatFormalEmailForRecipient(
   return [
     `From: ${cleanSender} (${cleanPlatform})`,
     `To: ${toHeader}`,
-    '',
+    "",
     `Subject: ${cleanSubject}`,
-    '',
-    'Respected Sir/Madam,',
-    '',
+    "",
+    "Respected Sir/Madam,",
+    "",
     cleanBody,
-    '',
-    'Regards,',
+    "",
+    "Regards,",
     cleanSender,
-  ].join('\n');
+  ].join("\n");
 }
 
 export interface DispatchedFormalEmail {
   name: string;
   email: string;
-  role: BulkEmailRecipient['role'];
+  role: BulkEmailRecipient["role"];
   formattedEmail: string;
 }
 
 export interface RoleFormatSample {
-  role: BulkEmailRecipient['role'];
+  role: BulkEmailRecipient["role"];
   recipientEmail: string;
   formattedEmail: string;
 }
@@ -555,7 +561,7 @@ export function buildRoleFormattedDispatches(
 } {
   const dispatches: DispatchedFormalEmail[] = [];
   const rolePreviews: RoleFormatSample[] = [];
-  const seenRoles = new Set<BulkEmailRecipient['role']>();
+  const seenRoles = new Set<BulkEmailRecipient["role"]>();
 
   for (const recipient of recipients) {
     const formattedEmail = formatFormalEmailForRecipient(recipient, options);
@@ -586,16 +592,16 @@ export function validateBulkEmailInput(input: {
 }): ValidationResult {
   const errors: Record<string, string> = {};
   if (input.recipientCount <= 0) {
-    errors.recipients = 'Select at least one recipient group or valid email address.';
+    errors.recipients = "Select at least one recipient group or valid email address.";
   }
   if (input.invalidEmails && input.invalidEmails.length > 0) {
-    errors.customEmails = `Invalid email format: ${input.invalidEmails.join(', ')}`;
+    errors.customEmails = `Invalid email format: ${input.invalidEmails.join(", ")}`;
   }
   if (!input.subject.trim()) {
-    errors.subject = 'Email subject is required.';
+    errors.subject = "Email subject is required.";
   }
   if (!input.body.trim()) {
-    errors.body = 'Message body is required.';
+    errors.body = "Message body is required.";
   }
   return { valid: Object.keys(errors).length === 0, errors };
 }
@@ -620,9 +626,9 @@ export function getAllDirectoryRecipients(state: BuildXState): DirectoryRecipien
       id: `pri-${principal.id}`,
       name: principal.name,
       email: principal.email.trim(),
-      role: 'Principal',
+      role: "Principal",
       institution: principal.institution,
-      statusLabel: principal.active ? 'Active' : 'Paused',
+      statusLabel: principal.active ? "Active" : "Paused",
       unitLabel: principal.institution,
     });
   }
@@ -636,7 +642,7 @@ export function getAllDirectoryRecipients(state: BuildXState): DirectoryRecipien
       id: `hod-${dept.id}`,
       name: dept.hodName,
       email: dept.hodEmail.trim(),
-      role: 'HOD',
+      role: "HOD",
       departmentCode: dept.code,
       departmentName: dept.name,
       statusLabel: dept.status,
@@ -653,7 +659,7 @@ export function getAllDirectoryRecipients(state: BuildXState): DirectoryRecipien
       id: `stu-${student.id}`,
       name: student.name,
       email: student.email.trim(),
-      role: 'Student',
+      role: "Student",
       departmentCode: student.departmentCode,
       departmentName: deptName,
       statusLabel: student.status,
@@ -693,7 +699,7 @@ export function getProjectAssociatedRecipients(
     projectRoleLabel: string,
   ) => {
     const matched = findStudent(name, studentId);
-    const slug = name.toLowerCase().replace(/[^a-z]+/g, '.') || 'student';
+    const slug = name.toLowerCase().replace(/[^a-z]+/g, ".") || "student";
     const email = (matched?.email ?? fallbackEmail ?? `${slug}@student.buildx.edu`).trim();
     const key = email.toLowerCase();
     if (!key || seenEmails.has(key)) return;
@@ -705,19 +711,19 @@ export function getProjectAssociatedRecipients(
       id: matched ? `stu-${matched.id}` : `proj-stu-${project.id}-${slug}`,
       name: matched?.name ?? name,
       email,
-      role: 'Student',
+      role: "Student",
       departmentCode: deptCode,
       departmentName: deptNameByCode.get(deptCode) ?? project.departmentName,
-      statusLabel: matched?.status ?? 'Active',
+      statusLabel: matched?.status ?? "Active",
       unitLabel: `${roll} · ${deptCode}`,
       projectRoleLabel,
     });
   };
 
-  pushStudent(project.studentName, project.studentId, undefined, 'Creator');
+  pushStudent(project.studentName, project.studentId, undefined, "Creator");
 
   for (const contributor of project.contributors ?? []) {
-    const label = contributor.role ? `Contributor · ${contributor.role}` : 'Contributor';
+    const label = contributor.role ? `Contributor · ${contributor.role}` : "Contributor";
     pushStudent(contributor.name, contributor.studentId, contributor.email, label);
   }
 
@@ -734,12 +740,12 @@ export function getProjectAssociatedRecipients(
           id: `hod-${matchedDept.id}`,
           name: matchedDept.hodName,
           email: matchedDept.hodEmail.trim(),
-          role: 'HOD',
+          role: "HOD",
           departmentCode: matchedDept.code,
           departmentName: matchedDept.name,
           statusLabel: matchedDept.status,
           unitLabel: `${matchedDept.code} — ${matchedDept.name}`,
-          projectRoleLabel: 'Supervisor',
+          projectRoleLabel: "Supervisor",
         });
       }
     }
@@ -754,10 +760,10 @@ export function buildProjectDecisionEmail(input: {
   status: ProjectStatus;
   note?: string;
 }): { subject: string; body: string } {
-  const cleanNote = input.note?.trim() ?? '';
+  const cleanNote = input.note?.trim() ?? "";
   const titleLabel = `"${input.projectTitle}" (${input.projectCode})`;
 
-  if (input.status === 'Approved') {
+  if (input.status === "Approved") {
     return {
       subject: `Project Approved: ${input.projectTitle} (${input.projectCode})`,
       body: cleanNote
@@ -765,7 +771,7 @@ export function buildProjectDecisionEmail(input: {
         : `Your project ${titleLabel} has been approved.`,
     };
   }
-  if (input.status === 'Rejected') {
+  if (input.status === "Rejected") {
     return {
       subject: `Project Rejected: ${input.projectTitle} (${input.projectCode})`,
       body: cleanNote
@@ -773,7 +779,7 @@ export function buildProjectDecisionEmail(input: {
         : `Your project ${titleLabel} was rejected.`,
     };
   }
-  if (input.status === 'Revision Required') {
+  if (input.status === "Revision Required") {
     return {
       subject: `Revision Required: ${input.projectTitle} (${input.projectCode})`,
       body: cleanNote
@@ -781,7 +787,7 @@ export function buildProjectDecisionEmail(input: {
         : `Revisions are required for your project ${titleLabel} before approval.`,
     };
   }
-  if (input.status === 'Under Review') {
+  if (input.status === "Under Review") {
     return {
       subject: `Project Under Review: ${input.projectTitle} (${input.projectCode})`,
       body: cleanNote
@@ -800,20 +806,20 @@ export function buildProjectDecisionEmail(input: {
 export function filterDirectoryRecipients(
   directory: DirectoryRecipient[],
   query: string,
-  roleFilter: 'All' | 'Student' | 'HOD' | 'Principal',
+  roleFilter: "All" | "Student" | "HOD" | "Principal",
 ): DirectoryRecipient[] {
   const q = query.trim().toLowerCase();
   return directory.filter((item) => {
-    if (roleFilter !== 'All' && item.role !== roleFilter) return false;
+    if (roleFilter !== "All" && item.role !== roleFilter) return false;
     if (!q) return true;
     return (
       item.name.toLowerCase().includes(q) ||
       item.email.toLowerCase().includes(q) ||
       item.unitLabel.toLowerCase().includes(q) ||
-      (item.projectRoleLabel ?? '').toLowerCase().includes(q) ||
-      (item.departmentCode ?? '').toLowerCase().includes(q) ||
-      (item.departmentName ?? '').toLowerCase().includes(q) ||
-      (item.institution ?? '').toLowerCase().includes(q)
+      (item.projectRoleLabel ?? "").toLowerCase().includes(q) ||
+      (item.departmentCode ?? "").toLowerCase().includes(q) ||
+      (item.departmentName ?? "").toLowerCase().includes(q) ||
+      (item.institution ?? "").toLowerCase().includes(q)
     );
   });
 }
@@ -828,32 +834,32 @@ export function validateChangePasswordInput(input: {
   const minLen = Math.max(1, input.minLength);
 
   if (!input.newPassword) {
-    errors.newPassword = 'Enter a new password.';
+    errors.newPassword = "Enter a new password.";
   } else if (input.newPassword.length < minLen) {
     errors.newPassword = `Password must be at least ${minLen} characters.`;
   } else if (
     input.requireSpecialChars &&
     (!/[0-9]/.test(input.newPassword) || !/[^A-Za-z0-9]/.test(input.newPassword))
   ) {
-    errors.newPassword = 'Include at least one number and one special character.';
+    errors.newPassword = "Include at least one number and one special character.";
   }
 
   if (!input.confirmPassword) {
-    errors.confirmPassword = 'Confirm your new password.';
+    errors.confirmPassword = "Confirm your new password.";
   } else if (input.newPassword !== input.confirmPassword) {
-    errors.confirmPassword = 'Passwords do not match.';
+    errors.confirmPassword = "Passwords do not match.";
   }
 
   return { valid: Object.keys(errors).length === 0, errors };
 }
 
-export type AuditTimelinePreset = 'all' | '24h' | '7d' | '30d' | 'custom';
+export type AuditTimelinePreset = "all" | "24h" | "7d" | "30d" | "custom";
 
 export interface AuditLogFilterOptions {
-  scope: 'all' | AuditLogScope;
-  leadershipRole?: 'all' | 'Principal' | 'HOD';
+  scope: "all" | AuditLogScope;
+  leadershipRole?: "all" | "Principal" | "HOD";
   query: string;
-  action: 'all' | AuditActionType;
+  action: "all" | AuditActionType;
   projectId: string;
   departmentCode: string;
   timelinePreset: AuditTimelinePreset;
@@ -861,18 +867,18 @@ export interface AuditLogFilterOptions {
   fromTime: string;
   toDate: string;
   toTime: string;
-  sortOrder: 'newest' | 'oldest';
+  sortOrder: "newest" | "oldest";
 }
 
 export function parseAuditTimestampMs(timestamp: string): number {
-  const normalized = timestamp.trim().replace(' ', 'T');
+  const normalized = timestamp.trim().replace(" ", "T");
   const parsed = new Date(normalized.length === 16 ? `${normalized}:00` : normalized);
   return Number.isNaN(parsed.getTime()) ? 0 : parsed.getTime();
 }
 
 export function extractAuditTimePart(timestamp: string): string {
   const parts = timestamp.trim().split(/\s+/);
-  return parts[1]?.slice(0, 5) ?? '00:00';
+  return parts[1]?.slice(0, 5) ?? "00:00";
 }
 
 export function filterAuditLogs(
@@ -883,43 +889,42 @@ export function filterAuditLogs(
   const q = opts.query.trim().toLowerCase();
   const refMs = referenceNow.getTime();
   const presetWindowMs =
-    opts.timelinePreset === '24h'
+    opts.timelinePreset === "24h"
       ? 24 * 60 * 60 * 1000
-      : opts.timelinePreset === '7d'
+      : opts.timelinePreset === "7d"
         ? 7 * 24 * 60 * 60 * 1000
-        : opts.timelinePreset === '30d'
+        : opts.timelinePreset === "30d"
           ? 30 * 24 * 60 * 60 * 1000
           : null;
 
   const hasDateBound = Boolean(opts.fromDate.trim() || opts.toDate.trim());
   const fromBoundStr = opts.fromDate.trim()
-    ? `${opts.fromDate.trim()} ${opts.fromTime.trim() || '00:00'}`
-    : '';
+    ? `${opts.fromDate.trim()} ${opts.fromTime.trim() || "00:00"}`
+    : "";
   const toBoundStr = opts.toDate.trim()
-    ? `${opts.toDate.trim()} ${opts.toTime.trim() || '23:59'}`
-    : '';
-  const onlyTimeWindow =
-    !hasDateBound && Boolean(opts.fromTime.trim() || opts.toTime.trim());
+    ? `${opts.toDate.trim()} ${opts.toTime.trim() || "23:59"}`
+    : "";
+  const onlyTimeWindow = !hasDateBound && Boolean(opts.fromTime.trim() || opts.toTime.trim());
 
   const filtered = logs.filter((entry) => {
-    if (opts.scope !== 'all' && entry.scope !== opts.scope) {
+    if (opts.scope !== "all" && entry.scope !== opts.scope) {
       return false;
     }
     if (
-      opts.scope === 'principal_hod' &&
+      opts.scope === "principal_hod" &&
       opts.leadershipRole &&
-      opts.leadershipRole !== 'all' &&
+      opts.leadershipRole !== "all" &&
       entry.actorRole !== opts.leadershipRole
     ) {
       return false;
     }
-    if (opts.action !== 'all' && entry.action !== opts.action) {
+    if (opts.action !== "all" && entry.action !== opts.action) {
       return false;
     }
-    if (opts.projectId !== 'all' && entry.projectId !== opts.projectId) {
+    if (opts.projectId !== "all" && entry.projectId !== opts.projectId) {
       return false;
     }
-    if (opts.departmentCode !== 'all' && entry.departmentCode !== opts.departmentCode) {
+    if (opts.departmentCode !== "all" && entry.departmentCode !== opts.departmentCode) {
       return false;
     }
     if (presetWindowMs !== null) {
@@ -952,13 +957,13 @@ export function filterAuditLogs(
         entry.actorRole,
         entry.action,
         entry.summary,
-        entry.projectCode ?? '',
-        entry.projectTitle ?? '',
-        entry.departmentCode ?? '',
-        entry.reasonOrNote ?? '',
-        entry.affectedEntity ?? '',
+        entry.projectCode ?? "",
+        entry.projectTitle ?? "",
+        entry.departmentCode ?? "",
+        entry.reasonOrNote ?? "",
+        entry.affectedEntity ?? "",
       ]
-        .join(' ')
+        .join(" ")
         .toLowerCase();
       if (!haystack.includes(q)) {
         return false;
@@ -970,11 +975,9 @@ export function filterAuditLogs(
   return [...filtered].sort((a, b) => {
     const cmp = a.timestamp.localeCompare(b.timestamp);
     if (cmp !== 0) {
-      return opts.sortOrder === 'oldest' ? cmp : -cmp;
+      return opts.sortOrder === "oldest" ? cmp : -cmp;
     }
-    return opts.sortOrder === 'oldest'
-      ? a.id.localeCompare(b.id)
-      : b.id.localeCompare(a.id);
+    return opts.sortOrder === "oldest" ? a.id.localeCompare(b.id) : b.id.localeCompare(a.id);
   });
 }
 
@@ -993,11 +996,11 @@ export function countAuditLogScopes(logs: AuditLogEntry[]): {
   let rejections = 0;
 
   for (const log of logs) {
-    if (log.scope === 'student') student += 1;
-    else if (log.scope === 'admin') admin += 1;
-    else if (log.scope === 'principal_hod') principal_hod += 1;
-    if (log.action === 'Approved') approvals += 1;
-    if (log.action === 'Rejected') rejections += 1;
+    if (log.scope === "student") student += 1;
+    else if (log.scope === "admin") admin += 1;
+    else if (log.scope === "principal_hod") principal_hod += 1;
+    if (log.action === "Approved") approvals += 1;
+    if (log.action === "Rejected") rejections += 1;
   }
 
   return {
@@ -1013,34 +1016,34 @@ export function countAuditLogScopes(logs: AuditLogEntry[]): {
 export function exportAuditLogsCsv(logs: AuditLogEntry[]): string {
   return formatCsv(
     [
-      'Log ID',
-      'Timestamp',
-      'Section',
-      'Actor',
-      'Role',
-      'Action',
-      'Project Code',
-      'Project Title',
-      'Department',
-      'Summary',
-      'Reason or Note',
+      "Log ID",
+      "Timestamp",
+      "Section",
+      "Actor",
+      "Role",
+      "Action",
+      "Project Code",
+      "Project Title",
+      "Department",
+      "Summary",
+      "Reason or Note",
     ],
     logs.map((entry) => [
       entry.id,
       entry.timestamp,
-      entry.scope === 'student'
-        ? 'Student Logs'
-        : entry.scope === 'admin'
-          ? 'Admin Logs'
-          : 'Principal & HOD Logs',
+      entry.scope === "student"
+        ? "Student Logs"
+        : entry.scope === "admin"
+          ? "Admin Logs"
+          : "Principal & HOD Logs",
       entry.actor,
       entry.actorRole,
       entry.action,
-      entry.projectCode ?? '—',
-      entry.projectTitle ?? entry.affectedEntity ?? '—',
-      entry.departmentCode ?? '—',
+      entry.projectCode ?? "—",
+      entry.projectTitle ?? entry.affectedEntity ?? "—",
+      entry.departmentCode ?? "—",
       entry.summary,
-      entry.reasonOrNote ?? '',
+      entry.reasonOrNote ?? "",
     ]),
   );
 }
@@ -1063,15 +1066,15 @@ export function countMailboxFolders(mailbox: MailMessage[]): MailboxFolderCounts
   let starredTotal = 0;
 
   for (const msg of mailbox) {
-    if (msg.starred && msg.folder !== 'trash') starredTotal += 1;
-    if (msg.folder === 'inbox') {
+    if (msg.starred && msg.folder !== "trash") starredTotal += 1;
+    if (msg.folder === "inbox") {
       inboxTotal += 1;
       if (!msg.read) inboxUnread += 1;
-    } else if (msg.folder === 'sent') {
+    } else if (msg.folder === "sent") {
       sentTotal += 1;
-    } else if (msg.folder === 'drafts') {
+    } else if (msg.folder === "drafts") {
       draftsTotal += 1;
-    } else if (msg.folder === 'trash') {
+    } else if (msg.folder === "trash") {
       trashTotal += 1;
     }
   }
@@ -1087,8 +1090,8 @@ export function countMailboxFolders(mailbox: MailMessage[]): MailboxFolderCounts
 }
 
 export function buildMailSnippet(body: string, maxLen = 110): string {
-  const collapsed = body.replace(/\s+/g, ' ').trim();
-  if (!collapsed) return '(No message body)';
+  const collapsed = body.replace(/\s+/g, " ").trim();
+  if (!collapsed) return "(No message body)";
   if (collapsed.length <= maxLen) return collapsed;
   return `${collapsed.slice(0, maxLen - 1).trimEnd()}…`;
 }
@@ -1098,30 +1101,30 @@ export function filterMailMessages(
   options: {
     folder: MailFolder;
     query?: string;
-    filter?: 'all' | 'unread' | 'starred';
+    filter?: "all" | "unread" | "starred";
   },
 ): MailMessage[] {
-  const q = (options.query ?? '').trim().toLowerCase();
-  const mode = options.filter ?? 'all';
+  const q = (options.query ?? "").trim().toLowerCase();
+  const mode = options.filter ?? "all";
 
   return mailbox
     .filter((msg) => {
       if (msg.folder !== options.folder) return false;
-      if (mode === 'unread' && msg.read) return false;
-      if (mode === 'starred' && !msg.starred) return false;
+      if (mode === "unread" && msg.read) return false;
+      if (mode === "starred" && !msg.starred) return false;
       if (!q) return true;
-      const recipientsText = msg.to.map((t) => `${t.name} ${t.email}`).join(' ');
+      const recipientsText = msg.to.map((t) => `${t.name} ${t.email}`).join(" ");
       const haystack = [
         msg.fromName,
         msg.fromEmail,
-        msg.fromRole ?? '',
+        msg.fromRole ?? "",
         recipientsText,
         msg.subject,
         msg.body,
-        msg.category ?? '',
-        msg.projectCode ?? '',
+        msg.category ?? "",
+        msg.projectCode ?? "",
       ]
-        .join(' ')
+        .join(" ")
         .toLowerCase();
       return haystack.includes(q);
     })
@@ -1146,7 +1149,7 @@ export function parseRecipientInputList(raw: string): {
   for (const token of tokens) {
     const bracketMatch = token.match(/^(.*?)<\s*([^<>\s]+@[^<>\s]+)\s*>$/);
     const email = (bracketMatch ? bracketMatch[2] : token).trim();
-    const label = bracketMatch ? bracketMatch[1].trim() : '';
+    const label = bracketMatch ? bracketMatch[1].trim() : "";
 
     if (!EMAIL_REGEX.test(email)) {
       invalidEmails.push(token);
@@ -1156,9 +1159,9 @@ export function parseRecipientInputList(raw: string): {
     if (seen.has(key)) continue;
     seen.add(key);
     recipients.push({
-      name: label || email.split('@')[0] || email,
+      name: label || email.split("@")[0] || email,
       email,
-      role: 'Custom',
+      role: "Custom",
     });
   }
 
@@ -1175,28 +1178,24 @@ export function validateComposeMailInput(input: {
   const errors: Record<string, string> = {};
 
   if (input.invalidEmails && input.invalidEmails.length > 0) {
-    errors.to = `Invalid email address: ${input.invalidEmails.join(', ')}`;
+    errors.to = `Invalid email address: ${input.invalidEmails.join(", ")}`;
   }
 
   if (input.isDraft) {
-    if (
-      input.recipients.length === 0 &&
-      !input.subject.trim() &&
-      !input.body.trim()
-    ) {
-      errors.subject = 'Add a recipient, subject, or message before saving a draft.';
+    if (input.recipients.length === 0 && !input.subject.trim() && !input.body.trim()) {
+      errors.subject = "Add a recipient, subject, or message before saving a draft.";
     }
     return { valid: Object.keys(errors).length === 0, errors };
   }
 
   if (input.recipients.length === 0) {
-    errors.to = 'Add at least one valid recipient email address.';
+    errors.to = "Add at least one valid recipient email address.";
   }
   if (!input.subject.trim()) {
-    errors.subject = 'Email subject is required.';
+    errors.subject = "Email subject is required.";
   }
   if (!input.body.trim()) {
-    errors.body = 'Message body is required.';
+    errors.body = "Message body is required.";
   }
 
   return { valid: Object.keys(errors).length === 0, errors };
@@ -1207,14 +1206,14 @@ export interface ProjectVerificationRecord {
   verifierName: string;
   verifierRole: AuditActorRole;
   verifiedAt: string;
-  decision: Exclude<ProjectStatus, 'Pending'>;
+  decision: Exclude<ProjectStatus, "Pending">;
   note?: string;
 }
 
 function inferAdminVerifierRole(actorName: string): AuditActorRole {
   const normalized = actorName.trim().toLowerCase();
-  if (normalized === 'surya' || normalized === 'super admin') return 'Super Admin';
-  return 'Admin';
+  if (normalized === "surya" || normalized === "super admin") return "Super Admin";
+  return "Admin";
 }
 
 export function getProjectVerificationRecords(
@@ -1223,32 +1222,31 @@ export function getProjectVerificationRecords(
   const records: ProjectVerificationRecord[] = [];
 
   for (const project of projects) {
-    if (project.status === 'Pending') continue;
+    if (project.status === "Pending") continue;
 
     const matchingHistory = [...project.history]
       .reverse()
       .find(
         (h) =>
           h.action === project.status ||
-          (project.status === 'Under Review' && h.action === 'Moved to Under Review') ||
-          h.action === 'Approved' ||
-          h.action === 'Rejected' ||
-          h.action === 'Revision Required',
+          (project.status === "Under Review" && h.action === "Moved to Under Review") ||
+          h.action === "Approved" ||
+          h.action === "Rejected" ||
+          h.action === "Revision Required",
       );
 
-    const rawVerifierName = project.verifiedBy || matchingHistory?.actor || 'Surya';
+    const rawVerifierName = project.verifiedBy || matchingHistory?.actor || "Surya";
     const verifierName =
-      project.verifiedByRole === 'HOD' && !project.verifiedBy
-        ? 'Surya'
-        : rawVerifierName;
+      project.verifiedByRole === "HOD" && !project.verifiedBy ? "Surya" : rawVerifierName;
     const rawRole = project.verifiedByRole;
     const verifierRole: AuditActorRole =
-      rawRole === 'Super Admin'
-        ? 'Super Admin'
-        : rawRole === 'Admin'
-          ? 'Admin'
+      rawRole === "Super Admin"
+        ? "Super Admin"
+        : rawRole === "Admin"
+          ? "Admin"
           : inferAdminVerifierRole(verifierName);
-    const verifiedAt = project.verifiedAt || matchingHistory?.timestamp || `${project.submittedDate} 12:00`;
+    const verifiedAt =
+      project.verifiedAt || matchingHistory?.timestamp || `${project.submittedDate} 12:00`;
     const note = project.verificationNote ?? matchingHistory?.note ?? project.comments[0]?.text;
 
     records.push({
@@ -1269,12 +1267,12 @@ export function getProjectVerificationRecords(
 
 export function filterVerifiedProjects(
   records: ProjectVerificationRecord[],
-  decisionFilter: 'All' | Exclude<ProjectStatus, 'Pending'>,
+  decisionFilter: "All" | Exclude<ProjectStatus, "Pending">,
   query: string,
 ): ProjectVerificationRecord[] {
   const q = query.trim().toLowerCase();
   return records.filter((rec) => {
-    if (decisionFilter !== 'All' && rec.decision !== decisionFilter) return false;
+    if (decisionFilter !== "All" && rec.decision !== decisionFilter) return false;
     if (!q) return true;
     return (
       rec.project.title.toLowerCase().includes(q) ||
@@ -1283,18 +1281,18 @@ export function filterVerifiedProjects(
       rec.project.departmentCode.toLowerCase().includes(q) ||
       rec.verifierName.toLowerCase().includes(q) ||
       rec.verifierRole.toLowerCase().includes(q) ||
-      (rec.note ?? '').toLowerCase().includes(q)
+      (rec.note ?? "").toLowerCase().includes(q)
     );
   });
 }
 
 export const EMAIL_TEMPLATE_CATEGORIES = [
-  'Academic Notice',
-  'Project Review',
-  'Event Invitation',
-  'Compliance',
-  'External Outreach',
-  'General',
+  "Academic Notice",
+  "Project Review",
+  "Event Invitation",
+  "Compliance",
+  "External Outreach",
+  "General",
 ] as const;
 
 export function validateEmailTemplateInput(input: {
@@ -1305,18 +1303,22 @@ export function validateEmailTemplateInput(input: {
 }): ValidationResult {
   const errors: Record<string, string> = {};
   if (!input.title.trim()) {
-    errors.title = 'Template name is required.';
+    errors.title = "Template name is required.";
   } else if (input.title.trim().length > 100) {
-    errors.title = 'Template name must be 100 characters or fewer.';
+    errors.title = "Template name must be 100 characters or fewer.";
   }
-  if (!EMAIL_TEMPLATE_CATEGORIES.includes(input.category as (typeof EMAIL_TEMPLATE_CATEGORIES)[number])) {
-    errors.category = 'Select a valid template category.';
+  if (
+    !EMAIL_TEMPLATE_CATEGORIES.includes(
+      input.category as (typeof EMAIL_TEMPLATE_CATEGORIES)[number],
+    )
+  ) {
+    errors.category = "Select a valid template category.";
   }
   if (!input.subject.trim()) {
-    errors.subject = 'Email subject is required.';
+    errors.subject = "Email subject is required.";
   }
   if (!input.body.trim()) {
-    errors.body = 'Message body is required.';
+    errors.body = "Message body is required.";
   }
   return { valid: Object.keys(errors).length === 0, errors };
 }
@@ -1332,7 +1334,7 @@ export function filterEmailTemplates<
 >(templates: T[], query: string, category: string): T[] {
   const q = query.trim().toLowerCase();
   return templates.filter((tpl) => {
-    if (category !== 'All' && tpl.category !== category) return false;
+    if (category !== "All" && tpl.category !== category) return false;
     if (!q) return true;
     return (
       tpl.title.toLowerCase().includes(q) ||
@@ -1349,52 +1351,50 @@ export const EMAIL_ATTACHMENT_MAX_TOTAL_BYTES = 25 * 1024 * 1024; // 25 MB total
 export const EMAIL_ATTACHMENT_MAX_COUNT = 10;
 
 const BLOCKED_ATTACHMENT_EXTENSIONS = new Set([
-  '.exe',
-  '.bat',
-  '.cmd',
-  '.com',
-  '.msi',
-  '.scr',
-  '.pif',
-  '.vbs',
-  '.vbe',
-  '.js',
-  '.jse',
-  '.wsf',
-  '.sh',
-  '.ps1',
-  '.dll',
+  ".exe",
+  ".bat",
+  ".cmd",
+  ".com",
+  ".msi",
+  ".scr",
+  ".pif",
+  ".vbs",
+  ".vbe",
+  ".js",
+  ".jse",
+  ".wsf",
+  ".sh",
+  ".ps1",
+  ".dll",
 ]);
 
 export function sanitizeAttachmentFileName(rawName: string): string {
-  const normalized = rawName.replace(/\\/g, '/').split('/').pop() ?? 'attachment';
-  const stripped = normalized
-    .replace(/[\u0000-\u001f\u007f"<>|:*?]/g, '')
-    .trim();
-  const safe = stripped.replace(/^\.+/, '');
-  return (safe || 'attachment').slice(0, 140);
+  const normalized = rawName.replace(/\\/g, "/").split("/").pop() ?? "attachment";
+  const stripped = normalized.replace(/[\u0000-\u001f\u007f"<>|:*?]/g, "").trim();
+  const safe = stripped.replace(/^\.+/, "");
+  return (safe || "attachment").slice(0, 140);
 }
 
 export function getAttachmentExtension(fileName: string): string {
   const clean = sanitizeAttachmentFileName(fileName).toLowerCase();
-  const idx = clean.lastIndexOf('.');
-  return idx > 0 ? clean.slice(idx) : '';
+  const idx = clean.lastIndexOf(".");
+  return idx > 0 ? clean.slice(idx) : "";
 }
 
 export function formatAttachmentSize(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes < 0) return '0 B';
+  if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export function validateAttachmentMetadata(input: {
-  fileName: string;
-  sizeBytes: number;
-}): { valid: boolean; error?: string } {
+export function validateAttachmentMetadata(input: { fileName: string; sizeBytes: number }): {
+  valid: boolean;
+  error?: string;
+} {
   const cleanName = sanitizeAttachmentFileName(input.fileName);
   if (!cleanName) {
-    return { valid: false, error: 'Attachment filename is invalid.' };
+    return { valid: false, error: "Attachment filename is invalid." };
   }
   const ext = getAttachmentExtension(cleanName);
   if (ext && BLOCKED_ATTACHMENT_EXTENSIONS.has(ext)) {
@@ -1421,7 +1421,20 @@ export interface MonthlySubmissionPoint {
   count: number;
 }
 
-const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const SHORT_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 export function computeProjectSubmissionsLast6Months(
   projects: ProjectSubmission[],
@@ -1454,7 +1467,7 @@ export function computeProjectSubmissionsLast6Months(
     const dt = new Date(endYear, endMonth - offset, 1);
     const y = dt.getFullYear();
     const m = dt.getMonth();
-    const key = `${y}-${String(m + 1).padStart(2, '0')}`;
+    const key = `${y}-${String(m + 1).padStart(2, "0")}`;
     points.push({
       monthKey: key,
       label: SHORT_MONTHS[m],
@@ -1481,11 +1494,9 @@ export function computeDepartmentPerformance(
   return departments
     .map((dept) => {
       const deptProjects = projects.filter((p) => p.departmentCode === dept.code);
-      const verifiedCount = deptProjects.filter((p) => p.status !== 'Pending').length;
+      const verifiedCount = deptProjects.filter((p) => p.status !== "Pending").length;
       const verifiedRate =
-        deptProjects.length > 0
-          ? Math.round((verifiedCount / deptProjects.length) * 100)
-          : 0;
+        deptProjects.length > 0 ? Math.round((verifiedCount / deptProjects.length) * 100) : 0;
       return {
         id: dept.id,
         code: dept.code,
@@ -1498,6 +1509,3 @@ export function computeDepartmentPerformance(
     })
     .sort((a, b) => b.projectsCount - a.projectsCount);
 }
-
-
-

@@ -53,4 +53,3 @@ export function StatCard({
     </Card>
   );
 }
-

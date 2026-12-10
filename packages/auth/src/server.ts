@@ -4,6 +4,7 @@ import { createClient } from "@buildx/db/server";
 import { DEV_USER, isDevAuthBypass } from "@buildx/db/dev-bypass";
 import type { Json } from "@buildx/db/types";
 import { type Permission, PERMISSIONS } from "@buildx/validators";
+import { isVerifiedStudentEmail } from "./email-policy";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -13,7 +14,7 @@ import { type Access, can, isStaff, type RoleAssignment, type Scope } from "./ac
 export const getUser = cache(async () => {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
-  if (error) return null;
+  if (error || !data.user?.email_confirmed_at) return null;
   return data.user;
 });
 
@@ -23,12 +24,20 @@ export const getAccess = cache(async (): Promise<Access | null> => {
   const user = await getUser();
   if (!user) return null;
   const supabase = await createClient();
-  const { data } = await supabase.rpc("get_my_access");
+  const { data, error } = await supabase.rpc("get_my_access");
+  if (error) return null;
   const parsed = (data ?? {}) as { roles?: RoleAssignment[]; permissions?: Permission[] };
+  const roles = parsed.roles ?? [];
+  if (
+    roles.some((assignment) => assignment.role === "student") &&
+    !isVerifiedStudentEmail(user.email, user.email_confirmed_at)
+  ) {
+    return null;
+  }
   return {
     userId: user.id,
     email: user.email ?? "",
-    roles: parsed.roles ?? [],
+    roles,
     permissions: parsed.permissions ?? [],
   };
 });

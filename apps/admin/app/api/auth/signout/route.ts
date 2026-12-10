@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/api-guard';
-import { attachSessionCookie } from '@/lib/auth';
-import { recordSignOutEvent } from '@/lib/server-store';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/api-guard";
+import { attachSessionCookie } from "@/lib/auth";
+import { recordSignOutEvent } from "@/lib/server-store";
 
 export async function POST(req: NextRequest) {
   const auth = requireAuth(req, { requireOrigin: true });

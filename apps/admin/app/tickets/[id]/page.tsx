@@ -1,4 +1,4 @@
-import { TicketDetailPage } from '@/components/views/TicketDetailPage';
+import { TicketDetailPage } from "@/components/views/TicketDetailPage";
 
 export default async function TicketDetailRoutePage({
   params,
@@ -8,4 +8,3 @@ export default async function TicketDetailRoutePage({
   const { id } = await params;
   return <TicketDetailPage ticketId={id} />;
 }
-

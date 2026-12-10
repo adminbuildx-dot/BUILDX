@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import type { MonthlySubmissionPoint } from '@/lib/analytics';
-import type { MonthlyMetric, ProjectStatus } from '@/types/buildx';
+import React, { useState } from "react";
+import type { MonthlySubmissionPoint } from "@/lib/analytics";
+import type { MonthlyMetric, ProjectStatus } from "@/types/buildx";
 
 export function ApprovalBarChart({ data }: { data: MonthlyMetric[] }) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -38,13 +38,13 @@ export function ApprovalBarChart({ data }: { data: MonthlyMetric[] }) {
                 x2={chartWidth - padRight}
                 y2={y}
                 stroke="#E2E8F0"
-                strokeDasharray={t === 0 ? undefined : '3 3'}
+                strokeDasharray={t === 0 ? undefined : "3 3"}
               />
               <text
                 x={padLeft - 8}
                 y={y + 3}
                 textAnchor="end"
-                className="fill-slate-400 text-[10px] font-mono tabular-nums"
+                className="fill-slate-400 font-mono text-[10px] tabular-nums"
               >
                 {t}
               </text>
@@ -115,8 +115,8 @@ export function ApprovalBarChart({ data }: { data: MonthlyMetric[] }) {
         <div className="mt-2 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 tabular-nums">
           <span className="font-semibold">{data[hoveredIdx].month} 2026</span>
           <span>
-            Approved: <strong>{data[hoveredIdx].approved}</strong> · Pending:{' '}
-            <strong>{data[hoveredIdx].pending}</strong> · Rejected:{' '}
+            Approved: <strong>{data[hoveredIdx].approved}</strong> · Pending:{" "}
+            <strong>{data[hoveredIdx].pending}</strong> · Rejected:{" "}
             <strong>{data[hoveredIdx].rejected}</strong>
           </span>
         </div>
@@ -126,18 +126,14 @@ export function ApprovalBarChart({ data }: { data: MonthlyMetric[] }) {
 }
 
 const PIPELINE_COLORS: { status: ProjectStatus; color: string }[] = [
-  { status: 'Approved', color: '#10B981' },
-  { status: 'Under Review', color: 'var(--bx-accent)' },
-  { status: 'Pending', color: '#F59E0B' },
-  { status: 'Revision Required', color: '#F97316' },
-  { status: 'Rejected', color: '#94A3B8' },
+  { status: "Approved", color: "#10B981" },
+  { status: "Under Review", color: "var(--bx-accent)" },
+  { status: "Pending", color: "#F59E0B" },
+  { status: "Revision Required", color: "#F97316" },
+  { status: "Rejected", color: "#94A3B8" },
 ];
 
-export function PipelineDonutChart({
-  pipeline,
-}: {
-  pipeline: Record<ProjectStatus, number>;
-}) {
+export function PipelineDonutChart({ pipeline }: { pipeline: Record<ProjectStatus, number> }) {
   const [hoveredStatus, setHoveredStatus] = useState<ProjectStatus | null>(null);
   const total = Object.values(pipeline).reduce((acc, v) => acc + v, 0);
   const radius = 56;
@@ -204,7 +200,7 @@ export function PipelineDonutChart({
             {activeSegment ? activeSegment.count : total}
           </span>
           <span className="text-[11px] font-medium text-slate-500">
-            {activeSegment ? activeSegment.status : 'in cycle'}
+            {activeSegment ? activeSegment.status : "in cycle"}
           </span>
         </div>
       </div>
@@ -216,7 +212,7 @@ export function PipelineDonutChart({
             onMouseEnter={() => setHoveredStatus(seg.status)}
             onMouseLeave={() => setHoveredStatus(null)}
             className={`flex items-center justify-between rounded-md px-1.5 py-0.5 transition-colors ${
-              hoveredStatus === seg.status ? 'bg-slate-100 text-slate-900' : 'text-slate-600'
+              hoveredStatus === seg.status ? "bg-slate-100 text-slate-900" : "text-slate-600"
             }`}
           >
             <span className="inline-flex items-center gap-2">
@@ -227,7 +223,7 @@ export function PipelineDonutChart({
               <span>{seg.status}</span>
             </span>
             <span className="font-medium text-slate-900 tabular-nums">
-              {seg.count}{' '}
+              {seg.count}{" "}
               <span className="text-[11px] font-normal text-slate-400">({seg.percent}%)</span>
             </span>
           </li>
@@ -257,13 +253,19 @@ export function RegistrationsAreaChart({ data }: { data: MonthlyMetric[] }) {
   });
 
   const linePath = points
-    .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-    .join(' ');
+    .map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .join(" ");
   const areaPath =
     points.length > 0
       ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`
-      : '';
-  const yTicks = [0, Math.round(maxVal * 0.25), Math.round(maxVal * 0.5), Math.round(maxVal * 0.75), maxVal];
+      : "";
+  const yTicks = [
+    0,
+    Math.round(maxVal * 0.25),
+    Math.round(maxVal * 0.5),
+    Math.round(maxVal * 0.75),
+    maxVal,
+  ];
 
   return (
     <div>
@@ -289,13 +291,13 @@ export function RegistrationsAreaChart({ data }: { data: MonthlyMetric[] }) {
                 x2={chartW - padR}
                 y2={y}
                 stroke="#E2E8F0"
-                strokeDasharray={t === 0 ? undefined : '3 3'}
+                strokeDasharray={t === 0 ? undefined : "3 3"}
               />
               <text
                 x={padL - 8}
                 y={y + 3}
                 textAnchor="end"
-                className="fill-slate-400 text-[10px] font-mono tabular-nums"
+                className="fill-slate-400 font-mono text-[10px] tabular-nums"
               >
                 {t}
               </text>
@@ -356,11 +358,11 @@ const OVERVIEW_STATUS_META: {
   label: string;
   color: string;
 }[] = [
-  { status: 'Approved', label: 'Verified', color: '#22c55e' },
-  { status: 'Pending', label: 'Pending', color: '#2563eb' },
-  { status: 'Under Review', label: 'Under Review', color: '#eab308' },
-  { status: 'Revision Required', label: 'Revision Required', color: '#f97316' },
-  { status: 'Rejected', label: 'Rejected', color: '#f87171' },
+  { status: "Approved", label: "Verified", color: "#22c55e" },
+  { status: "Pending", label: "Pending", color: "#2563eb" },
+  { status: "Under Review", label: "Under Review", color: "#eab308" },
+  { status: "Revision Required", label: "Revision Required", color: "#f97316" },
+  { status: "Rejected", label: "Rejected", color: "#f87171" },
 ];
 
 export function ProjectApprovalDonutChart({
@@ -390,7 +392,7 @@ export function ProjectApprovalDonutChart({
       const fraction = total > 0 ? count / total : 0;
       const length = fraction * circumference;
       const dashOffset = -acc.offset;
-      const percentVal = total > 0 ? (fraction * 100).toFixed(1) : '0.0';
+      const percentVal = total > 0 ? (fraction * 100).toFixed(1) : "0.0";
       return {
         offset: acc.offset + length,
         segments: [
@@ -413,14 +415,7 @@ export function ProjectApprovalDonutChart({
           role="img"
           aria-label="Project approval overview donut chart"
         >
-          <circle
-            cx="88"
-            cy="88"
-            r={radius}
-            fill="none"
-            stroke="#eef4ff"
-            strokeWidth="24"
-          />
+          <circle cx="88" cy="88" r={radius} fill="none" stroke="#eef4ff" strokeWidth="24" />
           {segments.map((seg) =>
             seg.count > 0 ? (
               <circle
@@ -445,7 +440,7 @@ export function ProjectApprovalDonutChart({
             {activeSegment ? activeSegment.count : total}
           </span>
           <span className="mt-0.5 text-xs font-medium text-slate-500">
-            {activeSegment ? activeSegment.label : 'Projects'}
+            {activeSegment ? activeSegment.label : "Projects"}
           </span>
         </div>
       </div>
@@ -456,10 +451,8 @@ export function ProjectApprovalDonutChart({
             key={seg.status}
             onMouseEnter={() => setHoveredStatus(seg.status)}
             onMouseLeave={() => setHoveredStatus(null)}
-            className={`flex items-center justify-between gap-3 rounded-lg px-2 py-1 transition-colors cursor-pointer ${
-              hoveredStatus === seg.status
-                ? 'bg-blue-50/80 text-slate-900'
-                : 'text-slate-700'
+            className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-1 transition-colors ${
+              hoveredStatus === seg.status ? "bg-blue-50/80 text-slate-900" : "text-slate-700"
             }`}
           >
             <span className="inline-flex min-w-0 items-center gap-2.5">
@@ -470,8 +463,7 @@ export function ProjectApprovalDonutChart({
               <span className="truncate text-[13px] font-medium">{seg.label}</span>
             </span>
             <span className="shrink-0 text-[13px] font-bold text-slate-900 tabular-nums">
-              {seg.count}{' '}
-              <span className="font-normal text-slate-500">({seg.percentLabel}%)</span>
+              {seg.count} <span className="font-normal text-slate-500">({seg.percentLabel}%)</span>
             </span>
           </li>
         ))}
@@ -480,11 +472,7 @@ export function ProjectApprovalDonutChart({
   );
 }
 
-export function ProjectSubmissionsLineChart({
-  data,
-}: {
-  data: MonthlySubmissionPoint[];
-}) {
+export function ProjectSubmissionsLineChart({ data }: { data: MonthlySubmissionPoint[] }) {
   const defaultFocusIdx = (() => {
     for (let i = data.length - 1; i >= 0; i -= 1) {
       if (data[i].count > 0) return i;
@@ -515,12 +503,12 @@ export function ProjectSubmissionsLineChart({
   });
 
   const linePath = points
-    .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-    .join(' ');
+    .map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .join(" ");
   const areaPath =
     points.length > 0
       ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`
-      : '';
+      : "";
 
   const yTicks = [0, 1, 2, 3, 4].map((k) => Math.round((maxVal / 4) * k));
   const focusPt = points[activeIdx];
@@ -550,7 +538,7 @@ export function ProjectSubmissionsLineChart({
                 x2={chartW - padR}
                 y2={y}
                 stroke="#E2E8F0"
-                strokeDasharray={t === 0 ? undefined : '3 3'}
+                strokeDasharray={t === 0 ? undefined : "3 3"}
               />
               <text
                 x={padL - 8}
@@ -577,22 +565,17 @@ export function ProjectSubmissionsLineChart({
         )}
 
         {focusPt && (
-          <g transform={`translate(${focusPt.x.toFixed(1)}, ${Math.max(18, focusPt.y - 20).toFixed(1)})`}>
-            <rect
-              x={-44}
-              y={-15}
-              width={88}
-              height={22}
-              rx={6}
-              fill="#1a73e8"
-            />
+          <g
+            transform={`translate(${focusPt.x.toFixed(1)}, ${Math.max(18, focusPt.y - 20).toFixed(1)})`}
+          >
+            <rect x={-44} y={-15} width={88} height={22} rx={6} fill="#1a73e8" />
             <text
               x={0}
               y={0}
               textAnchor="middle"
               className="fill-white text-[11px] font-semibold tabular-nums"
             >
-              {focusPt.count} {focusPt.count === 1 ? 'Project' : 'Projects'}
+              {focusPt.count} {focusPt.count === 1 ? "Project" : "Projects"}
             </text>
           </g>
         )}
@@ -620,7 +603,7 @@ export function ProjectSubmissionsLineChart({
                 y={chartH - 6}
                 textAnchor="middle"
                 className={`text-[11px] ${
-                  isFocus ? 'fill-slate-900 font-semibold' : 'fill-slate-500'
+                  isFocus ? "fill-slate-900 font-semibold" : "fill-slate-500"
                 }`}
               >
                 {pt.label}

@@ -1,43 +1,24 @@
-'use client';
+"use client";
 
-import React, { useState, useSyncExternalStore } from 'react';
-import {
-  Inbox,
-  LayoutTemplate,
-  Mail,
-  PenSquare,
-  Send,
-  Upload,
-  Users,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/components/ui/tabs';
-import { BulkEmailPanel } from '@/components/settings/BulkEmailPanel';
+import React, { useState, useSyncExternalStore } from "react";
+import { Inbox, LayoutTemplate, Mail, PenSquare, Send, Upload, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BulkEmailPanel } from "@/components/settings/BulkEmailPanel";
 import {
   EmailTemplatesPanel,
   type TemplateDispatchTarget,
-} from '@/components/settings/EmailTemplatesPanel';
-import { ExternalBulkEmailPanel } from '@/components/settings/ExternalBulkEmailPanel';
-import { MailboxClientPanel } from '@/components/settings/MailboxClientPanel';
-import { SingleEmailPanel } from '@/components/settings/SingleEmailPanel';
-import { useBuildX } from '@/context/BuildXContext';
-import {
-  countMailboxFolders,
-  getAllDirectoryRecipients,
-} from '@/lib/analytics';
-import {
-  PageHeroBanner,
-  SummaryStatCard,
-} from '@/components/common/UiPrimitives';
-import type { EmailTemplate } from '@/types/buildx';
+} from "@/components/settings/EmailTemplatesPanel";
+import { ExternalBulkEmailPanel } from "@/components/settings/ExternalBulkEmailPanel";
+import { MailboxClientPanel } from "@/components/settings/MailboxClientPanel";
+import { SingleEmailPanel } from "@/components/settings/SingleEmailPanel";
+import { useBuildX } from "@/context/BuildXContext";
+import { countMailboxFolders, getAllDirectoryRecipients } from "@/lib/analytics";
+import { PageHeroBanner, SummaryStatCard } from "@/components/common/UiPrimitives";
+import type { EmailTemplate } from "@/types/buildx";
 
-type EmailTab = 'mailbox' | 'templates' | 'single' | 'bulk' | 'external-bulk';
+type EmailTab = "mailbox" | "templates" | "single" | "bulk" | "external-bulk";
 
 interface EmailDraftState {
   subject: string;
@@ -46,23 +27,23 @@ interface EmailDraftState {
 }
 
 const EMPTY_DRAFT: EmailDraftState = {
-  subject: '',
-  body: '',
+  subject: "",
+  body: "",
   templateTitle: null,
 };
 
 function subscribeHash(cb: () => void) {
-  window.addEventListener('hashchange', cb);
-  return () => window.removeEventListener('hashchange', cb);
+  window.addEventListener("hashchange", cb);
+  return () => window.removeEventListener("hashchange", cb);
 }
 
 function getHashSnapshot(): EmailTab | null {
   const hash = window.location.hash;
-  if (hash === '#external-bulk-mail') return 'external-bulk';
-  if (hash === '#bulk-email') return 'bulk';
-  if (hash === '#single-email') return 'single';
-  if (hash === '#templates' || hash === '#email-templates') return 'templates';
-  if (hash === '#mailbox') return 'mailbox';
+  if (hash === "#external-bulk-mail") return "external-bulk";
+  if (hash === "#bulk-email") return "bulk";
+  if (hash === "#single-email") return "single";
+  if (hash === "#templates" || hash === "#email-templates") return "templates";
+  if (hash === "#mailbox") return "mailbox";
   return null;
 }
 
@@ -73,11 +54,7 @@ function getServerHashSnapshot(): EmailTab | null {
 export function EmailManagementPage() {
   const { state, showToast } = useBuildX();
 
-  const hashTab = useSyncExternalStore(
-    subscribeHash,
-    getHashSnapshot,
-    getServerHashSnapshot,
-  );
+  const hashTab = useSyncExternalStore(subscribeHash, getHashSnapshot, getServerHashSnapshot);
 
   const [tabOverride, setTabOverride] = useState<EmailTab | null>(null);
   const [composeTriggerSeq, setComposeTriggerSeq] = useState(0);
@@ -86,34 +63,31 @@ export function EmailManagementPage() {
   const [bulkDraft, setBulkDraft] = useState<EmailDraftState>(EMPTY_DRAFT);
   const [externalDraft, setExternalDraft] = useState<EmailDraftState>(EMPTY_DRAFT);
 
-  const activeTab: EmailTab = tabOverride ?? hashTab ?? 'mailbox';
+  const activeTab: EmailTab = tabOverride ?? hashTab ?? "mailbox";
 
   const emailSettings = state.settings.email;
   const directoryCount = getAllDirectoryRecipients(state).length;
   const mailboxCounts = countMailboxFolders(state.mailbox ?? []);
   const templateCount = state.emailTemplates?.length ?? 0;
 
-  const handleUseTemplate = (
-    template: EmailTemplate,
-    target: TemplateDispatchTarget,
-  ) => {
+  const handleUseTemplate = (template: EmailTemplate, target: TemplateDispatchTarget) => {
     const nextDraft: EmailDraftState = {
       subject: template.subject,
       body: template.body,
       templateTitle: template.title,
     };
 
-    if (target === 'single') {
+    if (target === "single") {
       setSingleDraft(nextDraft);
-      setTabOverride('single');
+      setTabOverride("single");
       showToast(`Loaded "${template.title}" into Targeted Recipients.`);
-    } else if (target === 'bulk') {
+    } else if (target === "bulk") {
       setBulkDraft(nextDraft);
-      setTabOverride('bulk');
+      setTabOverride("bulk");
       showToast(`Loaded "${template.title}" into Bulk Mail.`);
     } else {
       setExternalDraft(nextDraft);
-      setTabOverride('external-bulk');
+      setTabOverride("external-bulk");
       showToast(`Loaded "${template.title}" into External Bulk Mail.`);
     }
   };
@@ -130,7 +104,7 @@ export function EmailManagementPage() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => setTabOverride('templates')}
+              onClick={() => setTabOverride("templates")}
               className="gap-1.5 bg-white text-xs"
             >
               <LayoutTemplate className="h-3.5 w-3.5" />
@@ -139,7 +113,7 @@ export function EmailManagementPage() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => setTabOverride('bulk')}
+              onClick={() => setTabOverride("bulk")}
               className="gap-1.5 bg-white text-xs"
             >
               <Users className="h-3.5 w-3.5" />
@@ -148,7 +122,7 @@ export function EmailManagementPage() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => setTabOverride('external-bulk')}
+              onClick={() => setTabOverride("external-bulk")}
               className="gap-1.5 bg-white text-xs"
             >
               <Upload className="h-3.5 w-3.5" />
@@ -157,7 +131,7 @@ export function EmailManagementPage() {
             <Button
               type="button"
               onClick={() => {
-                setTabOverride('mailbox');
+                setTabOverride("mailbox");
                 setComposeTriggerSeq((n) => n + 1);
               }}
               className="gap-1.5 text-xs font-semibold"
@@ -179,8 +153,8 @@ export function EmailManagementPage() {
           sublabel={`${mailboxCounts.inboxTotal} inbox · ${mailboxCounts.draftsTotal} drafts`}
           icon={Inbox}
           tone="blue"
-          active={activeTab === 'mailbox'}
-          onClick={() => setTabOverride('mailbox')}
+          active={activeTab === "mailbox"}
+          onClick={() => setTabOverride("mailbox")}
         />
         <SummaryStatCard
           label="Directory Reach"
@@ -188,8 +162,8 @@ export function EmailManagementPage() {
           sublabel="Students, HODs & Principals"
           icon={Users}
           tone="indigo"
-          active={activeTab === 'bulk'}
-          onClick={() => setTabOverride('bulk')}
+          active={activeTab === "bulk"}
+          onClick={() => setTabOverride("bulk")}
         />
         <SummaryStatCard
           label="Reusable Templates"
@@ -197,8 +171,8 @@ export function EmailManagementPage() {
           sublabel="Quick dispatch layouts"
           icon={LayoutTemplate}
           tone="amber"
-          active={activeTab === 'templates'}
-          onClick={() => setTabOverride('templates')}
+          active={activeTab === "templates"}
+          onClick={() => setTabOverride("templates")}
         />
         <SummaryStatCard
           label="Sent Campaigns"
@@ -210,10 +184,7 @@ export function EmailManagementPage() {
       </section>
 
       <Card className="overflow-hidden py-0">
-        <Tabs
-          value={activeTab}
-          onValueChange={(v) => setTabOverride(v as EmailTab)}
-        >
+        <Tabs value={activeTab} onValueChange={(v) => setTabOverride(v as EmailTab)}>
           <div className="px-5 pt-2">
             <TabsList>
               <TabsTrigger value="mailbox">
@@ -266,12 +237,8 @@ export function EmailManagementPage() {
                 smtpHost={emailSettings.smtpHost}
                 subject={singleDraft.subject}
                 body={singleDraft.body}
-                onSubjectChange={(value) =>
-                  setSingleDraft((prev) => ({ ...prev, subject: value }))
-                }
-                onBodyChange={(value) =>
-                  setSingleDraft((prev) => ({ ...prev, body: value }))
-                }
+                onSubjectChange={(value) => setSingleDraft((prev) => ({ ...prev, subject: value }))}
+                onBodyChange={(value) => setSingleDraft((prev) => ({ ...prev, body: value }))}
                 appliedTemplateTitle={singleDraft.templateTitle}
                 onDismissTemplate={() =>
                   setSingleDraft((prev) => ({ ...prev, templateTitle: null }))
@@ -286,16 +253,10 @@ export function EmailManagementPage() {
                 smtpHost={emailSettings.smtpHost}
                 subject={bulkDraft.subject}
                 body={bulkDraft.body}
-                onSubjectChange={(value) =>
-                  setBulkDraft((prev) => ({ ...prev, subject: value }))
-                }
-                onBodyChange={(value) =>
-                  setBulkDraft((prev) => ({ ...prev, body: value }))
-                }
+                onSubjectChange={(value) => setBulkDraft((prev) => ({ ...prev, subject: value }))}
+                onBodyChange={(value) => setBulkDraft((prev) => ({ ...prev, body: value }))}
                 appliedTemplateTitle={bulkDraft.templateTitle}
-                onDismissTemplate={() =>
-                  setBulkDraft((prev) => ({ ...prev, templateTitle: null }))
-                }
+                onDismissTemplate={() => setBulkDraft((prev) => ({ ...prev, templateTitle: null }))}
               />
             </TabsContent>
 
@@ -309,9 +270,7 @@ export function EmailManagementPage() {
                 onSubjectChange={(value) =>
                   setExternalDraft((prev) => ({ ...prev, subject: value }))
                 }
-                onBodyChange={(value) =>
-                  setExternalDraft((prev) => ({ ...prev, body: value }))
-                }
+                onBodyChange={(value) => setExternalDraft((prev) => ({ ...prev, body: value }))}
                 appliedTemplateTitle={externalDraft.templateTitle}
                 onDismissTemplate={() =>
                   setExternalDraft((prev) => ({ ...prev, templateTitle: null }))

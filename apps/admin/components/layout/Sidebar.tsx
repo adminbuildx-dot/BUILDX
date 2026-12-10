@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import React, { Suspense, useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import React, { Suspense, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Award,
   BarChart3,
@@ -21,11 +21,11 @@ import {
   Sparkles,
   Ticket,
   UserCheck,
-} from 'lucide-react';
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import { useBuildX } from '@/context/BuildXContext';
-import { computeDashboardMetrics, countMailboxFolders } from '@/lib/analytics';
-import type { TicketQueueTab } from '@/types/buildx';
+} from "lucide-react";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useBuildX } from "@/context/BuildXContext";
+import { computeDashboardMetrics, countMailboxFolders } from "@/lib/analytics";
+import type { TicketQueueTab } from "@/types/buildx";
 
 interface NavItem {
   path: string;
@@ -41,12 +41,16 @@ interface TicketSubItem {
 }
 
 const TICKET_SUBMENU_ITEMS: TicketSubItem[] = [
-  { queue: 'all', label: 'All Tickets', href: '/tickets?queue=all' },
-  { queue: 'unassigned', label: 'Unassigned Tickets', href: '/tickets?queue=unassigned' },
-  { queue: 'project-reviews', label: 'Project Reviews', href: '/tickets?queue=project-reviews' },
-  { queue: 'student-support', label: 'Student Support', href: '/tickets?queue=student-support' },
-  { queue: 'team-requests', label: 'Team Requests', href: '/tickets?queue=team-requests' },
-  { queue: 'closed-revived', label: 'Closed / Revived Tickets', href: '/tickets?queue=closed-revived' },
+  { queue: "all", label: "All Tickets", href: "/tickets?queue=all" },
+  { queue: "unassigned", label: "Unassigned Tickets", href: "/tickets?queue=unassigned" },
+  { queue: "project-reviews", label: "Project Reviews", href: "/tickets?queue=project-reviews" },
+  { queue: "student-support", label: "Student Support", href: "/tickets?queue=student-support" },
+  { queue: "team-requests", label: "Team Requests", href: "/tickets?queue=team-requests" },
+  {
+    queue: "closed-revived",
+    label: "Closed / Revived Tickets",
+    href: "/tickets?queue=closed-revived",
+  },
 ];
 
 interface EventSubItem {
@@ -57,54 +61,44 @@ interface EventSubItem {
 }
 
 const EVENT_SUBMENU_ITEMS: EventSubItem[] = [
-  { key: 'all', label: 'All Events', href: '/events' },
-  { key: 'new', label: 'Create Event', href: '/events/new', superAdminOnly: true },
-  { key: 'registrations', label: 'Registrations', href: '/events/registrations' },
-  { key: 'tasks', label: 'Team & Tasks', href: '/events/tasks' },
-  { key: 'certificates', label: 'Certificate Management', href: '/events/certificates' },
+  { key: "all", label: "All Events", href: "/events" },
+  { key: "new", label: "Create Event", href: "/events/new", superAdminOnly: true },
+  { key: "registrations", label: "Registrations", href: "/events/registrations" },
+  { key: "tasks", label: "Team & Tasks", href: "/events/tasks" },
+  { key: "certificates", label: "Certificate Management", href: "/events/certificates" },
 ];
 
 function SidebarInner() {
-  const {
-    state,
-    route,
-    mobileNavOpen,
-    setMobileNavOpen,
-    setDocsModalOpen,
-  } = useBuildX();
+  const { state, route, mobileNavOpen, setMobileNavOpen, setDocsModalOpen } = useBuildX();
   const searchParams = useSearchParams();
 
-  const isTicketsRoute = route === '/tickets' || route.startsWith('/tickets/');
-  const currentScopeKey = isTicketsRoute ? 'tickets' : 'other';
+  const isTicketsRoute = route === "/tickets" || route.startsWith("/tickets/");
+  const currentScopeKey = isTicketsRoute ? "tickets" : "other";
   const [ticketToggle, setTicketToggle] = useState<{
-    scopeKey: 'tickets' | 'other';
+    scopeKey: "tickets" | "other";
     open: boolean;
   } | null>(null);
 
   const isTicketMenuExpanded =
-    ticketToggle && ticketToggle.scopeKey === currentScopeKey
-      ? ticketToggle.open
-      : isTicketsRoute;
+    ticketToggle && ticketToggle.scopeKey === currentScopeKey ? ticketToggle.open : isTicketsRoute;
 
-  const isEventsRoute = route === '/events' || route.startsWith('/events/');
-  const currentEventScopeKey = isEventsRoute ? 'events' : 'other';
+  const isEventsRoute = route === "/events" || route.startsWith("/events/");
+  const currentEventScopeKey = isEventsRoute ? "events" : "other";
   const [eventToggle, setEventToggle] = useState<{
-    scopeKey: 'events' | 'other';
+    scopeKey: "events" | "other";
     open: boolean;
   } | null>(null);
 
   const isEventMenuExpanded =
-    eventToggle && eventToggle.scopeKey === currentEventScopeKey
-      ? eventToggle.open
-      : isEventsRoute;
+    eventToggle && eventToggle.scopeKey === currentEventScopeKey ? eventToggle.open : isEventsRoute;
 
   const activeTicketQueue = (() => {
-    if (route !== '/tickets') return null;
-    const param = searchParams.get('queue') as TicketQueueTab | null;
+    if (route !== "/tickets") return null;
+    const param = searchParams.get("queue") as TicketQueueTab | null;
     if (param && TICKET_SUBMENU_ITEMS.some((item) => item.queue === param)) {
       return param;
     }
-    return 'all';
+    return "all";
   })();
 
   const metrics = computeDashboardMetrics(state);
@@ -112,50 +106,50 @@ function SidebarInner() {
   const activeTicketsCount = state.ticketStats
     ? Math.max(0, state.ticketStats.total - state.ticketStats.closed)
     : 0;
-  const isStudent = state.currentUser?.role === 'student';
+  const isStudent = state.currentUser?.role === "student";
 
   const brandDisplayName =
-    state.settings.general.platformName === 'BuildX'
-      ? 'Build-X'
+    state.settings.general.platformName === "BuildX"
+      ? "Build-X"
       : state.settings.general.platformName;
 
   const mainMenu: NavItem[] = isStudent
     ? [
         {
-          path: '/tickets',
-          label: 'My Support & Tickets',
+          path: "/tickets",
+          label: "My Support & Tickets",
           icon: Ticket,
           badge: activeTicketsCount,
         },
         {
-          path: '/projects',
-          label: 'My Projects',
+          path: "/projects",
+          label: "My Projects",
           icon: FileCheck2,
         },
         {
-          path: '/events',
-          label: 'Events & Discovery',
+          path: "/events",
+          label: "Events & Discovery",
           icon: CalendarDays,
         },
         {
-          path: '/events/registrations',
-          label: 'My Registrations',
+          path: "/events/registrations",
+          label: "My Registrations",
           icon: Ticket,
         },
         {
-          path: '/events/certificates',
-          label: 'My Certificates',
+          path: "/events/certificates",
+          label: "My Certificates",
           icon: Award,
         },
       ]
     : [
-        { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-        { path: '/students', label: 'Students & Accounts', icon: GraduationCap },
-        { path: '/departments', label: 'Departments & HODs', icon: Building2 },
-        { path: '/principals', label: 'Principal Accounts', icon: UserCheck },
+        { path: "/", label: "Dashboard", icon: LayoutDashboard },
+        { path: "/students", label: "Students & Accounts", icon: GraduationCap },
+        { path: "/departments", label: "Departments & HODs", icon: Building2 },
+        { path: "/principals", label: "Principal Accounts", icon: UserCheck },
         {
-          path: '/projects',
-          label: 'Project Approvals',
+          path: "/projects",
+          label: "Project Approvals",
           icon: FileCheck2,
           badge: metrics.pendingApprovals,
         },
@@ -164,31 +158,31 @@ function SidebarInner() {
   const systemMenu: NavItem[] = isStudent
     ? []
     : [
-        { path: '/reports', label: 'Reports & Analytics', icon: BarChart3 },
-        { path: '/logs', label: 'Audit Logs', icon: ScrollText },
+        { path: "/reports", label: "Reports & Analytics", icon: BarChart3 },
+        { path: "/logs", label: "Audit Logs", icon: ScrollText },
         {
-          path: '/email',
-          label: 'Email Management',
+          path: "/email",
+          label: "Email Management",
           icon: Mail,
           badge: mailboxCounts.inboxUnread,
         },
         {
-          path: '/tickets',
-          label: 'Ticket Management',
+          path: "/tickets",
+          label: "Ticket Management",
           icon: Ticket,
           badge: activeTicketsCount,
         },
         {
-          path: '/events',
-          label: 'Event Management',
+          path: "/events",
+          label: "Event Management",
           icon: CalendarDays,
           badge: state.eventStats?.upcomingEvents,
         },
-        { path: '/settings', label: 'Platform Settings', icon: Settings },
+        { path: "/settings", label: "Platform Settings", icon: Settings },
       ];
 
   const isActive = (path: string) => {
-    if (path === '/') return route === '/';
+    if (path === "/") return route === "/";
     return route === path || route.startsWith(`${path}/`);
   };
 
@@ -201,37 +195,35 @@ function SidebarInner() {
         <div
           className={`group flex items-center justify-between gap-1 rounded-xl pr-1.5 transition-colors duration-150 ${
             active
-              ? 'bg-[#e6f0ff] text-[#1d4ed8] ring-1 ring-blue-200/70'
-              : 'text-slate-600 hover:bg-blue-50/70 hover:text-slate-900'
+              ? "bg-[#e6f0ff] text-[#1d4ed8] ring-1 ring-blue-200/70"
+              : "text-slate-600 hover:bg-blue-50/70 hover:text-slate-900"
           }`}
         >
           <Link
             href="/tickets"
             prefetch={false}
             onClick={() => {
-              setTicketToggle({ scopeKey: 'tickets', open: true });
+              setTicketToggle({ scopeKey: "tickets", open: true });
               setMobileNavOpen(false);
             }}
-            aria-current={active ? 'page' : undefined}
+            aria-current={active ? "page" : undefined}
             className="flex min-w-0 flex-1 items-center justify-between gap-2 py-2.5 pl-3 text-[13px] whitespace-nowrap"
           >
             <span className="flex min-w-0 items-center gap-2.5">
               <Icon
                 className={`h-4 w-4 shrink-0 ${
-                  active ? 'text-[#1a73e8]' : 'text-slate-500 group-hover:text-slate-700'
+                  active ? "text-[#1a73e8]" : "text-slate-500 group-hover:text-slate-700"
                 }`}
               />
-              <span className={`truncate ${active ? 'font-semibold' : 'font-medium'}`}>
+              <span className={`truncate ${active ? "font-semibold" : "font-medium"}`}>
                 {item.label}
               </span>
             </span>
 
-            {typeof item.badge === 'number' && item.badge > 0 && (
+            {typeof item.badge === "number" && item.badge > 0 && (
               <span
                 className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md px-1.5 text-[11px] font-semibold tabular-nums ${
-                  active
-                    ? 'bg-[#1a73e8] text-white'
-                    : 'bg-slate-200/80 text-slate-700'
+                  active ? "bg-[#1a73e8] text-white" : "bg-slate-200/80 text-slate-700"
                 }`}
               >
                 {item.badge}
@@ -251,13 +243,13 @@ function SidebarInner() {
             aria-controls="ticket-management-submenu"
             aria-label={
               isTicketMenuExpanded
-                ? 'Collapse Ticket Management submenu'
-                : 'Expand Ticket Management submenu'
+                ? "Collapse Ticket Management submenu"
+                : "Expand Ticket Management submenu"
             }
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+            className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors ${
               active
-                ? 'text-[#1d4ed8] hover:bg-blue-200/50'
-                : 'text-slate-500 hover:bg-blue-100/60 hover:text-slate-800'
+                ? "text-[#1d4ed8] hover:bg-blue-200/50"
+                : "text-slate-500 hover:bg-blue-100/60 hover:text-slate-800"
             }`}
           >
             {isTicketMenuExpanded ? (
@@ -282,16 +274,16 @@ function SidebarInner() {
                     href={sub.href}
                     prefetch={false}
                     onClick={() => setMobileNavOpen(false)}
-                    aria-current={subActive ? 'page' : undefined}
-                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12px] transition-colors duration-150 whitespace-nowrap ${
+                    aria-current={subActive ? "page" : undefined}
+                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12px] whitespace-nowrap transition-colors duration-150 ${
                       subActive
-                        ? 'bg-[#e6f0ff] font-semibold text-[#1d4ed8]'
-                        : 'font-medium text-slate-600 hover:bg-blue-50/70 hover:text-slate-900'
+                        ? "bg-[#e6f0ff] font-semibold text-[#1d4ed8]"
+                        : "font-medium text-slate-600 hover:bg-blue-50/70 hover:text-slate-900"
                     }`}
                   >
                     <span
                       className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
-                        subActive ? 'bg-[#1a73e8]' : 'bg-slate-300'
+                        subActive ? "bg-[#1a73e8]" : "bg-slate-300"
                       }`}
                       aria-hidden="true"
                     />
@@ -309,47 +301,43 @@ function SidebarInner() {
   const renderEventExpandableItem = (item: NavItem) => {
     const active = isActive(item.path);
     const Icon = item.icon;
-    const isSuperAdmin = state.currentUser?.role === 'super_admin';
-    const subItems = EVENT_SUBMENU_ITEMS.filter(
-      (sub) => !sub.superAdminOnly || isSuperAdmin,
-    );
+    const isSuperAdmin = state.currentUser?.role === "super_admin";
+    const subItems = EVENT_SUBMENU_ITEMS.filter((sub) => !sub.superAdminOnly || isSuperAdmin);
 
     return (
       <li key={item.path}>
         <div
           className={`group flex items-center justify-between gap-1 rounded-xl pr-1.5 transition-colors duration-150 ${
             active
-              ? 'bg-[#e6f0ff] text-[#1d4ed8] ring-1 ring-blue-200/70'
-              : 'text-slate-600 hover:bg-blue-50/70 hover:text-slate-900'
+              ? "bg-[#e6f0ff] text-[#1d4ed8] ring-1 ring-blue-200/70"
+              : "text-slate-600 hover:bg-blue-50/70 hover:text-slate-900"
           }`}
         >
           <Link
             href="/events"
             prefetch={false}
             onClick={() => {
-              setEventToggle({ scopeKey: 'events', open: true });
+              setEventToggle({ scopeKey: "events", open: true });
               setMobileNavOpen(false);
             }}
-            aria-current={active ? 'page' : undefined}
+            aria-current={active ? "page" : undefined}
             className="flex min-w-0 flex-1 items-center justify-between gap-2 py-2.5 pl-3 text-[13px] whitespace-nowrap"
           >
             <span className="flex min-w-0 items-center gap-2.5">
               <Icon
                 className={`h-4 w-4 shrink-0 ${
-                  active ? 'text-[#1a73e8]' : 'text-slate-500 group-hover:text-slate-700'
+                  active ? "text-[#1a73e8]" : "text-slate-500 group-hover:text-slate-700"
                 }`}
               />
-              <span className={`truncate ${active ? 'font-semibold' : 'font-medium'}`}>
+              <span className={`truncate ${active ? "font-semibold" : "font-medium"}`}>
                 {item.label}
               </span>
             </span>
 
-            {typeof item.badge === 'number' && item.badge > 0 && (
+            {typeof item.badge === "number" && item.badge > 0 && (
               <span
                 className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md px-1.5 text-[11px] font-semibold tabular-nums ${
-                  active
-                    ? 'bg-[#1a73e8] text-white'
-                    : 'bg-slate-200/80 text-slate-700'
+                  active ? "bg-[#1a73e8] text-white" : "bg-slate-200/80 text-slate-700"
                 }`}
               >
                 {item.badge}
@@ -369,13 +357,13 @@ function SidebarInner() {
             aria-controls="event-management-submenu"
             aria-label={
               isEventMenuExpanded
-                ? 'Collapse Event Management submenu'
-                : 'Expand Event Management submenu'
+                ? "Collapse Event Management submenu"
+                : "Expand Event Management submenu"
             }
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+            className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors ${
               active
-                ? 'text-[#1d4ed8] hover:bg-blue-200/50'
-                : 'text-slate-500 hover:bg-blue-100/60 hover:text-slate-800'
+                ? "text-[#1d4ed8] hover:bg-blue-200/50"
+                : "text-slate-500 hover:bg-blue-100/60 hover:text-slate-800"
             }`}
           >
             {isEventMenuExpanded ? (
@@ -394,8 +382,8 @@ function SidebarInner() {
           >
             {subItems.map((sub) => {
               const subActive =
-                sub.href === '/events'
-                  ? route === '/events'
+                sub.href === "/events"
+                  ? route === "/events"
                   : route === sub.href || route.startsWith(`${sub.href}/`);
               return (
                 <li key={sub.key}>
@@ -403,16 +391,16 @@ function SidebarInner() {
                     href={sub.href}
                     prefetch={false}
                     onClick={() => setMobileNavOpen(false)}
-                    aria-current={subActive ? 'page' : undefined}
-                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12px] transition-colors duration-150 whitespace-nowrap ${
+                    aria-current={subActive ? "page" : undefined}
+                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12px] whitespace-nowrap transition-colors duration-150 ${
                       subActive
-                        ? 'bg-[#e6f0ff] font-semibold text-[#1d4ed8]'
-                        : 'font-medium text-slate-600 hover:bg-blue-50/70 hover:text-slate-900'
+                        ? "bg-[#e6f0ff] font-semibold text-[#1d4ed8]"
+                        : "font-medium text-slate-600 hover:bg-blue-50/70 hover:text-slate-900"
                     }`}
                   >
                     <span
                       className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
-                        subActive ? 'bg-[#1a73e8]' : 'bg-slate-300'
+                        subActive ? "bg-[#1a73e8]" : "bg-slate-300"
                       }`}
                       aria-hidden="true"
                     />
@@ -428,10 +416,10 @@ function SidebarInner() {
   };
 
   const renderNavLink = (item: NavItem) => {
-    if (item.path === '/tickets' && !isStudent) {
+    if (item.path === "/tickets" && !isStudent) {
       return renderTicketExpandableItem(item);
     }
-    if (item.path === '/events' && !isStudent) {
+    if (item.path === "/events" && !isStudent) {
       return renderEventExpandableItem(item);
     }
 
@@ -444,29 +432,27 @@ function SidebarInner() {
           href={item.path}
           prefetch={false}
           onClick={() => setMobileNavOpen(false)}
-          aria-current={active ? 'page' : undefined}
-          className={`group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-[13px] transition-colors duration-150 whitespace-nowrap ${
+          aria-current={active ? "page" : undefined}
+          className={`group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-[13px] whitespace-nowrap transition-colors duration-150 ${
             active
-              ? 'bg-[#e6f0ff] text-[#1d4ed8] ring-1 ring-blue-200/70'
-              : 'text-slate-600 hover:bg-blue-50/70 hover:text-slate-900'
+              ? "bg-[#e6f0ff] text-[#1d4ed8] ring-1 ring-blue-200/70"
+              : "text-slate-600 hover:bg-blue-50/70 hover:text-slate-900"
           }`}
         >
           <span className="flex min-w-0 items-center gap-2.5">
             <Icon
               className={`h-4 w-4 shrink-0 ${
-                active ? 'text-[#1a73e8]' : 'text-slate-500 group-hover:text-slate-700'
+                active ? "text-[#1a73e8]" : "text-slate-500 group-hover:text-slate-700"
               }`}
             />
-            <span className={`truncate ${active ? 'font-semibold' : 'font-medium'}`}>
+            <span className={`truncate ${active ? "font-semibold" : "font-medium"}`}>
               {item.label}
             </span>
           </span>
-          {typeof item.badge === 'number' && item.badge > 0 && (
+          {typeof item.badge === "number" && item.badge > 0 && (
             <span
               className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md px-1.5 text-[11px] font-semibold tabular-nums ${
-                active
-                  ? 'bg-[#1a73e8] text-white'
-                  : 'bg-slate-200/80 text-slate-700'
+                active ? "bg-[#1a73e8] text-white" : "bg-slate-200/80 text-slate-700"
               }`}
             >
               {item.badge}
@@ -496,7 +482,7 @@ function SidebarInner() {
             className="h-8 w-8 shrink-0 object-contain"
           />
           <span className="min-w-0">
-            <span className="block truncate font-display text-[17px] font-extrabold tracking-tight text-slate-900">
+            <span className="font-display block truncate text-[17px] font-extrabold tracking-tight text-slate-900">
               {brandDisplayName}
             </span>
           </span>
@@ -506,10 +492,10 @@ function SidebarInner() {
       {/* Navigation */}
       <nav
         aria-label="Main navigation"
-        className="bx-no-scrollbar flex-1 min-h-0 space-y-5 overflow-y-auto px-3.5 py-5"
+        className="bx-no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-3.5 py-5"
       >
         <div>
-          <p className="mb-2 flex items-center gap-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="mb-2 flex items-center gap-2 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
             <Sparkles className="h-3.5 w-3.5 text-[#1a73e8]" />
             Workspace
           </p>
@@ -517,7 +503,7 @@ function SidebarInner() {
         </div>
         {systemMenu.length > 0 && (
           <div>
-            <p className="mb-2 flex items-center gap-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <p className="mb-2 flex items-center gap-2 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               <Settings className="h-3.5 w-3.5 text-[#1a73e8]" />
               Administration
             </p>
@@ -528,7 +514,7 @@ function SidebarInner() {
 
       {/* Support Footer */}
       <div className="shrink-0 border-t border-slate-200/80 bg-white/60 p-3.5">
-        <p className="mb-1.5 flex items-center gap-2 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <p className="mb-1.5 flex items-center gap-2 px-2.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
           <HelpCircle className="h-3.5 w-3.5 text-[#1a73e8]" />
           Support
         </p>
@@ -538,7 +524,7 @@ function SidebarInner() {
             setMobileNavOpen(false);
             setDocsModalOpen(true);
           }}
-          className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium text-slate-600 transition-colors hover:bg-blue-50/70 hover:text-slate-900 cursor-pointer"
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium text-slate-600 transition-colors hover:bg-blue-50/70 hover:text-slate-900"
         >
           <HelpCircle className="h-4 w-4 shrink-0 text-slate-500" />
           <span className="truncate">Help &amp; Documentation</span>
@@ -568,7 +554,11 @@ function SidebarInner() {
 
 export function Sidebar() {
   return (
-    <Suspense fallback={<aside className="hidden w-64 shrink-0 border-r border-slate-200/80 bg-[#f7faff] lg:block" />}>
+    <Suspense
+      fallback={
+        <aside className="hidden w-64 shrink-0 border-r border-slate-200/80 bg-[#f7faff] lg:block" />
+      }
+    >
       <SidebarInner />
     </Suspense>
   );

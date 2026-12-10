@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowDown,
@@ -14,9 +14,9 @@ import {
   Trash2,
   Upload,
   X,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -24,15 +24,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label } from '@/components/ui/input-primitives';
+} from "@/components/ui/dialog";
+import { Input, Label } from "@/components/ui/input-primitives";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -40,16 +40,16 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   buildAutoMappingsFromColumns,
   DEFAULT_IMPORT_DESTINATION_FIELDS,
   inspectWorksheetColumns,
   sanitizeFieldKey,
   validateAndMapSpreadsheetRows,
-} from '@/lib/spreadsheet-helpers';
+} from "@/lib/spreadsheet-helpers";
 import type {
   ImportColumnMappingItem,
   ImportDestinationField,
@@ -58,7 +58,7 @@ import type {
   ImportPresetScope,
   ImportValidationSummary,
   SpreadsheetParseResult,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 export interface DataImportConfirmedPayload {
   fileName: string;
@@ -71,9 +71,9 @@ export interface DataImportConfirmedPayload {
 
 export function DataImportMapper({
   scope,
-  requiredFields = ['email', 'name'],
+  requiredFields = ["email", "name"],
   checkDuplicateRollNumbers = false,
-  confirmButtonLabel = 'Confirm Mapped Records',
+  confirmButtonLabel = "Confirm Mapped Records",
   onConfirm,
 }: {
   scope: ImportPresetScope;
@@ -94,23 +94,23 @@ export function DataImportMapper({
   const [customFields, setCustomFields] = useState<ImportDestinationField[]>([]);
   const [mappings, setMappings] = useState<ImportColumnMappingItem[]>([]);
   const [presets, setPresets] = useState<ImportMappingPreset[]>([]);
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>("");
 
-  const [previewTab, setPreviewTab] = useState<'valid' | 'errors'>('valid');
+  const [previewTab, setPreviewTab] = useState<"valid" | "errors">("valid");
   const [savePresetOpen, setSavePresetOpen] = useState(false);
-  const [presetNameInput, setPresetNameInput] = useState('');
+  const [presetNameInput, setPresetNameInput] = useState("");
   const [savingPreset, setSavingPreset] = useState(false);
   const [renamePresetTarget, setRenamePresetTarget] = useState<ImportMappingPreset | null>(null);
-  const [renamePresetText, setRenamePresetText] = useState('');
+  const [renamePresetText, setRenamePresetText] = useState("");
 
-  const [newCustomLabel, setNewCustomLabel] = useState('');
+  const [newCustomLabel, setNewCustomLabel] = useState("");
   const [editingCustomKey, setEditingCustomKey] = useState<string | null>(null);
-  const [editingCustomLabel, setEditingCustomLabel] = useState('');
+  const [editingCustomLabel, setEditingCustomLabel] = useState("");
 
   const loadPresets = useCallback(async () => {
     try {
       const res = await fetch(`/api/imports/presets?scope=${encodeURIComponent(scope)}`, {
-        cache: 'no-store',
+        cache: "no-store",
       });
       if (!res.ok) return;
       const data = (await res.json()) as { presets?: ImportMappingPreset[] };
@@ -122,7 +122,7 @@ export function DataImportMapper({
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/imports/presets?scope=${encodeURIComponent(scope)}`, { cache: 'no-store' })
+    fetch(`/api/imports/presets?scope=${encodeURIComponent(scope)}`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { presets?: ImportMappingPreset[] } | null) => {
         if (active && data?.presets) setPresets(data.presets);
@@ -179,14 +179,14 @@ export function DataImportMapper({
     setParsing(true);
     try {
       const fd = new FormData();
-      fd.append('file', file);
-      const res = await fetch('/api/imports/parse', { method: 'POST', body: fd });
+      fd.append("file", file);
+      const res = await fetch("/api/imports/parse", { method: "POST", body: fd });
       const data = (await res.json()) as {
         parseResult?: SpreadsheetParseResult;
         error?: string;
       };
       if (!res.ok || !data.parseResult) {
-        showToast(data.error ?? 'Failed to read spreadsheet.', 'error');
+        showToast(data.error ?? "Failed to read spreadsheet.", "error");
         return;
       }
       const next = data.parseResult;
@@ -200,10 +200,10 @@ export function DataImportMapper({
       }
       showToast(`Parsed ${next.fileName} (${next.worksheets.length} worksheet(s)).`);
     } catch {
-      showToast('Network error parsing spreadsheet.', 'error');
+      showToast("Network error parsing spreadsheet.", "error");
     } finally {
       setParsing(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
@@ -220,7 +220,7 @@ export function DataImportMapper({
   const setColumnMapping = (colIndex: number, colHeader: string, destinationKey: string) => {
     setMappings((prev) => {
       const without = prev.filter((m) => m.sourceColumnIndex !== colIndex);
-      if (!destinationKey || destinationKey === '__unmapped__') {
+      if (!destinationKey || destinationKey === "__unmapped__") {
         return without;
       }
       const dest = allDestinationFields.find((f) => f.key === destinationKey);
@@ -255,28 +255,26 @@ export function DataImportMapper({
     if (!label) return;
     const key = sanitizeFieldKey(label);
     if (allDestinationFields.some((f) => f.key === key)) {
-      showToast(`Field "${key}" already exists.`, 'warning');
+      showToast(`Field "${key}" already exists.`, "warning");
       return;
     }
     setCustomFields((prev) => [
       ...prev,
       { key, label, required: false, isCustom: true, aliases: [label.toLowerCase()] },
     ]);
-    setNewCustomLabel('');
+    setNewCustomLabel("");
     showToast(`Added custom field "{{${key}}}".`);
   };
 
   const handleRenameCustomField = (oldKey: string) => {
     const label = editingCustomLabel.trim();
     if (!label) return;
-    setCustomFields((prev) =>
-      prev.map((f) => (f.key === oldKey ? { ...f, label } : f)),
-    );
+    setCustomFields((prev) => prev.map((f) => (f.key === oldKey ? { ...f, label } : f)));
     setMappings((prev) =>
       prev.map((m) => (m.destinationKey === oldKey ? { ...m, destinationLabel: label } : m)),
     );
     setEditingCustomKey(null);
-    setEditingCustomLabel('');
+    setEditingCustomLabel("");
   };
 
   const handleApplyPreset = (presetId: string) => {
@@ -288,10 +286,7 @@ export function DataImportMapper({
     }
     if (!activeWorksheet) return;
 
-    const mergedDestFields = [
-      ...DEFAULT_IMPORT_DESTINATION_FIELDS,
-      ...(preset.customFields ?? []),
-    ];
+    const mergedDestFields = [...DEFAULT_IMPORT_DESTINATION_FIELDS, ...(preset.customFields ?? [])];
     const destByKey = new Map(mergedDestFields.map((f) => [f.key, f]));
     const nextMappings: ImportColumnMappingItem[] = [];
 
@@ -322,11 +317,11 @@ export function DataImportMapper({
     if (!presetNameInput.trim()) return;
     setSavingPreset(true);
     try {
-      const res = await fetch('/api/imports/presets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/imports/presets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: 'save_preset',
+          action: "save_preset",
           name: presetNameInput.trim(),
           scope,
           mappings,
@@ -335,16 +330,16 @@ export function DataImportMapper({
       });
       const data = (await res.json()) as { preset?: ImportMappingPreset; error?: string };
       if (!res.ok || !data.preset) {
-        showToast(data.error ?? 'Failed to save mapping preset.', 'error');
+        showToast(data.error ?? "Failed to save mapping preset.", "error");
         return;
       }
       setPresets((prev) => [data.preset!, ...prev]);
       setSelectedPresetId(data.preset.id);
-      setPresetNameInput('');
+      setPresetNameInput("");
       setSavePresetOpen(false);
       showToast(`Saved mapping preset "${data.preset.name}".`);
     } catch {
-      showToast('Network error saving preset.', 'error');
+      showToast("Network error saving preset.", "error");
     } finally {
       setSavingPreset(false);
     }
@@ -355,45 +350,45 @@ export function DataImportMapper({
     if (!renamePresetTarget || !renamePresetText.trim()) return;
     try {
       const res = await fetch(`/api/imports/presets/${encodeURIComponent(renamePresetTarget.id)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: renamePresetText.trim() }),
       });
       const data = (await res.json()) as { preset?: ImportMappingPreset; error?: string };
       if (!res.ok || !data.preset) {
-        showToast(data.error ?? 'Failed to rename preset.', 'error');
+        showToast(data.error ?? "Failed to rename preset.", "error");
         return;
       }
       setPresets((prev) => prev.map((p) => (p.id === data.preset!.id ? data.preset! : p)));
       setRenamePresetTarget(null);
-      showToast('Preset renamed.');
+      showToast("Preset renamed.");
     } catch {
-      showToast('Network error renaming preset.', 'error');
+      showToast("Network error renaming preset.", "error");
     }
   };
 
   const handleDeletePreset = async (presetId: string) => {
     try {
       const res = await fetch(`/api/imports/presets/${encodeURIComponent(presetId)}`, {
-        method: 'DELETE',
+        method: "DELETE",
       });
       if (!res.ok) return;
       setPresets((prev) => prev.filter((p) => p.id !== presetId));
-      if (selectedPresetId === presetId) setSelectedPresetId('');
-      showToast('Mapping preset deleted.');
+      if (selectedPresetId === presetId) setSelectedPresetId("");
+      showToast("Mapping preset deleted.");
     } catch {
-      showToast('Failed to delete preset.', 'error');
+      showToast("Failed to delete preset.", "error");
     }
   };
 
   const handleConfirmImport = async () => {
     if (!parseResult || !activeWorksheet || !validationSummary.readyToImport) return;
     try {
-      await fetch('/api/imports/presets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      await fetch("/api/imports/presets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: 'record_job',
+          action: "record_job",
           scope,
           fileName: parseResult.fileName,
           worksheetName: activeWorksheet.name,
@@ -425,12 +420,13 @@ export function DataImportMapper({
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
+              <CardTitle className="font-display flex items-center gap-2 text-sm font-bold text-slate-900">
                 <FileSpreadsheet className="h-4 w-4 text-[#1a73e8]" />
                 Excel / CSV Import &amp; Column Mapping Engine
               </CardTitle>
               <CardDescription className="text-xs">
-                Upload .xlsx or .csv with any column names or order. Macros are blocked automatically.
+                Upload .xlsx or .csv with any column names or order. Macros are blocked
+                automatically.
               </CardDescription>
             </div>
             {parseResult && (
@@ -441,7 +437,7 @@ export function DataImportMapper({
                 onClick={() => {
                   setParseResult(null);
                   setMappings([]);
-                  setSelectedPresetId('');
+                  setSelectedPresetId("");
                 }}
                 className="gap-1.5 text-xs"
               >
@@ -468,8 +464,8 @@ export function DataImportMapper({
               }}
               className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${
                 dragging
-                  ? 'border-[#1a73e8] bg-[#eef5ff]'
-                  : 'border-blue-200/80 bg-[#f8faff] hover:border-[#1a73e8]/60'
+                  ? "border-[#1a73e8] bg-[#eef5ff]"
+                  : "border-blue-200/80 bg-[#f8faff] hover:border-[#1a73e8]/60"
               }`}
             >
               <input
@@ -486,10 +482,11 @@ export function DataImportMapper({
                 <Upload className="h-5 w-5" />
               </span>
               <p className="mt-3 text-sm font-semibold text-slate-900">
-                {parsing ? 'Parsing spreadsheet…' : 'Drop an Excel (.xlsx) or CSV file here'}
+                {parsing ? "Parsing spreadsheet…" : "Drop an Excel (.xlsx) or CSV file here"}
               </p>
               <p className="mt-1 max-w-md text-xs text-slate-500">
-                Supports multi-sheet workbooks, custom header rows, automatic column matching, duplicate detection, and reusable mapping presets.
+                Supports multi-sheet workbooks, custom header rows, automatic column matching,
+                duplicate detection, and reusable mapping presets.
               </p>
               <Button
                 type="button"
@@ -512,7 +509,7 @@ export function DataImportMapper({
                     onValueChange={(v) => v && handleSheetOrHeaderChange(Number(v), 0)}
                   >
                     <SelectTrigger className="h-8 bg-white text-xs">
-                      <SelectValue>{activeWorksheet?.name ?? 'Sheet'}</SelectValue>
+                      <SelectValue>{activeWorksheet?.name ?? "Sheet"}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {parseResult.worksheets.map((ws, idx) => (
@@ -548,13 +545,11 @@ export function DataImportMapper({
 
                 <div className="space-y-1 md:col-span-4">
                   <Label className="text-[11px] text-slate-600">Mapping Preset</Label>
-                  <Select
-                    value={selectedPresetId}
-                    onValueChange={(v) => v && handleApplyPreset(v)}
-                  >
+                  <Select value={selectedPresetId} onValueChange={(v) => v && handleApplyPreset(v)}>
                     <SelectTrigger className="h-8 bg-white text-xs">
                       <SelectValue placeholder="Choose saved preset…">
-                        {presets.find((p) => p.id === selectedPresetId)?.name ?? 'Choose saved preset…'}
+                        {presets.find((p) => p.id === selectedPresetId)?.name ??
+                          "Choose saved preset…"}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -634,7 +629,7 @@ export function DataImportMapper({
                             <button
                               type="button"
                               onClick={() => handleRenameCustomField(cf.key)}
-                              className="font-bold text-emerald-700 cursor-pointer"
+                              className="cursor-pointer font-bold text-emerald-700"
                             >
                               Save
                             </button>
@@ -642,7 +637,8 @@ export function DataImportMapper({
                         ) : (
                           <>
                             <span>
-                              {cf.label} <span className="font-mono opacity-75">({`{{${cf.key}}}`})</span>
+                              {cf.label}{" "}
+                              <span className="font-mono opacity-75">({`{{${cf.key}}}`})</span>
                             </span>
                             <button
                               type="button"
@@ -651,7 +647,7 @@ export function DataImportMapper({
                                 setEditingCustomKey(cf.key);
                                 setEditingCustomLabel(cf.label);
                               }}
-                              className="hover:text-slate-900 cursor-pointer"
+                              className="cursor-pointer hover:text-slate-900"
                             >
                               <Pencil className="h-2.5 w-2.5" />
                             </button>
@@ -704,18 +700,18 @@ export function DataImportMapper({
                           </TableCell>
                           <TableCell className="px-4 py-3">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-slate-600">
+                              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 uppercase">
                                 {col.detectedType}
                               </span>
                               <span className="max-w-xs truncate text-[11px] text-slate-500">
-                                {col.sampleValues.join(' · ') || 'No sample values'}
+                                {col.sampleValues.join(" · ") || "No sample values"}
                               </span>
                             </div>
                           </TableCell>
                           <TableCell className="px-4 py-3">
                             <div className="flex items-center gap-1.5">
                               <Select
-                                value={mappedItem?.destinationKey ?? '__unmapped__'}
+                                value={mappedItem?.destinationKey ?? "__unmapped__"}
                                 onValueChange={(val) =>
                                   val && setColumnMapping(col.index, col.headerName, val)
                                 }
@@ -723,16 +719,17 @@ export function DataImportMapper({
                                 <SelectTrigger className="h-8 w-52 bg-white text-xs">
                                   <SelectValue>
                                     {mappedItem
-                                      ? allDestinationFields.find((f) => f.key === mappedItem.destinationKey)
-                                          ?.label ?? mappedItem.destinationLabel
-                                      : 'Ignore / Unmapped'}
+                                      ? (allDestinationFields.find(
+                                          (f) => f.key === mappedItem.destinationKey,
+                                        )?.label ?? mappedItem.destinationLabel)
+                                      : "Ignore / Unmapped"}
                                   </SelectValue>
                                 </SelectTrigger>
                                 <SelectContent>
                                   <SelectItem value="__unmapped__">Ignore / Unmapped</SelectItem>
                                   {allDestinationFields.map((field) => (
                                     <SelectItem key={field.key} value={field.key}>
-                                      {field.label} {field.required ? '(Required)' : ''}
+                                      {field.label} {field.required ? "(Required)" : ""}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
@@ -744,7 +741,7 @@ export function DataImportMapper({
                                   size="icon-sm"
                                   aria-label={`Clear mapping for ${col.headerName}`}
                                   onClick={() =>
-                                    setColumnMapping(col.index, col.headerName, '__unmapped__')
+                                    setColumnMapping(col.index, col.headerName, "__unmapped__")
                                   }
                                 >
                                   <X className="h-3.5 w-3.5 text-slate-400" />
@@ -795,25 +792,25 @@ export function DataImportMapper({
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
                 <div className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs">
                   <p className="text-slate-500">Total Rows</p>
-                  <p className="mt-0.5 font-display text-lg font-bold text-slate-900 tabular-nums">
+                  <p className="font-display mt-0.5 text-lg font-bold text-slate-900 tabular-nums">
                     {validationSummary.totalRows}
                   </p>
                 </div>
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 text-xs">
                   <p className="text-emerald-700">Valid Rows</p>
-                  <p className="mt-0.5 font-display text-lg font-bold text-emerald-800 tabular-nums">
+                  <p className="font-display mt-0.5 text-lg font-bold text-emerald-800 tabular-nums">
                     {validationSummary.validRows}
                   </p>
                 </div>
                 <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2.5 text-xs">
                   <p className="text-rose-700">Invalid Rows</p>
-                  <p className="mt-0.5 font-display text-lg font-bold text-rose-800 tabular-nums">
+                  <p className="font-display mt-0.5 text-lg font-bold text-rose-800 tabular-nums">
                     {validationSummary.invalidRows}
                   </p>
                 </div>
                 <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-xs">
                   <p className="text-amber-800">Duplicates</p>
-                  <p className="mt-0.5 font-display text-lg font-bold text-amber-900 tabular-nums">
+                  <p className="font-display mt-0.5 text-lg font-bold text-amber-900 tabular-nums">
                     {validationSummary.duplicateRows}
                   </p>
                 </div>
@@ -821,7 +818,7 @@ export function DataImportMapper({
                   <div>
                     <p className="text-[#1d4ed8]">Ready Status</p>
                     <p className="mt-0.5 font-bold text-slate-900">
-                      {validationSummary.readyToImport ? 'Ready to Import' : 'Needs Review'}
+                      {validationSummary.readyToImport ? "Ready to Import" : "Needs Review"}
                     </p>
                   </div>
                   {validationSummary.readyToImport ? (
@@ -836,7 +833,7 @@ export function DataImportMapper({
               <div className="overflow-hidden rounded-xl border border-slate-200/80">
                 <Tabs
                   value={previewTab}
-                  onValueChange={(v) => setPreviewTab(v as 'valid' | 'errors')}
+                  onValueChange={(v) => setPreviewTab(v as "valid" | "errors")}
                 >
                   <div className="px-4 pt-1">
                     <TabsList>
@@ -874,22 +871,25 @@ export function DataImportMapper({
                               </TableCell>
                               {orderedMappings.map((m) => {
                                 const val =
-                                  m.destinationKey === 'name'
+                                  m.destinationKey === "name"
                                     ? rec.name
-                                    : m.destinationKey === 'email'
+                                    : m.destinationKey === "email"
                                       ? rec.email
-                                      : m.destinationKey === 'phone'
+                                      : m.destinationKey === "phone"
                                         ? rec.phone
-                                        : m.destinationKey === 'roll_number'
+                                        : m.destinationKey === "roll_number"
                                           ? rec.rollNumber
-                                          : m.destinationKey === 'department'
+                                          : m.destinationKey === "department"
                                             ? rec.department
-                                            : m.destinationKey === 'certificate_category'
+                                            : m.destinationKey === "certificate_category"
                                               ? rec.certificateCategory
                                               : rec.customFields[m.destinationKey];
                                 return (
-                                  <TableCell key={m.destinationKey} className="px-4 py-2 text-xs text-slate-800">
-                                    {val || '—'}
+                                  <TableCell
+                                    key={m.destinationKey}
+                                    className="px-4 py-2 text-xs text-slate-800"
+                                  >
+                                    {val || "—"}
                                   </TableCell>
                                 );
                               })}
@@ -913,7 +913,7 @@ export function DataImportMapper({
                             <div>
                               <p className="font-semibold text-slate-900">{issue.message}</p>
                               <p className="text-[11px] text-slate-500">
-                                Row {issue.rowNumber} · {issue.type.replace(/_/g, ' ')}
+                                Row {issue.rowNumber} · {issue.type.replace(/_/g, " ")}
                               </p>
                             </div>
                           </li>
@@ -926,7 +926,7 @@ export function DataImportMapper({
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <p className="text-xs text-slate-500">
-                  File: <strong className="text-slate-800">{parseResult.fileName}</strong> · Sheet:{' '}
+                  File: <strong className="text-slate-800">{parseResult.fileName}</strong> · Sheet:{" "}
                   <strong className="text-slate-800">{activeWorksheet?.name}</strong>
                 </p>
                 <Button
@@ -971,7 +971,7 @@ export function DataImportMapper({
                 Cancel
               </Button>
               <Button type="submit" disabled={savingPreset || !presetNameInput.trim()}>
-                {savingPreset ? 'Saving…' : 'Save Preset'}
+                {savingPreset ? "Saving…" : "Save Preset"}
               </Button>
             </DialogFooter>
           </form>
@@ -1000,11 +1000,7 @@ export function DataImportMapper({
               />
             </div>
             <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setRenamePresetTarget(null)}
-              >
+              <Button type="button" variant="outline" onClick={() => setRenamePresetTarget(null)}>
                 Cancel
               </Button>
               <Button type="submit" disabled={!renamePresetText.trim()}>

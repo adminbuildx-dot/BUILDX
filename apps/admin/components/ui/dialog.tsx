@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import * as React from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const subscribeNoop = () => () => {};
 const getClientMounted = () => true;
@@ -18,19 +18,15 @@ export function Dialog({
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
 }) {
-  const mounted = React.useSyncExternalStore(
-    subscribeNoop,
-    getClientMounted,
-    getServerMounted,
-  );
+  const mounted = React.useSyncExternalStore(subscribeNoop, getClientMounted, getServerMounted);
 
   React.useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onOpenChange(false);
+      if (e.key === "Escape") onOpenChange(false);
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
   }, [open, onOpenChange]);
 
   if (!mounted || !open) return null;
@@ -65,7 +61,7 @@ export function DialogContent({
       role="dialog"
       aria-modal="true"
       className={cn(
-        'relative z-10 w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl',
+        "relative z-10 w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl",
         className,
       )}
     >
@@ -73,7 +69,7 @@ export function DialogContent({
         type="button"
         onClick={close}
         aria-label="Close dialog"
-        className="absolute top-4 right-4 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+        className="absolute top-4 right-4 cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
       >
         <X className="h-4 w-4" />
       </button>
@@ -83,13 +79,16 @@ export function DialogContent({
 }
 
 export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('mb-4 space-y-1.5 pr-6', className)} {...props} />;
+  return <div className={cn("mb-4 space-y-1.5 pr-6", className)} {...props} />;
 }
 
 export function DialogTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h2
-      className={cn('font-display text-base font-semibold tracking-tight text-slate-900', className)}
+      className={cn(
+        "font-display text-base font-semibold tracking-tight text-slate-900",
+        className,
+      )}
       {...props}
     />
   );
@@ -99,13 +98,13 @@ export function DialogDescription({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn('text-xs leading-relaxed text-slate-500', className)} {...props} />;
+  return <p className={cn("text-xs leading-relaxed text-slate-500", className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('mt-5 flex flex-wrap items-center justify-end gap-2', className)}
+      className={cn("mt-5 flex flex-wrap items-center justify-end gap-2", className)}
       {...props}
     />
   );

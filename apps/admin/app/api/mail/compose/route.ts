@@ -1,12 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { validateComposeMailInput } from '@/lib/analytics';
-import { guardMutation } from '@/lib/api-guard';
-import { resolveVerifiedAttachmentsOnServer } from '@/lib/email-attachments';
-import {
-  saveOrUpdateDraftOnServer,
-  sendMailComposeOnServer,
-} from '@/lib/server-store';
-import type { EmailAttachmentMeta, MailRecipientRef } from '@/types/buildx';
+import { NextRequest, NextResponse } from "next/server";
+import { validateComposeMailInput } from "@/lib/analytics";
+import { guardMutation } from "@/lib/api-guard";
+import { resolveVerifiedAttachmentsOnServer } from "@/lib/email-attachments";
+import { saveOrUpdateDraftOnServer, sendMailComposeOnServer } from "@/lib/server-store";
+import type { EmailAttachmentMeta, MailRecipientRef } from "@/types/buildx";
 
 export async function POST(req: NextRequest) {
   const denied = guardMutation(req);
@@ -14,7 +11,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = (await req.json()) as {
-      action?: 'send' | 'save_draft';
+      action?: "send" | "save_draft";
       draftId?: string;
       to?: MailRecipientRef[];
       invalidEmails?: string[];
@@ -26,18 +23,18 @@ export async function POST(req: NextRequest) {
       attachments?: EmailAttachmentMeta[];
     };
 
-    const action = body.action === 'save_draft' ? 'save_draft' : 'send';
+    const action = body.action === "save_draft" ? "save_draft" : "send";
     const to = Array.isArray(body.to) ? body.to : [];
     const invalidEmails = Array.isArray(body.invalidEmails) ? body.invalidEmails : [];
-    const subject = String(body.subject ?? '');
-    const messageBody = String(body.body ?? '');
+    const subject = String(body.subject ?? "");
+    const messageBody = String(body.body ?? "");
 
     const validation = validateComposeMailInput({
       recipients: to,
       invalidEmails,
       subject,
       body: messageBody,
-      isDraft: action === 'save_draft',
+      isDraft: action === "save_draft",
     });
 
     if (!validation.valid) {
@@ -49,7 +46,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: attachmentCheck.error }, { status: 400 });
     }
 
-    if (action === 'save_draft') {
+    if (action === "save_draft") {
       const result = await saveOrUpdateDraftOnServer({
         draftId: body.draftId,
         to,
@@ -73,6 +70,6 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json(result);
   } catch {
-    return NextResponse.json({ error: 'Invalid compose email payload.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid compose email payload." }, { status: 400 });
   }
 }

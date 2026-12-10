@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from "react";
 import {
   Activity,
   ArrowUpRight,
@@ -12,9 +12,9 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -22,15 +22,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label } from '@/components/ui/input-primitives';
+} from "@/components/ui/dialog";
+import { Input, Label } from "@/components/ui/input-primitives";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -38,15 +38,11 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useBuildX } from '@/context/BuildXContext';
-import type { AuditActionType, AuditLogEntry, AuditLogScope } from '@/types/buildx';
-import {
-  type AuditTimelinePreset,
-  countAuditLogScopes,
-  filterAuditLogs,
-} from '@/lib/analytics';
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBuildX } from "@/context/BuildXContext";
+import type { AuditActionType, AuditLogEntry, AuditLogScope } from "@/types/buildx";
+import { type AuditTimelinePreset, countAuditLogScopes, filterAuditLogs } from "@/lib/analytics";
 import {
   AvatarMonogram,
   EmptyState,
@@ -54,51 +50,51 @@ import {
   Pagination,
   StatusTag,
   SummaryStatCard,
-} from '@/components/common/UiPrimitives';
+} from "@/components/common/UiPrimitives";
 
 const PAGE_SIZE = 10;
 
-const ACTION_OPTIONS: ('all' | AuditActionType)[] = [
-  'all',
-  'Approved',
-  'Rejected',
-  'Revision Required',
-  'Under Review',
-  'Submitted',
-  'Comment Added',
-  'Project Updated',
-  'Account Updated',
-  'Settings Updated',
-  'Email Sent',
-  'Access & Roles',
-  'Ticket Created',
-  'Ticket Assigned',
-  'Ticket Updated',
-  'Ticket Resolved',
-  'Ticket Closed',
-  'Ticket Reopened',
+const ACTION_OPTIONS: ("all" | AuditActionType)[] = [
+  "all",
+  "Approved",
+  "Rejected",
+  "Revision Required",
+  "Under Review",
+  "Submitted",
+  "Comment Added",
+  "Project Updated",
+  "Account Updated",
+  "Settings Updated",
+  "Email Sent",
+  "Access & Roles",
+  "Ticket Created",
+  "Ticket Assigned",
+  "Ticket Updated",
+  "Ticket Resolved",
+  "Ticket Closed",
+  "Ticket Reopened",
 ];
 
 function formatScopeLabel(scope: AuditLogScope): string {
-  if (scope === 'student') return 'Student Logs';
-  if (scope === 'admin') return 'Admin Logs';
-  return 'Principal & HOD Logs';
+  if (scope === "student") return "Student Logs";
+  if (scope === "admin") return "Admin Logs";
+  return "Principal & HOD Logs";
 }
 
 export function AuditLogsPage() {
   const { state, navigate, showToast } = useBuildX();
-  const [scopeTab, setScopeTab] = useState<'all' | AuditLogScope>('all');
-  const [leadershipRole, setLeadershipRole] = useState<'all' | 'Principal' | 'HOD'>('all');
-  const [query, setQuery] = useState('');
-  const [actionFilter, setActionFilter] = useState<'all' | AuditActionType>('all');
-  const [projectId, setProjectId] = useState('all');
-  const [departmentCode, setDepartmentCode] = useState('all');
-  const [timelinePreset, setTimelinePreset] = useState<AuditTimelinePreset>('all');
-  const [fromDate, setFromDate] = useState('');
-  const [fromTime, setFromTime] = useState('');
-  const [toDate, setToDate] = useState('');
-  const [toTime, setToTime] = useState('');
-  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+  const [scopeTab, setScopeTab] = useState<"all" | AuditLogScope>("all");
+  const [leadershipRole, setLeadershipRole] = useState<"all" | "Principal" | "HOD">("all");
+  const [query, setQuery] = useState("");
+  const [actionFilter, setActionFilter] = useState<"all" | AuditActionType>("all");
+  const [projectId, setProjectId] = useState("all");
+  const [departmentCode, setDepartmentCode] = useState("all");
+  const [timelinePreset, setTimelinePreset] = useState<AuditTimelinePreset>("all");
+  const [fromDate, setFromDate] = useState("");
+  const [fromTime, setFromTime] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [toTime, setToTime] = useState("");
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [page, setPage] = useState(1);
   const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
 
@@ -139,30 +135,30 @@ export function AuditLogsPage() {
 
   const hasActiveFilters = Boolean(
     query.trim() ||
-      actionFilter !== 'all' ||
-      projectId !== 'all' ||
-      departmentCode !== 'all' ||
-      timelinePreset !== 'all' ||
-      fromDate ||
-      fromTime ||
-      toDate ||
-      toTime ||
-      (scopeTab === 'principal_hod' && leadershipRole !== 'all') ||
-      sortOrder !== 'newest',
+    actionFilter !== "all" ||
+    projectId !== "all" ||
+    departmentCode !== "all" ||
+    timelinePreset !== "all" ||
+    fromDate ||
+    fromTime ||
+    toDate ||
+    toTime ||
+    (scopeTab === "principal_hod" && leadershipRole !== "all") ||
+    sortOrder !== "newest",
   );
 
   const resetAllFilters = () => {
-    setLeadershipRole('all');
-    setQuery('');
-    setActionFilter('all');
-    setProjectId('all');
-    setDepartmentCode('all');
-    setTimelinePreset('all');
-    setFromDate('');
-    setFromTime('');
-    setToDate('');
-    setToTime('');
-    setSortOrder('newest');
+    setLeadershipRole("all");
+    setQuery("");
+    setActionFilter("all");
+    setProjectId("all");
+    setDepartmentCode("all");
+    setTimelinePreset("all");
+    setFromDate("");
+    setFromTime("");
+    setToDate("");
+    setToTime("");
+    setSortOrder("newest");
     setPage(1);
   };
 
@@ -181,7 +177,7 @@ export function AuditLogsPage() {
       toTime,
       sortOrder,
     });
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = `/api/logs/export?${params.toString()}`;
     a.download = `buildx-audit-logs-${scopeTab}.csv`;
     document.body.appendChild(a);
@@ -195,11 +191,11 @@ export function AuditLogsPage() {
   const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const selectedProjectLabel =
-    projectId === 'all'
-      ? 'All projects'
+    projectId === "all"
+      ? "All projects"
       : (() => {
           const found = state.projects.find((p) => p.id === projectId);
-          return found ? `${found.code} — ${found.title}` : 'Selected project';
+          return found ? `${found.code} — ${found.title}` : "Selected project";
         })();
 
   return (
@@ -233,19 +229,16 @@ export function AuditLogsPage() {
         }
       />
 
-      <section
-        aria-label="Audit summary"
-        className="grid grid-cols-2 gap-3.5 xl:grid-cols-4"
-      >
+      <section aria-label="Audit summary" className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         <SummaryStatCard
           label="Total Audit Events"
           value={scopeCounts.all}
           sublabel="Across all roles"
           icon={Activity}
           tone="blue"
-          active={scopeTab === 'all'}
+          active={scopeTab === "all"}
           onClick={() => {
-            setScopeTab('all');
+            setScopeTab("all");
             setPage(1);
           }}
         />
@@ -262,9 +255,9 @@ export function AuditLogsPage() {
           sublabel="Submissions & uploads"
           icon={GraduationCap}
           tone="indigo"
-          active={scopeTab === 'student'}
+          active={scopeTab === "student"}
           onClick={() => {
-            setScopeTab('student');
+            setScopeTab("student");
             setPage(1);
           }}
         />
@@ -274,9 +267,9 @@ export function AuditLogsPage() {
           sublabel={`${scopeCounts.admin} admin · ${scopeCounts.principal_hod} leadership`}
           icon={ShieldCheck}
           tone="amber"
-          active={scopeTab === 'admin'}
+          active={scopeTab === "admin"}
           onClick={() => {
-            setScopeTab('admin');
+            setScopeTab("admin");
             setPage(1);
           }}
         />
@@ -289,7 +282,7 @@ export function AuditLogsPage() {
             value={scopeTab}
             onValueChange={(v) => {
               if (v) {
-                setScopeTab(v as 'all' | AuditLogScope);
+                setScopeTab(v as "all" | AuditLogScope);
                 setPage(1);
               }
             }}
@@ -322,20 +315,20 @@ export function AuditLogsPage() {
             </TabsList>
           </Tabs>
 
-          {scopeTab === 'principal_hod' && (
+          {scopeTab === "principal_hod" && (
             <div
               role="group"
               aria-label="Filter Principal or HOD logs"
               className="inline-flex items-center gap-1 self-start rounded-xl border border-slate-200 bg-[#f4f7fc] p-1 sm:self-auto"
             >
-              {(['all', 'Principal', 'HOD'] as const).map((roleOpt) => {
+              {(["all", "Principal", "HOD"] as const).map((roleOpt) => {
                 const active = leadershipRole === roleOpt;
                 const label =
-                  roleOpt === 'all'
-                    ? 'All Leadership'
-                    : roleOpt === 'Principal'
-                      ? 'Principals'
-                      : 'HODs';
+                  roleOpt === "all"
+                    ? "All Leadership"
+                    : roleOpt === "Principal"
+                      ? "Principals"
+                      : "HODs";
                 return (
                   <button
                     key={roleOpt}
@@ -344,10 +337,10 @@ export function AuditLogsPage() {
                       setLeadershipRole(roleOpt);
                       setPage(1);
                     }}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                       active
-                        ? 'bg-white text-[#1d4ed8] shadow-xs font-semibold'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? "bg-white font-semibold text-[#1d4ed8] shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     {label}
@@ -386,17 +379,20 @@ export function AuditLogsPage() {
                   }
                 }}
               >
-                <SelectTrigger aria-label="Filter by timeline" className="h-9 w-36 rounded-xl bg-white text-xs">
+                <SelectTrigger
+                  aria-label="Filter by timeline"
+                  className="h-9 w-36 rounded-xl bg-white text-xs"
+                >
                   <SelectValue>
-                    {timelinePreset === 'all'
-                      ? 'All time'
-                      : timelinePreset === '24h'
-                        ? 'Last 24 hours'
-                        : timelinePreset === '7d'
-                          ? 'Last 7 days'
-                          : timelinePreset === '30d'
-                            ? 'Last 30 days'
-                            : 'Custom range'}
+                    {timelinePreset === "all"
+                      ? "All time"
+                      : timelinePreset === "24h"
+                        ? "Last 24 hours"
+                        : timelinePreset === "7d"
+                          ? "Last 7 days"
+                          : timelinePreset === "30d"
+                            ? "Last 30 days"
+                            : "Custom range"}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -412,18 +408,21 @@ export function AuditLogsPage() {
                 value={actionFilter}
                 onValueChange={(v) => {
                   if (v) {
-                    setActionFilter(v as 'all' | AuditActionType);
+                    setActionFilter(v as "all" | AuditActionType);
                     setPage(1);
                   }
                 }}
               >
-                <SelectTrigger aria-label="Filter by action" className="h-9 w-40 rounded-xl bg-white text-xs">
-                  <SelectValue>{actionFilter === 'all' ? 'All Actions' : actionFilter}</SelectValue>
+                <SelectTrigger
+                  aria-label="Filter by action"
+                  className="h-9 w-40 rounded-xl bg-white text-xs"
+                >
+                  <SelectValue>{actionFilter === "all" ? "All Actions" : actionFilter}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {ACTION_OPTIONS.map((opt) => (
                     <SelectItem key={opt} value={opt}>
-                      {opt === 'all' ? 'All Actions' : opt}
+                      {opt === "all" ? "All Actions" : opt}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -438,7 +437,10 @@ export function AuditLogsPage() {
                   }
                 }}
               >
-                <SelectTrigger aria-label="Filter by project" className="h-9 w-44 rounded-xl bg-white text-xs">
+                <SelectTrigger
+                  aria-label="Filter by project"
+                  className="h-9 w-44 rounded-xl bg-white text-xs"
+                >
                   <SelectValue>{selectedProjectLabel}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -460,8 +462,13 @@ export function AuditLogsPage() {
                   }
                 }}
               >
-                <SelectTrigger aria-label="Filter by department" className="h-9 w-32 rounded-xl bg-white text-xs">
-                  <SelectValue>{departmentCode === 'all' ? 'All depts' : departmentCode}</SelectValue>
+                <SelectTrigger
+                  aria-label="Filter by department"
+                  className="h-9 w-32 rounded-xl bg-white text-xs"
+                >
+                  <SelectValue>
+                    {departmentCode === "all" ? "All depts" : departmentCode}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All depts</SelectItem>
@@ -477,14 +484,17 @@ export function AuditLogsPage() {
                 value={sortOrder}
                 onValueChange={(v) => {
                   if (v) {
-                    setSortOrder(v as 'newest' | 'oldest');
+                    setSortOrder(v as "newest" | "oldest");
                     setPage(1);
                   }
                 }}
               >
-                <SelectTrigger aria-label="Sort order" className="h-9 w-32 rounded-xl bg-white text-xs">
+                <SelectTrigger
+                  aria-label="Sort order"
+                  className="h-9 w-32 rounded-xl bg-white text-xs"
+                >
                   <SelectValue>
-                    {sortOrder === 'newest' ? 'Newest first' : 'Oldest first'}
+                    {sortOrder === "newest" ? "Newest first" : "Oldest first"}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -512,8 +522,8 @@ export function AuditLogsPage() {
                   value={fromDate}
                   onChange={(e) => {
                     setFromDate(e.target.value);
-                    if (e.target.value && timelinePreset === 'all') {
-                      setTimelinePreset('custom');
+                    if (e.target.value && timelinePreset === "all") {
+                      setTimelinePreset("custom");
                     }
                     setPage(1);
                   }}
@@ -527,8 +537,8 @@ export function AuditLogsPage() {
                 value={fromTime}
                 onChange={(e) => {
                   setFromTime(e.target.value);
-                  if (e.target.value && timelinePreset === 'all') {
-                    setTimelinePreset('custom');
+                  if (e.target.value && timelinePreset === "all") {
+                    setTimelinePreset("custom");
                   }
                   setPage(1);
                 }}
@@ -545,8 +555,8 @@ export function AuditLogsPage() {
                   value={toDate}
                   onChange={(e) => {
                     setToDate(e.target.value);
-                    if (e.target.value && timelinePreset === 'all') {
-                      setTimelinePreset('custom');
+                    if (e.target.value && timelinePreset === "all") {
+                      setTimelinePreset("custom");
                     }
                     setPage(1);
                   }}
@@ -560,8 +570,8 @@ export function AuditLogsPage() {
                 value={toTime}
                 onChange={(e) => {
                   setToTime(e.target.value);
-                  if (e.target.value && timelinePreset === 'all') {
-                    setTimelinePreset('custom');
+                  if (e.target.value && timelinePreset === "all") {
+                    setTimelinePreset("custom");
                   }
                   setPage(1);
                 }}
@@ -573,11 +583,11 @@ export function AuditLogsPage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => {
-                    setFromDate('');
-                    setFromTime('');
-                    setToDate('');
-                    setToTime('');
-                    if (timelinePreset === 'custom') setTimelinePreset('all');
+                    setFromDate("");
+                    setFromTime("");
+                    setToDate("");
+                    setToTime("");
+                    if (timelinePreset === "custom") setTimelinePreset("all");
                     setPage(1);
                   }}
                   className="h-8 px-2 text-xs text-slate-600"
@@ -612,11 +622,11 @@ export function AuditLogsPage() {
             <TableBody>
               {paginated.map((entry) => {
                 const avatarTone =
-                  entry.scope === 'student'
-                    ? 'indigo'
-                    : entry.scope === 'admin'
-                      ? 'amber'
-                      : 'emerald';
+                  entry.scope === "student"
+                    ? "indigo"
+                    : entry.scope === "admin"
+                      ? "amber"
+                      : "emerald";
                 return (
                   <TableRow key={entry.id}>
                     <TableCell className="px-5 py-3 align-top">
@@ -624,9 +634,7 @@ export function AuditLogsPage() {
                         <AvatarMonogram name={entry.actor} tone={avatarTone} size="sm" />
                         <div className="min-w-0">
                           <p className="font-semibold text-slate-900">{entry.actor}</p>
-                          <p className="mt-0.5 font-mono text-[10px] text-slate-400">
-                            {entry.id}
-                          </p>
+                          <p className="mt-0.5 font-mono text-[10px] text-slate-400">{entry.id}</p>
                         </div>
                       </div>
                     </TableCell>
@@ -639,7 +647,7 @@ export function AuditLogsPage() {
                     <TableCell className="px-4 py-3 align-top">
                       <StatusTag status={entry.action} />
                       {entry.previousStatus && entry.newStatus && (
-                        <p className="mt-1 text-[11px] text-slate-500 whitespace-nowrap">
+                        <p className="mt-1 text-[11px] whitespace-nowrap text-slate-500">
                           {entry.previousStatus} → {entry.newStatus}
                         </p>
                       )}
@@ -659,13 +667,13 @@ export function AuditLogsPage() {
                           </a>
                           <p className="mt-0.5 font-mono text-[11px] text-slate-500">
                             {entry.projectCode}
-                            {entry.departmentCode ? ` · ${entry.departmentCode}` : ''}
+                            {entry.departmentCode ? ` · ${entry.departmentCode}` : ""}
                           </p>
                         </div>
                       ) : (
                         <div>
                           <p className="font-medium text-slate-900">
-                            {entry.affectedEntity ?? 'Platform Operation'}
+                            {entry.affectedEntity ?? "Platform Operation"}
                           </p>
                           {entry.departmentCode && (
                             <p className="mt-0.5 font-mono text-[11px] text-slate-500">
@@ -682,7 +690,7 @@ export function AuditLogsPage() {
                           Note: {entry.reasonOrNote}
                         </p>
                       )}
-                      {typeof entry.recipientsNotified === 'number' &&
+                      {typeof entry.recipientsNotified === "number" &&
                         entry.recipientsNotified > 0 && (
                           <p className="mt-1 text-[11px] font-medium text-[#1d4ed8] tabular-nums">
                             Email sent to {entry.recipientsNotified} recipient(s)
@@ -694,7 +702,7 @@ export function AuditLogsPage() {
                         {entry.timestamp}
                       </span>
                     </TableCell>
-                    <TableCell className="px-5 py-3 align-top text-right">
+                    <TableCell className="px-5 py-3 text-right align-top">
                       <Button
                         type="button"
                         variant="outline"
@@ -753,7 +761,7 @@ export function AuditLogsPage() {
                   <div>
                     <p className="text-[11px] text-slate-500">Department</p>
                     <p className="mt-0.5 font-mono font-medium text-slate-800">
-                      {selectedLog.departmentCode ?? 'Institution-wide'}
+                      {selectedLog.departmentCode ?? "Institution-wide"}
                     </p>
                   </div>
                   <div>
@@ -761,7 +769,7 @@ export function AuditLogsPage() {
                     <p className="mt-0.5 font-medium text-slate-800">
                       {selectedLog.previousStatus && selectedLog.newStatus
                         ? `${selectedLog.previousStatus} → ${selectedLog.newStatus}`
-                        : selectedLog.newStatus ?? 'Recorded'}
+                        : (selectedLog.newStatus ?? "Recorded")}
                     </p>
                   </div>
                 </div>
@@ -775,9 +783,7 @@ export function AuditLogsPage() {
 
                 {selectedLog.reasonOrNote && (
                   <div className="space-y-1">
-                    <p className="text-[11px] font-medium text-slate-500">
-                      Reason / Reviewer Note
-                    </p>
+                    <p className="text-[11px] font-medium text-slate-500">Reason / Reviewer Note</p>
                     <p className="rounded-xl border border-slate-200/80 bg-white p-3 leading-relaxed text-slate-800">
                       {selectedLog.reasonOrNote}
                     </p>
@@ -809,11 +815,11 @@ export function AuditLogsPage() {
                   </div>
                 )}
 
-                {typeof selectedLog.recipientsNotified === 'number' &&
+                {typeof selectedLog.recipientsNotified === "number" &&
                   selectedLog.recipientsNotified > 0 && (
                     <p className="text-xs text-slate-600 tabular-nums">
-                      Automated formal email dispatched to{' '}
-                      <strong className="text-slate-900">{selectedLog.recipientsNotified}</strong>{' '}
+                      Automated formal email dispatched to{" "}
+                      <strong className="text-slate-900">{selectedLog.recipientsNotified}</strong>{" "}
                       recipient(s).
                     </p>
                   )}

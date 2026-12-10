@@ -1,57 +1,56 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { formatCsv } from '@/lib/analytics';
-import { guardRead } from '@/lib/api-guard';
-import { getPublicBuildXState } from '@/lib/server-store';
+import { NextRequest, NextResponse } from "next/server";
+import { formatCsv } from "@/lib/analytics";
+import { guardRead } from "@/lib/api-guard";
+import { getPublicBuildXState } from "@/lib/server-store";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const denied = guardRead(req);
   if (denied) return denied;
   const state = await getPublicBuildXState();
   const { searchParams } = req.nextUrl;
-  const type = searchParams.get('type') ?? 'departments';
-  const range = searchParams.get('range') ?? '6m';
-  const rangeMetrics =
-    range === '30d' ? state.monthlyMetrics.slice(-2) : state.monthlyMetrics;
+  const type = searchParams.get("type") ?? "departments";
+  const range = searchParams.get("range") ?? "6m";
+  const rangeMetrics = range === "30d" ? state.monthlyMetrics.slice(-2) : state.monthlyMetrics;
 
-  if (type === 'registrations') {
+  if (type === "registrations") {
     const csv = formatCsv(
-      ['Month', 'New Student Accounts'],
+      ["Month", "New Student Accounts"],
       rangeMetrics.map((m) => [m.month, m.registrations]),
     );
     return new NextResponse(csv, {
       status: 200,
       headers: {
-        'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="buildx-student-registrations.csv"',
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="buildx-student-registrations.csv"',
       },
     });
   }
 
-  if (type === 'approvals') {
+  if (type === "approvals") {
     const csv = formatCsv(
-      ['Month', 'Approved', 'Pending', 'Rejected'],
+      ["Month", "Approved", "Pending", "Rejected"],
       rangeMetrics.map((m) => [m.month, m.approved, m.pending, m.rejected]),
     );
     return new NextResponse(csv, {
       status: 200,
       headers: {
-        'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="buildx-project-approvals.csv"',
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="buildx-project-approvals.csv"',
       },
     });
   }
 
   const rows = state.departments.map((d) => {
     const inCycle = state.projects.filter((p) => p.departmentCode === d.code);
-    const approved = inCycle.filter((p) => p.status === 'Approved').length;
+    const approved = inCycle.filter((p) => p.status === "Approved").length;
     const pct = inCycle.length > 0 ? Math.round((approved / inCycle.length) * 100) : null;
-    const approvedLabel = pct === null ? '—' : `${approved} (${pct}%)`;
+    const approvedLabel = pct === null ? "—" : `${approved} (${pct}%)`;
     return [
       d.code,
       d.name,
-      d.hodName ?? 'Unassigned',
+      d.hodName ?? "Unassigned",
       d.studentCount,
       d.projectCount,
       inCycle.length,
@@ -60,14 +59,14 @@ export async function GET(req: NextRequest) {
   });
 
   const csv = formatCsv(
-    ['Code', 'Department', 'HOD', 'Students', 'Projects', 'In Cycle', 'Approved'],
+    ["Code", "Department", "HOD", "Students", "Projects", "In Cycle", "Approved"],
     rows,
   );
   return new NextResponse(csv, {
     status: 200,
     headers: {
-      'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': 'attachment; filename="buildx-department-summary.csv"',
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="buildx-department-summary.csv"',
     },
   });
 }

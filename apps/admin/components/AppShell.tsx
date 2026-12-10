@@ -1,33 +1,31 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { LogIn } from 'lucide-react';
-import { motion } from 'motion/react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input, Label } from '@/components/ui/input-primitives';
-import { Toaster } from '@/components/ui/sonner';
-import { useBuildX } from '@/context/BuildXContext';
-import { Sidebar } from '@/components/layout/Sidebar';
-import { TopBar } from '@/components/layout/TopBar';
-import { DocumentationModal } from '@/components/modals/DocumentationModal';
-import { GlobalCommandPalette } from '@/components/modals/GlobalCommandPalette';
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
+import { LogIn } from "lucide-react";
+import { motion } from "motion/react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input, Label } from "@/components/ui/input-primitives";
+import { Toaster } from "@/components/ui/sonner";
+import { useBuildX } from "@/context/BuildXContext";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { TopBar } from "@/components/layout/TopBar";
+import { DocumentationModal } from "@/components/modals/DocumentationModal";
+import { GlobalCommandPalette } from "@/components/modals/GlobalCommandPalette";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { state, route, activePageKey, isSignedOut, resumeSession, navigate } = useBuildX();
-  const [identifier, setIdentifier] = useState(
-    state.currentUser?.email ?? 'surya@buildx.edu',
-  );
-  const [password, setPassword] = useState('');
-  const [signInError, setSignInError] = useState('');
+  const [identifier, setIdentifier] = useState(state.currentUser?.email ?? "surya@buildx.edu");
+  const [password, setPassword] = useState("");
+  const [signInError, setSignInError] = useState("");
   const [signingIn, setSigningIn] = useState(false);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-page', activePageKey);
+    document.documentElement.setAttribute("data-page", activePageKey);
   }, [activePageKey]);
 
-  if (route.startsWith('/verify')) {
+  if (route.startsWith("/verify")) {
     return (
       <div className="min-h-screen bg-[#f4f7fc] text-slate-900">
         {children}
@@ -37,25 +35,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   if (isSignedOut) {
-    const platformName = state.settings.general.platformName || 'BuildX';
-    const platformHandle = platformName.trim().toLowerCase() || 'buildx';
+    const platformName = state.settings.general.platformName || "BuildX";
+    const platformHandle = platformName.trim().toLowerCase() || "buildx";
     const needsPassword = Boolean(state.hasCustomPassword);
 
     const handleSignIn = async (e: React.FormEvent) => {
       e.preventDefault();
-      setSignInError('');
+      setSignInError("");
       setSigningIn(true);
-      const res = await resumeSession(
-        password || undefined,
-        identifier.trim() || undefined,
-      );
+      const res = await resumeSession(password || undefined, identifier.trim() || undefined);
       setSigningIn(false);
       if (!res.ok) {
-        setSignInError(res.error ?? 'Authentication failed.');
+        setSignInError(res.error ?? "Authentication failed.");
       } else {
-        setPassword('');
-        if (route !== '/') {
-          navigate('/');
+        setPassword("");
+        if (route !== "/") {
+          navigate("/");
         }
       }
     };
@@ -79,9 +74,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Sign in to {platformName}
               </h1>
               <p className="text-xs leading-relaxed text-slate-600">
-                Authenticate with your institutional email or student ID (e.g.{' '}
-                <span className="font-mono text-slate-800">surya@{platformHandle}.edu</span>,{' '}
-                <span className="font-mono text-slate-800">ananya@{platformHandle}.edu</span>, or{' '}
+                Authenticate with your institutional email or student ID (e.g.{" "}
+                <span className="font-mono text-slate-800">surya@{platformHandle}.edu</span>,{" "}
+                <span className="font-mono text-slate-800">ananya@{platformHandle}.edu</span>, or{" "}
                 <span className="font-mono text-slate-800">charan10@student.buildx.edu</span>).
               </p>
             </div>
@@ -97,14 +92,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   value={identifier}
                   onChange={(e) => {
                     setIdentifier(e.target.value);
-                    if (signInError) setSignInError('');
+                    if (signInError) setSignInError("");
                   }}
                   placeholder={`surya@${platformHandle}.edu`}
                 />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="signin-password" className="text-xs">
-                  Password {needsPassword ? '(required)' : '(if configured)'}
+                  Password {needsPassword ? "(required)" : "(if configured)"}
                 </Label>
                 <Input
                   id="signin-password"
@@ -113,21 +108,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
-                    if (signInError) setSignInError('');
+                    if (signInError) setSignInError("");
                   }}
                   placeholder={
-                    needsPassword
-                      ? 'Enter your account password'
-                      : 'Enter password if configured'
+                    needsPassword ? "Enter your account password" : "Enter password if configured"
                   }
                 />
-                {signInError && (
-                  <p className="text-xs font-medium text-rose-600">{signInError}</p>
-                )}
+                {signInError && <p className="text-xs font-medium text-rose-600">{signInError}</p>}
               </div>
               <Button type="submit" disabled={signingIn} className="w-full gap-2 text-xs">
                 <LogIn className="h-3.5 w-3.5" />
-                {signingIn ? 'Signing in…' : 'Sign in to Console'}
+                {signingIn ? "Signing in…" : "Sign in to Console"}
               </Button>
             </form>
           </CardContent>
@@ -138,10 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div
-      data-page={activePageKey}
-      className="flex min-h-screen bg-[#f4f7fc] text-slate-900"
-    >
+    <div data-page={activePageKey} className="flex min-h-screen bg-[#f4f7fc] text-slate-900">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />

@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { validateDepartmentInput } from '@/lib/analytics';
-import { guardMutation, guardRead } from '@/lib/api-guard';
-import { createDepartmentRecord, getPublicBuildXState } from '@/lib/server-store';
+import { NextRequest, NextResponse } from "next/server";
+import { validateDepartmentInput } from "@/lib/analytics";
+import { guardMutation, guardRead } from "@/lib/api-guard";
+import { createDepartmentRecord, getPublicBuildXState } from "@/lib/server-store";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const denied = guardRead(req);
@@ -28,8 +28,8 @@ export async function POST(req: NextRequest) {
 
     const establishedYear = Number(body.establishedYear ?? 2026);
     const validation = validateDepartmentInput({
-      code: String(body.code ?? ''),
-      name: String(body.name ?? ''),
+      code: String(body.code ?? ""),
+      name: String(body.name ?? ""),
       establishedYear,
     });
     if (!validation.valid) {
@@ -40,16 +40,16 @@ export async function POST(req: NextRequest) {
       code: String(body.code).trim().toUpperCase(),
       name: String(body.name).trim(),
       establishedYear,
-      building: String(body.building ?? '').trim() || 'Academic Block',
+      building: String(body.building ?? "").trim() || "Academic Block",
       hodName: body.hodName ? String(body.hodName).trim() || null : null,
       hodEmail: body.hodEmail ? String(body.hodEmail).trim() || null : null,
       studentCount: 0,
       projectCount: 0,
-      status: 'Active',
+      status: "Active",
     });
 
     return NextResponse.json({ state }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 }

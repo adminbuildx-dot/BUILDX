@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from "react";
 import {
   ExternalLink,
   FileEdit,
@@ -20,10 +20,10 @@ import {
   Trash2,
   UserPlus,
   X,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/controls';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/controls";
 import {
   Dialog,
   DialogContent,
@@ -31,31 +31,31 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label, Textarea } from '@/components/ui/input-primitives';
+} from "@/components/ui/dialog";
+import { Input, Label, Textarea } from "@/components/ui/input-primitives";
 import {
   EmailAttachmentList,
   EmailAttachmentsBar,
-} from '@/components/settings/EmailAttachmentsBar';
-import { AvatarMonogram } from '@/components/common/UiPrimitives';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/settings/EmailAttachmentsBar";
+import { AvatarMonogram } from "@/components/common/UiPrimitives";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   countMailboxFolders,
   filterMailMessages,
   getAllDirectoryRecipients,
   parseRecipientInputList,
   validateComposeMailInput,
-} from '@/lib/analytics';
+} from "@/lib/analytics";
 import type {
   EmailAttachmentMeta,
   MailFolder,
   MailMessage,
   MailRecipientRef,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 interface ComposeInitialState {
   key: string;
-  mode: 'new' | 'reply' | 'forward' | 'draft';
+  mode: "new" | "reply" | "forward" | "draft";
   draftId?: string;
   inReplyToId?: string;
   to: MailRecipientRef[];
@@ -82,15 +82,15 @@ function ComposeMailDialog({
   const directory = useMemo(() => getAllDirectoryRecipients(state), [state]);
 
   const [recipients, setRecipients] = useState<MailRecipientRef[]>(initial.to);
-  const [recipientEntry, setRecipientEntry] = useState('');
+  const [recipientEntry, setRecipientEntry] = useState("");
   const [directoryOpen, setDirectoryOpen] = useState(false);
-  const [directoryQuery, setDirectoryQuery] = useState('');
+  const [directoryQuery, setDirectoryQuery] = useState("");
   const [subject, setSubject] = useState(initial.subject);
   const [body, setBody] = useState(initial.body);
-  const [projectCode, setProjectCode] = useState(initial.projectCode ?? '');
+  const [projectCode, setProjectCode] = useState(initial.projectCode ?? "");
   const [attachments, setAttachments] = useState<EmailAttachmentMeta[]>(initial.attachments ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitting, setSubmitting] = useState<'send' | 'draft' | null>(null);
+  const [submitting, setSubmitting] = useState<"send" | "draft" | null>(null);
 
   const filteredDirectory = useMemo(() => {
     const q = directoryQuery.trim().toLowerCase();
@@ -103,7 +103,7 @@ function ComposeMailDialog({
           person.name.toLowerCase().includes(q) ||
           person.email.toLowerCase().includes(q) ||
           person.role.toLowerCase().includes(q) ||
-          (person.departmentCode ?? '').toLowerCase().includes(q)
+          (person.departmentCode ?? "").toLowerCase().includes(q)
         );
       })
       .slice(0, 12);
@@ -135,11 +135,11 @@ function ComposeMailDialog({
     if (invalidEmails.length > 0) {
       setErrors((prev) => ({
         ...prev,
-        to: `Invalid email address: ${invalidEmails.join(', ')}`,
+        to: `Invalid email address: ${invalidEmails.join(", ")}`,
       }));
     } else {
-      setRecipientEntry('');
-      setErrors((prev) => ({ ...prev, to: '' }));
+      setRecipientEntry("");
+      setErrors((prev) => ({ ...prev, to: "" }));
     }
   };
 
@@ -156,8 +156,8 @@ function ComposeMailDialog({
         },
       ]);
     }
-    setErrors((prev) => ({ ...prev, to: '' }));
-    setDirectoryQuery('');
+    setErrors((prev) => ({ ...prev, to: "" }));
+    setDirectoryQuery("");
   };
 
   const removeRecipient = (email: string) => {
@@ -177,7 +177,7 @@ function ComposeMailDialog({
       setErrors(validation.errors);
       return;
     }
-    setSubmitting('draft');
+    setSubmitting("draft");
     const res = await saveMailDraft({
       draftId: initial.draftId,
       to: merged,
@@ -210,7 +210,7 @@ function ComposeMailDialog({
       return;
     }
     setErrors({});
-    setSubmitting('send');
+    setSubmitting("send");
     const res = await sendMailCompose({
       draftId: initial.draftId,
       to: merged,
@@ -218,7 +218,12 @@ function ComposeMailDialog({
       subject,
       body,
       inReplyToId: initial.inReplyToId,
-      category: initial.mode === 'reply' ? 'Reply' : initial.mode === 'forward' ? 'Forward' : 'Direct Email',
+      category:
+        initial.mode === "reply"
+          ? "Reply"
+          : initial.mode === "forward"
+            ? "Forward"
+            : "Direct Email",
       projectCode: projectCode.trim() || undefined,
       attachments,
     });
@@ -231,13 +236,13 @@ function ComposeMailDialog({
   };
 
   const dialogHeading =
-    initial.mode === 'reply'
-      ? 'Reply to message'
-      : initial.mode === 'forward'
-        ? 'Forward message'
-        : initial.mode === 'draft'
-          ? 'Edit draft'
-          : 'Compose email';
+    initial.mode === "reply"
+      ? "Reply to message"
+      : initial.mode === "forward"
+        ? "Forward message"
+        : initial.mode === "draft"
+          ? "Edit draft"
+          : "Compose email";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -264,7 +269,7 @@ function ComposeMailDialog({
                 className="h-7 gap-1 bg-white px-2.5 text-xs"
               >
                 <UserPlus className="h-3.5 w-3.5" />
-                {directoryOpen ? 'Hide directory' : 'Add from directory'}
+                {directoryOpen ? "Hide directory" : "Add from directory"}
               </Button>
             </div>
 
@@ -281,7 +286,7 @@ function ComposeMailDialog({
                       type="button"
                       aria-label={`Remove ${r.email}`}
                       onClick={() => removeRecipient(r.email)}
-                      className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                      className="cursor-pointer rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -298,10 +303,10 @@ function ComposeMailDialog({
                 value={recipientEntry}
                 onChange={(e) => {
                   setRecipientEntry(e.target.value);
-                  setErrors((prev) => ({ ...prev, to: '' }));
+                  setErrors((prev) => ({ ...prev, to: "" }));
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && recipientEntry.trim()) {
+                  if (e.key === "Enter" && recipientEntry.trim()) {
                     e.preventDefault();
                     commitRecipientEntry();
                   }
@@ -341,7 +346,7 @@ function ComposeMailDialog({
                         key={person.id}
                         type="button"
                         onClick={() => addDirectoryRecipient(person)}
-                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors hover:bg-slate-50 cursor-pointer"
+                        className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors hover:bg-slate-50"
                       >
                         <div className="min-w-0">
                           <p className="truncate font-medium text-slate-900">{person.name}</p>
@@ -351,7 +356,7 @@ function ComposeMailDialog({
                         </div>
                         <span className="shrink-0 rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600">
                           {person.role}
-                          {person.departmentCode ? ` · ${person.departmentCode}` : ''}
+                          {person.departmentCode ? ` · ${person.departmentCode}` : ""}
                         </span>
                       </button>
                     ))
@@ -375,7 +380,7 @@ function ComposeMailDialog({
                 value={subject}
                 onChange={(e) => {
                   setSubject(e.target.value);
-                  setErrors((prev) => ({ ...prev, subject: '' }));
+                  setErrors((prev) => ({ ...prev, subject: "" }));
                 }}
               />
               {errors.subject && <p className="text-xs text-rose-600">{errors.subject}</p>}
@@ -407,7 +412,7 @@ function ComposeMailDialog({
               value={body}
               onChange={(e) => {
                 setBody(e.target.value);
-                setErrors((prev) => ({ ...prev, body: '' }));
+                setErrors((prev) => ({ ...prev, body: "" }));
               }}
             />
             {errors.body && <p className="text-xs text-rose-600">{errors.body}</p>}
@@ -429,7 +434,7 @@ function ComposeMailDialog({
               className="gap-1.5 bg-white text-xs"
             >
               <FileEdit className="h-3.5 w-3.5" />
-              {submitting === 'draft' ? 'Saving draft…' : 'Save draft'}
+              {submitting === "draft" ? "Saving draft…" : "Save draft"}
             </Button>
 
             <div className="flex items-center gap-2">
@@ -442,13 +447,9 @@ function ComposeMailDialog({
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                disabled={submitting !== null}
-                className="gap-1.5 text-xs"
-              >
+              <Button type="submit" disabled={submitting !== null} className="gap-1.5 text-xs">
                 <Send className="h-3.5 w-3.5" />
-                {submitting === 'send' ? 'Sending…' : 'Send email'}
+                {submitting === "send" ? "Sending…" : "Send email"}
               </Button>
             </div>
           </DialogFooter>
@@ -471,12 +472,12 @@ export function MailboxClientPanel({
   const mailbox = useMemo(() => state.mailbox ?? [], [state.mailbox]);
 
   const [folderMenuOpen, setFolderMenuOpen] = useState(false);
-  const [folder, setFolder] = useState<MailFolder>('inbox');
-  const [filterMode, setFilterMode] = useState<'all' | 'unread' | 'starred'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [folder, setFolder] = useState<MailFolder>("inbox");
+  const [filterMode, setFilterMode] = useState<"all" | "unread" | "starred">("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [activeMailId, setActiveMailId] = useState<string | null>(
-    mailbox.find((m) => m.folder === 'inbox')?.id ?? null,
+    mailbox.find((m) => m.folder === "inbox")?.id ?? null,
   );
   const [composeState, setComposeState] = useState<ComposeInitialState | null>(null);
   const [lastHandledTrigger, setLastHandledTrigger] = useState(composeTriggerSeq);
@@ -486,10 +487,10 @@ export function MailboxClientPanel({
     if (composeTriggerSeq > lastHandledTrigger) {
       return {
         key: `trigger-${composeTriggerSeq}`,
-        mode: 'new',
+        mode: "new",
         to: [],
-        subject: '',
-        body: '',
+        subject: "",
+        body: "",
       };
     }
     return null;
@@ -514,19 +515,18 @@ export function MailboxClientPanel({
 
   const allSelected =
     visibleMessages.length > 0 && visibleMessages.every((m) => selectedIds.includes(m.id));
-  const someSelected =
-    !allSelected && visibleMessages.some((m) => selectedIds.includes(m.id));
+  const someSelected = !allSelected && visibleMessages.some((m) => selectedIds.includes(m.id));
 
   const switchFolder = (nextFolder: MailFolder) => {
     setFolder(nextFolder);
     setSelectedIds([]);
-    if (nextFolder !== 'inbox' && filterMode === 'unread') {
-      setFilterMode('all');
+    if (nextFolder !== "inbox" && filterMode === "unread") {
+      setFilterMode("all");
     }
     const firstInFolder = filterMailMessages(mailbox, {
       folder: nextFolder,
-      query: '',
-      filter: 'all',
+      query: "",
+      filter: "all",
     })[0];
     setActiveMailId(firstInFolder?.id ?? null);
   };
@@ -535,22 +535,20 @@ export function MailboxClientPanel({
     setLastHandledTrigger(composeTriggerSeq);
     setComposeState({
       key: `new-${Date.now()}`,
-      mode: 'new',
+      mode: "new",
       to: [],
-      subject: '',
-      body: '',
+      subject: "",
+      body: "",
     });
   };
 
   const openReply = (msg: MailMessage) => {
     const replyTarget: MailRecipientRef =
-      msg.folder === 'sent' && msg.to[0]
-        ? msg.to[0]
-        : { name: msg.fromName, email: msg.fromEmail };
-    const cleanSubject = msg.subject.startsWith('Re:') ? msg.subject : `Re: ${msg.subject}`;
+      msg.folder === "sent" && msg.to[0] ? msg.to[0] : { name: msg.fromName, email: msg.fromEmail };
+    const cleanSubject = msg.subject.startsWith("Re:") ? msg.subject : `Re: ${msg.subject}`;
     setComposeState({
       key: `reply-${msg.id}-${Date.now()}`,
-      mode: 'reply',
+      mode: "reply",
       inReplyToId: msg.id,
       to: [replyTarget],
       subject: cleanSubject,
@@ -560,10 +558,10 @@ export function MailboxClientPanel({
   };
 
   const openForward = (msg: MailMessage) => {
-    const cleanSubject = msg.subject.startsWith('Fwd:') ? msg.subject : `Fwd: ${msg.subject}`;
+    const cleanSubject = msg.subject.startsWith("Fwd:") ? msg.subject : `Fwd: ${msg.subject}`;
     setComposeState({
       key: `fwd-${msg.id}-${Date.now()}`,
-      mode: 'forward',
+      mode: "forward",
       to: [],
       subject: cleanSubject,
       body: `\n\n--- Forwarded message ---\nFrom: ${msg.fromName} <${msg.fromEmail}>\nDate: ${msg.timestamp}\nSubject: ${msg.subject}\n\n${msg.body}`,
@@ -575,10 +573,10 @@ export function MailboxClientPanel({
   const openDraftForEdit = (draft: MailMessage) => {
     setComposeState({
       key: `draft-${draft.id}-${Date.now()}`,
-      mode: 'draft',
+      mode: "draft",
       draftId: draft.id,
       to: draft.to,
-      subject: draft.subject === '(no subject)' ? '' : draft.subject,
+      subject: draft.subject === "(no subject)" ? "" : draft.subject,
       body: draft.body,
       projectCode: draft.projectCode,
       attachments: draft.attachments,
@@ -586,13 +584,13 @@ export function MailboxClientPanel({
   };
 
   const handleSelectMessage = (msg: MailMessage) => {
-    if (msg.folder === 'drafts') {
+    if (msg.folder === "drafts") {
       openDraftForEdit(msg);
       return;
     }
     setActiveMailId(msg.id);
     if (!msg.read) {
-      void mutateMail(msg.id, 'mark_read');
+      void mutateMail(msg.id, "mark_read");
     }
   };
 
@@ -614,14 +612,14 @@ export function MailboxClientPanel({
 
   const runBulk = async (
     action:
-      | 'mark_read'
-      | 'mark_unread'
-      | 'star'
-      | 'unstar'
-      | 'move_to_trash'
-      | 'restore'
-      | 'delete_forever'
-      | 'empty_trash',
+      | "mark_read"
+      | "mark_unread"
+      | "star"
+      | "unstar"
+      | "move_to_trash"
+      | "restore"
+      | "delete_forever"
+      | "empty_trash",
   ) => {
     const ok = await bulkMutateMail(selectedIds, action);
     if (ok) {
@@ -637,27 +635,27 @@ export function MailboxClientPanel({
     mutedCount?: number;
   }[] = [
     {
-      id: 'inbox',
-      label: 'Inbox',
+      id: "inbox",
+      label: "Inbox",
       icon: Inbox,
       badge: counts.inboxUnread > 0 ? counts.inboxUnread : undefined,
       mutedCount: counts.inboxTotal,
     },
     {
-      id: 'sent',
-      label: 'Sent',
+      id: "sent",
+      label: "Sent",
       icon: Send,
       mutedCount: counts.sentTotal,
     },
     {
-      id: 'drafts',
-      label: 'Drafts',
+      id: "drafts",
+      label: "Drafts",
       icon: FileEdit,
       badge: counts.draftsTotal > 0 ? counts.draftsTotal : undefined,
     },
     {
-      id: 'trash',
-      label: 'Trash',
+      id: "trash",
+      label: "Trash",
       icon: Trash2,
       mutedCount: counts.trashTotal,
     },
@@ -687,7 +685,10 @@ export function MailboxClientPanel({
                 Compose mail
               </Button>
 
-              <nav aria-label="Mail folders" className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-1">
+              <nav
+                aria-label="Mail folders"
+                className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-1"
+              >
                 {folderItems.map((item) => {
                   const Icon = item.icon;
                   const active = folder === item.id;
@@ -696,32 +697,32 @@ export function MailboxClientPanel({
                       key={item.id}
                       type="button"
                       onClick={() => switchFolder(item.id)}
-                      aria-current={active ? 'page' : undefined}
-                      className={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                      aria-current={active ? "page" : undefined}
+                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
                         active
-                          ? 'bg-[var(--bx-accent-soft)] font-semibold text-[var(--bx-accent-soft-text)]'
-                          : 'font-medium text-slate-600 hover:bg-white hover:text-slate-900'
+                          ? "bg-[var(--bx-accent-soft)] font-semibold text-[var(--bx-accent-soft-text)]"
+                          : "font-medium text-slate-600 hover:bg-white hover:text-slate-900"
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         <Icon
                           className={`h-3.5 w-3.5 shrink-0 ${
-                            active ? 'text-[var(--bx-accent)]' : 'text-slate-400'
+                            active ? "text-[var(--bx-accent)]" : "text-slate-400"
                           }`}
                         />
                         <span className="truncate">{item.label}</span>
                       </span>
-                      {typeof item.badge === 'number' ? (
+                      {typeof item.badge === "number" ? (
                         <span
                           className={`inline-flex h-5 min-w-5 items-center justify-center rounded-md px-1.5 text-[11px] font-semibold tabular-nums ${
                             active
-                              ? 'bg-[var(--bx-accent)] text-white'
-                              : 'bg-white text-slate-800 border border-slate-200'
+                              ? "bg-[var(--bx-accent)] text-white"
+                              : "border border-slate-200 bg-white text-slate-800"
                           }`}
                         >
                           {item.badge}
                         </span>
-                      ) : typeof item.mutedCount === 'number' ? (
+                      ) : typeof item.mutedCount === "number" ? (
                         <span className="text-[11px] text-slate-400 tabular-nums">
                           {item.mutedCount}
                         </span>
@@ -755,20 +756,20 @@ export function MailboxClientPanel({
           <section
             aria-label="Mailbox messages"
             className={`flex flex-col border-b border-slate-200 lg:border-r lg:border-b-0 ${
-              folderMenuOpen ? 'lg:col-span-4 xl:col-span-4' : 'lg:col-span-5 xl:col-span-5'
+              folderMenuOpen ? "lg:col-span-4 xl:col-span-4" : "lg:col-span-5 xl:col-span-5"
             }`}
           >
             <div className="space-y-2.5 border-b border-slate-200 bg-white p-3.5">
               <div className="flex items-center gap-2">
                 <Button
                   type="button"
-                  variant={folderMenuOpen ? 'secondary' : 'outline'}
+                  variant={folderMenuOpen ? "secondary" : "outline"}
                   size="icon-sm"
                   onClick={() => setFolderMenuOpen((prev) => !prev)}
-                  aria-label={folderMenuOpen ? 'Hide mailbox menu' : 'Show mailbox menu'}
+                  aria-label={folderMenuOpen ? "Hide mailbox menu" : "Show mailbox menu"}
                   aria-expanded={folderMenuOpen}
                   aria-controls="mailbox-folder-menu"
-                  title={folderMenuOpen ? 'Hide folders menu' : 'Show folders menu'}
+                  title={folderMenuOpen ? "Hide folders menu" : "Show folders menu"}
                   className="shrink-0"
                 >
                   <Menu className="h-4 w-4" />
@@ -794,16 +795,20 @@ export function MailboxClientPanel({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div role="group" aria-label="Filter mailbox messages" className="flex items-center gap-1">
-                  {(['all', 'unread', 'starred'] as const).map((mode) => (
+                <div
+                  role="group"
+                  aria-label="Filter mailbox messages"
+                  className="flex items-center gap-1"
+                >
+                  {(["all", "unread", "starred"] as const).map((mode) => (
                     <button
                       key={mode}
                       type="button"
                       onClick={() => setFilterMode(mode)}
-                      className={`rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition-colors cursor-pointer ${
+                      className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition-colors ${
                         filterMode === mode
-                          ? 'bg-[var(--bx-accent-soft)] text-[var(--bx-accent-soft-text)] font-semibold'
-                          : 'text-slate-600 hover:bg-slate-100'
+                          ? "bg-[var(--bx-accent-soft)] font-semibold text-[var(--bx-accent-soft-text)]"
+                          : "text-slate-600 hover:bg-slate-100"
                       }`}
                     >
                       {mode}
@@ -811,12 +816,12 @@ export function MailboxClientPanel({
                   ))}
                 </div>
 
-                {folder === 'trash' && counts.trashTotal > 0 && (
+                {folder === "trash" && counts.trashTotal > 0 && (
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => void runBulk('empty_trash')}
+                    onClick={() => void runBulk("empty_trash")}
                     className="h-7 bg-white px-2 text-[11px] text-rose-700 hover:bg-rose-50"
                   >
                     Empty Trash
@@ -830,13 +835,13 @@ export function MailboxClientPanel({
                     {selectedIds.length} selected
                   </span>
                   <div className="flex flex-wrap items-center gap-1">
-                    {folder !== 'trash' ? (
+                    {folder !== "trash" ? (
                       <>
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => void runBulk('mark_read')}
+                          onClick={() => void runBulk("mark_read")}
                           className="h-7 bg-white px-2 text-[11px]"
                         >
                           Read
@@ -845,7 +850,7 @@ export function MailboxClientPanel({
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => void runBulk('mark_unread')}
+                          onClick={() => void runBulk("mark_unread")}
                           className="h-7 bg-white px-2 text-[11px]"
                         >
                           Unread
@@ -854,7 +859,7 @@ export function MailboxClientPanel({
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => void runBulk('move_to_trash')}
+                          onClick={() => void runBulk("move_to_trash")}
                           className="h-7 bg-white px-2 text-[11px] text-rose-700"
                         >
                           Trash
@@ -866,7 +871,7 @@ export function MailboxClientPanel({
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => void runBulk('restore')}
+                          onClick={() => void runBulk("restore")}
                           className="h-7 bg-white px-2 text-[11px]"
                         >
                           Restore
@@ -875,7 +880,7 @@ export function MailboxClientPanel({
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => void runBulk('delete_forever')}
+                          onClick={() => void runBulk("delete_forever")}
                           className="h-7 bg-white px-2 text-[11px] text-rose-700"
                         >
                           Delete forever
@@ -890,13 +895,11 @@ export function MailboxClientPanel({
             <ul className="max-h-[560px] divide-y divide-slate-100 overflow-y-auto bg-white">
               {visibleMessages.length === 0 ? (
                 <li className="px-4 py-12 text-center">
-                  <p className="text-xs font-semibold text-slate-800">
-                    No messages in {folder}
-                  </p>
+                  <p className="text-xs font-semibold text-slate-800">No messages in {folder}</p>
                   <p className="mt-1 text-xs text-slate-500">
-                    {searchQuery || filterMode !== 'all'
-                      ? 'Clear your search or filter to view messages.'
-                      : 'Compose a new email or switch folders to view activity.'}
+                    {searchQuery || filterMode !== "all"
+                      ? "Clear your search or filter to view messages."
+                      : "Compose a new email or switch folders to view activity."}
                   </p>
                 </li>
               ) : (
@@ -904,10 +907,10 @@ export function MailboxClientPanel({
                   const isActive = selectedMessage?.id === msg.id;
                   const isChecked = selectedIds.includes(msg.id);
                   const counterparty =
-                    msg.folder === 'sent' || msg.folder === 'drafts'
+                    msg.folder === "sent" || msg.folder === "drafts"
                       ? msg.to.length > 0
-                        ? `To: ${msg.to.map((r) => r.name).join(', ')}`
-                        : 'Draft (no recipients)'
+                        ? `To: ${msg.to.map((r) => r.name).join(", ")}`
+                        : "Draft (no recipients)"
                       : msg.fromName;
 
                   return (
@@ -915,10 +918,10 @@ export function MailboxClientPanel({
                       key={msg.id}
                       className={`group flex items-start gap-2.5 px-3.5 py-3 transition-colors ${
                         isActive
-                          ? 'bg-[var(--bx-accent-soft)]'
+                          ? "bg-[var(--bx-accent-soft)]"
                           : !msg.read
-                            ? 'bg-[var(--bx-surface-tint)] hover:bg-slate-50'
-                            : 'hover:bg-slate-50'
+                            ? "bg-[var(--bx-surface-tint)] hover:bg-slate-50"
+                            : "hover:bg-slate-50"
                       }`}
                     >
                       <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
@@ -929,13 +932,13 @@ export function MailboxClientPanel({
                         />
                         <button
                           type="button"
-                          onClick={() => void mutateMail(msg.id, 'toggle_star')}
+                          onClick={() => void mutateMail(msg.id, "toggle_star")}
                           aria-label={msg.starred ? `Unstar ${msg.subject}` : `Star ${msg.subject}`}
-                          className="rounded p-0.5 text-slate-400 hover:bg-white hover:text-amber-500 cursor-pointer"
+                          className="cursor-pointer rounded p-0.5 text-slate-400 hover:bg-white hover:text-amber-500"
                         >
                           <Star
                             className={`h-3.5 w-3.5 ${
-                              msg.starred ? 'fill-amber-400 text-amber-500' : ''
+                              msg.starred ? "fill-amber-400 text-amber-500" : ""
                             }`}
                           />
                         </button>
@@ -944,14 +947,14 @@ export function MailboxClientPanel({
                       <button
                         type="button"
                         onClick={() => handleSelectMessage(msg)}
-                        className="min-w-0 flex-1 text-left cursor-pointer"
+                        className="min-w-0 flex-1 cursor-pointer text-left"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span
                             className={`truncate text-xs ${
                               !msg.read
-                                ? 'font-bold text-slate-950'
-                                : 'font-semibold text-slate-800'
+                                ? "font-bold text-slate-950"
+                                : "font-semibold text-slate-800"
                             }`}
                           >
                             {counterparty}
@@ -970,16 +973,14 @@ export function MailboxClientPanel({
                         <p
                           className={`mt-0.5 truncate text-xs ${
                             !msg.read
-                              ? 'font-semibold text-slate-900'
-                              : 'font-medium text-slate-700'
+                              ? "font-semibold text-slate-900"
+                              : "font-medium text-slate-700"
                           }`}
                         >
                           {msg.subject}
                         </p>
 
-                        <p className="mt-0.5 truncate text-[11px] text-slate-500">
-                          {msg.snippet}
-                        </p>
+                        <p className="mt-0.5 truncate text-[11px] text-slate-500">{msg.snippet}</p>
 
                         {(msg.projectCode || msg.category) && (
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -1007,7 +1008,7 @@ export function MailboxClientPanel({
           <section
             aria-label="Email reading pane"
             className={`flex min-h-[460px] flex-col bg-white p-5 ${
-              folderMenuOpen ? 'lg:col-span-5 xl:col-span-6' : 'lg:col-span-7 xl:col-span-7'
+              folderMenuOpen ? "lg:col-span-5 xl:col-span-6" : "lg:col-span-7 xl:col-span-7"
             }`}
           >
             {!selectedMessage ? (
@@ -1034,7 +1035,7 @@ export function MailboxClientPanel({
                         <button
                           type="button"
                           onClick={() => navigate(`/projects/${matchingProject.id}`)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700 hover:bg-slate-100"
                         >
                           {selectedMessage.projectCode}
                           <ExternalLink className="h-3 w-3" />
@@ -1045,13 +1046,13 @@ export function MailboxClientPanel({
                         </span>
                       ) : null}
                     </div>
-                    <h2 className="mt-2 font-display text-lg font-bold tracking-tight text-slate-900">
+                    <h2 className="font-display mt-2 text-lg font-bold tracking-tight text-slate-900">
                       {selectedMessage.subject}
                     </h2>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {selectedMessage.folder === 'drafts' && (
+                    {selectedMessage.folder === "drafts" && (
                       <Button
                         type="button"
                         size="sm"
@@ -1063,7 +1064,7 @@ export function MailboxClientPanel({
                       </Button>
                     )}
 
-                    {selectedMessage.folder !== 'trash' && selectedMessage.folder !== 'drafts' && (
+                    {selectedMessage.folder !== "trash" && selectedMessage.folder !== "drafts" && (
                       <>
                         <Button
                           type="button"
@@ -1095,10 +1096,10 @@ export function MailboxClientPanel({
                       onClick={() =>
                         void mutateMail(
                           selectedMessage.id,
-                          selectedMessage.read ? 'mark_unread' : 'mark_read',
+                          selectedMessage.read ? "mark_unread" : "mark_read",
                         )
                       }
-                      aria-label={selectedMessage.read ? 'Mark as unread' : 'Mark as read'}
+                      aria-label={selectedMessage.read ? "Mark as unread" : "Mark as read"}
                       className="bg-white"
                     >
                       {selectedMessage.read ? (
@@ -1108,13 +1109,13 @@ export function MailboxClientPanel({
                       )}
                     </Button>
 
-                    {selectedMessage.folder === 'trash' ? (
+                    {selectedMessage.folder === "trash" ? (
                       <>
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => void mutateMail(selectedMessage.id, 'restore')}
+                          onClick={() => void mutateMail(selectedMessage.id, "restore")}
                           className="gap-1 bg-white text-xs"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
@@ -1124,7 +1125,7 @@ export function MailboxClientPanel({
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => void mutateMail(selectedMessage.id, 'delete_forever')}
+                          onClick={() => void mutateMail(selectedMessage.id, "delete_forever")}
                           className="gap-1 bg-white text-xs text-rose-700 hover:bg-rose-50"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -1136,7 +1137,7 @@ export function MailboxClientPanel({
                         type="button"
                         variant="outline"
                         size="icon-sm"
-                        onClick={() => void mutateMail(selectedMessage.id, 'move_to_trash')}
+                        onClick={() => void mutateMail(selectedMessage.id, "move_to_trash")}
                         aria-label="Move to trash"
                         className="bg-white text-rose-700 hover:bg-rose-50"
                       >
@@ -1164,16 +1165,14 @@ export function MailboxClientPanel({
                         {selectedMessage.fromEmail}
                       </p>
                       <p className="mt-0.5 text-[11px] text-slate-500">
-                        To:{' '}
+                        To:{" "}
                         {selectedMessage.to.length > 0
-                          ? selectedMessage.to
-                              .map((r) => `${r.name} <${r.email}>`)
-                              .join(', ')
-                          : 'No recipients'}
+                          ? selectedMessage.to.map((r) => `${r.name} <${r.email}>`).join(", ")
+                          : "No recipients"}
                         {selectedMessage.recipientCount &&
                         selectedMessage.recipientCount > selectedMessage.to.length
                           ? ` (+${selectedMessage.recipientCount - selectedMessage.to.length} more)`
-                          : ''}
+                          : ""}
                       </p>
                     </div>
                   </div>
@@ -1183,19 +1182,19 @@ export function MailboxClientPanel({
                 </div>
 
                 <div className="flex-1 space-y-5 py-5">
-                  <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-800">
+                  <pre className="font-sans text-sm leading-relaxed whitespace-pre-wrap text-slate-800">
                     {selectedMessage.body}
                   </pre>
 
                   <EmailAttachmentList attachments={selectedMessage.attachments} />
                 </div>
 
-                {selectedMessage.folder !== 'trash' && selectedMessage.folder !== 'drafts' && (
+                {selectedMessage.folder !== "trash" && selectedMessage.folder !== "drafts" && (
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
                     <p className="text-[11px] text-slate-500">
-                      {selectedMessage.deliveryMode === 'smtp'
-                        ? 'Delivered via configured SMTP relay'
-                        : 'Institutional mailbox thread'}
+                      {selectedMessage.deliveryMode === "smtp"
+                        ? "Delivered via configured SMTP relay"
+                        : "Institutional mailbox thread"}
                     </p>
                     <div className="flex items-center gap-2">
                       <Button

@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import {
   BarChart3,
   Building2,
@@ -11,15 +11,9 @@ import {
   FileText,
   FolderKanban,
   Users,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -27,14 +21,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -42,36 +36,32 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   computeDashboardMetrics,
   computeDepartmentPerformance,
   computeProjectSubmissionsLast6Months,
-} from '@/lib/analytics';
+} from "@/lib/analytics";
 import {
   ApprovalBarChart,
   ProjectApprovalDonutChart,
   ProjectSubmissionsLineChart,
   RegistrationsAreaChart,
-} from '@/components/charts/DashboardCharts';
-import {
-  PageHeroBanner,
-  StatusTag,
-  SummaryStatCard,
-} from '@/components/common/UiPrimitives';
+} from "@/components/charts/DashboardCharts";
+import { PageHeroBanner, StatusTag, SummaryStatCard } from "@/components/common/UiPrimitives";
 
 const emptySubscribe = () => () => {};
 const getClientDateSnapshot = () => new Date().toLocaleDateString();
-const getServerDateSnapshot = () => '';
+const getServerDateSnapshot = () => "";
 
-type ReportsTab = 'overview' | 'projects' | 'students' | 'departments';
+type ReportsTab = "overview" | "projects" | "students" | "departments";
 
 export function ReportsPage() {
   const { state, showToast } = useBuildX();
-  const [activeTab, setActiveTab] = useState<ReportsTab>('overview');
-  const [dateRange, setDateRange] = useState<'30d' | '6m' | '1y'>('6m');
+  const [activeTab, setActiveTab] = useState<ReportsTab>("overview");
+  const [dateRange, setDateRange] = useState<"30d" | "6m" | "1y">("6m");
   const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
 
   const generatedDate = useSyncExternalStore(
@@ -91,29 +81,29 @@ export function ReportsPage() {
   );
 
   const rangeMetrics = useMemo(() => {
-    if (dateRange === '30d') return state.monthlyMetrics.slice(-2);
+    if (dateRange === "30d") return state.monthlyMetrics.slice(-2);
     return state.monthlyMetrics;
   }, [state.monthlyMetrics, dateRange]);
 
   const deptSummaryRows = useMemo(() => {
     return state.departments.map((d) => {
       const inCycle = state.projects.filter((p) => p.departmentCode === d.code);
-      const approved = inCycle.filter((p) => p.status === 'Approved').length;
+      const approved = inCycle.filter((p) => p.status === "Approved").length;
       const pct = inCycle.length > 0 ? Math.round((approved / inCycle.length) * 100) : null;
       return {
         ...d,
         inCycleCount: inCycle.length,
         approvedCount: approved,
-        approvedLabel: pct === null ? '—' : `${approved} (${pct}%)`,
+        approvedLabel: pct === null ? "—" : `${approved} (${pct}%)`,
       };
     });
   }, [state.departments, state.projects]);
 
   const triggerServerExport = (
-    type: 'registrations' | 'approvals' | 'departments',
+    type: "registrations" | "approvals" | "departments",
     toastMsg: string,
   ) => {
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = `/api/reports/export?type=${type}&range=${dateRange}`;
     a.download = `buildx-${type}.csv`;
     document.body.appendChild(a);
@@ -133,15 +123,18 @@ export function ReportsPage() {
           <>
             <Select
               value={dateRange}
-              onValueChange={(v) => v && setDateRange(v as '30d' | '6m' | '1y')}
+              onValueChange={(v) => v && setDateRange(v as "30d" | "6m" | "1y")}
             >
-              <SelectTrigger aria-label="Report date range" className="h-9 w-36 rounded-xl bg-white text-xs">
+              <SelectTrigger
+                aria-label="Report date range"
+                className="h-9 w-36 rounded-xl bg-white text-xs"
+              >
                 <SelectValue>
-                  {dateRange === '30d'
-                    ? 'Last 30 days'
-                    : dateRange === '6m'
-                      ? 'Last 6 months'
-                      : 'Academic year'}
+                  {dateRange === "30d"
+                    ? "Last 30 days"
+                    : dateRange === "6m"
+                      ? "Last 6 months"
+                      : "Academic year"}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -165,12 +158,12 @@ export function ReportsPage() {
               type="button"
               onClick={() =>
                 triggerServerExport(
-                  activeTab === 'students'
-                    ? 'registrations'
-                    : activeTab === 'projects'
-                      ? 'approvals'
-                      : 'departments',
-                  'Downloaded Build-X analytics CSV report.',
+                  activeTab === "students"
+                    ? "registrations"
+                    : activeTab === "projects"
+                      ? "approvals"
+                      : "departments",
+                  "Downloaded Build-X analytics CSV report.",
                 )
               }
               className="gap-1.5 text-xs font-semibold"
@@ -208,7 +201,7 @@ export function ReportsPage() {
               <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
                 <SummaryStatCard
                   label="Total Students"
-                  value={metrics.totalStudentsDisplay.toLocaleString('en-US')}
+                  value={metrics.totalStudentsDisplay.toLocaleString("en-US")}
                   sublabel={`Across ${metrics.activeDepartments} active depts`}
                   icon={Users}
                   tone="blue"
@@ -230,7 +223,7 @@ export function ReportsPage() {
                 <SummaryStatCard
                   label="Pending Approvals"
                   value={metrics.pendingApprovals}
-                  sublabel={`${metrics.pipeline['Under Review']} under review`}
+                  sublabel={`${metrics.pipeline["Under Review"]} under review`}
                   icon={Clock}
                   tone="amber"
                 />
@@ -282,7 +275,7 @@ export function ReportsPage() {
                   variant="outline"
                   size="sm"
                   onClick={() =>
-                    triggerServerExport('approvals', 'Downloaded project approval report.')
+                    triggerServerExport("approvals", "Downloaded project approval report.")
                   }
                   className="gap-1.5 text-xs"
                 >
@@ -310,17 +303,19 @@ export function ReportsPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2.5 text-xs">
-                    {(Object.entries(metrics.pipeline) as [string, number][]).map(([status, cnt]) => (
-                      <div
-                        key={status}
-                        className="flex items-center justify-between rounded-xl border border-slate-100 bg-[#f8faff] px-3.5 py-2.5"
-                      >
-                        <StatusTag status={status} />
-                        <span className="font-display text-sm font-bold text-slate-900 tabular-nums">
-                          {cnt}
-                        </span>
-                      </div>
-                    ))}
+                    {(Object.entries(metrics.pipeline) as [string, number][]).map(
+                      ([status, cnt]) => (
+                        <div
+                          key={status}
+                          className="flex items-center justify-between rounded-xl border border-slate-100 bg-[#f8faff] px-3.5 py-2.5"
+                        >
+                          <StatusTag status={status} />
+                          <span className="font-display text-sm font-bold text-slate-900 tabular-nums">
+                            {cnt}
+                          </span>
+                        </div>
+                      ),
+                    )}
                   </CardContent>
                 </Card>
               </div>
@@ -341,10 +336,7 @@ export function ReportsPage() {
                   variant="outline"
                   size="sm"
                   onClick={() =>
-                    triggerServerExport(
-                      'registrations',
-                      'Downloaded student registration report.',
-                    )
+                    triggerServerExport("registrations", "Downloaded student registration report.")
                   }
                   className="gap-1.5 text-xs"
                 >
@@ -375,10 +367,7 @@ export function ReportsPage() {
                   variant="outline"
                   size="sm"
                   onClick={() =>
-                    triggerServerExport(
-                      'departments',
-                      'Downloaded department performance report.',
-                    )
+                    triggerServerExport("departments", "Downloaded department performance report.")
                   }
                   className="gap-1.5 text-xs"
                 >
@@ -409,7 +398,7 @@ export function ReportsPage() {
                             {row.code} · {row.name}
                           </TableCell>
                           <TableCell className="px-4 py-3 text-slate-600">
-                            {row.hodName ?? 'Unassigned'}
+                            {row.hodName ?? "Unassigned"}
                           </TableCell>
                           <TableCell className="px-4 py-3 text-right font-mono text-slate-900 tabular-nums">
                             {row.studentCount}
@@ -453,7 +442,7 @@ export function ReportsPage() {
             </DialogTitle>
             <DialogDescription>
               Academic Year {state.settings.general.academicYear}
-              {generatedDate ? ` · Generated ${generatedDate}` : ''}
+              {generatedDate ? ` · Generated ${generatedDate}` : ""}
             </DialogDescription>
           </DialogHeader>
 
@@ -461,25 +450,25 @@ export function ReportsPage() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-blue-200/70 bg-[#eef5ff] p-3">
                 <p className="text-slate-500">Enrolled</p>
-                <p className="mt-1 font-display text-lg font-bold text-slate-900 tabular-nums">
-                  {metrics.totalStudentsDisplay.toLocaleString('en-US')}
+                <p className="font-display mt-1 text-lg font-bold text-slate-900 tabular-nums">
+                  {metrics.totalStudentsDisplay.toLocaleString("en-US")}
                 </p>
               </div>
               <div className="rounded-xl border border-blue-200/70 bg-[#eef5ff] p-3">
                 <p className="text-slate-500">Projects</p>
-                <p className="mt-1 font-display text-lg font-bold text-slate-900 tabular-nums">
+                <p className="font-display mt-1 text-lg font-bold text-slate-900 tabular-nums">
                   {metrics.totalProjectsDisplay}
                 </p>
               </div>
               <div className="rounded-xl border border-blue-200/70 bg-[#eef5ff] p-3">
                 <p className="text-slate-500">Approval rate</p>
-                <p className="mt-1 font-display text-lg font-bold text-slate-900 tabular-nums">
+                <p className="font-display mt-1 text-lg font-bold text-slate-900 tabular-nums">
                   {metrics.approvalRatePercent}%
                 </p>
               </div>
               <div className="rounded-xl border border-blue-200/70 bg-[#eef5ff] p-3">
                 <p className="text-slate-500">Pending</p>
-                <p className="mt-1 font-display text-lg font-bold text-slate-900 tabular-nums">
+                <p className="font-display mt-1 text-lg font-bold text-slate-900 tabular-nums">
                   {metrics.pendingApprovals}
                 </p>
               </div>

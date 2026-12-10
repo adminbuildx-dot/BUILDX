@@ -3,13 +3,14 @@
 import { actionClient } from "@buildx/auth/actions";
 import { createClient } from "@buildx/db/server";
 import { AppError } from "@buildx/utils";
+import { isVerifiedStudentEmail } from "@buildx/auth/email-policy";
 import { collegeEmail } from "@buildx/validators";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { allowedDomains, env } from "@/env";
 import { safeNext } from "@/lib/safe-next";
 
-const emailSchema = z.object({ email: collegeEmail(allowedDomains), next: z.string().optional() });
+const emailSchema = z.object({ email: collegeEmail(["svce.edu.in"]), next: z.string().optional() });
 
 /** Step 1: email a 6-digit code (and magic link). The Before-User-Created hook enforces the domain server-side. */
 export const sendOtpAction = actionClient
@@ -40,7 +41,7 @@ export const verifyOtpAction = actionClient
   .metadata({ actionName: "auth.verifyOtp" })
   .inputSchema(
     z.object({
-      email: z.email(),
+      email: collegeEmail(["svce.edu.in"]),
       token: z.string().regex(/^\d{6}$/, "Enter the 6-digit code"),
       next: z.string().optional(),
     }),
@@ -53,6 +54,11 @@ export const verifyOtpAction = actionClient
       type: "email",
     });
     if (error) throw new AppError("VALIDATION", "That code is invalid or has expired.");
+    const { data } = await supabase.auth.getUser();
+    if (!isVerifiedStudentEmail(data.user?.email, data.user?.email_confirmed_at)) {
+      await supabase.auth.signOut();
+      throw new AppError("FORBIDDEN", "Use a verified @svce.edu.in account.");
+    }
     redirect(safeNext(parsedInput.next));
   });
 
@@ -66,7 +72,7 @@ export const googleSignInAction = actionClient
       provider: "google",
       options: {
         redirectTo: `${env.NEXT_PUBLIC_APP_URL}/auth/callback?next=${encodeURIComponent(safeNext(parsedInput.next))}`,
-        queryParams: { hd: allowedDomains[0] ?? "svce.ac.in", prompt: "select_account" },
+        queryParams: { hd: allowedDomains[0], prompt: "select_account" },
       },
     });
     if (error || !data.url)
@@ -78,7 +84,11 @@ export const googleSignInAction = actionClient
 export const devPasswordAction = actionClient
   .metadata({ actionName: "auth.devPassword" })
   .inputSchema(
-    z.object({ email: z.email(), password: z.string().min(6), next: z.string().optional() }),
+    z.object({
+      email: collegeEmail(["svce.edu.in"]),
+      password: z.string().min(6),
+      next: z.string().optional(),
+    }),
   )
   .action(async ({ parsedInput }) => {
     if (process.env.NODE_ENV === "production" || env.ALLOW_DEV_PASSWORD_LOGIN !== "true") {
@@ -90,5 +100,10 @@ export const devPasswordAction = actionClient
       password: parsedInput.password,
     });
     if (error) throw new AppError("VALIDATION", error.message);
+    const { data } = await supabase.auth.getUser();
+    if (!isVerifiedStudentEmail(data.user?.email, data.user?.email_confirmed_at)) {
+      await supabase.auth.signOut();
+      throw new AppError("FORBIDDEN", "Use a verified @svce.edu.in account.");
+    }
     redirect(safeNext(parsedInput.next));
   });

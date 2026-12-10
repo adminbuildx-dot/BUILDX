@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Image from 'next/image';
+import React, { useState } from "react";
+import Image from "next/image";
 import {
   Bell,
   KeyRound,
@@ -11,8 +11,8 @@ import {
   ShieldCheck,
   Ticket,
   UserCheck,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -20,30 +20,30 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import { Switch } from '@/components/ui/controls';
-import { Input, Label } from '@/components/ui/input-primitives';
+} from "@/components/ui/card";
+import { Switch } from "@/components/ui/controls";
+import { Input, Label } from "@/components/ui/input-primitives";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PageHeroBanner } from '@/components/common/UiPrimitives';
-import { AccountSessionCard } from '@/components/settings/AccountSessionCard';
-import { useBuildX } from '@/context/BuildXContext';
-import type { PlatformSettings } from '@/types/buildx';
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageHeroBanner } from "@/components/common/UiPrimitives";
+import { AccountSessionCard } from "@/components/settings/AccountSessionCard";
+import { useBuildX } from "@/context/BuildXContext";
+import type { PlatformSettings } from "@/types/buildx";
 
-type SettingsTab = 'general' | 'security' | 'notifications' | 'access' | 'integrations';
+type SettingsTab = "general" | "security" | "notifications" | "access" | "integrations";
 
 function GeneralSettingsCard({
   initialGeneral,
   onSave,
 }: {
-  initialGeneral: PlatformSettings['general'];
-  onSave: (data: PlatformSettings['general']) => Promise<boolean>;
+  initialGeneral: PlatformSettings["general"];
+  onSave: (data: PlatformSettings["general"]) => Promise<boolean>;
 }) {
   const [general, setGeneral] = useState(initialGeneral);
   const [saving, setSaving] = useState(false);
@@ -132,9 +132,7 @@ function GeneralSettingsCard({
               id="set-addr"
               type="text"
               value={general.institutionAddress}
-              onChange={(e) =>
-                setGeneral((g) => ({ ...g, institutionAddress: e.target.value }))
-              }
+              onChange={(e) => setGeneral((g) => ({ ...g, institutionAddress: e.target.value }))}
             />
           </div>
         </CardContent>
@@ -153,7 +151,7 @@ function GeneralSettingsCard({
             }}
             className="text-xs"
           >
-            {saving ? 'Saving…' : 'Save Changes'}
+            {saving ? "Saving…" : "Save Changes"}
           </Button>
         </CardFooter>
       </Card>
@@ -179,7 +177,7 @@ function GeneralSettingsCard({
                   className="h-11 w-11 object-contain"
                 />
                 <span className="font-display text-xl font-extrabold tracking-tight text-slate-900">
-                  {general.platformName === 'BuildX' ? 'Build-X' : general.platformName}
+                  {general.platformName === "BuildX" ? "Build-X" : general.platformName}
                 </span>
               </div>
               <p className="mt-3 text-[11px] text-slate-500">
@@ -197,8 +195,8 @@ function NotificationsSettingsCard({
   initialNotifications,
   onSave,
 }: {
-  initialNotifications: PlatformSettings['notifications'];
-  onSave: (data: PlatformSettings['notifications']) => Promise<boolean>;
+  initialNotifications: PlatformSettings["notifications"];
+  onSave: (data: PlatformSettings["notifications"]) => Promise<boolean>;
 }) {
   const [notifications, setNotifications] = useState(initialNotifications);
   const [saving, setSaving] = useState(false);
@@ -217,19 +215,19 @@ function NotificationsSettingsCard({
       <CardContent className="divide-y divide-slate-100">
         {[
           {
-            key: 'newSubmissions' as const,
-            title: 'New project submissions',
-            desc: 'Notify reviewers when a student submits a project.',
+            key: "newSubmissions" as const,
+            title: "New project submissions",
+            desc: "Notify reviewers when a student submits a project.",
           },
           {
-            key: 'approvalDecisions' as const,
-            title: 'Approval decisions',
-            desc: 'Notify students when their project is approved, revised, or rejected.',
+            key: "approvalDecisions" as const,
+            title: "Approval decisions",
+            desc: "Notify students when their project is approved, revised, or rejected.",
           },
           {
-            key: 'newRegistrations' as const,
-            title: 'New registrations',
-            desc: 'Daily digest of new student accounts to admins.',
+            key: "newRegistrations" as const,
+            title: "New registrations",
+            desc: "Daily digest of new student accounts to admins.",
           },
         ].map((item) => (
           <div
@@ -242,9 +240,7 @@ function NotificationsSettingsCard({
             </div>
             <Switch
               checked={notifications[item.key]}
-              onCheckedChange={(next) =>
-                setNotifications((n) => ({ ...n, [item.key]: next }))
-              }
+              onCheckedChange={(next) => setNotifications((n) => ({ ...n, [item.key]: next }))}
               aria-label={item.title}
             />
           </div>
@@ -265,7 +261,7 @@ function NotificationsSettingsCard({
           }}
           className="text-xs"
         >
-          {saving ? 'Saving…' : 'Save Preferences'}
+          {saving ? "Saving…" : "Save Preferences"}
         </Button>
       </CardFooter>
     </Card>
@@ -276,8 +272,8 @@ function SecuritySettingsCard({
   initialSecurity,
   onSave,
 }: {
-  initialSecurity: PlatformSettings['security'];
-  onSave: (data: PlatformSettings['security']) => Promise<boolean>;
+  initialSecurity: PlatformSettings["security"];
+  onSave: (data: PlatformSettings["security"]) => Promise<boolean>;
 }) {
   const [security, setSecurity] = useState(initialSecurity);
   const [saving, setSaving] = useState(false);
@@ -341,19 +337,19 @@ function SecuritySettingsCard({
         <div className="divide-y divide-slate-100">
           {[
             {
-              key: 'requireTwoFactor' as const,
-              title: 'Require two-factor authentication',
-              desc: 'Enforce 2FA policy for Super Admin, Admin, and Principal roles.',
+              key: "requireTwoFactor" as const,
+              title: "Require two-factor authentication",
+              desc: "Enforce 2FA policy for Super Admin, Admin, and Principal roles.",
             },
             {
-              key: 'requireSpecialChars' as const,
-              title: 'Require special characters',
-              desc: 'Passwords must include at least one symbol and one number.',
+              key: "requireSpecialChars" as const,
+              title: "Require special characters",
+              desc: "Passwords must include at least one symbol and one number.",
             },
             {
-              key: 'lockAfterFailedAttempts' as const,
-              title: 'Lock after failed attempts',
-              desc: 'Temporarily lock accounts after repeated failed sign-in attempts.',
+              key: "lockAfterFailedAttempts" as const,
+              title: "Lock after failed attempts",
+              desc: "Temporarily lock accounts after repeated failed sign-in attempts.",
             },
           ].map((item) => (
             <div
@@ -366,9 +362,7 @@ function SecuritySettingsCard({
               </div>
               <Switch
                 checked={security[item.key]}
-                onCheckedChange={(next) =>
-                  setSecurity((s) => ({ ...s, [item.key]: next }))
-                }
+                onCheckedChange={(next) => setSecurity((s) => ({ ...s, [item.key]: next }))}
                 aria-label={item.title}
               />
             </div>
@@ -390,7 +384,7 @@ function SecuritySettingsCard({
           }}
           className="text-xs"
         >
-          {saving ? 'Saving…' : 'Save Security Settings'}
+          {saving ? "Saving…" : "Save Security Settings"}
         </Button>
       </CardFooter>
     </Card>
@@ -401,8 +395,8 @@ function EmailIntegrationCard({
   initialEmail,
   onSave,
 }: {
-  initialEmail: PlatformSettings['email'];
-  onSave: (data: PlatformSettings['email']) => Promise<boolean>;
+  initialEmail: PlatformSettings["email"];
+  onSave: (data: PlatformSettings["email"]) => Promise<boolean>;
 }) {
   const [emailCfg, setEmailCfg] = useState(initialEmail);
   const [saving, setSaving] = useState(false);
@@ -411,12 +405,13 @@ function EmailIntegrationCard({
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
       <Card className="lg:col-span-7">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
+          <CardTitle className="font-display flex items-center gap-2 text-base font-bold text-slate-900">
             <Mail className="h-4 w-4 text-[#1a73e8]" />
             SMTP &amp; Sender Integration
           </CardTitle>
           <CardDescription className="text-xs">
-            Configure outbound mail transport for notifications, project decisions, and ticket alerts.
+            Configure outbound mail transport for notifications, project decisions, and ticket
+            alerts.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -438,9 +433,7 @@ function EmailIntegrationCard({
               id="smtp-port"
               type="number"
               value={emailCfg.port}
-              onChange={(e) =>
-                setEmailCfg((c) => ({ ...c, port: Number(e.target.value) || 587 }))
-              }
+              onChange={(e) => setEmailCfg((c) => ({ ...c, port: Number(e.target.value) || 587 }))}
             />
           </div>
           <div className="space-y-1.5">
@@ -479,14 +472,14 @@ function EmailIntegrationCard({
             }}
             className="text-xs"
           >
-            {saving ? 'Saving…' : 'Save Integration'}
+            {saving ? "Saving…" : "Save Integration"}
           </Button>
         </CardFooter>
       </Card>
 
       <Card className="lg:col-span-5">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
+          <CardTitle className="font-display flex items-center gap-2 text-base font-bold text-slate-900">
             <Ticket className="h-4 w-4 text-[#1a73e8]" />
             Connected Platform Services
           </CardTitle>
@@ -505,14 +498,13 @@ function EmailIntegrationCard({
               </span>
             </div>
             <p className="mt-1 text-slate-600">
-              Automatically links new project submissions to one BX-TKT Project Review ticket without duplicates.
+              Automatically links new project submissions to one BX-TKT Project Review ticket
+              without duplicates.
             </p>
           </div>
           <div className="rounded-xl border border-blue-200/80 bg-[#eef5ff] p-3.5">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-slate-900">
-                SQLite Persistent Store
-              </span>
+              <span className="font-semibold text-slate-900">SQLite Persistent Store</span>
               <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-[#1d4ed8]">
                 Connected
               </span>
@@ -529,7 +521,7 @@ function EmailIntegrationCard({
 
 export function SettingsPage() {
   const { state, updateSettings } = useBuildX();
-  const [activeTab, setActiveTab] = useState<SettingsTab>('general');
+  const [activeTab, setActiveTab] = useState<SettingsTab>("general");
 
   return (
     <div className="space-y-5">
@@ -541,10 +533,7 @@ export function SettingsPage() {
       />
 
       <Card className="overflow-hidden py-0">
-        <Tabs
-          value={activeTab}
-          onValueChange={(v) => setActiveTab(v as SettingsTab)}
-        >
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as SettingsTab)}>
           <div className="px-5 pt-2">
             <TabsList>
               <TabsTrigger value="general">
@@ -575,7 +564,7 @@ export function SettingsPage() {
               <GeneralSettingsCard
                 key={JSON.stringify(state.settings.general)}
                 initialGeneral={state.settings.general}
-                onSave={(data) => updateSettings('general', data, 'General Settings')}
+                onSave={(data) => updateSettings("general", data, "General Settings")}
               />
             </TabsContent>
 
@@ -583,7 +572,7 @@ export function SettingsPage() {
               <SecuritySettingsCard
                 key={JSON.stringify(state.settings.security)}
                 initialSecurity={state.settings.security}
-                onSave={(data) => updateSettings('security', data, 'Security Settings')}
+                onSave={(data) => updateSettings("security", data, "Security Settings")}
               />
               <AccountSessionCard
                 minPasswordLength={state.settings.security.minPasswordLength}
@@ -595,9 +584,7 @@ export function SettingsPage() {
               <NotificationsSettingsCard
                 key={JSON.stringify(state.settings.notifications)}
                 initialNotifications={state.settings.notifications}
-                onSave={(data) =>
-                  updateSettings('notifications', data, 'Notification Preferences')
-                }
+                onSave={(data) => updateSettings("notifications", data, "Notification Preferences")}
               />
             </TabsContent>
 
@@ -615,7 +602,7 @@ export function SettingsPage() {
                   <Card key={role.id} className="bg-[#f8faff]/70">
                     <CardHeader className="pb-2">
                       <div className="flex items-center justify-between gap-2">
-                        <CardTitle className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
+                        <CardTitle className="font-display flex items-center gap-2 text-sm font-bold text-slate-900">
                           <UserCheck className="h-4 w-4 text-[#1a73e8]" />
                           {role.name}
                         </CardTitle>
@@ -646,7 +633,7 @@ export function SettingsPage() {
               <EmailIntegrationCard
                 key={JSON.stringify(state.settings.email)}
                 initialEmail={state.settings.email}
-                onSave={(data) => updateSettings('email', data, 'SMTP Integration Settings')}
+                onSave={(data) => updateSettings("email", data, "SMTP Integration Settings")}
               />
             </TabsContent>
           </div>

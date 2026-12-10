@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowUpDown,
   Award,
@@ -16,14 +16,10 @@ import {
   Search,
   Table as TableIcon,
   Users,
-} from 'lucide-react';
-import {
-  PageHeroBanner,
-  StatusTag,
-  SummaryStatCard,
-} from '@/components/common/UiPrimitives';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+} from "lucide-react";
+import { PageHeroBanner, StatusTag, SummaryStatCard } from "@/components/common/UiPrimitives";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -31,8 +27,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label } from '@/components/ui/input-primitives';
+} from "@/components/ui/dialog";
+import { Input, Label } from "@/components/ui/input-primitives";
 import {
   Table,
   TableBody,
@@ -40,46 +36,44 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { useBuildX } from '@/context/BuildXContext';
-import type {
-  EventRecord,
-  EventRegistration,
-  EventSummaryStats,
-} from '@/types/buildx';
+} from "@/components/ui/table";
+import { useBuildX } from "@/context/BuildXContext";
+import type { EventRecord, EventRegistration, EventSummaryStats } from "@/types/buildx";
 
 export function EventsPage() {
   const router = useRouter();
   const { state, showToast, refreshState } = useBuildX();
   const user = state.currentUser;
-  const isStudent = user?.role === 'student';
-  const isSuperAdmin = user?.role === 'super_admin';
+  const isStudent = user?.role === "student";
+  const isSuperAdmin = user?.role === "super_admin";
 
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [stats, setStats] = useState<EventSummaryStats | null>(null);
   const [myRegistrations, setMyRegistrations] = useState<EventRegistration[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('ALL');
-  const [deptFilter, setDeptFilter] = useState('ALL');
-  const [statusFilter, setStatusFilter] = useState('ALL');
-  const [dateFilter, setDateFilter] = useState('');
-  const [sortBy, setSortBy] = useState<'date_desc' | 'date_asc' | 'registrations'>('date_desc');
+  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState("ALL");
+  const [deptFilter, setDeptFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [dateFilter, setDateFilter] = useState("");
+  const [sortBy, setSortBy] = useState<"date_desc" | "date_asc" | "registrations">("date_desc");
 
   // Student Registration Modal
   const [regTarget, setRegTarget] = useState<EventRecord | null>(null);
   const [customAnswers, setCustomAnswers] = useState<Record<string, string>>({});
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState("");
   const [submittingReg, setSubmittingReg] = useState(false);
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
     try {
       const [evRes, regRes] = await Promise.all([
-        fetch('/api/events', { cache: 'no-store' }),
-        isStudent ? fetch('/api/events/registrations', { cache: 'no-store' }) : Promise.resolve(null),
+        fetch("/api/events", { cache: "no-store" }),
+        isStudent
+          ? fetch("/api/events/registrations", { cache: "no-store" })
+          : Promise.resolve(null),
       ]);
       if (evRes.ok) {
         const data = (await evRes.json()) as {
@@ -101,9 +95,9 @@ export function EventsPage() {
   useEffect(() => {
     let active = true;
     Promise.all([
-      fetch('/api/events', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch("/api/events", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
       isStudent
-        ? fetch('/api/events/registrations', { cache: 'no-store' }).then((r) =>
+        ? fetch("/api/events/registrations", { cache: "no-store" }).then((r) =>
             r.ok ? r.json() : null,
           )
         : Promise.resolve(null),
@@ -140,10 +134,10 @@ export function EventsPage() {
   const filteredEvents = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = events.filter((e) => {
-      if (typeFilter !== 'ALL' && e.eventType !== typeFilter) return false;
-      if (statusFilter !== 'ALL' && e.status !== statusFilter) return false;
+      if (typeFilter !== "ALL" && e.eventType !== typeFilter) return false;
+      if (statusFilter !== "ALL" && e.status !== statusFilter) return false;
       if (dateFilter && e.eventDate !== dateFilter) return false;
-      if (deptFilter !== 'ALL') {
+      if (deptFilter !== "ALL") {
         const matchesDept =
           e.departmentCode === deptFilter || e.eligibleDepartments.includes(deptFilter);
         if (!matchesDept) return false;
@@ -158,10 +152,10 @@ export function EventsPage() {
     });
 
     list.sort((a, b) => {
-      if (sortBy === 'registrations') {
+      if (sortBy === "registrations") {
         return (b.registrationCount ?? 0) - (a.registrationCount ?? 0);
       }
-      if (sortBy === 'date_asc') {
+      if (sortBy === "date_asc") {
         return a.eventDate.localeCompare(b.eventDate);
       }
       return b.eventDate.localeCompare(a.eventDate);
@@ -173,29 +167,23 @@ export function EventsPage() {
     if (!regTarget) return;
     setSubmittingReg(true);
     try {
-      const res = await fetch(
-        `/api/events/${encodeURIComponent(regTarget.id)}/register`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            phone: phone.trim() || undefined,
-            customAnswers,
-          }),
-        },
-      );
+      const res = await fetch(`/api/events/${encodeURIComponent(regTarget.id)}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: phone.trim() || undefined,
+          customAnswers,
+        }),
+      });
       const data = (await res.json()) as {
         registration?: EventRegistration;
         error?: string;
       };
       if (!res.ok) {
-        showToast(data.error ?? 'Failed to register.', 'error');
+        showToast(data.error ?? "Failed to register.", "error");
         return;
       }
-      showToast(
-        `Registered cleanly! Reference: ${data.registration?.registrationRef}`,
-        'success',
-      );
+      showToast(`Registered cleanly! Reference: ${data.registration?.registrationRef}`, "success");
       setRegTarget(null);
       setCustomAnswers({});
       await loadEvents();
@@ -208,11 +196,11 @@ export function EventsPage() {
   return (
     <div className="space-y-5">
       <PageHeroBanner
-        title={isStudent ? 'Campus Events & Registration Portal' : 'Event Management Dashboard'}
+        title={isStudent ? "Campus Events & Registration Portal" : "Event Management Dashboard"}
         description={
           isStudent
-            ? 'Browse eligible BuildX college, branch, and association events, reserve your seat, track registrations, and access certificates.'
-            : 'Plan, publish, and govern college-level, branch-level, and association-level BuildX events with integrated registrations, attendance, team tasks, and certificate distribution.'
+            ? "Browse eligible BuildX college, branch, and association events, reserve your seat, track registrations, and access certificates."
+            : "Plan, publish, and govern college-level, branch-level, and association-level BuildX events with integrated registrations, attendance, team tasks, and certificate distribution."
         }
         icon={CalendarDays}
         illustrationSrc="/assets/campus_building_wide.png"
@@ -222,7 +210,7 @@ export function EventsPage() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => router.push('/events/certificates')}
+                onClick={() => router.push("/events/certificates")}
                 className="gap-1.5 bg-white text-xs"
               >
                 <Award className="h-3.5 w-3.5 text-[#1a73e8]" />
@@ -233,7 +221,7 @@ export function EventsPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => router.push('/events/certificates')}
+                  onClick={() => router.push("/events/certificates")}
                   className="gap-1.5 bg-white text-xs"
                 >
                   <Award className="h-3.5 w-3.5 text-[#1a73e8]" />
@@ -242,7 +230,7 @@ export function EventsPage() {
                 {isSuperAdmin && (
                   <Button
                     type="button"
-                    onClick={() => router.push('/events/new')}
+                    onClick={() => router.push("/events/new")}
                     className="gap-1.5 text-xs"
                   >
                     <CalendarPlus className="h-3.5 w-3.5" />
@@ -262,18 +250,16 @@ export function EventsPage() {
           value={stats?.totalEvents ?? events.length}
           icon={CalendarDays}
           tone="blue"
-          active={statusFilter === 'ALL'}
-          onClick={() => setStatusFilter('ALL')}
+          active={statusFilter === "ALL"}
+          onClick={() => setStatusFilter("ALL")}
         />
         <SummaryStatCard
           label="Upcoming Events"
           value={stats?.upcomingEvents ?? 0}
           icon={Calendar}
           tone="indigo"
-          active={statusFilter === 'Published'}
-          onClick={() =>
-            setStatusFilter((s) => (s === 'Published' ? 'ALL' : 'Published'))
-          }
+          active={statusFilter === "Published"}
+          onClick={() => setStatusFilter((s) => (s === "Published" ? "ALL" : "Published"))}
         />
         <SummaryStatCard
           label="Active Registrations"
@@ -286,20 +272,16 @@ export function EventsPage() {
           value={stats?.completedEvents ?? 0}
           icon={CalendarCheck2}
           tone="slate"
-          active={statusFilter === 'Completed'}
-          onClick={() =>
-            setStatusFilter((s) => (s === 'Completed' ? 'ALL' : 'Completed'))
-          }
+          active={statusFilter === "Completed"}
+          onClick={() => setStatusFilter((s) => (s === "Completed" ? "ALL" : "Completed"))}
         />
         <SummaryStatCard
           label="Cancelled Events"
           value={stats?.cancelledEvents ?? 0}
           icon={CalendarX2}
           tone="rose"
-          active={statusFilter === 'Cancelled'}
-          onClick={() =>
-            setStatusFilter((s) => (s === 'Cancelled' ? 'ALL' : 'Cancelled'))
-          }
+          active={statusFilter === "Cancelled"}
+          onClick={() => setStatusFilter((s) => (s === "Cancelled" ? "ALL" : "Cancelled"))}
         />
       </div>
 
@@ -307,8 +289,8 @@ export function EventsPage() {
       <Card className="border-slate-200/80 shadow-xs">
         <CardContent className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2 flex-1">
-              <div className="relative min-w-[220px] flex-1 max-w-xs">
+            <div className="flex flex-1 flex-wrap items-center gap-2">
+              <div className="relative max-w-xs min-w-[220px] flex-1">
                 <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <Input
                   value={search}
@@ -368,39 +350,39 @@ export function EventsPage() {
                 type="button"
                 onClick={() =>
                   setSortBy((s) =>
-                    s === 'date_desc'
-                      ? 'date_asc'
-                      : s === 'date_asc'
-                        ? 'registrations'
-                        : 'date_desc',
+                    s === "date_desc"
+                      ? "date_asc"
+                      : s === "date_asc"
+                        ? "registrations"
+                        : "date_desc",
                   )
                 }
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
                 <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
-                {sortBy === 'date_desc'
-                  ? 'Newest Date'
-                  : sortBy === 'date_asc'
-                    ? 'Upcoming First'
-                    : 'Most Registered'}
+                {sortBy === "date_desc"
+                  ? "Newest Date"
+                  : sortBy === "date_asc"
+                    ? "Upcoming First"
+                    : "Most Registered"}
               </button>
             </div>
 
             <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
               <button
                 type="button"
-                onClick={() => setViewMode('cards')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer ${
-                  viewMode === 'cards' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
+                onClick={() => setViewMode("cards")}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                  viewMode === "cards" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500"
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" /> Cards
               </button>
               <button
                 type="button"
-                onClick={() => setViewMode('table')}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer ${
-                  viewMode === 'table' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
+                onClick={() => setViewMode("table")}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                  viewMode === "table" ? "bg-white text-slate-900 shadow-xs" : "text-slate-500"
                 }`}
               >
                 <TableIcon className="h-3.5 w-3.5" /> Table
@@ -412,14 +394,12 @@ export function EventsPage() {
 
       {/* Content Grid / Table */}
       {loading ? (
-        <Card className="p-10 text-center text-xs text-slate-500">
-          Loading BuildX events…
-        </Card>
+        <Card className="p-10 text-center text-xs text-slate-500">Loading BuildX events…</Card>
       ) : filteredEvents.length === 0 ? (
         <Card className="p-10 text-center text-xs text-slate-500">
           No events match your selected filters.
         </Card>
-      ) : viewMode === 'cards' ? (
+      ) : viewMode === "cards" ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredEvents.map((ev) => {
             const regCount = ev.registrationCount ?? 0;
@@ -436,13 +416,13 @@ export function EventsPage() {
                   <img
                     src={ev.posterUrl}
                     alt={ev.name}
-                    className="h-32 w-full object-cover border-b border-slate-100"
+                    className="h-32 w-full border-b border-slate-100 object-cover"
                   />
                 ) : (
                   <div className="h-2 bg-gradient-to-r from-[#1a73e8] via-blue-500 to-indigo-500" />
                 )}
 
-                <CardContent className="flex flex-1 flex-col justify-between p-4 space-y-4">
+                <CardContent className="flex flex-1 flex-col justify-between space-y-4 p-4">
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-mono text-[11px] font-semibold text-[#1a73e8]">
@@ -452,11 +432,11 @@ export function EventsPage() {
                     </div>
                     <h3
                       onClick={() => router.push(`/events/${ev.id}`)}
-                      className="text-sm font-bold text-slate-900 hover:text-[#1a73e8] cursor-pointer line-clamp-2"
+                      className="line-clamp-2 cursor-pointer text-sm font-bold text-slate-900 hover:text-[#1a73e8]"
                     >
                       {ev.name}
                     </h3>
-                    <p className="text-xs text-slate-500 line-clamp-2">{ev.description}</p>
+                    <p className="line-clamp-2 text-xs text-slate-500">{ev.description}</p>
 
                     <div className="space-y-1 pt-1 text-[11px] text-slate-600">
                       <div className="flex items-center gap-1.5">
@@ -472,7 +452,7 @@ export function EventsPage() {
                     </div>
                   </div>
 
-                  <div className="space-y-3 pt-2 border-t border-slate-100">
+                  <div className="space-y-3 border-t border-slate-100 pt-2">
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="font-medium text-slate-600">Registrations</span>
@@ -496,11 +476,11 @@ export function EventsPage() {
                         onClick={() => router.push(`/events/${ev.id}`)}
                         className="h-8 flex-1 text-xs"
                       >
-                        {isStudent ? 'View Details' : 'Open Workspace'}
+                        {isStudent ? "View Details" : "Open Workspace"}
                       </Button>
                       {isStudent &&
-                        ev.status === 'Published' &&
-                        (studentReg && studentReg.status !== 'Cancelled' ? (
+                        ev.status === "Published" &&
+                        (studentReg && studentReg.status !== "Cancelled" ? (
                           <span className="inline-flex h-8 items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 text-[11px] font-semibold text-emerald-700">
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             {studentReg.registrationRef}
@@ -516,7 +496,7 @@ export function EventsPage() {
                             }}
                             className="h-8 text-xs"
                           >
-                            {regCount >= ev.maxCapacity ? 'Full' : 'Register Now'}
+                            {regCount >= ev.maxCapacity ? "Full" : "Register Now"}
                           </Button>
                         ))}
                     </div>
@@ -585,12 +565,12 @@ export function EventsPage() {
           <DialogHeader>
             <DialogTitle>Register for {regTarget?.name}</DialogTitle>
             <DialogDescription>
-              {regTarget?.eventDate} · {regTarget?.venue} · Closes{' '}
+              {regTarget?.eventDate} · {regTarget?.venue} · Closes{" "}
               {regTarget?.registrationCloseDate}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-xs">
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+            <div className="space-y-1 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
               <p>
                 <strong>Student:</strong> {user?.name} ({user?.studentId})
               </p>
@@ -613,7 +593,7 @@ export function EventsPage() {
                   {cf.label} {cf.required && <span className="text-rose-600">*</span>}
                 </Label>
                 <Input
-                  value={customAnswers[cf.id] ?? ''}
+                  value={customAnswers[cf.id] ?? ""}
                   onChange={(e) =>
                     setCustomAnswers((prev) => ({ ...prev, [cf.id]: e.target.value }))
                   }
@@ -631,7 +611,7 @@ export function EventsPage() {
               disabled={submittingReg}
               onClick={() => void handleStudentRegister()}
             >
-              {submittingReg ? 'Submitting…' : 'Confirm Registration'}
+              {submittingReg ? "Submitting…" : "Confirm Registration"}
             </Button>
           </DialogFooter>
         </DialogContent>

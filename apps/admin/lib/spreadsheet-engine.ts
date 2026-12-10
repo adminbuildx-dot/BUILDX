@@ -1,10 +1,7 @@
-import zlib from 'node:zlib';
-import type {
-  SpreadsheetParseResult,
-  SpreadsheetWorksheetData,
-} from '@/types/buildx';
+import zlib from "node:zlib";
+import type { SpreadsheetParseResult, SpreadsheetWorksheetData } from "@/types/buildx";
 
-export * from '@/lib/spreadsheet-helpers';
+export * from "@/lib/spreadsheet-helpers";
 
 const MAX_ZIP_ENTRIES = 500;
 const MAX_ENTRY_DECOMPRESSED_BYTES = 15 * 1024 * 1024;
@@ -14,21 +11,19 @@ const MAX_SHEET_COLS = 100;
 
 function decodeXmlEntities(raw: string): string {
   return raw
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&apos;|&#39;/g, "'")
-    .replace(/&amp;/g, '&')
+    .replace(/&amp;/g, "&")
     .replace(/&#x([0-9a-fA-F]+);/g, (_, hex: string) =>
       String.fromCodePoint(parseInt(hex, 16) || 32),
     )
-    .replace(/&#(\d+);/g, (_, dec: string) =>
-      String.fromCodePoint(parseInt(dec, 10) || 32),
-    );
+    .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(parseInt(dec, 10) || 32));
 }
 
 function colRefToIndex(ref: string): number {
-  const letters = ref.replace(/\d+/g, '').toUpperCase();
+  const letters = ref.replace(/\d+/g, "").toUpperCase();
   let col = 0;
   for (let i = 0; i < letters.length; i += 1) {
     col = col * 26 + (letters.charCodeAt(i) - 64);
@@ -47,7 +42,7 @@ function parseZipEntries(buffer: Buffer): Map<string, Buffer> {
     }
   }
   if (eocdOffset === -1) {
-    throw new Error('Invalid XLSX archive: missing ZIP end-of-central-directory.');
+    throw new Error("Invalid XLSX archive: missing ZIP end-of-central-directory.");
   }
 
   const totalEntries = buffer.readUInt16LE(eocdOffset + 10);
@@ -66,17 +61,17 @@ function parseZipEntries(buffer: Buffer): Map<string, Buffer> {
     const localHeaderOffset = buffer.readUInt32LE(cursor + 42);
 
     const entryName = buffer
-      .toString('utf8', cursor + 46, cursor + 46 + nameLen)
-      .replace(/\\/g, '/');
+      .toString("utf8", cursor + 46, cursor + 46 + nameLen)
+      .replace(/\\/g, "/");
     cursor += 46 + nameLen + extraLen + commentLen;
 
     // Reject VBA macro binaries immediately for security
-    if (entryName.toLowerCase().includes('vbaproject')) {
+    if (entryName.toLowerCase().includes("vbaproject")) {
       throw new Error(
-        'Spreadsheet contains embedded VBA macros (vbaProject.bin) and was blocked for security.',
+        "Spreadsheet contains embedded VBA macros (vbaProject.bin) and was blocked for security.",
       );
     }
-    if (entryName.toLowerCase().endsWith('.bin')) {
+    if (entryName.toLowerCase().endsWith(".bin")) {
       continue;
     }
     if (uncompressedSize > MAX_ENTRY_DECOMPRESSED_BYTES) continue;
@@ -118,7 +113,7 @@ function parseSharedStringsXml(xml: string): string[] {
     while ((tMatch = tRegex.exec(inner)) !== null) {
       parts.push(decodeXmlEntities(tMatch[1]));
     }
-    strings.push(parts.join(''));
+    strings.push(parts.join(""));
   }
   return strings;
 }
@@ -129,7 +124,7 @@ function parseWorksheetXml(xml: string, sharedStrings: string[]): string[][] {
   let rowMatch: RegExpExecArray | null;
 
   while ((rowMatch = rowRegex.exec(xml)) !== null && rows.length < MAX_SHEET_ROWS) {
-    const rowAttrs = rowMatch[0].slice(0, rowMatch[0].indexOf('>') + 1);
+    const rowAttrs = rowMatch[0].slice(0, rowMatch[0].indexOf(">") + 1);
     const rNumMatch = /\br=["'](\d+)["']/i.exec(rowAttrs);
     const targetRowIdx = rNumMatch ? Math.max(0, Number(rNumMatch[1]) - 1) : rows.length;
     while (rows.length < targetRowIdx && rows.length < MAX_SHEET_ROWS) {
@@ -142,36 +137,37 @@ function parseWorksheetXml(xml: string, sharedStrings: string[]): string[][] {
     let fallbackColIdx = 0;
 
     while ((cellMatch = cellRegex.exec(rowMatch[1])) !== null) {
-      const attrs = cellMatch[1] ?? cellMatch[3] ?? '';
-      const inner = cellMatch[2] ?? '';
+      const attrs = cellMatch[1] ?? cellMatch[3] ?? "";
+      const inner = cellMatch[2] ?? "";
       const refMatch = /\br=["']([A-Z]+\d+)["']/i.exec(attrs);
       const colIdx = refMatch ? colRefToIndex(refMatch[1]) : fallbackColIdx;
       fallbackColIdx = colIdx + 1;
       if (colIdx >= MAX_SHEET_COLS) continue;
 
       const typeMatch = /\bt=["']([^"']+)["']/i.exec(attrs);
-      const cellType = typeMatch ? typeMatch[1] : 'n';
+      const cellType = typeMatch ? typeMatch[1] : "n";
 
-      let cellValue = '';
-      if (cellType === 'inlineStr') {
+      let cellValue = "";
+      if (cellType === "inlineStr") {
         const tMatches = Array.from(inner.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/gi));
-        cellValue = tMatches.map((m) => decodeXmlEntities(m[1])).join('');
+        cellValue = tMatches.map((m) => decodeXmlEntities(m[1])).join("");
       } else {
         const vMatch = /<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/i.exec(inner);
-        const rawVal = vMatch ? decodeXmlEntities(vMatch[1]) : '';
-        if (cellType === 's') {
+        const rawVal = vMatch ? decodeXmlEntities(vMatch[1]) : "";
+        if (cellType === "s") {
           const strIdx = Number(rawVal);
-          cellValue = Number.isInteger(strIdx) && sharedStrings[strIdx] !== undefined
-            ? sharedStrings[strIdx]
-            : '';
-        } else if (cellType === 'b') {
-          cellValue = rawVal === '1' ? 'TRUE' : 'FALSE';
+          cellValue =
+            Number.isInteger(strIdx) && sharedStrings[strIdx] !== undefined
+              ? sharedStrings[strIdx]
+              : "";
+        } else if (cellType === "b") {
+          cellValue = rawVal === "1" ? "TRUE" : "FALSE";
         } else {
           cellValue = rawVal;
         }
       }
 
-      while (rowCells.length <= colIdx) rowCells.push('');
+      while (rowCells.length <= colIdx) rowCells.push("");
       rowCells[colIdx] = cellValue.trim();
     }
 
@@ -185,7 +181,7 @@ function parseWorksheetXml(xml: string, sharedStrings: string[]): string[][] {
   );
   return rows.map((r) => {
     const padded = [...r];
-    while (padded.length < maxCols) padded.push('');
+    while (padded.length < maxCols) padded.push("");
     return padded;
   });
 }
@@ -193,17 +189,17 @@ function parseWorksheetXml(xml: string, sharedStrings: string[]): string[][] {
 export function parseXlsxBuffer(buffer: Buffer, fileName: string): SpreadsheetParseResult {
   const entries = parseZipEntries(buffer);
   for (const key of entries.keys()) {
-    if (key.toLowerCase().includes('vbaproject.bin')) {
+    if (key.toLowerCase().includes("vbaproject.bin")) {
       throw new Error(
-        'Spreadsheet contains embedded VBA macros (vbaProject.bin) and was blocked for security.',
+        "Spreadsheet contains embedded VBA macros (vbaProject.bin) and was blocked for security.",
       );
     }
   }
-  const sharedStringsXml = entries.get('xl/sharedStrings.xml')?.toString('utf8') ?? '';
+  const sharedStringsXml = entries.get("xl/sharedStrings.xml")?.toString("utf8") ?? "";
   const sharedStrings = sharedStringsXml ? parseSharedStringsXml(sharedStringsXml) : [];
 
-  const workbookXml = entries.get('xl/workbook.xml')?.toString('utf8') ?? '';
-  const relsXml = entries.get('xl/_rels/workbook.xml.rels')?.toString('utf8') ?? '';
+  const workbookXml = entries.get("xl/workbook.xml")?.toString("utf8") ?? "";
+  const relsXml = entries.get("xl/_rels/workbook.xml.rels")?.toString("utf8") ?? "";
 
   const relTargetById = new Map<string, string>();
   const relRegex = /<Relationship\b([^>]+)\/?>/gi;
@@ -213,9 +209,9 @@ export function parseXlsxBuffer(buffer: Buffer, fileName: string): SpreadsheetPa
     const idM = /\bId=["']([^"']+)["']/i.exec(attrs);
     const targetM = /\bTarget=["']([^"']+)["']/i.exec(attrs);
     if (idM && targetM) {
-      const cleanTarget = targetM[1].replace(/^\/+/, '').startsWith('xl/')
-        ? targetM[1].replace(/^\/+/, '')
-        : `xl/${targetM[1].replace(/^\/+/, '')}`;
+      const cleanTarget = targetM[1].replace(/^\/+/, "").startsWith("xl/")
+        ? targetM[1].replace(/^\/+/, "")
+        : `xl/${targetM[1].replace(/^\/+/, "")}`;
       relTargetById.set(idM[1], cleanTarget);
     }
   }
@@ -229,7 +225,7 @@ export function parseXlsxBuffer(buffer: Buffer, fileName: string): SpreadsheetPa
     const rIdM = /\br:id=["']([^"']+)["']/i.exec(attrs);
     const sheetName = nameM ? decodeXmlEntities(nameM[1]) : `Sheet${worksheets.length + 1}`;
     const targetPath = rIdM ? relTargetById.get(rIdM[1]) : undefined;
-    const sheetXml = targetPath ? entries.get(targetPath)?.toString('utf8') : undefined;
+    const sheetXml = targetPath ? entries.get(targetPath)?.toString("utf8") : undefined;
     if (!sheetXml) continue;
     const rows = parseWorksheetXml(sheetXml, sharedStrings);
     worksheets.push({
@@ -245,7 +241,7 @@ export function parseXlsxBuffer(buffer: Buffer, fileName: string): SpreadsheetPa
       .filter((k) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k))
       .sort();
     for (let i = 0; i < sheetKeys.length; i += 1) {
-      const xml = entries.get(sheetKeys[i])?.toString('utf8');
+      const xml = entries.get(sheetKeys[i])?.toString("utf8");
       if (!xml) continue;
       const rows = parseWorksheetXml(xml, sharedStrings);
       worksheets.push({
@@ -257,37 +253,32 @@ export function parseXlsxBuffer(buffer: Buffer, fileName: string): SpreadsheetPa
   }
 
   if (worksheets.length === 0) {
-    throw new Error('No readable worksheets were found inside the uploaded XLSX file.');
+    throw new Error("No readable worksheets were found inside the uploaded XLSX file.");
   }
 
   return {
     fileName,
     fileSize: buffer.byteLength,
-    format: 'xlsx',
+    format: "xlsx",
     worksheets,
   };
 }
 
 export function parseCsvBuffer(buffer: Buffer, fileName: string): SpreadsheetParseResult {
-  let text = buffer.toString('utf8');
+  let text = buffer.toString("utf8");
   if (text.charCodeAt(0) === 0xfeff) {
     text = text.slice(1);
   }
 
-  const firstLine = text.split(/\r?\n/).find((l) => l.trim().length > 0) ?? '';
+  const firstLine = text.split(/\r?\n/).find((l) => l.trim().length > 0) ?? "";
   const commaCnt = (firstLine.match(/,/g) ?? []).length;
   const semiCnt = (firstLine.match(/;/g) ?? []).length;
   const tabCnt = (firstLine.match(/\t/g) ?? []).length;
-  const delimiter =
-    tabCnt > commaCnt && tabCnt > semiCnt
-      ? '\t'
-      : semiCnt > commaCnt
-        ? ';'
-        : ',';
+  const delimiter = tabCnt > commaCnt && tabCnt > semiCnt ? "\t" : semiCnt > commaCnt ? ";" : ",";
 
   const rows: string[][] = [];
   let currentRow: string[] = [];
-  let currentCell = '';
+  let currentCell = "";
   let inQuotes = false;
 
   for (let i = 0; i < text.length; i += 1) {
@@ -310,18 +301,18 @@ export function parseCsvBuffer(buffer: Buffer, fileName: string): SpreadsheetPar
       inQuotes = true;
     } else if (ch === delimiter) {
       currentRow.push(currentCell.trim());
-      currentCell = '';
-    } else if (ch === '\r' && next === '\n') {
+      currentCell = "";
+    } else if (ch === "\r" && next === "\n") {
       currentRow.push(currentCell.trim());
       if (currentRow.some((c) => c.length > 0)) rows.push(currentRow);
       currentRow = [];
-      currentCell = '';
+      currentCell = "";
       i += 1;
-    } else if (ch === '\n' || ch === '\r') {
+    } else if (ch === "\n" || ch === "\r") {
       currentRow.push(currentCell.trim());
       if (currentRow.some((c) => c.length > 0)) rows.push(currentRow);
       currentRow = [];
-      currentCell = '';
+      currentCell = "";
     } else {
       currentCell += ch;
     }
@@ -338,17 +329,17 @@ export function parseCsvBuffer(buffer: Buffer, fileName: string): SpreadsheetPar
   );
   const normalizedRows = rows.slice(0, MAX_SHEET_ROWS).map((r) => {
     const padded = [...r];
-    while (padded.length < maxCols) padded.push('');
+    while (padded.length < maxCols) padded.push("");
     return padded;
   });
 
   return {
     fileName,
     fileSize: buffer.byteLength,
-    format: 'csv',
+    format: "csv",
     worksheets: [
       {
-        name: 'CSV Data',
+        name: "CSV Data",
         rowCount: normalizedRows.length,
         rows: normalizedRows,
       },
@@ -360,21 +351,23 @@ export function parseSpreadsheetBuffer(
   buffer: Buffer,
   rawFileName: string,
 ): SpreadsheetParseResult {
-  const cleanName = rawFileName.split(/[\\/]/).pop() ?? 'spreadsheet';
-  const ext = cleanName.split('.').pop()?.toLowerCase() ?? '';
+  const cleanName = rawFileName.split(/[\\/]/).pop() ?? "spreadsheet";
+  const ext = cleanName.split(".").pop()?.toLowerCase() ?? "";
 
-  if (ext === 'xlsm' || ext === 'xlsb') {
-    throw new Error('Macro-enabled spreadsheets (.xlsm/.xlsb) are blocked for security. Upload .xlsx or .csv.');
+  if (ext === "xlsm" || ext === "xlsb") {
+    throw new Error(
+      "Macro-enabled spreadsheets (.xlsm/.xlsb) are blocked for security. Upload .xlsx or .csv.",
+    );
   }
 
   const isZip = buffer.length >= 4 && buffer.readUInt32LE(0) === 0x04034b50;
-  if (ext === 'xlsx' || isZip) {
+  if (ext === "xlsx" || isZip) {
     return parseXlsxBuffer(buffer, cleanName);
   }
 
-  if (ext === 'csv' || ext === 'tsv' || ext === 'txt') {
+  if (ext === "csv" || ext === "tsv" || ext === "txt") {
     return parseCsvBuffer(buffer, cleanName);
   }
 
-  throw new Error('Unsupported file format. Please upload an .xlsx or .csv file.');
+  throw new Error("Unsupported file format. Please upload an .xlsx or .csv file.");
 }

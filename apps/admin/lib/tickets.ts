@@ -1,9 +1,9 @@
-import crypto from 'node:crypto';
-import type { DatabaseSync } from 'node:sqlite';
-import { buildRoleFormattedDispatches } from '@/lib/analytics';
-import { getUserRecordById, stripUserSecrets } from '@/lib/auth';
-import { allocateNextTicketNumber, getDb } from '@/lib/db';
-import { dispatchEmailsThroughRelay } from '@/lib/email-transport';
+import crypto from "node:crypto";
+import type { DatabaseSync } from "node:sqlite";
+import { buildRoleFormattedDispatches } from "@/lib/analytics";
+import { getUserRecordById, stripUserSecrets } from "@/lib/auth";
+import { allocateNextTicketNumber, getDb } from "@/lib/db";
+import { dispatchEmailsThroughRelay } from "@/lib/email-transport";
 import {
   canAddInternalNote,
   canAssignTicket,
@@ -14,13 +14,13 @@ import {
   canViewTicket,
   roleIdToAuditRole,
   sanitizeTicketForViewer,
-} from '@/lib/permissions';
+} from "@/lib/permissions";
 import {
   computeTicketSummaryStats,
   filterTickets,
   type TicketFilterCriteria,
   validateCreateTicketInput,
-} from '@/lib/tickets-helpers';
+} from "@/lib/tickets-helpers";
 import type {
   AuditActionType,
   AuditLogEntry,
@@ -45,37 +45,37 @@ import type {
   TicketTeamDetails,
   TicketType,
   UserAccount,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 function nowStamp(): string {
   const now = new Date();
   const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
   return `${y}-${m}-${d} ${hh}:${mm}`;
 }
 
 function makeId(prefix: string): string {
-  return `${prefix}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+  return `${prefix}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
 }
 
 function readStateFromDb(db: DatabaseSync): BuildXState {
   const row = db
-    .prepare('SELECT value_json FROM app_state_kv WHERE key = ?')
-    .get('buildx_state') as { value_json: string } | undefined;
+    .prepare("SELECT value_json FROM app_state_kv WHERE key = ?")
+    .get("buildx_state") as { value_json: string } | undefined;
   if (!row) {
-    throw new Error('BuildX state is not initialized.');
+    throw new Error("BuildX state is not initialized.");
   }
   return JSON.parse(row.value_json) as BuildXState;
 }
 
 function saveStateToDb(db: DatabaseSync, state: BuildXState): void {
-  db.prepare('UPDATE app_state_kv SET value_json = ?, updated_at = ? WHERE key = ?').run(
+  db.prepare("UPDATE app_state_kv SET value_json = ?, updated_at = ? WHERE key = ?").run(
     JSON.stringify(state),
     nowStamp(),
-    'buildx_state',
+    "buildx_state",
   );
 }
 
@@ -102,11 +102,11 @@ function appendSystemAuditAndNotification(
   const stamp = nowStamp();
   const nextNum = 1001 + state.auditLogs.length;
   const scope =
-    options.actor.role === 'student'
-      ? 'student'
-      : options.actor.role === 'hod' || options.actor.role === 'principal'
-        ? 'principal_hod'
-        : 'admin';
+    options.actor.role === "student"
+      ? "student"
+      : options.actor.role === "hod" || options.actor.role === "principal"
+        ? "principal_hod"
+        : "admin";
 
   const auditEntry: AuditLogEntry = {
     id: `AUD-${nextNum}`,
@@ -128,10 +128,10 @@ function appendSystemAuditAndNotification(
   if (options.notification) {
     notifications = [
       {
-        id: makeId('not'),
+        id: makeId("not"),
         title: options.notification.title,
         description: options.notification.description,
-        timeLabel: 'Just now',
+        timeLabel: "Just now",
         read: false,
         targetRoute: options.notification.targetRoute,
       },
@@ -145,11 +145,11 @@ function appendSystemAuditAndNotification(
     notifications,
     activities: [
       {
-        id: makeId('act'),
+        id: makeId("act"),
         actor: options.actor.name,
         action: options.action.toLowerCase(),
         target: options.affectedEntity || options.summary,
-        timeLabel: 'Just now',
+        timeLabel: "Just now",
       },
       ...state.activities.slice(0, 14),
     ],
@@ -170,7 +170,7 @@ function mapTicketRow(row: Record<string, unknown>): TicketRecord {
     requesterId: row.requester_id ? String(row.requester_id) : undefined,
     requesterName: String(row.requester_name),
     requesterEmail: String(row.requester_email),
-    requesterRole: row.requester_role as TicketRecord['requesterRole'],
+    requesterRole: row.requester_role as TicketRecord["requesterRole"],
     studentId: row.student_id ? String(row.student_id) : undefined,
     departmentCode: row.department_code ? String(row.department_code) : undefined,
     contactInfo: row.contact_info ? String(row.contact_info) : undefined,
@@ -219,9 +219,9 @@ function mapMessageRow(row: Record<string, unknown>): TicketMessage {
     ticketId: String(row.ticket_id),
     authorId: row.author_id ? String(row.author_id) : undefined,
     authorName: String(row.author_name),
-    authorRole: row.author_role as TicketMessage['authorRole'],
-    visibility: row.visibility as 'public' | 'internal',
-    messageType: row.message_type as TicketMessage['messageType'],
+    authorRole: row.author_role as TicketMessage["authorRole"],
+    visibility: row.visibility as "public" | "internal",
+    messageType: row.message_type as TicketMessage["messageType"],
     body: String(row.body),
     createdAt: String(row.created_at),
   };
@@ -237,8 +237,8 @@ function mapAttachmentRow(row: Record<string, unknown>): TicketAttachment {
     sizeBytes: Number(row.size_bytes),
     uploadedById: row.uploaded_by_id ? String(row.uploaded_by_id) : undefined,
     uploadedByName: String(row.uploaded_by_name),
-    uploadedByRole: row.uploaded_by_role as TicketAttachment['uploadedByRole'],
-    visibility: row.visibility as 'public' | 'internal',
+    uploadedByRole: row.uploaded_by_role as TicketAttachment["uploadedByRole"],
+    visibility: row.visibility as "public" | "internal",
     createdAt: String(row.created_at),
   };
 }
@@ -249,7 +249,7 @@ function mapActivityRow(row: Record<string, unknown>): TicketActivity {
     ticketId: String(row.ticket_id),
     actorId: row.actor_id ? String(row.actor_id) : undefined,
     actorName: String(row.actor_name),
-    actorRole: row.actor_role as TicketActivity['actorRole'],
+    actorRole: row.actor_role as TicketActivity["actorRole"],
     action: String(row.action),
     previousValue: row.previous_value ? String(row.previous_value) : undefined,
     newValue: row.new_value ? String(row.new_value) : undefined,
@@ -263,7 +263,9 @@ function mapAssignmentRow(row: Record<string, unknown>): TicketAssignmentRecord 
     id: String(row.id),
     ticketId: String(row.ticket_id),
     previousAssigneeId: row.previous_assignee_id ? String(row.previous_assignee_id) : undefined,
-    previousAssigneeName: row.previous_assignee_name ? String(row.previous_assignee_name) : undefined,
+    previousAssigneeName: row.previous_assignee_name
+      ? String(row.previous_assignee_name)
+      : undefined,
     newAssigneeId: row.new_assignee_id ? String(row.new_assignee_id) : undefined,
     newAssigneeName: row.new_assignee_name ? String(row.new_assignee_name) : undefined,
     assignedById: row.assigned_by_id ? String(row.assigned_by_id) : undefined,
@@ -280,8 +282,8 @@ function mapEmailDeliveryRow(row: Record<string, unknown>): TicketEmailDelivery 
     eventType: String(row.event_type),
     recipients: JSON.parse(String(row.recipients_json)) as string[],
     subject: String(row.subject),
-    deliveryMode: row.delivery_mode as TicketEmailDelivery['deliveryMode'],
-    status: row.status as TicketEmailDelivery['status'],
+    deliveryMode: row.delivery_mode as TicketEmailDelivery["deliveryMode"],
+    status: row.status as TicketEmailDelivery["status"],
     errorMessage: row.error_message ? String(row.error_message) : undefined,
     retryCount: Number(row.retry_count ?? 0),
     createdAt: String(row.created_at),
@@ -295,7 +297,7 @@ function insertTicketActivity(
     ticketId: string;
     actorId?: string;
     actorName: string;
-    actorRole: TicketActivity['actorRole'];
+    actorRole: TicketActivity["actorRole"];
     action: string;
     previousValue?: string;
     newValue?: string;
@@ -303,12 +305,14 @@ function insertTicketActivity(
     createdAt?: string;
   },
 ): void {
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO ticket_activities (
       id, ticket_id, actor_id, actor_name, actor_role, action, previous_value, new_value, reason_or_note, created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    makeId('tact'),
+  `,
+  ).run(
+    makeId("tact"),
     input.ticketId,
     input.actorId ?? null,
     input.actorName,
@@ -324,7 +328,12 @@ function insertTicketActivity(
 export async function dispatchTicketEmailSafely(
   ticket: TicketRecord,
   eventType: string,
-  recipients: Array<{ name: string; email: string; role: 'Student' | 'HOD' | 'Principal' | 'Custom'; departmentCode?: string }>,
+  recipients: Array<{
+    name: string;
+    email: string;
+    role: "Student" | "HOD" | "Principal" | "Custom";
+    departmentCode?: string;
+  }>,
   subject: string,
   body: string,
   options?: { simulateFailure?: boolean },
@@ -334,7 +343,7 @@ export async function dispatchTicketEmailSafely(
   const db = getDb();
   const state = readStateFromDb(db);
   const stamp = nowStamp();
-  const deliveryId = makeId('temail');
+  const deliveryId = makeId("temail");
   const ticketUrlPath = `/tickets/${ticket.id}`;
   const fullBody = `${body.trim()}\n\nTicket Reference: ${ticket.ticketNumber} (${ticketUrlPath})\nStatus: ${ticket.status} · Priority: ${ticket.priority}`;
 
@@ -345,13 +354,13 @@ export async function dispatchTicketEmailSafely(
     platformName: state.settings.general.platformName,
   });
 
-  let deliveryMode: TicketEmailDelivery['deliveryMode'] = 'server_queue';
-  let status: TicketEmailDelivery['status'] = 'queued';
+  let deliveryMode: TicketEmailDelivery["deliveryMode"] = "server_queue";
+  let status: TicketEmailDelivery["status"] = "queued";
   let errorMessage: string | undefined;
 
   try {
     if (options?.simulateFailure) {
-      throw new Error('Simulated SMTP transport failure');
+      throw new Error("Simulated SMTP transport failure");
     }
     const relayRes = await dispatchEmailsThroughRelay(
       planned.dispatches,
@@ -359,18 +368,20 @@ export async function dispatchTicketEmailSafely(
       state.settings.email,
     );
     deliveryMode = relayRes.deliveryMode;
-    status = relayRes.deliveryMode === 'smtp' ? 'sent' : 'queued';
+    status = relayRes.deliveryMode === "smtp" ? "sent" : "queued";
   } catch (err) {
-    deliveryMode = 'failed';
-    status = 'failed';
-    errorMessage = err instanceof Error ? err.message : 'Email delivery failed';
+    deliveryMode = "failed";
+    status = "failed";
+    errorMessage = err instanceof Error ? err.message : "Email delivery failed";
   }
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO ticket_email_deliveries (
       id, ticket_id, event_type, recipients_json, subject, delivery_mode, status, error_message, retry_count, created_at, last_attempt_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
+  `,
+  ).run(
     deliveryId,
     ticket.id,
     eventType,
@@ -385,21 +396,21 @@ export async function dispatchTicketEmailSafely(
   );
 
   // Also record into emailLogs when dispatched/queued (never creates a new ticket!)
-  if (status !== 'failed') {
+  if (status !== "failed") {
     const latestState = readStateFromDb(db);
-    const logDeliveryMode: 'smtp' | 'server_queue' =
-      deliveryMode === 'smtp' ? 'smtp' : 'server_queue';
+    const logDeliveryMode: "smtp" | "server_queue" =
+      deliveryMode === "smtp" ? "smtp" : "server_queue";
     saveStateToDb(db, {
       ...latestState,
       emailLogs: [
         {
-          id: `mail-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`,
+          id: `mail-${Date.now()}-${crypto.randomBytes(2).toString("hex")}`,
           subject,
-          audienceSummary: `${ticket.ticketNumber} (${recipients.map((r) => r.name).join(', ')})`,
+          audienceSummary: `${ticket.ticketNumber} (${recipients.map((r) => r.name).join(", ")})`,
           recipientCount: recipients.length,
           sentAt: stamp,
           senderEmail: latestState.settings.email.senderEmail,
-          status: 'Sent',
+          status: "Sent",
           deliveryMode: logDeliveryMode,
           sampleRecipients: recipients.slice(0, 3).map((r) => r.email),
         },
@@ -409,9 +420,9 @@ export async function dispatchTicketEmailSafely(
   } else {
     insertTicketActivity(db, {
       ticketId: ticket.id,
-      actorName: 'System Mailer',
-      actorRole: 'Admin',
-      action: 'Email Delivery Failed',
+      actorName: "System Mailer",
+      actorRole: "Admin",
+      action: "Email Delivery Failed",
       reasonOrNote: errorMessage,
       createdAt: stamp,
     });
@@ -435,7 +446,7 @@ export async function dispatchTicketEmailSafely(
 export function getRawTicketById(ticketId: string): TicketRecord | null {
   const db = getDb();
   const row = db
-    .prepare('SELECT * FROM tickets WHERE id = ? OR ticket_number = ?')
+    .prepare("SELECT * FROM tickets WHERE id = ? OR ticket_number = ?")
     .get(ticketId, ticketId) as Record<string, unknown> | undefined;
   return row ? mapTicketRow(row) : null;
 }
@@ -443,7 +454,7 @@ export function getRawTicketById(ticketId: string): TicketRecord | null {
 export function getAllRawTickets(): TicketRecord[] {
   const db = getDb();
   const rows = db
-    .prepare('SELECT * FROM tickets ORDER BY updated_at DESC, created_at DESC')
+    .prepare("SELECT * FROM tickets ORDER BY updated_at DESC, created_at DESC")
     .all() as Array<Record<string, unknown>>;
   return rows.map(mapTicketRow);
 }
@@ -485,44 +496,46 @@ export function getTicketDetailBundleForUser(
   const state = readStateFromDb(db);
   const ticket = getRawTicketById(ticketId);
   if (!ticket) {
-    return { status: 404, error: 'Ticket not found.' };
+    return { status: 404, error: "Ticket not found." };
   }
   if (!canViewTicket(user, ticket, state.projects)) {
-    return { status: 403, error: 'You do not have permission to view this ticket.' };
+    return { status: 403, error: "You do not have permission to view this ticket." };
   }
 
   const messages = (
     db
-      .prepare('SELECT * FROM ticket_messages WHERE ticket_id = ? ORDER BY created_at ASC')
+      .prepare("SELECT * FROM ticket_messages WHERE ticket_id = ? ORDER BY created_at ASC")
       .all(ticket.id) as Array<Record<string, unknown>>
   ).map(mapMessageRow);
 
   const attachments = (
     db
-      .prepare('SELECT * FROM ticket_attachments WHERE ticket_id = ? ORDER BY created_at DESC')
+      .prepare("SELECT * FROM ticket_attachments WHERE ticket_id = ? ORDER BY created_at DESC")
       .all(ticket.id) as Array<Record<string, unknown>>
   ).map(mapAttachmentRow);
 
   const activities = (
     db
-      .prepare('SELECT * FROM ticket_activities WHERE ticket_id = ? ORDER BY created_at DESC')
+      .prepare("SELECT * FROM ticket_activities WHERE ticket_id = ? ORDER BY created_at DESC")
       .all(ticket.id) as Array<Record<string, unknown>>
   ).map(mapActivityRow);
 
   const assignmentHistory = (
     db
-      .prepare('SELECT * FROM ticket_assignment_history WHERE ticket_id = ? ORDER BY created_at DESC')
+      .prepare(
+        "SELECT * FROM ticket_assignment_history WHERE ticket_id = ? ORDER BY created_at DESC",
+      )
       .all(ticket.id) as Array<Record<string, unknown>>
   ).map(mapAssignmentRow);
 
   const emailDeliveries = (
     db
-      .prepare('SELECT * FROM ticket_email_deliveries WHERE ticket_id = ? ORDER BY created_at DESC')
+      .prepare("SELECT * FROM ticket_email_deliveries WHERE ticket_id = ? ORDER BY created_at DESC")
       .all(ticket.id) as Array<Record<string, unknown>>
   ).map(mapEmailDeliveryRow);
 
   const linkedProject = ticket.projectId
-    ? state.projects.find((p) => p.id === ticket.projectId) ?? null
+    ? (state.projects.find((p) => p.id === ticket.projectId) ?? null)
     : null;
 
   const rawBundle: TicketDetailBundle = {
@@ -564,7 +577,7 @@ export async function createTicketOnServer(
     requesterId?: string;
     requesterName: string;
     requesterEmail: string;
-    requesterRole?: TicketRecord['requesterRole'];
+    requesterRole?: TicketRecord["requesterRole"];
     studentId?: string;
     departmentCode?: string;
     contactInfo?: string;
@@ -579,16 +592,19 @@ export async function createTicketOnServer(
     }>;
   },
   actorUser: UserAccount,
-): Promise<{
-  ok: true;
-  ticket: TicketRecord;
-  duplicatePrevented?: boolean;
-} | {
-  ok: false;
-  status: number;
-  error: string;
-  errors?: Record<string, string>;
-}> {
+): Promise<
+  | {
+      ok: true;
+      ticket: TicketRecord;
+      duplicatePrevented?: boolean;
+    }
+  | {
+      ok: false;
+      status: number;
+      error: string;
+      errors?: Record<string, string>;
+    }
+> {
   const validation = validateCreateTicketInput({
     title: input.title,
     description: input.description,
@@ -606,25 +622,25 @@ export async function createTicketOnServer(
     return {
       ok: false,
       status: 400,
-      error: Object.values(validation.errors)[0] ?? 'Invalid ticket payload.',
+      error: Object.values(validation.errors)[0] ?? "Invalid ticket payload.",
       errors: validation.errors,
     };
   }
 
   // Students can only create tickets for themselves and cannot assign admins directly
-  if (actorUser.role === 'student') {
-    if (input.ticketType === 'Project Review') {
+  if (actorUser.role === "student") {
+    if (input.ticketType === "Project Review") {
       return {
         ok: false,
         status: 403,
-        error: 'Project Review tickets are automatically created from project submissions.',
+        error: "Project Review tickets are automatically created from project submissions.",
       };
     }
     if (input.assignedAdminId) {
       return {
         ok: false,
         status: 403,
-        error: 'Students cannot assign tickets to administrators.',
+        error: "Students cannot assign tickets to administrators.",
       };
     }
   }
@@ -633,7 +649,7 @@ export async function createTicketOnServer(
     return {
       ok: false,
       status: 403,
-      error: 'Only Super Admin can assign tickets upon creation.',
+      error: "Only Super Admin can assign tickets upon creation.",
     };
   }
 
@@ -642,7 +658,7 @@ export async function createTicketOnServer(
   const stamp = nowStamp();
 
   // Prevent duplicate Project Review tickets
-  if (input.ticketType === 'Project Review' && input.projectId) {
+  if (input.ticketType === "Project Review" && input.projectId) {
     const existing = db
       .prepare("SELECT * FROM tickets WHERE project_id = ? AND ticket_type = 'Project Review'")
       .get(input.projectId) as Record<string, unknown> | undefined;
@@ -660,31 +676,31 @@ export async function createTicketOnServer(
     : undefined;
 
   if (input.projectId && !linkedProject) {
-    return { ok: false, status: 404, error: 'Linked project not found.' };
+    return { ok: false, status: 404, error: "Linked project not found." };
   }
 
   let assignee: UserAccount | undefined;
   if (input.assignedAdminId) {
     const found = getUserRecordById(input.assignedAdminId);
-    if (!found || !found.active || (found.role !== 'admin' && found.role !== 'super_admin')) {
-      return { ok: false, status: 400, error: 'Selected assignee must be an active Admin account.' };
+    if (!found || !found.active || (found.role !== "admin" && found.role !== "super_admin")) {
+      return {
+        ok: false,
+        status: 400,
+        error: "Selected assignee must be an active Admin account.",
+      };
     }
     assignee = stripUserSecrets(found);
   }
 
-  const requesterId =
-    actorUser.role === 'student' ? actorUser.id : input.requesterId;
-  const requesterName =
-    actorUser.role === 'student' ? actorUser.name : input.requesterName.trim();
+  const requesterId = actorUser.role === "student" ? actorUser.id : input.requesterId;
+  const requesterName = actorUser.role === "student" ? actorUser.name : input.requesterName.trim();
   const requesterEmail =
-    actorUser.role === 'student' ? actorUser.email : input.requesterEmail.trim();
-  const requesterRole: TicketRecord['requesterRole'] =
-    actorUser.role === 'student'
-      ? 'Student'
-      : (input.requesterRole ?? 'Student');
+    actorUser.role === "student" ? actorUser.email : input.requesterEmail.trim();
+  const requesterRole: TicketRecord["requesterRole"] =
+    actorUser.role === "student" ? "Student" : (input.requesterRole ?? "Student");
   const studentId =
-    actorUser.role === 'student'
-      ? actorUser.studentId ?? input.studentId
+    actorUser.role === "student"
+      ? (actorUser.studentId ?? input.studentId)
       : input.studentId?.trim() || undefined;
   const departmentCode =
     input.departmentCode?.trim() ||
@@ -692,20 +708,17 @@ export async function createTicketOnServer(
     actorUser.departmentCode ||
     undefined;
 
-  const ticketId = makeId('tkt');
-  let ticketNumber = '';
-  const initialStatus: TicketStatus = assignee ? 'Assigned' : 'New';
+  const ticketId = makeId("tkt");
+  let ticketNumber = "";
+  const initialStatus: TicketStatus = assignee ? "Assigned" : "New";
   const slaLabel =
-    input.priority === 'Urgent'
-      ? '4h SLA'
-      : input.priority === 'High'
-        ? '12h SLA'
-        : '24h SLA';
+    input.priority === "Urgent" ? "4h SLA" : input.priority === "High" ? "12h SLA" : "24h SLA";
 
-  db.exec('BEGIN IMMEDIATE;');
+  db.exec("BEGIN IMMEDIATE;");
   try {
     ticketNumber = allocateNextTicketNumber(db);
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO tickets (
         id, ticket_number, title, description, category, ticket_type, source, status, priority,
         requester_id, requester_name, requester_email, requester_role, student_id, department_code,
@@ -714,7 +727,8 @@ export async function createTicketOnServer(
         assigned_by_id, assigned_by_name, assigned_at, department_scope, due_at, sla_label,
         escalated, created_by_id, created_by_name, created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
+    `,
+    ).run(
       ticketId,
       ticketNumber,
       input.title.trim(),
@@ -745,7 +759,7 @@ export async function createTicketOnServer(
       departmentCode ?? null,
       null,
       slaLabel,
-      input.priority === 'Urgent' ? 1 : 0,
+      input.priority === "Urgent" ? 1 : 0,
       actorUser.id,
       actorUser.name,
       stamp,
@@ -757,20 +771,22 @@ export async function createTicketOnServer(
       actorId: actorUser.id,
       actorName: actorUser.name,
       actorRole: roleIdToAuditRole(actorUser.role),
-      action: 'Ticket Created',
+      action: "Ticket Created",
       newValue: initialStatus,
       reasonOrNote: `Created ${input.ticketType} ticket via ${input.source}.`,
       createdAt: stamp,
     });
 
     if (assignee) {
-      db.prepare(`
+      db.prepare(
+        `
         INSERT INTO ticket_assignment_history (
           id, ticket_id, previous_assignee_id, previous_assignee_name, new_assignee_id, new_assignee_name,
           assigned_by_id, assigned_by_name, note, created_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        makeId('tah'),
+      `,
+      ).run(
+        makeId("tah"),
         ticketId,
         null,
         null,
@@ -778,7 +794,7 @@ export async function createTicketOnServer(
         assignee.name,
         actorUser.id,
         actorUser.name,
-        'Assigned on ticket creation.',
+        "Assigned on ticket creation.",
         stamp,
       );
       insertTicketActivity(db, {
@@ -786,7 +802,7 @@ export async function createTicketOnServer(
         actorId: actorUser.id,
         actorName: actorUser.name,
         actorRole: roleIdToAuditRole(actorUser.role),
-        action: 'Ticket Assigned',
+        action: "Ticket Assigned",
         newValue: assignee.name,
         createdAt: stamp,
       });
@@ -794,12 +810,14 @@ export async function createTicketOnServer(
 
     if (input.attachments && input.attachments.length > 0) {
       for (const att of input.attachments) {
-        db.prepare(`
+        db.prepare(
+          `
           INSERT INTO ticket_attachments (
             id, ticket_id, message_id, file_name, mime_type, size_bytes,
             uploaded_by_id, uploaded_by_name, uploaded_by_role, visibility, created_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(
+        `,
+        ).run(
           att.id,
           ticketId,
           null,
@@ -809,7 +827,7 @@ export async function createTicketOnServer(
           actorUser.id,
           actorUser.name,
           roleIdToAuditRole(actorUser.role),
-          'public',
+          "public",
           stamp,
         );
       }
@@ -818,15 +836,15 @@ export async function createTicketOnServer(
         actorId: actorUser.id,
         actorName: actorUser.name,
         actorRole: roleIdToAuditRole(actorUser.role),
-        action: 'Attachment Uploaded',
+        action: "Attachment Uploaded",
         newValue: `${input.attachments.length} file(s)`,
         createdAt: stamp,
       });
     }
 
-    db.exec('COMMIT;');
+    db.exec("COMMIT;");
   } catch (err) {
-    db.exec('ROLLBACK;');
+    db.exec("ROLLBACK;");
     throw err;
   }
 
@@ -834,7 +852,7 @@ export async function createTicketOnServer(
 
   appendSystemAuditAndNotification(db, {
     actor: actorUser,
-    action: 'Ticket Created',
+    action: "Ticket Created",
     summary: `Created ${created.ticketNumber}: ${created.title} (${created.ticketType})`,
     departmentCode: created.departmentCode,
     projectId: created.projectId,
@@ -850,12 +868,12 @@ export async function createTicketOnServer(
 
   await dispatchTicketEmailSafely(
     created,
-    'ticket_created',
+    "ticket_created",
     [
       {
         name: created.requesterName,
         email: created.requesterEmail,
-        role: created.requesterRole === 'Student' ? 'Student' : 'Custom',
+        role: created.requesterRole === "Student" ? "Student" : "Custom",
         departmentCode: created.departmentCode,
       },
       ...(assignee
@@ -863,7 +881,7 @@ export async function createTicketOnServer(
             {
               name: assignee.name,
               email: assignee.email,
-              role: 'Custom' as const,
+              role: "Custom" as const,
               departmentCode: assignee.departmentCode,
             },
           ]
@@ -890,53 +908,54 @@ export function ensureLinkedProjectReviewTicketSync(
   }
 
   const stamp = nowStamp();
-  const ticketId = makeId('tkt');
-  let ticketNumber = '';
+  const ticketId = makeId("tkt");
+  let ticketNumber = "";
 
   const studentRow = db
-    .prepare('SELECT * FROM users WHERE lower(student_id) = ? OR lower(name) = ? LIMIT 1')
+    .prepare("SELECT * FROM users WHERE lower(student_id) = ? OR lower(name) = ? LIMIT 1")
     .get(project.studentId.toLowerCase(), project.studentName.toLowerCase()) as
-    | Record<string, unknown>
-    | undefined;
+    Record<string, unknown> | undefined;
 
   const resolvedEmail =
     requesterEmail?.trim() ||
     (studentRow?.email ? String(studentRow.email) : undefined) ||
-    `${project.studentName.toLowerCase().replace(/[^a-z]+/g, '.')}@student.buildx.edu`;
+    `${project.studentName.toLowerCase().replace(/[^a-z]+/g, ".")}@student.buildx.edu`;
 
-  db.exec('BEGIN IMMEDIATE;');
+  db.exec("BEGIN IMMEDIATE;");
   try {
     // Re-check inside IMMEDIATE transaction to guarantee zero duplicates under concurrency
     const doubleCheck = db
       .prepare("SELECT * FROM tickets WHERE project_id = ? AND ticket_type = 'Project Review'")
       .get(project.id) as Record<string, unknown> | undefined;
     if (doubleCheck) {
-      db.exec('COMMIT;');
+      db.exec("COMMIT;");
       return { ticket: mapTicketRow(doubleCheck), created: false };
     }
 
     ticketNumber = allocateNextTicketNumber(db);
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO tickets (
         id, ticket_number, title, description, category, ticket_type, source, status, priority,
         requester_id, requester_name, requester_email, requester_role, student_id, department_code,
         project_id, project_code, project_title, project_revision_count, department_scope, sla_label,
         created_by_id, created_by_name, created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
+    `,
+    ).run(
       ticketId,
       ticketNumber,
       `Project Review: ${project.title}`,
       `Linked Project Review ticket for ${project.code} (${project.title}) submitted in ${project.departmentCode}. Abstract: ${project.abstract}`,
-      'Project Submission',
-      'Project Review',
-      'Project Upload',
-      'New',
-      'Normal',
+      "Project Submission",
+      "Project Review",
+      "Project Upload",
+      "New",
+      "Normal",
       studentRow?.id ? String(studentRow.id) : null,
       project.studentName,
       resolvedEmail,
-      'Student',
+      "Student",
       project.studentId,
       project.departmentCode,
       project.id,
@@ -944,7 +963,7 @@ export function ensureLinkedProjectReviewTicketSync(
       project.title,
       0,
       project.departmentCode,
-      '72h Review SLA',
+      "72h Review SLA",
       actorUser.id,
       actorUser.name,
       stamp,
@@ -956,15 +975,15 @@ export function ensureLinkedProjectReviewTicketSync(
       actorId: actorUser.id,
       actorName: actorUser.name,
       actorRole: roleIdToAuditRole(actorUser.role),
-      action: 'Ticket Created',
-      newValue: 'New',
+      action: "Ticket Created",
+      newValue: "New",
       reasonOrNote: `Automatically created linked Project Review ticket for ${project.code}.`,
       createdAt: stamp,
     });
 
-    db.exec('COMMIT;');
+    db.exec("COMMIT;");
   } catch (err) {
-    db.exec('ROLLBACK;');
+    db.exec("ROLLBACK;");
     throw err;
   }
 
@@ -994,18 +1013,20 @@ export function syncProjectDecisionToLinkedTicket(
   });
 
   if (note?.trim()) {
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO ticket_messages (
         id, ticket_id, author_id, author_name, author_role, visibility, message_type, body, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      makeId('tmsg'),
+    `,
+    ).run(
+      makeId("tmsg"),
       ticket.id,
       actorUser.id,
       actorUser.name,
       roleIdToAuditRole(actorUser.role),
-      'public',
-      newProjectStatus === 'Revision Required' ? 'info_request' : 'reply',
+      "public",
+      newProjectStatus === "Revision Required" ? "info_request" : "reply",
       `[Project Review Decision: ${newProjectStatus}] ${note.trim()}`,
       stamp,
     );
@@ -1013,13 +1034,13 @@ export function syncProjectDecisionToLinkedTicket(
 
   // Keep project status and ticket status independent while advancing ticket workflow appropriately
   let nextTicketStatus: TicketStatus = ticket.status;
-  if (newProjectStatus === 'Revision Required' && ticket.status !== 'Closed') {
-    nextTicketStatus = 'Waiting for Student';
+  if (newProjectStatus === "Revision Required" && ticket.status !== "Closed") {
+    nextTicketStatus = "Waiting for Student";
   } else if (
-    newProjectStatus === 'Under Review' &&
-    (ticket.status === 'New' || ticket.status === 'Assigned')
+    newProjectStatus === "Under Review" &&
+    (ticket.status === "New" || ticket.status === "Assigned")
   ) {
-    nextTicketStatus = 'In Progress';
+    nextTicketStatus = "In Progress";
   }
 
   if (nextTicketStatus !== ticket.status) {
@@ -1028,7 +1049,7 @@ export function syncProjectDecisionToLinkedTicket(
       actorId: actorUser.id,
       actorName: actorUser.name,
       actorRole: roleIdToAuditRole(actorUser.role),
-      action: 'Status Changed',
+      action: "Status Changed",
       previousValue: ticket.status,
       newValue: nextTicketStatus,
       reasonOrNote: `Synced workflow stage after project moved to ${newProjectStatus}.`,
@@ -1036,7 +1057,7 @@ export function syncProjectDecisionToLinkedTicket(
     });
   }
 
-  db.prepare('UPDATE tickets SET status = ?, updated_at = ? WHERE id = ?').run(
+  db.prepare("UPDATE tickets SET status = ?, updated_at = ? WHERE id = ?").run(
     nextTicketStatus,
     stamp,
     ticket.id,
@@ -1054,18 +1075,20 @@ export function syncProjectCommentToLinkedTicket(
   const { ticket } = ensureLinkedProjectReviewTicketSync(db, project, actorUser);
   const stamp = nowStamp();
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO ticket_messages (
       id, ticket_id, author_id, author_name, author_role, visibility, message_type, body, created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    makeId('tmsg'),
+  `,
+  ).run(
+    makeId("tmsg"),
     ticket.id,
     actorUser.id,
     actorUser.name,
     roleIdToAuditRole(actorUser.role),
-    'public',
-    'reply',
+    "public",
+    "reply",
     commentText.trim(),
     stamp,
   );
@@ -1075,12 +1098,12 @@ export function syncProjectCommentToLinkedTicket(
     actorId: actorUser.id,
     actorName: actorUser.name,
     actorRole: roleIdToAuditRole(actorUser.role),
-    action: 'Public Reply Added',
+    action: "Public Reply Added",
     reasonOrNote: `Review comment synced from ${project.code}.`,
     createdAt: stamp,
   });
 
-  db.prepare('UPDATE tickets SET updated_at = ? WHERE id = ?').run(stamp, ticket.id);
+  db.prepare("UPDATE tickets SET updated_at = ? WHERE id = ?").run(stamp, ticket.id);
   return getRawTicketById(ticket.id)!;
 }
 
@@ -1098,15 +1121,16 @@ export function recordProjectRevisionOnLinkedTicket(
   // Never create a duplicate ticket; update/reopen the same linked ticket
   const prevStatus = ticket.status;
   const nextStatus: TicketStatus =
-    prevStatus === 'Closed' || prevStatus === 'Resolved'
-      ? 'Reopened'
-      : prevStatus === 'Waiting for Student'
+    prevStatus === "Closed" || prevStatus === "Resolved"
+      ? "Reopened"
+      : prevStatus === "Waiting for Student"
         ? ticket.assignedAdminId
-          ? 'In Progress'
-          : 'New'
+          ? "In Progress"
+          : "New"
         : prevStatus;
 
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE tickets
     SET status = ?,
         project_revision_count = ?,
@@ -1116,10 +1140,11 @@ export function recordProjectRevisionOnLinkedTicket(
         reopened_at = CASE WHEN ? = 'Reopened' THEN ? ELSE reopened_at END,
         updated_at = ?
     WHERE id = ?
-  `).run(
+  `,
+  ).run(
     nextStatus,
     nextRevisionCount,
-    nextStatus === 'Reopened' ? `Revision #${nextRevisionCount}: ${revisionNote}` : null,
+    nextStatus === "Reopened" ? `Revision #${nextRevisionCount}: ${revisionNote}` : null,
     nextStatus,
     actorUser.id,
     nextStatus,
@@ -1130,18 +1155,20 @@ export function recordProjectRevisionOnLinkedTicket(
     ticket.id,
   );
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO ticket_messages (
       id, ticket_id, author_id, author_name, author_role, visibility, message_type, body, created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    makeId('tmsg'),
+  `,
+  ).run(
+    makeId("tmsg"),
     ticket.id,
     actorUser.id,
     actorUser.name,
     roleIdToAuditRole(actorUser.role),
-    'public',
-    'reply',
+    "public",
+    "reply",
     `Revised document uploaded (${documentName}, Revision #${nextRevisionCount}): ${revisionNote}`,
     stamp,
   );
@@ -1151,7 +1178,7 @@ export function recordProjectRevisionOnLinkedTicket(
     actorId: actorUser.id,
     actorName: actorUser.name,
     actorRole: roleIdToAuditRole(actorUser.role),
-    action: 'Project Revision Submitted',
+    action: "Project Revision Submitted",
     previousValue: prevStatus,
     newValue: nextStatus,
     reasonOrNote: `${documentName} · ${revisionNote}`,
@@ -1168,39 +1195,40 @@ export async function assignTicketOnServer(
   note?: string,
 ): Promise<{ ok: true; ticket: TicketRecord } | { ok: false; status: number; error: string }> {
   if (!canAssignTicket(actorUser)) {
-    return { ok: false, status: 403, error: 'Only Super Admin can assign or reassign tickets.' };
+    return { ok: false, status: 403, error: "Only Super Admin can assign or reassign tickets." };
   }
 
   const db = getDb();
   const ticket = getRawTicketById(ticketId);
   if (!ticket) {
-    return { ok: false, status: 404, error: 'Ticket not found.' };
+    return { ok: false, status: 404, error: "Ticket not found." };
   }
 
   const assigneeRow = getUserRecordById(assigneeId);
   if (
     !assigneeRow ||
     !assigneeRow.active ||
-    (assigneeRow.role !== 'admin' && assigneeRow.role !== 'super_admin')
+    (assigneeRow.role !== "admin" && assigneeRow.role !== "super_admin")
   ) {
-    return { ok: false, status: 400, error: 'Select an active Admin or Super Admin account.' };
+    return { ok: false, status: 400, error: "Select an active Admin or Super Admin account." };
   }
   const assignee = stripUserSecrets(assigneeRow);
 
   const stamp = nowStamp();
   const isReassign = Boolean(ticket.assignedAdminId);
-  const nextStatus: TicketStatus =
-    ticket.status === 'New' ? 'Assigned' : ticket.status;
+  const nextStatus: TicketStatus = ticket.status === "New" ? "Assigned" : ticket.status;
 
-  db.exec('BEGIN IMMEDIATE;');
+  db.exec("BEGIN IMMEDIATE;");
   try {
-    db.prepare(`
+    db.prepare(
+      `
       UPDATE tickets
       SET assigned_admin_id = ?, assigned_admin_name = ?, assigned_admin_email = ?,
           assigned_by_id = ?, assigned_by_name = ?, assigned_at = ?,
           status = ?, updated_at = ?
       WHERE id = ?
-    `).run(
+    `,
+    ).run(
       assignee.id,
       assignee.name,
       assignee.email,
@@ -1212,13 +1240,15 @@ export async function assignTicketOnServer(
       ticket.id,
     );
 
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO ticket_assignment_history (
         id, ticket_id, previous_assignee_id, previous_assignee_name, new_assignee_id, new_assignee_name,
         assigned_by_id, assigned_by_name, note, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      makeId('tah'),
+    `,
+    ).run(
+      makeId("tah"),
       ticket.id,
       ticket.assignedAdminId ?? null,
       ticket.assignedAdminName ?? null,
@@ -1235,16 +1265,16 @@ export async function assignTicketOnServer(
       actorId: actorUser.id,
       actorName: actorUser.name,
       actorRole: roleIdToAuditRole(actorUser.role),
-      action: isReassign ? 'Ticket Reassigned' : 'Ticket Assigned',
-      previousValue: ticket.assignedAdminName ?? 'Unassigned',
+      action: isReassign ? "Ticket Reassigned" : "Ticket Assigned",
+      previousValue: ticket.assignedAdminName ?? "Unassigned",
       newValue: assignee.name,
       reasonOrNote: note?.trim(),
       createdAt: stamp,
     });
 
-    db.exec('COMMIT;');
+    db.exec("COMMIT;");
   } catch (err) {
-    db.exec('ROLLBACK;');
+    db.exec("ROLLBACK;");
     throw err;
   }
 
@@ -1252,8 +1282,8 @@ export async function assignTicketOnServer(
 
   appendSystemAuditAndNotification(db, {
     actor: actorUser,
-    action: 'Ticket Assigned',
-    summary: `${isReassign ? 'Reassigned' : 'Assigned'} ${updated.ticketNumber} to ${assignee.name}`,
+    action: "Ticket Assigned",
+    summary: `${isReassign ? "Reassigned" : "Assigned"} ${updated.ticketNumber} to ${assignee.name}`,
     departmentCode: updated.departmentCode,
     projectId: updated.projectId,
     projectCode: updated.projectCode,
@@ -1268,17 +1298,17 @@ export async function assignTicketOnServer(
 
   await dispatchTicketEmailSafely(
     updated,
-    isReassign ? 'ticket_reassigned' : 'ticket_assigned',
+    isReassign ? "ticket_reassigned" : "ticket_assigned",
     [
       {
         name: assignee.name,
         email: assignee.email,
-        role: 'Custom',
+        role: "Custom",
         departmentCode: assignee.departmentCode,
       },
     ],
     `[${updated.ticketNumber}] Ticket Assigned to You: ${updated.title}`,
-    `${actorUser.name} assigned ticket ${updated.ticketNumber} ("${updated.title}") to you.${note?.trim() ? `\n\nAssignment note: ${note.trim()}` : ''}`,
+    `${actorUser.name} assigned ticket ${updated.ticketNumber} ("${updated.title}") to you.${note?.trim() ? `\n\nAssignment note: ${note.trim()}` : ""}`,
   );
 
   return { ok: true, ticket: updated };
@@ -1291,10 +1321,10 @@ export async function bulkAssignTicketsOnServer(
   note?: string,
 ): Promise<{ ok: true; updatedCount: number } | { ok: false; status: number; error: string }> {
   if (!canAssignTicket(actorUser)) {
-    return { ok: false, status: 403, error: 'Only Super Admin can bulk-assign tickets.' };
+    return { ok: false, status: 403, error: "Only Super Admin can bulk-assign tickets." };
   }
   if (ticketIds.length === 0) {
-    return { ok: false, status: 400, error: 'Select at least one ticket to assign.' };
+    return { ok: false, status: 400, error: "Select at least one ticket to assign." };
   }
 
   let updatedCount = 0;
@@ -1314,19 +1344,19 @@ export async function updateTicketPriorityOnServer(
 ): Promise<{ ok: true; ticket: TicketRecord } | { ok: false; status: number; error: string }> {
   const db = getDb();
   const ticket = getRawTicketById(ticketId);
-  if (!ticket) return { ok: false, status: 404, error: 'Ticket not found.' };
+  if (!ticket) return { ok: false, status: 404, error: "Ticket not found." };
   if (!canEditTicket(actorUser, ticket)) {
     return {
       ok: false,
       status: 403,
-      error: 'You do not have permission to update priority for this ticket.',
+      error: "You do not have permission to update priority for this ticket.",
     };
   }
 
   if (ticket.priority === priority) return { ok: true, ticket };
 
   const stamp = nowStamp();
-  db.prepare('UPDATE tickets SET priority = ?, updated_at = ? WHERE id = ?').run(
+  db.prepare("UPDATE tickets SET priority = ?, updated_at = ? WHERE id = ?").run(
     priority,
     stamp,
     ticket.id,
@@ -1336,7 +1366,7 @@ export async function updateTicketPriorityOnServer(
     actorId: actorUser.id,
     actorName: actorUser.name,
     actorRole: roleIdToAuditRole(actorUser.role),
-    action: 'Priority Changed',
+    action: "Priority Changed",
     previousValue: ticket.priority,
     newValue: priority,
     reasonOrNote: note?.trim(),
@@ -1346,7 +1376,7 @@ export async function updateTicketPriorityOnServer(
   const updated = getRawTicketById(ticket.id)!;
   appendSystemAuditAndNotification(db, {
     actor: actorUser,
-    action: 'Ticket Updated',
+    action: "Ticket Updated",
     summary: `Changed ${updated.ticketNumber} priority from ${ticket.priority} to ${priority}`,
     departmentCode: updated.departmentCode,
     affectedEntity: updated.ticketNumber,
@@ -1361,33 +1391,33 @@ export async function updateTicketStatusOnServer(
   actorUser: UserAccount,
   note?: string,
 ): Promise<{ ok: true; ticket: TicketRecord } | { ok: false; status: number; error: string }> {
-  if (newStatus === 'Closed') {
-    return closeTicketOnServer(ticketId, { resolutionReason: note ?? '' }, actorUser);
+  if (newStatus === "Closed") {
+    return closeTicketOnServer(ticketId, { resolutionReason: note ?? "" }, actorUser);
   }
-  if (newStatus === 'Reopened') {
-    return reopenTicketOnServer(ticketId, { reopeningReason: note ?? '' }, actorUser);
+  if (newStatus === "Reopened") {
+    return reopenTicketOnServer(ticketId, { reopeningReason: note ?? "" }, actorUser);
   }
 
   const db = getDb();
   const ticket = getRawTicketById(ticketId);
-  if (!ticket) return { ok: false, status: 404, error: 'Ticket not found.' };
+  if (!ticket) return { ok: false, status: 404, error: "Ticket not found." };
   if (!canEditTicket(actorUser, ticket)) {
     return {
       ok: false,
       status: 403,
-      error: 'You do not have permission to change the status of this ticket.',
+      error: "You do not have permission to change the status of this ticket.",
     };
   }
-  if (ticket.status === 'Closed') {
+  if (ticket.status === "Closed") {
     return {
       ok: false,
       status: 400,
-      error: 'Closed tickets must be reopened with a mandatory reason before changing status.',
+      error: "Closed tickets must be reopened with a mandatory reason before changing status.",
     };
   }
 
   const stamp = nowStamp();
-  db.prepare('UPDATE tickets SET status = ?, updated_at = ? WHERE id = ?').run(
+  db.prepare("UPDATE tickets SET status = ?, updated_at = ? WHERE id = ?").run(
     newStatus,
     stamp,
     ticket.id,
@@ -1398,7 +1428,7 @@ export async function updateTicketStatusOnServer(
     actorId: actorUser.id,
     actorName: actorUser.name,
     actorRole: roleIdToAuditRole(actorUser.role),
-    action: 'Status Changed',
+    action: "Status Changed",
     previousValue: ticket.status,
     newValue: newStatus,
     reasonOrNote: note?.trim(),
@@ -1409,7 +1439,7 @@ export async function updateTicketStatusOnServer(
 
   appendSystemAuditAndNotification(db, {
     actor: actorUser,
-    action: 'Ticket Updated',
+    action: "Ticket Updated",
     summary: `Changed ${updated.ticketNumber} status from ${ticket.status} to ${newStatus}`,
     departmentCode: updated.departmentCode,
     affectedEntity: updated.ticketNumber,
@@ -1422,17 +1452,17 @@ export async function updateTicketStatusOnServer(
 
   await dispatchTicketEmailSafely(
     updated,
-    'status_changed',
+    "status_changed",
     [
       {
         name: updated.requesterName,
         email: updated.requesterEmail,
-        role: updated.requesterRole === 'Student' ? 'Student' : 'Custom',
+        role: updated.requesterRole === "Student" ? "Student" : "Custom",
         departmentCode: updated.departmentCode,
       },
     ],
     `[${updated.ticketNumber}] Status Updated to ${newStatus}`,
-    `Your ticket "${updated.title}" has been updated from ${ticket.status} to ${newStatus}.${note?.trim() ? `\n\nNote: ${note.trim()}` : ''}`,
+    `Your ticket "${updated.title}" has been updated from ${ticket.status} to ${newStatus}.${note?.trim() ? `\n\nNote: ${note.trim()}` : ""}`,
   );
 
   return { ok: true, ticket: updated };
@@ -1445,24 +1475,24 @@ export async function escalateTicketOnServer(
 ): Promise<{ ok: true; ticket: TicketRecord } | { ok: false; status: number; error: string }> {
   const db = getDb();
   const ticket = getRawTicketById(ticketId);
-  if (!ticket) return { ok: false, status: 404, error: 'Ticket not found.' };
+  if (!ticket) return { ok: false, status: 404, error: "Ticket not found." };
   if (!canEditTicket(actorUser, ticket)) {
-    return { ok: false, status: 403, error: 'You do not have permission to escalate this ticket.' };
+    return { ok: false, status: 403, error: "You do not have permission to escalate this ticket." };
   }
-  if (ticket.status === 'Closed') {
-    return { ok: false, status: 400, error: 'Closed tickets cannot be escalated.' };
+  if (ticket.status === "Closed") {
+    return { ok: false, status: 400, error: "Closed tickets cannot be escalated." };
   }
   const cleanReason = reason.trim();
   if (!cleanReason) {
-    return { ok: false, status: 400, error: 'Provide an escalation reason.' };
+    return { ok: false, status: 400, error: "Provide an escalation reason." };
   }
 
   const stamp = nowStamp();
   const nextPriority: TicketPriority =
-    ticket.priority === 'Low' || ticket.priority === 'Normal' ? 'High' : ticket.priority;
+    ticket.priority === "Low" || ticket.priority === "Normal" ? "High" : ticket.priority;
 
   db.prepare(
-    'UPDATE tickets SET escalated = 1, escalated_at = ?, priority = ?, updated_at = ? WHERE id = ?',
+    "UPDATE tickets SET escalated = 1, escalated_at = ?, priority = ?, updated_at = ? WHERE id = ?",
   ).run(stamp, nextPriority, stamp, ticket.id);
 
   insertTicketActivity(db, {
@@ -1470,7 +1500,7 @@ export async function escalateTicketOnServer(
     actorId: actorUser.id,
     actorName: actorUser.name,
     actorRole: roleIdToAuditRole(actorUser.role),
-    action: 'Ticket Escalated',
+    action: "Ticket Escalated",
     previousValue: ticket.priority,
     newValue: `Escalated (${nextPriority})`,
     reasonOrNote: cleanReason,
@@ -1478,11 +1508,11 @@ export async function escalateTicketOnServer(
   });
 
   const updated = getRawTicketById(ticket.id)!;
-  const superAdmin = getUserRecordById('usr-super-1');
+  const superAdmin = getUserRecordById("usr-super-1");
 
   appendSystemAuditAndNotification(db, {
     actor: actorUser,
-    action: 'Ticket Updated',
+    action: "Ticket Updated",
     summary: `Escalated ${updated.ticketNumber} (${cleanReason})`,
     departmentCode: updated.departmentCode,
     affectedEntity: updated.ticketNumber,
@@ -1496,8 +1526,8 @@ export async function escalateTicketOnServer(
   if (superAdmin) {
     await dispatchTicketEmailSafely(
       updated,
-      'ticket_escalated',
-      [{ name: superAdmin.name, email: superAdmin.email, role: 'Custom' }],
+      "ticket_escalated",
+      [{ name: superAdmin.name, email: superAdmin.email, role: "Custom" }],
       `[ESCALATED] [${updated.ticketNumber}] ${updated.title}`,
       `${actorUser.name} escalated ticket ${updated.ticketNumber}.\n\nReason: ${cleanReason}`,
     );
@@ -1510,38 +1540,41 @@ export async function addTicketMessageOnServer(
   ticketId: string,
   input: {
     body: string;
-    visibility: 'public' | 'internal';
+    visibility: "public" | "internal";
     requestMoreInfo?: boolean;
     attachments?: Array<{ id: string; fileName: string; mimeType: string; sizeBytes: number }>;
     simulateEmailFailure?: boolean;
   },
   actorUser: UserAccount,
-): Promise<{
-  ok: true;
-  ticket: TicketRecord;
-  message: TicketMessage;
-  emailDelivery?: TicketEmailDelivery | null;
-} | {
-  ok: false;
-  status: number;
-  error: string;
-}> {
+): Promise<
+  | {
+      ok: true;
+      ticket: TicketRecord;
+      message: TicketMessage;
+      emailDelivery?: TicketEmailDelivery | null;
+    }
+  | {
+      ok: false;
+      status: number;
+      error: string;
+    }
+> {
   const db = getDb();
   const state = readStateFromDb(db);
   const ticket = getRawTicketById(ticketId);
-  if (!ticket) return { ok: false, status: 404, error: 'Ticket not found.' };
+  if (!ticket) return { ok: false, status: 404, error: "Ticket not found." };
 
   const cleanBody = input.body.trim();
   if (!cleanBody) {
-    return { ok: false, status: 400, error: 'Message body cannot be empty.' };
+    return { ok: false, status: 400, error: "Message body cannot be empty." };
   }
 
-  if (input.visibility === 'internal') {
+  if (input.visibility === "internal") {
     if (!canAddInternalNote(actorUser, ticket)) {
       return {
         ok: false,
         status: 403,
-        error: 'You are not authorized to add private internal notes on this ticket.',
+        error: "You are not authorized to add private internal notes on this ticket.",
       };
     }
   } else {
@@ -1549,36 +1582,38 @@ export async function addTicketMessageOnServer(
       return {
         ok: false,
         status: 403,
-        error: 'You are not authorized to reply on this ticket.',
+        error: "You are not authorized to reply on this ticket.",
       };
     }
   }
 
   const stamp = nowStamp();
-  const msgId = makeId('tmsg');
-  const messageType: TicketMessage['messageType'] =
-    input.visibility === 'internal'
-      ? 'internal_note'
+  const msgId = makeId("tmsg");
+  const messageType: TicketMessage["messageType"] =
+    input.visibility === "internal"
+      ? "internal_note"
       : input.requestMoreInfo
-        ? 'info_request'
-        : 'reply';
+        ? "info_request"
+        : "reply";
 
   let nextStatus = ticket.status;
-  if (input.visibility === 'public') {
-    if (input.requestMoreInfo && actorUser.role !== 'student') {
-      nextStatus = 'Waiting for Student';
-    } else if (actorUser.role === 'student' && ticket.status === 'Waiting for Student') {
-      nextStatus = ticket.assignedAdminId ? 'In Progress' : 'New';
+  if (input.visibility === "public") {
+    if (input.requestMoreInfo && actorUser.role !== "student") {
+      nextStatus = "Waiting for Student";
+    } else if (actorUser.role === "student" && ticket.status === "Waiting for Student") {
+      nextStatus = ticket.assignedAdminId ? "In Progress" : "New";
     }
   }
 
-  db.exec('BEGIN IMMEDIATE;');
+  db.exec("BEGIN IMMEDIATE;");
   try {
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO ticket_messages (
         id, ticket_id, author_id, author_name, author_role, visibility, message_type, body, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
+    `,
+    ).run(
       msgId,
       ticket.id,
       actorUser.id,
@@ -1592,12 +1627,14 @@ export async function addTicketMessageOnServer(
 
     if (input.attachments && input.attachments.length > 0) {
       for (const att of input.attachments) {
-        db.prepare(`
+        db.prepare(
+          `
           INSERT INTO ticket_attachments (
             id, ticket_id, message_id, file_name, mime_type, size_bytes,
             uploaded_by_id, uploaded_by_name, uploaded_by_role, visibility, created_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(
+        `,
+        ).run(
           att.id,
           ticket.id,
           msgId,
@@ -1616,14 +1653,14 @@ export async function addTicketMessageOnServer(
         actorId: actorUser.id,
         actorName: actorUser.name,
         actorRole: roleIdToAuditRole(actorUser.role),
-        action: 'Attachment Uploaded',
+        action: "Attachment Uploaded",
         newValue: `${input.attachments.length} file(s)`,
         createdAt: stamp,
       });
     }
 
     if (nextStatus !== ticket.status) {
-      db.prepare('UPDATE tickets SET status = ?, updated_at = ? WHERE id = ?').run(
+      db.prepare("UPDATE tickets SET status = ?, updated_at = ? WHERE id = ?").run(
         nextStatus,
         stamp,
         ticket.id,
@@ -1633,13 +1670,13 @@ export async function addTicketMessageOnServer(
         actorId: actorUser.id,
         actorName: actorUser.name,
         actorRole: roleIdToAuditRole(actorUser.role),
-        action: input.requestMoreInfo ? 'Information Requested' : 'Status Changed',
+        action: input.requestMoreInfo ? "Information Requested" : "Status Changed",
         previousValue: ticket.status,
         newValue: nextStatus,
         createdAt: stamp,
       });
     } else {
-      db.prepare('UPDATE tickets SET updated_at = ? WHERE id = ?').run(stamp, ticket.id);
+      db.prepare("UPDATE tickets SET updated_at = ? WHERE id = ?").run(stamp, ticket.id);
     }
 
     insertTicketActivity(db, {
@@ -1648,62 +1685,62 @@ export async function addTicketMessageOnServer(
       actorName: actorUser.name,
       actorRole: roleIdToAuditRole(actorUser.role),
       action:
-        input.visibility === 'internal'
-          ? 'Internal Note Added'
+        input.visibility === "internal"
+          ? "Internal Note Added"
           : input.requestMoreInfo
-            ? 'Information Requested'
-            : 'Public Reply Added',
-      reasonOrNote: input.visibility === 'internal' ? 'Private staff note recorded' : undefined,
+            ? "Information Requested"
+            : "Public Reply Added",
+      reasonOrNote: input.visibility === "internal" ? "Private staff note recorded" : undefined,
       createdAt: stamp,
     });
 
-    db.exec('COMMIT;');
+    db.exec("COMMIT;");
   } catch (err) {
-    db.exec('ROLLBACK;');
+    db.exec("ROLLBACK;");
     throw err;
   }
 
   const updated = getRawTicketById(ticket.id)!;
   const savedMessage = mapMessageRow(
-    db.prepare('SELECT * FROM ticket_messages WHERE id = ?').get(msgId) as Record<string, unknown>,
+    db.prepare("SELECT * FROM ticket_messages WHERE id = ?").get(msgId) as Record<string, unknown>,
   );
 
   // CRITICAL: Private internal notes must NEVER be emailed or exposed in student-facing notifications!
   let emailDelivery: TicketEmailDelivery | null = null;
-  if (input.visibility === 'public') {
+  if (input.visibility === "public") {
     const recipients: Array<{
       name: string;
       email: string;
-      role: 'Student' | 'HOD' | 'Principal' | 'Custom';
+      role: "Student" | "HOD" | "Principal" | "Custom";
       departmentCode?: string;
     }> = [];
 
-    if (actorUser.role === 'student') {
+    if (actorUser.role === "student") {
       if (updated.assignedAdminEmail && updated.assignedAdminName) {
         recipients.push({
           name: updated.assignedAdminName,
           email: updated.assignedAdminEmail,
-          role: 'Custom',
+          role: "Custom",
         });
       } else {
-        const superAdmin = getUserRecordById('usr-super-1');
+        const superAdmin = getUserRecordById("usr-super-1");
         if (superAdmin) {
-          recipients.push({ name: superAdmin.name, email: superAdmin.email, role: 'Custom' });
+          recipients.push({ name: superAdmin.name, email: superAdmin.email, role: "Custom" });
         }
       }
     } else {
       recipients.push({
         name: updated.requesterName,
         email: updated.requesterEmail,
-        role: updated.requesterRole === 'Student' ? 'Student' : 'Custom',
+        role: updated.requesterRole === "Student" ? "Student" : "Custom",
         departmentCode: updated.departmentCode,
       });
     }
 
     appendSystemAuditAndNotification(db, {
       actor: actorUser,
-      action: 'Ticket Updated',
-      summary: `${actorUser.name} ${input.requestMoreInfo ? 'requested information on' : 'replied to'} ${updated.ticketNumber}`,
+      action: "Ticket Updated",
+      summary: `${actorUser.name} ${input.requestMoreInfo ? "requested information on" : "replied to"} ${updated.ticketNumber}`,
       departmentCode: updated.departmentCode,
       affectedEntity: updated.ticketNumber,
       notification: {
@@ -1717,16 +1754,16 @@ export async function addTicketMessageOnServer(
 
     emailDelivery = await dispatchTicketEmailSafely(
       updated,
-      input.requestMoreInfo ? 'more_info_requested' : 'public_reply',
+      input.requestMoreInfo ? "more_info_requested" : "public_reply",
       recipients,
-      `[${updated.ticketNumber}] ${input.requestMoreInfo ? 'Additional Information Requested' : 'New Reply'}: ${updated.title}`,
+      `[${updated.ticketNumber}] ${input.requestMoreInfo ? "Additional Information Requested" : "New Reply"}: ${updated.title}`,
       `${actorUser.name} (${roleIdToAuditRole(actorUser.role)}) wrote:\n\n${cleanBody}`,
       { simulateFailure: input.simulateEmailFailure },
     );
   } else {
     appendSystemAuditAndNotification(db, {
       actor: actorUser,
-      action: 'Ticket Updated',
+      action: "Ticket Updated",
       summary: `Added internal staff note on ${updated.ticketNumber}`,
       departmentCode: updated.departmentCode,
       affectedEntity: updated.ticketNumber,
@@ -1746,20 +1783,21 @@ export async function resolveTicketOnServer(
 ): Promise<{ ok: true; ticket: TicketRecord } | { ok: false; status: number; error: string }> {
   const db = getDb();
   const ticket = getRawTicketById(ticketId);
-  if (!ticket) return { ok: false, status: 404, error: 'Ticket not found.' };
+  if (!ticket) return { ok: false, status: 404, error: "Ticket not found." };
   if (!canEditTicket(actorUser, ticket)) {
-    return { ok: false, status: 403, error: 'You do not have permission to resolve this ticket.' };
+    return { ok: false, status: 403, error: "You do not have permission to resolve this ticket." };
   }
-  if (ticket.status === 'Closed') {
-    return { ok: false, status: 400, error: 'Ticket is already closed.' };
+  if (ticket.status === "Closed") {
+    return { ok: false, status: 400, error: "Ticket is already closed." };
   }
   const cleanReason = input.resolutionReason.trim();
   if (!cleanReason) {
-    return { ok: false, status: 400, error: 'Provide a resolution summary or reason.' };
+    return { ok: false, status: 400, error: "Provide a resolution summary or reason." };
   }
 
   const stamp = nowStamp();
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE tickets
     SET status = 'Resolved',
         resolution_type = ?,
@@ -1769,24 +1807,17 @@ export async function resolveTicketOnServer(
         resolved_at = ?,
         updated_at = ?
     WHERE id = ?
-  `).run(
-    input.resolutionType,
-    cleanReason,
-    actorUser.id,
-    actorUser.name,
-    stamp,
-    stamp,
-    ticket.id,
-  );
+  `,
+  ).run(input.resolutionType, cleanReason, actorUser.id, actorUser.name, stamp, stamp, ticket.id);
 
   insertTicketActivity(db, {
     ticketId: ticket.id,
     actorId: actorUser.id,
     actorName: actorUser.name,
     actorRole: roleIdToAuditRole(actorUser.role),
-    action: 'Ticket Resolved',
+    action: "Ticket Resolved",
     previousValue: ticket.status,
-    newValue: 'Resolved',
+    newValue: "Resolved",
     reasonOrNote: `${input.resolutionType}: ${cleanReason}`,
     createdAt: stamp,
   });
@@ -1795,7 +1826,7 @@ export async function resolveTicketOnServer(
 
   appendSystemAuditAndNotification(db, {
     actor: actorUser,
-    action: 'Ticket Resolved',
+    action: "Ticket Resolved",
     summary: `Resolved ${updated.ticketNumber} (${input.resolutionType})`,
     departmentCode: updated.departmentCode,
     reasonOrNote: cleanReason,
@@ -1809,12 +1840,12 @@ export async function resolveTicketOnServer(
 
   await dispatchTicketEmailSafely(
     updated,
-    'ticket_resolved',
+    "ticket_resolved",
     [
       {
         name: updated.requesterName,
         email: updated.requesterEmail,
-        role: updated.requesterRole === 'Student' ? 'Student' : 'Custom',
+        role: updated.requesterRole === "Student" ? "Student" : "Custom",
         departmentCode: updated.departmentCode,
       },
     ],
@@ -1835,12 +1866,12 @@ export async function closeTicketOnServer(
 ): Promise<{ ok: true; ticket: TicketRecord } | { ok: false; status: number; error: string }> {
   const db = getDb();
   const ticket = getRawTicketById(ticketId);
-  if (!ticket) return { ok: false, status: 404, error: 'Ticket not found.' };
+  if (!ticket) return { ok: false, status: 404, error: "Ticket not found." };
   if (!canEditTicket(actorUser, ticket)) {
-    return { ok: false, status: 403, error: 'You do not have permission to close this ticket.' };
+    return { ok: false, status: 403, error: "You do not have permission to close this ticket." };
   }
-  if (ticket.status === 'Closed') {
-    return { ok: false, status: 400, error: 'Ticket is already closed.' };
+  if (ticket.status === "Closed") {
+    return { ok: false, status: 400, error: "Ticket is already closed." };
   }
 
   const cleanReason = input.resolutionReason.trim();
@@ -1848,14 +1879,15 @@ export async function closeTicketOnServer(
     return {
       ok: false,
       status: 400,
-      error: 'A mandatory resolution/closure reason is required to close a ticket.',
+      error: "A mandatory resolution/closure reason is required to close a ticket.",
     };
   }
 
   const stamp = nowStamp();
-  const resolutionType = input.resolutionType ?? ticket.resolutionType ?? 'Fixed';
+  const resolutionType = input.resolutionType ?? ticket.resolutionType ?? "Fixed";
 
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE tickets
     SET status = 'Closed',
         resolution_type = ?,
@@ -1868,7 +1900,8 @@ export async function closeTicketOnServer(
         closed_at = ?,
         updated_at = ?
     WHERE id = ?
-  `).run(
+  `,
+  ).run(
     resolutionType,
     cleanReason,
     actorUser.id,
@@ -1886,9 +1919,9 @@ export async function closeTicketOnServer(
     actorId: actorUser.id,
     actorName: actorUser.name,
     actorRole: roleIdToAuditRole(actorUser.role),
-    action: 'Ticket Closed',
+    action: "Ticket Closed",
     previousValue: ticket.status,
-    newValue: 'Closed',
+    newValue: "Closed",
     reasonOrNote: cleanReason,
     createdAt: stamp,
   });
@@ -1897,7 +1930,7 @@ export async function closeTicketOnServer(
 
   appendSystemAuditAndNotification(db, {
     actor: actorUser,
-    action: 'Ticket Closed',
+    action: "Ticket Closed",
     summary: `Closed ${updated.ticketNumber} (${resolutionType})`,
     departmentCode: updated.departmentCode,
     reasonOrNote: cleanReason,
@@ -1911,12 +1944,12 @@ export async function closeTicketOnServer(
 
   await dispatchTicketEmailSafely(
     updated,
-    'ticket_closed',
+    "ticket_closed",
     [
       {
         name: updated.requesterName,
         email: updated.requesterEmail,
-        role: updated.requesterRole === 'Student' ? 'Student' : 'Custom',
+        role: updated.requesterRole === "Student" ? "Student" : "Custom",
         departmentCode: updated.departmentCode,
       },
     ],
@@ -1935,15 +1968,15 @@ export async function reopenTicketOnServer(
   const db = getDb();
   const state = readStateFromDb(db);
   const ticket = getRawTicketById(ticketId);
-  if (!ticket) return { ok: false, status: 404, error: 'Ticket not found.' };
-  if (ticket.status !== 'Closed') {
-    return { ok: false, status: 400, error: 'Only closed tickets can be reopened.' };
+  if (!ticket) return { ok: false, status: 404, error: "Ticket not found." };
+  if (ticket.status !== "Closed") {
+    return { ok: false, status: 400, error: "Only closed tickets can be reopened." };
   }
   if (!canReopenTicket(actorUser, ticket, state.projects)) {
     return {
       ok: false,
       status: 403,
-      error: 'You do not have permission to reopen this closed ticket.',
+      error: "You do not have permission to reopen this closed ticket.",
     };
   }
 
@@ -1952,13 +1985,14 @@ export async function reopenTicketOnServer(
     return {
       ok: false,
       status: 400,
-      error: 'A mandatory reopening reason is required to reopen a closed ticket.',
+      error: "A mandatory reopening reason is required to reopen a closed ticket.",
     };
   }
 
   const stamp = nowStamp();
   // IMPORTANT: Preserve previous resolution_type, resolution_reason, closed_by_*, and closed_at!
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE tickets
     SET status = 'Reopened',
         reopening_reason = ?,
@@ -1967,16 +2001,17 @@ export async function reopenTicketOnServer(
         reopened_at = ?,
         updated_at = ?
     WHERE id = ?
-  `).run(cleanReason, actorUser.id, actorUser.name, stamp, stamp, ticket.id);
+  `,
+  ).run(cleanReason, actorUser.id, actorUser.name, stamp, stamp, ticket.id);
 
   insertTicketActivity(db, {
     ticketId: ticket.id,
     actorId: actorUser.id,
     actorName: actorUser.name,
     actorRole: roleIdToAuditRole(actorUser.role),
-    action: 'Ticket Reopened',
-    previousValue: 'Closed',
-    newValue: 'Reopened',
+    action: "Ticket Reopened",
+    previousValue: "Closed",
+    newValue: "Reopened",
     reasonOrNote: cleanReason,
     createdAt: stamp,
   });
@@ -1985,7 +2020,7 @@ export async function reopenTicketOnServer(
 
   appendSystemAuditAndNotification(db, {
     actor: actorUser,
-    action: 'Ticket Reopened',
+    action: "Ticket Reopened",
     summary: `Reopened ${updated.ticketNumber}: ${cleanReason}`,
     departmentCode: updated.departmentCode,
     reasonOrNote: cleanReason,
@@ -1997,25 +2032,25 @@ export async function reopenTicketOnServer(
     },
   });
 
-  const recipients: Array<{ name: string; email: string; role: 'Student' | 'Custom' }> = [];
+  const recipients: Array<{ name: string; email: string; role: "Student" | "Custom" }> = [];
   if (updated.assignedAdminEmail && updated.assignedAdminName) {
     recipients.push({
       name: updated.assignedAdminName,
       email: updated.assignedAdminEmail,
-      role: 'Custom',
+      role: "Custom",
     });
   }
-  const superAdmin = getUserRecordById('usr-super-1');
+  const superAdmin = getUserRecordById("usr-super-1");
   if (superAdmin && !recipients.some((r) => r.email === superAdmin.email)) {
-    recipients.push({ name: superAdmin.name, email: superAdmin.email, role: 'Custom' });
+    recipients.push({ name: superAdmin.name, email: superAdmin.email, role: "Custom" });
   }
 
   await dispatchTicketEmailSafely(
     updated,
-    'ticket_reopened',
+    "ticket_reopened",
     recipients,
     `[${updated.ticketNumber}] Ticket Reopened: ${updated.title}`,
-    `Ticket ${updated.ticketNumber} ("${updated.title}") was reopened by ${actorUser.name}.\n\nReopening Reason:\n${cleanReason}\n\nPrevious Closure Reason (preserved): ${updated.resolutionReason ?? 'N/A'}`,
+    `Ticket ${updated.ticketNumber} ("${updated.title}") was reopened by ${actorUser.name}.\n\nReopening Reason:\n${cleanReason}\n\nPrevious Closure Reason (preserved): ${updated.resolutionReason ?? "N/A"}`,
   );
 
   return { ok: true, ticket: updated };
@@ -2025,27 +2060,29 @@ export async function retryTicketEmailDeliveryOnServer(
   ticketId: string,
   deliveryId: string,
   actorUser: UserAccount,
-): Promise<{ ok: true; delivery: TicketEmailDelivery } | { ok: false; status: number; error: string }> {
+): Promise<
+  { ok: true; delivery: TicketEmailDelivery } | { ok: false; status: number; error: string }
+> {
   const db = getDb();
   const ticket = getRawTicketById(ticketId);
-  if (!ticket) return { ok: false, status: 404, error: 'Ticket not found.' };
+  if (!ticket) return { ok: false, status: 404, error: "Ticket not found." };
   if (!canEditTicket(actorUser, ticket)) {
-    return { ok: false, status: 403, error: 'Not authorized to retry delivery on this ticket.' };
+    return { ok: false, status: 403, error: "Not authorized to retry delivery on this ticket." };
   }
 
   const row = db
-    .prepare('SELECT * FROM ticket_email_deliveries WHERE id = ? AND ticket_id = ?')
+    .prepare("SELECT * FROM ticket_email_deliveries WHERE id = ? AND ticket_id = ?")
     .get(deliveryId, ticket.id) as Record<string, unknown> | undefined;
-  if (!row) return { ok: false, status: 404, error: 'Email delivery record not found.' };
+  if (!row) return { ok: false, status: 404, error: "Email delivery record not found." };
 
   const existing = mapEmailDeliveryRow(row);
   const state = readStateFromDb(db);
   const stamp = nowStamp();
 
   const recipients = existing.recipients.map((email) => ({
-    name: email.split('@')[0] || email,
+    name: email.split("@")[0] || email,
     email,
-    role: 'Custom' as const,
+    role: "Custom" as const,
   }));
 
   const planned = buildRoleFormattedDispatches(recipients, {
@@ -2055,8 +2092,8 @@ export async function retryTicketEmailDeliveryOnServer(
     platformName: state.settings.general.platformName,
   });
 
-  let deliveryMode: TicketEmailDelivery['deliveryMode'] = 'server_queue';
-  let status: TicketEmailDelivery['status'] = 'queued';
+  let deliveryMode: TicketEmailDelivery["deliveryMode"] = "server_queue";
+  let status: TicketEmailDelivery["status"] = "queued";
   let errorMessage: string | undefined;
 
   try {
@@ -2066,33 +2103,35 @@ export async function retryTicketEmailDeliveryOnServer(
       state.settings.email,
     );
     deliveryMode = relayRes.deliveryMode;
-    status = relayRes.deliveryMode === 'smtp' ? 'sent' : 'queued';
+    status = relayRes.deliveryMode === "smtp" ? "sent" : "queued";
   } catch (err) {
-    deliveryMode = 'failed';
-    status = 'failed';
-    errorMessage = err instanceof Error ? err.message : 'Retry failed';
+    deliveryMode = "failed";
+    status = "failed";
+    errorMessage = err instanceof Error ? err.message : "Retry failed";
   }
 
   const nextRetry = existing.retryCount + 1;
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE ticket_email_deliveries
     SET delivery_mode = ?, status = ?, error_message = ?, retry_count = ?, last_attempt_at = ?
     WHERE id = ?
-  `).run(deliveryMode, status, errorMessage ?? null, nextRetry, stamp, existing.id);
+  `,
+  ).run(deliveryMode, status, errorMessage ?? null, nextRetry, stamp, existing.id);
 
   insertTicketActivity(db, {
     ticketId: ticket.id,
     actorId: actorUser.id,
     actorName: actorUser.name,
     actorRole: roleIdToAuditRole(actorUser.role),
-    action: 'Email Retry Attempted',
+    action: "Email Retry Attempted",
     previousValue: existing.status,
     newValue: status,
     createdAt: stamp,
   });
 
   const updatedRow = db
-    .prepare('SELECT * FROM ticket_email_deliveries WHERE id = ?')
+    .prepare("SELECT * FROM ticket_email_deliveries WHERE id = ?")
     .get(existing.id) as Record<string, unknown>;
   return { ok: true, delivery: mapEmailDeliveryRow(updatedRow) };
 }
@@ -2102,18 +2141,21 @@ export function getTicketAttachmentWithPermissionCheck(
   user: UserAccount,
 ): { ok: true; attachment: TicketAttachment } | { ok: false; status: number; error: string } {
   const db = getDb();
-  const row = db
-    .prepare('SELECT * FROM ticket_attachments WHERE id = ?')
-    .get(attachmentId) as Record<string, unknown> | undefined;
-  if (!row) return { ok: false, status: 404, error: 'Ticket attachment not found.' };
+  const row = db.prepare("SELECT * FROM ticket_attachments WHERE id = ?").get(attachmentId) as
+    Record<string, unknown> | undefined;
+  if (!row) return { ok: false, status: 404, error: "Ticket attachment not found." };
 
   const attachment = mapAttachmentRow(row);
   const ticket = getRawTicketById(attachment.ticketId);
-  if (!ticket) return { ok: false, status: 404, error: 'Parent ticket not found.' };
+  if (!ticket) return { ok: false, status: 404, error: "Parent ticket not found." };
 
   const state = readStateFromDb(db);
   if (!canViewAttachment(user, ticket, attachment, state.projects)) {
-    return { ok: false, status: 403, error: 'You do not have permission to access this attachment.' };
+    return {
+      ok: false,
+      status: 403,
+      error: "You do not have permission to access this attachment.",
+    };
   }
 
   return { ok: true, attachment };

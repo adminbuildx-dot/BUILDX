@@ -1,20 +1,20 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { cn } from '@/lib/utils';
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
-type TabsVariant = 'underline' | 'pills';
+type TabsVariant = "underline" | "pills";
 
 const TabsContext = React.createContext<{
   value: string;
   onValueChange?: (value: string) => void;
   variant: TabsVariant;
-}>({ value: '', variant: 'underline' });
+}>({ value: "", variant: "underline" });
 
 export function Tabs({
   value,
   onValueChange,
-  variant = 'underline',
+  variant = "underline",
   className,
   children,
 }: {
@@ -40,12 +40,12 @@ export function TabsList({
 }) {
   const ctx = React.useContext(TabsContext);
 
-  if (ctx.variant === 'pills') {
+  if (ctx.variant === "pills") {
     return (
       <div
         role="tablist"
         className={cn(
-          'inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/80 bg-[#f4f7fc] p-1',
+          "inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/80 bg-[#f4f7fc] p-1",
           className,
         )}
       >
@@ -58,7 +58,7 @@ export function TabsList({
     <div
       role="tablist"
       className={cn(
-        'flex w-full flex-wrap items-center gap-1 border-b border-slate-200/80',
+        "flex w-full flex-wrap items-center gap-1 border-b border-slate-200/80",
         className,
       )}
     >
@@ -79,7 +79,7 @@ export function TabsTrigger({
   const ctx = React.useContext(TabsContext);
   const active = ctx.value === value;
 
-  if (ctx.variant === 'pills') {
+  if (ctx.variant === "pills") {
     return (
       <button
         type="button"
@@ -87,10 +87,10 @@ export function TabsTrigger({
         aria-selected={active}
         onClick={() => ctx.onValueChange?.(value)}
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--bx-accent)]',
+          "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[var(--bx-accent)]",
           active
-            ? 'bg-white text-[#1d4ed8] shadow-xs font-semibold'
-            : 'text-slate-600 hover:text-slate-900',
+            ? "bg-white font-semibold text-[#1d4ed8] shadow-xs"
+            : "text-slate-600 hover:text-slate-900",
           className,
         )}
       >
@@ -106,10 +106,10 @@ export function TabsTrigger({
       aria-selected={active}
       onClick={() => ctx.onValueChange?.(value)}
       className={cn(
-        'relative -mb-px inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--bx-accent)]',
+        "relative -mb-px inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-xs whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[var(--bx-accent)]",
         active
-          ? 'border-[#1a73e8] font-semibold text-[#1a73e8]'
-          : 'border-transparent font-medium text-slate-500 hover:border-slate-300 hover:text-slate-800',
+          ? "border-[#1a73e8] font-semibold text-[#1a73e8]"
+          : "border-transparent font-medium text-slate-500 hover:border-slate-300 hover:text-slate-800",
         className,
       )}
     >

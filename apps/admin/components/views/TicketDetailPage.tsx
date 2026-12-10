@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Archive,
@@ -20,15 +20,9 @@ import {
   ShieldAlert,
   UserCheck,
   Users,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -36,27 +30,20 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label, Separator, Textarea } from '@/components/ui/input-primitives';
+} from "@/components/ui/dialog";
+import { Input, Label, Separator, Textarea } from "@/components/ui/input-primitives";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  AvatarMonogram,
-  EmptyState,
-  StatusTag,
-} from '@/components/common/UiPrimitives';
-import { useBuildX } from '@/context/BuildXContext';
-import { formatAttachmentSize } from '@/lib/analytics';
-import {
-  TICKET_PRIORITIES,
-  TICKET_RESOLUTION_TYPES,
-} from '@/lib/tickets-helpers';
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AvatarMonogram, EmptyState, StatusTag } from "@/components/common/UiPrimitives";
+import { useBuildX } from "@/context/BuildXContext";
+import { formatAttachmentSize } from "@/lib/analytics";
+import { TICKET_PRIORITIES, TICKET_RESOLUTION_TYPES } from "@/lib/tickets-helpers";
 import type {
   EmailAttachmentMeta,
   TicketDetailBundle,
@@ -64,9 +51,9 @@ import type {
   TicketResolutionType,
   TicketStatus,
   UserAccount,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
-type TicketTab = 'conversation' | 'internal' | 'attachments' | 'activity';
+type TicketTab = "conversation" | "internal" | "attachments" | "activity";
 
 export function TicketDetailPage({ ticketId }: { ticketId: string }) {
   const { navigate, showToast, refreshState } = useBuildX();
@@ -76,11 +63,11 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<TicketTab>('conversation');
-  const [composerMode, setComposerMode] = useState<'public' | 'info_request' | 'internal'>(
-    'public',
+  const [activeTab, setActiveTab] = useState<TicketTab>("conversation");
+  const [composerMode, setComposerMode] = useState<"public" | "info_request" | "internal">(
+    "public",
   );
-  const [replyText, setReplyText] = useState('');
+  const [replyText, setReplyText] = useState("");
   const [replyAttachments, setReplyAttachments] = useState<EmailAttachmentMeta[]>([]);
   const [uploadingAtt, setUploadingAtt] = useState(false);
   const [sendingMsg, setSendingMsg] = useState(false);
@@ -88,26 +75,26 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
 
   // Action dialogs
   const [assignModalOpen, setAssignModalOpen] = useState(false);
-  const [selectedAssigneeId, setSelectedAssigneeId] = useState('');
-  const [assignNote, setAssignNote] = useState('');
+  const [selectedAssigneeId, setSelectedAssigneeId] = useState("");
+  const [assignNote, setAssignNote] = useState("");
   const [assigning, setAssigning] = useState(false);
 
   const [resolveModalOpen, setResolveModalOpen] = useState(false);
-  const [resolutionType, setResolutionType] = useState<TicketResolutionType>('Fixed');
-  const [resolutionReason, setResolutionReason] = useState('');
+  const [resolutionType, setResolutionType] = useState<TicketResolutionType>("Fixed");
+  const [resolutionReason, setResolutionReason] = useState("");
   const [resolving, setResolving] = useState(false);
 
   const [closeModalOpen, setCloseModalOpen] = useState(false);
-  const [closeType, setCloseType] = useState<TicketResolutionType>('Fixed');
-  const [closeReason, setCloseReason] = useState('');
+  const [closeType, setCloseType] = useState<TicketResolutionType>("Fixed");
+  const [closeReason, setCloseReason] = useState("");
   const [closing, setClosing] = useState(false);
 
   const [reopenModalOpen, setReopenModalOpen] = useState(false);
-  const [reopenReason, setReopenReason] = useState('');
+  const [reopenReason, setReopenReason] = useState("");
   const [reopening, setReopening] = useState(false);
 
   const [escalateModalOpen, setEscalateModalOpen] = useState(false);
-  const [escalateReason, setEscalateReason] = useState('');
+  const [escalateReason, setEscalateReason] = useState("");
   const [escalating, setEscalating] = useState(false);
 
   const applyDetailPayload = useCallback(
@@ -120,7 +107,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
       ok: boolean,
     ) => {
       if (!ok || !data.bundle) {
-        setErrorMsg(data.error ?? 'Unable to load ticket.');
+        setErrorMsg(data.error ?? "Unable to load ticket.");
         setBundle(null);
         return;
       }
@@ -129,7 +116,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
       if (data.assignees) {
         setAssignees(data.assignees);
         setSelectedAssigneeId(
-          (prev) => prev || data.bundle!.ticket.assignedAdminId || data.assignees![0]?.id || '',
+          (prev) => prev || data.bundle!.ticket.assignedAdminId || data.assignees![0]?.id || "",
         );
       }
     },
@@ -138,7 +125,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/tickets/${encodeURIComponent(ticketId)}`, { cache: 'no-store' })
+    fetch(`/api/tickets/${encodeURIComponent(ticketId)}`, { cache: "no-store" })
       .then(async (res) => ({
         ok: res.ok,
         data: (await res.json()) as {
@@ -151,7 +138,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
         if (!cancelled) applyDetailPayload(data, ok);
       })
       .catch(() => {
-        if (!cancelled) setErrorMsg('Network error loading ticket details.');
+        if (!cancelled) setErrorMsg("Network error loading ticket details.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -176,9 +163,9 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
       <Card>
         <EmptyState
           title="Ticket unavailable"
-          description={errorMsg ?? 'The requested ticket could not be accessed.'}
+          description={errorMsg ?? "The requested ticket could not be accessed."}
           actionLabel="Back to Ticket Management"
-          onAction={() => navigate('/tickets')}
+          onAction={() => navigate("/tickets")}
         />
       </Card>
     );
@@ -195,9 +182,9 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
     permissions,
   } = bundle;
 
-  const publicMessages = messages.filter((m) => m.visibility !== 'internal');
+  const publicMessages = messages.filter((m) => m.visibility !== "internal");
   const internalMessages = permissions.canInternalNote
-    ? messages.filter((m) => m.visibility === 'internal')
+    ? messages.filter((m) => m.visibility === "internal")
     : [];
 
   const handleUploadAttachments = async (files: FileList | null) => {
@@ -205,58 +192,58 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
     setUploadingAtt(true);
     try {
       const fd = new FormData();
-      for (const f of Array.from(files)) fd.append('files', f);
-      const res = await fetch('/api/tickets/attachments', { method: 'POST', body: fd });
+      for (const f of Array.from(files)) fd.append("files", f);
+      const res = await fetch("/api/tickets/attachments", { method: "POST", body: fd });
       const data = (await res.json()) as {
         attachments?: EmailAttachmentMeta[];
         error?: string;
       };
       if (!res.ok || !data.attachments) {
-        showToast(data.error ?? 'Upload failed.', 'error');
+        showToast(data.error ?? "Upload failed.", "error");
         return;
       }
       setReplyAttachments((prev) => [...prev, ...data.attachments!]);
       showToast(`Uploaded ${data.attachments.length} file(s).`);
     } catch {
-      showToast('Network error uploading files.', 'error');
+      showToast("Network error uploading files.", "error");
     } finally {
       setUploadingAtt(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
-  const postReply = async (mode: 'public' | 'info_request' | 'internal') => {
+  const postReply = async (mode: "public" | "info_request" | "internal") => {
     if (!replyText.trim()) return;
     setSendingMsg(true);
     try {
       const res = await fetch(`/api/tickets/${encodeURIComponent(ticket.id)}/messages`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           body: replyText,
-          visibility: mode === 'internal' ? 'internal' : 'public',
-          requestMoreInfo: mode === 'info_request',
+          visibility: mode === "internal" ? "internal" : "public",
+          requestMoreInfo: mode === "info_request",
           attachments: replyAttachments,
         }),
       });
       const data = (await res.json()) as { bundle?: TicketDetailBundle; error?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Failed to post message.', 'error');
+        showToast(data.error ?? "Failed to post message.", "error");
         return;
       }
       if (data.bundle) setBundle(data.bundle);
-      setReplyText('');
+      setReplyText("");
       setReplyAttachments([]);
       showToast(
-        mode === 'internal'
-          ? 'Private internal note saved.'
-          : mode === 'info_request'
-            ? 'Requested more information from requester.'
-            : 'Reply sent.',
+        mode === "internal"
+          ? "Private internal note saved."
+          : mode === "info_request"
+            ? "Requested more information from requester."
+            : "Reply sent.",
       );
       await refreshState();
     } catch {
-      showToast('Network error posting reply.', 'error');
+      showToast("Network error posting reply.", "error");
     } finally {
       setSendingMsg(false);
     }
@@ -265,48 +252,48 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
   const handlePriorityChange = async (priority: TicketPriority) => {
     try {
       const res = await fetch(`/api/tickets/${encodeURIComponent(ticket.id)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ priority }),
       });
       const data = (await res.json()) as { bundle?: TicketDetailBundle; error?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Failed to update priority.', 'error');
+        showToast(data.error ?? "Failed to update priority.", "error");
         return;
       }
       if (data.bundle) setBundle(data.bundle);
       showToast(`Priority set to ${priority}.`);
       await refreshState();
     } catch {
-      showToast('Network error updating priority.', 'error');
+      showToast("Network error updating priority.", "error");
     }
   };
 
   const handleStatusChange = async (status: TicketStatus) => {
-    if (status === 'Closed') {
+    if (status === "Closed") {
       setCloseModalOpen(true);
       return;
     }
-    if (status === 'Reopened') {
+    if (status === "Reopened") {
       setReopenModalOpen(true);
       return;
     }
     try {
       const res = await fetch(`/api/tickets/${encodeURIComponent(ticket.id)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       });
       const data = (await res.json()) as { bundle?: TicketDetailBundle; error?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Failed to update status.', 'error');
+        showToast(data.error ?? "Failed to update status.", "error");
         return;
       }
       if (data.bundle) setBundle(data.bundle);
       showToast(`Status updated to ${status}.`);
       await refreshState();
     } catch {
-      showToast('Network error updating status.', 'error');
+      showToast("Network error updating status.", "error");
     }
   };
 
@@ -316,22 +303,22 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
     setAssigning(true);
     try {
       const res = await fetch(`/api/tickets/${encodeURIComponent(ticket.id)}/assign`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ assigneeId: selectedAssigneeId, note: assignNote }),
       });
       const data = (await res.json()) as { bundle?: TicketDetailBundle; error?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Assignment failed.', 'error');
+        showToast(data.error ?? "Assignment failed.", "error");
         return;
       }
       if (data.bundle) setBundle(data.bundle);
-      setAssignNote('');
+      setAssignNote("");
       setAssignModalOpen(false);
-      showToast('Ticket assignment updated.');
+      showToast("Ticket assignment updated.");
       await refreshState();
     } catch {
-      showToast('Network error assigning ticket.', 'error');
+      showToast("Network error assigning ticket.", "error");
     } finally {
       setAssigning(false);
     }
@@ -340,28 +327,28 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
   const handleResolveSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resolutionReason.trim()) {
-      showToast('Enter a resolution reason.', 'error');
+      showToast("Enter a resolution reason.", "error");
       return;
     }
     setResolving(true);
     try {
       const res = await fetch(`/api/tickets/${encodeURIComponent(ticket.id)}/resolve`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ resolutionType, resolutionReason }),
       });
       const data = (await res.json()) as { bundle?: TicketDetailBundle; error?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Failed to resolve ticket.', 'error');
+        showToast(data.error ?? "Failed to resolve ticket.", "error");
         return;
       }
       if (data.bundle) setBundle(data.bundle);
-      setResolutionReason('');
+      setResolutionReason("");
       setResolveModalOpen(false);
-      showToast('Ticket marked Resolved.');
+      showToast("Ticket marked Resolved.");
       await refreshState();
     } catch {
-      showToast('Network error resolving ticket.', 'error');
+      showToast("Network error resolving ticket.", "error");
     } finally {
       setResolving(false);
     }
@@ -370,28 +357,28 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
   const handleCloseSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!closeReason.trim()) {
-      showToast('A mandatory closure reason is required.', 'error');
+      showToast("A mandatory closure reason is required.", "error");
       return;
     }
     setClosing(true);
     try {
       const res = await fetch(`/api/tickets/${encodeURIComponent(ticket.id)}/close`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ resolutionType: closeType, resolutionReason: closeReason }),
       });
       const data = (await res.json()) as { bundle?: TicketDetailBundle; error?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Failed to close ticket.', 'error');
+        showToast(data.error ?? "Failed to close ticket.", "error");
         return;
       }
       if (data.bundle) setBundle(data.bundle);
-      setCloseReason('');
+      setCloseReason("");
       setCloseModalOpen(false);
-      showToast('Ticket closed with resolution reason.');
+      showToast("Ticket closed with resolution reason.");
       await refreshState();
     } catch {
-      showToast('Network error closing ticket.', 'error');
+      showToast("Network error closing ticket.", "error");
     } finally {
       setClosing(false);
     }
@@ -400,28 +387,28 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
   const handleReopenSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reopenReason.trim()) {
-      showToast('A mandatory reopening reason is required.', 'error');
+      showToast("A mandatory reopening reason is required.", "error");
       return;
     }
     setReopening(true);
     try {
       const res = await fetch(`/api/tickets/${encodeURIComponent(ticket.id)}/reopen`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reopeningReason: reopenReason }),
       });
       const data = (await res.json()) as { bundle?: TicketDetailBundle; error?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Failed to reopen ticket.', 'error');
+        showToast(data.error ?? "Failed to reopen ticket.", "error");
         return;
       }
       if (data.bundle) setBundle(data.bundle);
-      setReopenReason('');
+      setReopenReason("");
       setReopenModalOpen(false);
-      showToast('Ticket reopened cleanly.');
+      showToast("Ticket reopened cleanly.");
       await refreshState();
     } catch {
-      showToast('Network error reopening ticket.', 'error');
+      showToast("Network error reopening ticket.", "error");
     } finally {
       setReopening(false);
     }
@@ -430,28 +417,28 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
   const handleEscalateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!escalateReason.trim()) {
-      showToast('Enter an escalation reason.', 'error');
+      showToast("Enter an escalation reason.", "error");
       return;
     }
     setEscalating(true);
     try {
       const res = await fetch(`/api/tickets/${encodeURIComponent(ticket.id)}/escalate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reason: escalateReason }),
       });
       const data = (await res.json()) as { bundle?: TicketDetailBundle; error?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Escalation failed.', 'error');
+        showToast(data.error ?? "Escalation failed.", "error");
         return;
       }
       if (data.bundle) setBundle(data.bundle);
-      setEscalateReason('');
+      setEscalateReason("");
       setEscalateModalOpen(false);
-      showToast('Ticket escalated to Super Admin.');
+      showToast("Ticket escalated to Super Admin.");
       await refreshState();
     } catch {
-      showToast('Network error escalating ticket.', 'error');
+      showToast("Network error escalating ticket.", "error");
     } finally {
       setEscalating(false);
     }
@@ -459,23 +446,20 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
 
   const handleRetryEmail = async (deliveryId: string) => {
     try {
-      const res = await fetch(
-        `/api/tickets/${encodeURIComponent(ticket.id)}/email-retry`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ deliveryId }),
-        },
-      );
+      const res = await fetch(`/api/tickets/${encodeURIComponent(ticket.id)}/email-retry`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deliveryId }),
+      });
       const data = (await res.json()) as { bundle?: TicketDetailBundle; error?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Email retry failed.', 'error');
+        showToast(data.error ?? "Email retry failed.", "error");
         return;
       }
       if (data.bundle) setBundle(data.bundle);
-      showToast('Email notification retried.');
+      showToast("Email notification retried.");
     } catch {
-      showToast('Network error retrying email delivery.', 'error');
+      showToast("Network error retrying email delivery.", "error");
     }
   };
 
@@ -488,14 +472,14 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => navigate('/tickets')}
+            onClick={() => navigate("/tickets")}
             className="gap-1.5 bg-white text-xs"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Tickets
           </Button>
           <h1 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
-            Ticket Details –{' '}
+            Ticket Details –{" "}
             <span className="font-mono text-[#1d4ed8]">#{ticket.ticketNumber}</span>
           </h1>
           <StatusTag status={ticket.status} />
@@ -517,10 +501,10 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
               className="gap-1.5 bg-white text-xs"
             >
               <UserCheck className="h-3.5 w-3.5" />
-              {ticket.assignedAdminName ? 'Reassign' : 'Assign Admin'}
+              {ticket.assignedAdminName ? "Reassign" : "Assign Admin"}
             </Button>
           )}
-          {permissions.canResolve && ticket.status !== 'Resolved' && (
+          {permissions.canResolve && ticket.status !== "Resolved" && (
             <Button
               type="button"
               variant="outline"
@@ -566,11 +550,12 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
           <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-600" />
           <div>
             <p className="font-semibold">
-              Read-only Closed Ticket Record (Handled by{' '}
-              {ticket.closedByName ?? ticket.assignedAdminName ?? 'another Admin'})
+              Read-only Closed Ticket Record (Handled by{" "}
+              {ticket.closedByName ?? ticket.assignedAdminName ?? "another Admin"})
             </p>
             <p className="mt-0.5 text-slate-600">
-              Ordinary Admins can inspect closed records for accountability, but only Super Admin may reassign or reopen another Admin&apos;s closed ticket.
+              Ordinary Admins can inspect closed records for accountability, but only Super Admin
+              may reassign or reopen another Admin&apos;s closed ticket.
             </p>
           </div>
         </div>
@@ -597,9 +582,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                 <div className="mt-1.5 flex items-center gap-2.5">
                   <AvatarMonogram name={ticket.requesterName} size="sm" tone="accent" />
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-slate-900">
-                      {ticket.requesterName}
-                    </p>
+                    <p className="truncate font-semibold text-slate-900">{ticket.requesterName}</p>
                     <p className="truncate text-[11px] text-slate-500">
                       {ticket.studentId ?? ticket.requesterEmail}
                     </p>
@@ -613,7 +596,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                 <div className="flex items-center justify-between gap-2">
                   <dt className="text-slate-500">Department</dt>
                   <dd className="font-semibold text-slate-900">
-                    {ticket.departmentCode ?? 'General'}
+                    {ticket.departmentCode ?? "General"}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
@@ -684,15 +667,13 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
           {ticket.teamDetails && (
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
+                <CardTitle className="font-display flex items-center gap-2 text-sm font-bold text-slate-900">
                   <Users className="h-4 w-4 text-[#1a73e8]" />
                   Team Request
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-xs">
-                <p className="font-semibold text-slate-900">
-                  {ticket.teamDetails.requestType}
-                </p>
+                <p className="font-semibold text-slate-900">{ticket.teamDetails.requestType}</p>
                 {ticket.teamDetails.targetMemberName && (
                   <p className="text-slate-600">
                     Member: <strong>{ticket.teamDetails.targetMemberName}</strong>
@@ -711,10 +692,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
         {/* Center Column: Tabbed Conversation, Internal Notes, Attachments, Activity Log */}
         <div className="lg:col-span-6">
           <Card className="overflow-hidden py-0">
-            <Tabs
-              value={activeTab}
-              onValueChange={(v) => setActiveTab(v as TicketTab)}
-            >
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TicketTab)}>
               <div className="px-5 pt-2">
                 <TabsList>
                   <TabsTrigger value="conversation">
@@ -762,7 +740,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                         {ticket.createdAt}
                       </span>
                     </div>
-                    <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-slate-700">
+                    <p className="mt-2 text-xs leading-relaxed whitespace-pre-wrap text-slate-700">
                       {ticket.description}
                     </p>
                   </div>
@@ -775,14 +753,14 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                   ) : (
                     <ul className="space-y-3">
                       {publicMessages.map((msg) => {
-                        const isInfoReq = msg.messageType === 'info_request';
+                        const isInfoReq = msg.messageType === "info_request";
                         return (
                           <li
                             key={msg.id}
                             className={`rounded-xl border p-4 ${
                               isInfoReq
-                                ? 'border-sky-200 bg-sky-50/70'
-                                : 'border-slate-200/80 bg-white'
+                                ? "border-sky-200 bg-sky-50/70"
+                                : "border-slate-200/80 bg-white"
                             }`}
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -791,7 +769,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                                 <div>
                                   <span className="font-semibold text-slate-900">
                                     {msg.authorName}
-                                  </span>{' '}
+                                  </span>{" "}
                                   <span className="text-slate-500">· {msg.authorRole}</span>
                                 </div>
                                 {isInfoReq && (
@@ -804,7 +782,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                                 {msg.createdAt}
                               </span>
                             </div>
-                            <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-slate-800">
+                            <p className="mt-2 text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
                               {msg.body}
                             </p>
                           </li>
@@ -817,32 +795,30 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
-                        void postReply(
-                          composerMode === 'info_request' ? 'info_request' : 'public',
-                        );
+                        void postReply(composerMode === "info_request" ? "info_request" : "public");
                       }}
                       className="space-y-3 border-t border-slate-100 pt-4"
                     >
-                      {permissions.canEdit && ticket.status !== 'Closed' && (
+                      {permissions.canEdit && ticket.status !== "Closed" && (
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => setComposerMode('public')}
-                            className={`rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer ${
-                              composerMode !== 'info_request'
-                                ? 'bg-[#e6f0ff] font-semibold text-[#1d4ed8]'
-                                : 'text-slate-500 hover:text-slate-800'
+                            onClick={() => setComposerMode("public")}
+                            className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium ${
+                              composerMode !== "info_request"
+                                ? "bg-[#e6f0ff] font-semibold text-[#1d4ed8]"
+                                : "text-slate-500 hover:text-slate-800"
                             }`}
                           >
                             Public Reply
                           </button>
                           <button
                             type="button"
-                            onClick={() => setComposerMode('info_request')}
-                            className={`rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer ${
-                              composerMode === 'info_request'
-                                ? 'bg-sky-100 font-semibold text-sky-900'
-                                : 'text-slate-500 hover:text-slate-800'
+                            onClick={() => setComposerMode("info_request")}
+                            className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium ${
+                              composerMode === "info_request"
+                                ? "bg-sky-100 font-semibold text-sky-900"
+                                : "text-slate-500 hover:text-slate-800"
                             }`}
                           >
                             Request More Info
@@ -855,9 +831,9 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
                         placeholder={
-                          composerMode === 'info_request'
-                            ? 'Ask the student for clarification or additional files (sets ticket to Waiting for Student)...'
-                            : 'Type a reply...'
+                          composerMode === "info_request"
+                            ? "Ask the student for clarification or additional files (sets ticket to Waiting for Student)..."
+                            : "Type a reply..."
                         }
                       />
 
@@ -879,7 +855,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                             className="gap-1.5 text-xs"
                           >
                             <Paperclip className="h-3.5 w-3.5" />
-                            {uploadingAtt ? 'Uploading…' : 'Attach files'}
+                            {uploadingAtt ? "Uploading…" : "Attach files"}
                           </Button>
                           {replyAttachments.length > 0 && (
                             <span className="text-xs text-slate-600">
@@ -895,10 +871,10 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                         >
                           <Send className="h-3.5 w-3.5" />
                           {sendingMsg
-                            ? 'Sending…'
-                            : composerMode === 'info_request'
-                              ? 'Request Info'
-                              : 'Send Reply'}
+                            ? "Sending…"
+                            : composerMode === "info_request"
+                              ? "Request Info"
+                              : "Send Reply"}
                         </Button>
                       </div>
                     </form>
@@ -910,7 +886,8 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                     <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900">
                       <Lock className="h-3.5 w-3.5 shrink-0 text-amber-700" />
                       <span>
-                        Private internal notes are restricted to authorized institutional staff and never shown to students.
+                        Private internal notes are restricted to authorized institutional staff and
+                        never shown to students.
                       </span>
                     </div>
 
@@ -927,14 +904,14 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                               <span className="font-semibold text-slate-900">
-                                {msg.authorName} ·{' '}
+                                {msg.authorName} ·{" "}
                                 <span className="font-normal text-slate-500">{msg.authorRole}</span>
                               </span>
                               <span className="font-mono text-[11px] text-slate-400 tabular-nums">
                                 {msg.createdAt}
                               </span>
                             </div>
-                            <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-slate-800">
+                            <p className="mt-2 text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
                               {msg.body}
                             </p>
                           </li>
@@ -945,7 +922,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
-                        void postReply('internal');
+                        void postReply("internal");
                       }}
                       className="space-y-3 border-t border-slate-100 pt-4"
                     >
@@ -963,7 +940,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                           className="gap-1.5 bg-amber-700 text-xs text-white hover:bg-amber-800"
                         >
                           <Lock className="h-3.5 w-3.5" />
-                          {sendingMsg ? 'Saving…' : 'Save Internal Note'}
+                          {sendingMsg ? "Saving…" : "Save Internal Note"}
                         </Button>
                       </div>
                     </form>
@@ -991,7 +968,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                                 <p className="text-xs font-semibold text-slate-900">
                                   {att.fileName}
                                 </p>
-                                {att.visibility === 'internal' && (
+                                {att.visibility === "internal" && (
                                   <span className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
                                     <Lock className="h-2.5 w-2.5" />
                                     Internal
@@ -999,7 +976,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                                 )}
                               </div>
                               <p className="text-[11px] text-slate-500">
-                                {formatAttachmentSize(att.sizeBytes)} · Uploaded by{' '}
+                                {formatAttachmentSize(att.sizeBytes)} · Uploaded by{" "}
                                 {att.uploadedByName} · {att.createdAt}
                               </p>
                             </div>
@@ -1036,7 +1013,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                         </p>
                         {(act.previousValue || act.newValue) && (
                           <p className="mt-1 text-[11px] font-medium text-slate-700">
-                            {act.previousValue ? `${act.previousValue} → ` : ''}
+                            {act.previousValue ? `${act.previousValue} → ` : ""}
                             {act.newValue}
                           </p>
                         )}
@@ -1061,27 +1038,27 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-semibold text-slate-900">
-                                {del.eventType.replace(/_/g, ' ')}
+                                {del.eventType.replace(/_/g, " ")}
                               </span>
                               <span
                                 className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                                  del.status === 'failed'
-                                    ? 'bg-rose-100 text-rose-800'
-                                    : del.status === 'sent'
-                                      ? 'bg-emerald-100 text-emerald-800'
-                                      : 'bg-blue-100 text-[#1d4ed8]'
+                                  del.status === "failed"
+                                    ? "bg-rose-100 text-rose-800"
+                                    : del.status === "sent"
+                                      ? "bg-emerald-100 text-emerald-800"
+                                      : "bg-blue-100 text-[#1d4ed8]"
                                 }`}
                               >
                                 {del.status}
                               </span>
                             </div>
                             <p className="mt-1 truncate text-[11px] text-slate-500">
-                              To: {del.recipients.join(', ')}
+                              To: {del.recipients.join(", ")}
                             </p>
                             {del.errorMessage && (
                               <p className="mt-1 text-[11px] text-rose-700">{del.errorMessage}</p>
                             )}
-                            {del.status === 'failed' && permissions.canEdit && (
+                            {del.status === "failed" && permissions.canEdit && (
                               <Button
                                 type="button"
                                 size="sm"
@@ -1117,13 +1094,13 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                 <p className="text-[11px] text-slate-500">Assign To</p>
                 <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-[#f8faff] px-3 py-2">
                   <span className="truncate font-semibold text-slate-900">
-                    {ticket.assignedAdminName ?? 'Unassigned'}
+                    {ticket.assignedAdminName ?? "Unassigned"}
                   </span>
                   {permissions.canAssign && (
                     <button
                       type="button"
                       onClick={() => setAssignModalOpen(true)}
-                      className="text-[11px] font-semibold text-[#1a73e8] hover:underline cursor-pointer"
+                      className="cursor-pointer text-[11px] font-semibold text-[#1a73e8] hover:underline"
                     >
                       Change
                     </button>
@@ -1131,7 +1108,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                 </div>
               </div>
 
-              {permissions.canEdit && ticket.status !== 'Closed' && (
+              {permissions.canEdit && ticket.status !== "Closed" && (
                 <>
                   <div className="space-y-1.5">
                     <Label htmlFor="detail-status" className="text-xs">
@@ -1204,12 +1181,12 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                 {ticket.resolutionReason && (
                   <div className="rounded-xl border border-slate-200/80 bg-[#f8faff] p-3">
                     <p className="font-semibold text-slate-900">
-                      {ticket.resolutionType ?? 'Resolution'}
+                      {ticket.resolutionType ?? "Resolution"}
                     </p>
                     <p className="mt-1 text-slate-700">{ticket.resolutionReason}</p>
                     {ticket.closedAt && (
                       <p className="mt-1.5 font-mono text-[11px] text-slate-500">
-                        Closed by {ticket.closedByName ?? 'Admin'} on {ticket.closedAt}
+                        Closed by {ticket.closedByName ?? "Admin"} on {ticket.closedAt}
                       </p>
                     )}
                   </div>
@@ -1243,15 +1220,13 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                       className="border-b border-slate-100 pb-2.5 last:border-b-0 last:pb-0"
                     >
                       <p className="font-semibold text-slate-900">
-                        {item.previousAssigneeName ?? 'Unassigned'} →{' '}
-                        {item.newAssigneeName ?? 'Unassigned'}
+                        {item.previousAssigneeName ?? "Unassigned"} →{" "}
+                        {item.newAssigneeName ?? "Unassigned"}
                       </p>
                       <p className="mt-0.5 text-[11px] text-slate-500">
                         by {item.assignedByName} · {item.createdAt}
                       </p>
-                      {item.note && (
-                        <p className="mt-1 text-[11px] text-slate-600">{item.note}</p>
-                      )}
+                      {item.note && <p className="mt-1 text-[11px] text-slate-600">{item.note}</p>}
                     </li>
                   ))}
                 </ul>
@@ -1266,10 +1241,11 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-base">
-              {ticket.assignedAdminName ? 'Reassign Ticket' : 'Assign Ticket to Admin'}
+              {ticket.assignedAdminName ? "Reassign Ticket" : "Assign Ticket to Admin"}
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Select an active Admin account. Assignment history records who performed this change and when.
+              Select an active Admin account. Assignment history records who performed this change
+              and when.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAssignSubmit} className="space-y-4">
@@ -1286,8 +1262,8 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                     {(() => {
                       const a = assignees.find((u) => u.id === selectedAssigneeId);
                       return a
-                        ? `${a.name} (${a.departmentScopes?.join(', ') || 'All'})`
-                        : 'Choose Admin…';
+                        ? `${a.name} (${a.departmentScopes?.join(", ") || "All"})`
+                        : "Choose Admin…";
                     })()}
                   </SelectValue>
                 </SelectTrigger>
@@ -1297,8 +1273,8 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                       <div className="flex items-center gap-2">
                         <AvatarMonogram name={a.name} size="sm" tone="accent" />
                         <span>
-                          {a.name} · {a.title ?? a.role}{' '}
-                          {a.departmentScopes?.length ? `[${a.departmentScopes.join(', ')}]` : ''}
+                          {a.name} · {a.title ?? a.role}{" "}
+                          {a.departmentScopes?.length ? `[${a.departmentScopes.join(", ")}]` : ""}
                         </span>
                       </div>
                     </SelectItem>
@@ -1326,12 +1302,8 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                disabled={assigning || !selectedAssigneeId}
-                className="text-xs"
-              >
-                {assigning ? 'Assigning…' : 'Confirm Assignment'}
+              <Button type="submit" disabled={assigning || !selectedAssigneeId} className="text-xs">
+                {assigning ? "Assigning…" : "Confirm Assignment"}
               </Button>
             </DialogFooter>
           </form>
@@ -1390,7 +1362,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                 Cancel
               </Button>
               <Button type="submit" disabled={resolving} className="text-xs">
-                {resolving ? 'Resolving…' : 'Mark Resolved'}
+                {resolving ? "Resolving…" : "Mark Resolved"}
               </Button>
             </DialogFooter>
           </form>
@@ -1403,7 +1375,8 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
           <DialogHeader>
             <DialogTitle className="text-base">Close Ticket</DialogTitle>
             <DialogDescription className="text-xs">
-              A mandatory resolution/closure reason is required and permanently preserved in audit history.
+              A mandatory resolution/closure reason is required and permanently preserved in audit
+              history.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCloseSubmit} className="space-y-4">
@@ -1449,7 +1422,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                 Cancel
               </Button>
               <Button type="submit" disabled={closing} className="text-xs">
-                {closing ? 'Closing…' : 'Close Ticket'}
+                {closing ? "Closing…" : "Close Ticket"}
               </Button>
             </DialogFooter>
           </form>
@@ -1462,7 +1435,8 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
           <DialogHeader>
             <DialogTitle className="text-base">Reopen Closed Ticket</DialogTitle>
             <DialogDescription className="text-xs">
-              Provide a mandatory reopening reason. The original closure reason and history will be preserved.
+              Provide a mandatory reopening reason. The original closure reason and history will be
+              preserved.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleReopenSubmit} className="space-y-4">
@@ -1488,7 +1462,7 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
                 Cancel
               </Button>
               <Button type="submit" disabled={reopening} className="text-xs">
-                {reopening ? 'Reopening…' : 'Reopen Ticket'}
+                {reopening ? "Reopening…" : "Reopen Ticket"}
               </Button>
             </DialogFooter>
           </form>
@@ -1501,7 +1475,8 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
           <DialogHeader>
             <DialogTitle className="text-base">Escalate Ticket</DialogTitle>
             <DialogDescription className="text-xs">
-              Flags the ticket as Escalated, raises priority to at least High, and alerts Super Admin.
+              Flags the ticket as Escalated, raises priority to at least High, and alerts Super
+              Admin.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleEscalateSubmit} className="space-y-4">
@@ -1526,13 +1501,8 @@ export function TicketDetailPage({ ticketId }: { ticketId: string }) {
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                variant="destructive"
-                disabled={escalating}
-                className="text-xs"
-              >
-                {escalating ? 'Escalating…' : 'Confirm Escalation'}
+              <Button type="submit" variant="destructive" disabled={escalating} className="text-xs">
+                {escalating ? "Escalating…" : "Confirm Escalation"}
               </Button>
             </DialogFooter>
           </form>

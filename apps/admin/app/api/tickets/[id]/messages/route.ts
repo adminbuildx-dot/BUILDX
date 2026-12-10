@@ -1,14 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/api-guard';
-import { resolveVerifiedAttachmentsOnServer } from '@/lib/email-attachments';
-import { getPublicBuildXState } from '@/lib/server-store';
-import { addTicketMessageOnServer, getTicketDetailBundleForUser } from '@/lib/tickets';
-import type { EmailAttachmentMeta } from '@/types/buildx';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/api-guard";
+import { resolveVerifiedAttachmentsOnServer } from "@/lib/email-attachments";
+import { getPublicBuildXState } from "@/lib/server-store";
+import { addTicketMessageOnServer, getTicketDetailBundleForUser } from "@/lib/tickets";
+import type { EmailAttachmentMeta } from "@/types/buildx";
 
-export async function POST(
-  req: NextRequest,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   const auth = requireAuth(req, { requireOrigin: true });
   if (auth.errorResponse) return auth.errorResponse;
   const { id } = await context.params;
@@ -16,12 +13,12 @@ export async function POST(
   try {
     const body = (await req.json()) as {
       body?: string;
-      visibility?: 'public' | 'internal';
+      visibility?: "public" | "internal";
       requestMoreInfo?: boolean;
       attachments?: EmailAttachmentMeta[];
     };
 
-    const visibility = body.visibility === 'internal' ? 'internal' : 'public';
+    const visibility = body.visibility === "internal" ? "internal" : "public";
     const verifiedAtt = await resolveVerifiedAttachmentsOnServer(body.attachments);
     if (verifiedAtt.error) {
       return NextResponse.json({ error: verifiedAtt.error }, { status: 400 });
@@ -30,7 +27,7 @@ export async function POST(
     const res = await addTicketMessageOnServer(
       id,
       {
-        body: String(body.body ?? ''),
+        body: String(body.body ?? ""),
         visibility,
         requestMoreInfo: Boolean(body.requestMoreInfo),
         attachments: verifiedAtt.attachments,
@@ -51,7 +48,6 @@ export async function POST(
       state,
     });
   } catch {
-    return NextResponse.json({ error: 'Invalid message payload.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid message payload." }, { status: 400 });
   }
 }
-

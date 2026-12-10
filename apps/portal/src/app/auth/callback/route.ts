@@ -1,4 +1,5 @@
 import { createClient } from "@buildx/db/server";
+import { isVerifiedStudentEmail } from "@buildx/auth/email-policy";
 import { type NextRequest, NextResponse } from "next/server";
 import { safeNext } from "@/lib/safe-next";
 
@@ -11,7 +12,14 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
+    if (!error) {
+      const { data } = await supabase.auth.getUser();
+      if (isVerifiedStudentEmail(data.user?.email, data.user?.email_confirmed_at)) {
+        return NextResponse.redirect(`${origin}${next}`);
+      }
+      await supabase.auth.signOut();
+      return NextResponse.redirect(`${origin}/login?error=domain`);
+    }
   }
   const reason = providerError?.toLowerCase().includes("domain") ? "domain" : "auth";
   return NextResponse.redirect(`${origin}/login?error=${reason}`);

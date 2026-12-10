@@ -1,13 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { Input, Textarea } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
@@ -156,10 +150,7 @@ export function GuidanceForm({ redirectOnSuccess }: { redirectOnSuccess?: string
           </div>
 
           <div className="flex justify-end">
-            <Button
-              type="submit"
-              className="bg-accent-brand hover:bg-accent-brand/90 text-white"
-            >
+            <Button type="submit" className="bg-accent-brand hover:bg-accent-brand/90 text-white">
               <Send className="size-4" aria-hidden /> Submit Guidance Request
             </Button>
           </div>

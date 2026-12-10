@@ -6,13 +6,7 @@ import { StatusBadge } from "@/components/blocks/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/misc";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ExploreFilters, type ExploreFilterState } from "@/components/explore-filters";
 import { PortalProjectCard } from "@/components/portal-project-card";
 import { useStudentStore } from "@/lib/student-store";
@@ -228,7 +222,14 @@ export default function HomePage() {
                   variant="outline"
                   size="sm"
                   onClick={() =>
-                    setFilters({ q: "", department: "", category: "", tech: "", kind: "", sort: "newest" })
+                    setFilters({
+                      q: "",
+                      department: "",
+                      category: "",
+                      tech: "",
+                      kind: "",
+                      sort: "newest",
+                    })
                   }
                 >
                   Clear filters
@@ -295,7 +296,8 @@ export default function HomePage() {
                       </div>
                       <p className="text-muted-foreground line-clamp-1 text-sm">{draft.tagline}</p>
                       <p className="text-muted-foreground text-xs">
-                        {draft.members[0]?.roleLabel ?? "Author"} · Updated {timeAgo(draft.updatedAt)}
+                        {draft.members[0]?.roleLabel ?? "Author"} · Updated{" "}
+                        {timeAgo(draft.updatedAt)}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-wrap gap-2">
@@ -319,7 +321,9 @@ export default function HomePage() {
           <Card className="sm:col-span-2 xl:col-span-1">
             <CardContent className="flex items-center gap-3 pt-5">
               <Avatar className="size-11">
-                {state.viewer.avatarUrl ? <AvatarImage src={state.viewer.avatarUrl} alt="" /> : null}
+                {state.viewer.avatarUrl ? (
+                  <AvatarImage src={state.viewer.avatarUrl} alt="" />
+                ) : null}
                 <AvatarFallback>{initials(state.viewer.fullName)}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">

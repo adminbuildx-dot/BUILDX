@@ -278,7 +278,7 @@ export function StudentStoreProvider({ children }: { children: React.ReactNode }
             upvotedByMe: existing?.upvotedByMe ?? false,
             readinessScore: existing?.readinessScore ?? null,
             verifiedBy: intent === "submit" ? "Pending Admin Review" : null,
-            submittedAt: intent === "submit" ? now : existing?.submittedAt ?? null,
+            submittedAt: intent === "submit" ? now : (existing?.submittedAt ?? null),
             publishedAt: existing?.publishedAt ?? null,
             featuredAt: existing?.featuredAt ?? null,
             createdAt: existing?.createdAt ?? now,
@@ -288,10 +288,7 @@ export function StudentStoreProvider({ children }: { children: React.ReactNode }
               {
                 id: `hist-${crypto.randomUUID().slice(0, 6)}`,
                 toStatus: status,
-                note:
-                  intent === "submit"
-                    ? "Submitted for Admin Verification"
-                    : "Saved as draft",
+                note: intent === "submit" ? "Submitted for Admin Verification" : "Saved as draft",
                 createdAt: now,
               },
             ],
@@ -508,8 +505,7 @@ export function StudentStoreProvider({ children }: { children: React.ReactNode }
               ? {
                   ...i,
                   status: (decision === "accept" ? "accepted" : "declined") as
-                    | "accepted"
-                    | "declined",
+                    "accepted" | "declined",
                 }
               : i,
           );

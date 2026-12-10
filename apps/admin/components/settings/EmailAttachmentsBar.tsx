@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState } from "react";
 import {
   AlertCircle,
   Download,
@@ -11,27 +11,27 @@ import {
   Loader2,
   Paperclip,
   X,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useBuildX } from '@/context/BuildXContext';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   EMAIL_ATTACHMENT_MAX_COUNT,
   EMAIL_ATTACHMENT_MAX_TOTAL_BYTES,
   formatAttachmentSize,
   getAttachmentExtension,
   validateAttachmentMetadata,
-} from '@/lib/analytics';
-import type { EmailAttachmentMeta } from '@/types/buildx';
+} from "@/lib/analytics";
+import type { EmailAttachmentMeta } from "@/types/buildx";
 
 function AttachmentTypeIcon({ fileName }: { fileName: string }) {
   const ext = getAttachmentExtension(fileName);
-  if (['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg'].includes(ext)) {
+  if ([".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"].includes(ext)) {
     return <ImageIcon className="h-3.5 w-3.5 shrink-0 text-[var(--bx-accent-soft-text)]" />;
   }
-  if (['.zip', '.rar', '.7z', '.tar', '.gz'].includes(ext)) {
+  if ([".zip", ".rar", ".7z", ".tar", ".gz"].includes(ext)) {
     return <FileArchive className="h-3.5 w-3.5 shrink-0 text-[var(--bx-accent-soft-text)]" />;
   }
-  if (['.csv', '.xlsx', '.xls'].includes(ext)) {
+  if ([".csv", ".xlsx", ".xls"].includes(ext)) {
     return <FileSpreadsheet className="h-3.5 w-3.5 shrink-0 text-[var(--bx-accent-soft-text)]" />;
   }
   return <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--bx-accent-soft-text)]" />;
@@ -63,27 +63,27 @@ export function EmailAttachmentsBar({
     if (attachments.length + picked.length > EMAIL_ATTACHMENT_MAX_COUNT) {
       const msg = `You can attach up to ${EMAIL_ATTACHMENT_MAX_COUNT} files per email.`;
       setErrorMsg(msg);
-      showToast(msg, 'error');
+      showToast(msg, "error");
       return;
     }
 
     let projectedBytes = totalBytes;
     for (const file of picked) {
       const check = validateAttachmentMetadata({
-        fileName: file.name || 'attachment',
+        fileName: file.name || "attachment",
         sizeBytes: file.size,
       });
       if (!check.valid) {
-        const msg = check.error ?? 'Invalid attachment.';
+        const msg = check.error ?? "Invalid attachment.";
         setErrorMsg(msg);
-        showToast(msg, 'error');
+        showToast(msg, "error");
         return;
       }
       projectedBytes += file.size;
       if (projectedBytes > EMAIL_ATTACHMENT_MAX_TOTAL_BYTES) {
-        const msg = 'Total attachment size cannot exceed 25 MB per email.';
+        const msg = "Total attachment size cannot exceed 25 MB per email.";
         setErrorMsg(msg);
-        showToast(msg, 'error');
+        showToast(msg, "error");
         return;
       }
     }
@@ -92,10 +92,10 @@ export function EmailAttachmentsBar({
     try {
       const formData = new FormData();
       for (const file of picked) {
-        formData.append('files', file);
+        formData.append("files", file);
       }
-      const res = await fetch('/api/mail/attachments', {
-        method: 'POST',
+      const res = await fetch("/api/mail/attachments", {
+        method: "POST",
         body: formData,
       });
       const data = (await res.json()) as {
@@ -103,9 +103,9 @@ export function EmailAttachmentsBar({
         error?: string;
       };
       if (!res.ok || !data.attachments) {
-        const msg = data.error ?? 'Failed to upload attachment.';
+        const msg = data.error ?? "Failed to upload attachment.";
         setErrorMsg(msg);
-        showToast(msg, 'error');
+        showToast(msg, "error");
         return;
       }
       const uploaded = data.attachments;
@@ -116,13 +116,13 @@ export function EmailAttachmentsBar({
           : `Attached ${uploaded.length} files.`,
       );
     } catch {
-      const msg = 'Network error uploading attachment.';
+      const msg = "Network error uploading attachment.";
       setErrorMsg(msg);
-      showToast(msg, 'error');
+      showToast(msg, "error");
     } finally {
       setUploading(false);
       if (fileInputRef.current) {
-        fileInputRef.current.value = '';
+        fileInputRef.current.value = "";
       }
     }
   };
@@ -132,7 +132,7 @@ export function EmailAttachmentsBar({
     setErrorMsg(null);
     try {
       await fetch(`/api/mail/attachments/${encodeURIComponent(item.id)}`, {
-        method: 'DELETE',
+        method: "DELETE",
       });
     } catch {
       // Non-blocking cleanup
@@ -170,12 +170,12 @@ export function EmailAttachmentsBar({
             ) : (
               <Paperclip className="h-3.5 w-3.5" />
             )}
-            <span>{uploading ? 'Attaching…' : 'Attach files'}</span>
+            <span>{uploading ? "Attaching…" : "Attach files"}</span>
           </Button>
           <span className="text-[11px] text-slate-500 tabular-nums">
             {attachments.length > 0
-              ? `${attachments.length} file${attachments.length === 1 ? '' : 's'} attached (${formatAttachmentSize(totalBytes)} / 25 MB)`
-              : 'Up to 10 files (10 MB each · 25 MB total)'}
+              ? `${attachments.length} file${attachments.length === 1 ? "" : "s"} attached (${formatAttachmentSize(totalBytes)} / 25 MB)`
+              : "Up to 10 files (10 MB each · 25 MB total)"}
           </span>
         </div>
       </div>
@@ -198,7 +198,10 @@ export function EmailAttachmentsBar({
               className="inline-flex max-w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
             >
               <AttachmentTypeIcon fileName={att.fileName} />
-              <span className="max-w-[180px] truncate font-medium text-slate-800" title={att.fileName}>
+              <span
+                className="max-w-[180px] truncate font-medium text-slate-800"
+                title={att.fileName}
+              >
                 {att.fileName}
               </span>
               <span className="shrink-0 font-mono text-[11px] text-slate-500 tabular-nums">
@@ -209,7 +212,7 @@ export function EmailAttachmentsBar({
                 aria-label={`Remove ${att.fileName}`}
                 disabled={disabled || uploading}
                 onClick={() => void handleRemove(att)}
-                className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-rose-700 cursor-pointer"
+                className="cursor-pointer rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-rose-700"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -238,7 +241,7 @@ export function EmailAttachmentList({
         <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
           <Paperclip className="h-3.5 w-3.5 text-[var(--bx-accent)]" />
           <span>
-            {attachments.length} Attachment{attachments.length === 1 ? '' : 's'}
+            {attachments.length} Attachment{attachments.length === 1 ? "" : "s"}
           </span>
         </p>
         <span className="font-mono text-[11px] text-slate-500 tabular-nums">

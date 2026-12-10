@@ -1,19 +1,11 @@
-'use client';
+"use client";
 
-import React, { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import {
-  CalendarPlus,
-  Eye,
-  ImagePlus,
-  Plus,
-  Rocket,
-  Save,
-  Trash2,
-} from 'lucide-react';
-import { PageHeroBanner, StatusTag } from '@/components/common/UiPrimitives';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CalendarPlus, Eye, ImagePlus, Plus, Rocket, Save, Trash2 } from "lucide-react";
+import { PageHeroBanner, StatusTag } from "@/components/common/UiPrimitives";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -21,9 +13,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label, Textarea } from '@/components/ui/input-primitives';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/ui/dialog";
+import { Input, Label, Textarea } from "@/components/ui/input-primitives";
+import { useBuildX } from "@/context/BuildXContext";
 import type {
   CertificateTemplate,
   EventCategory,
@@ -32,24 +24,20 @@ import type {
   EventRecord,
   EventType,
   UserAccount,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 const EVENT_CATEGORIES: EventCategory[] = [
-  'Technical Events',
-  'Workshops',
-  'Hackathons',
-  'Cultural Events',
-  'Seminars',
-  'Competitions',
-  'Sports',
-  'Other',
+  "Technical Events",
+  "Workshops",
+  "Hackathons",
+  "Cultural Events",
+  "Seminars",
+  "Competitions",
+  "Sports",
+  "Other",
 ];
 
-const EVENT_TYPES: EventType[] = [
-  'College-Level',
-  'Branch-Level',
-  'Association-Level',
-];
+const EVENT_TYPES: EventType[] = ["College-Level", "Branch-Level", "Association-Level"];
 
 export function CreateEventPage({
   existingEvent,
@@ -63,40 +51,36 @@ export function CreateEventPage({
   const posterInputRef = useRef<HTMLInputElement | null>(null);
 
   const isEdit = Boolean(existingEvent);
-  const canCreate = state.currentUser?.role === 'super_admin';
+  const canCreate = state.currentUser?.role === "super_admin";
 
-  const [name, setName] = useState(existingEvent?.name ?? '');
-  const [description, setDescription] = useState(existingEvent?.description ?? '');
+  const [name, setName] = useState(existingEvent?.name ?? "");
+  const [description, setDescription] = useState(existingEvent?.description ?? "");
   const [category, setCategory] = useState<EventCategory>(
-    existingEvent?.category ?? 'Technical Events',
+    existingEvent?.category ?? "Technical Events",
   );
   const [eventType, setEventType] = useState<EventType>(
-    existingEvent?.eventType ?? 'College-Level',
+    existingEvent?.eventType ?? "College-Level",
   );
   const [departmentCode, setDepartmentCode] = useState(
-    existingEvent?.departmentCode ?? state.departments[0]?.code ?? 'CSE',
+    existingEvent?.departmentCode ?? state.departments[0]?.code ?? "CSE",
   );
-  const [associationName, setAssociationName] = useState(
-    existingEvent?.associationName ?? '',
-  );
+  const [associationName, setAssociationName] = useState(existingEvent?.associationName ?? "");
   const [eligibilityMode, setEligibilityMode] = useState<EventEligibilityMode>(
-    existingEvent?.eligibilityMode ?? 'all',
+    existingEvent?.eligibilityMode ?? "all",
   );
   const [eligibleDepartments, setEligibleDepartments] = useState<string[]>(
     existingEvent?.eligibleDepartments ?? state.departments.map((d) => d.code),
   );
   const [eligibleBranchesText, setEligibleBranchesText] = useState(
-    (existingEvent?.eligibleBranches ?? []).join(', '),
+    (existingEvent?.eligibleBranches ?? []).join(", "),
   );
-  const [eligibilityNotes, setEligibilityNotes] = useState(
-    existingEvent?.eligibilityNotes ?? '',
-  );
+  const [eligibilityNotes, setEligibilityNotes] = useState(existingEvent?.eligibilityNotes ?? "");
 
   const today = new Date().toISOString().slice(0, 10);
   const [eventDate, setEventDate] = useState(existingEvent?.eventDate ?? today);
-  const [startTime, setStartTime] = useState(existingEvent?.startTime ?? '09:30');
-  const [endTime, setEndTime] = useState(existingEvent?.endTime ?? '16:30');
-  const [venue, setVenue] = useState(existingEvent?.venue ?? '');
+  const [startTime, setStartTime] = useState(existingEvent?.startTime ?? "09:30");
+  const [endTime, setEndTime] = useState(existingEvent?.endTime ?? "16:30");
+  const [venue, setVenue] = useState(existingEvent?.venue ?? "");
   const [registrationOpenDate, setRegistrationOpenDate] = useState(
     existingEvent?.registrationOpenDate ?? today,
   );
@@ -104,33 +88,29 @@ export function CreateEventPage({
     existingEvent?.registrationCloseDate ?? today,
   );
   const [maxCapacity, setMaxCapacity] = useState(existingEvent?.maxCapacity ?? 120);
-  const [requireApproval, setRequireApproval] = useState(
-    existingEvent?.requireApproval ?? false,
-  );
+  const [requireApproval, setRequireApproval] = useState(existingEvent?.requireApproval ?? false);
 
   const [organizerName, setOrganizerName] = useState(
-    existingEvent?.organizerName ?? state.currentUser?.name ?? 'Surya',
+    existingEvent?.organizerName ?? state.currentUser?.name ?? "Surya",
   );
   const [organizerEmail, setOrganizerEmail] = useState(
-    existingEvent?.organizerEmail ?? state.currentUser?.email ?? 'superadmin@buildx.edu',
+    existingEvent?.organizerEmail ?? state.currentUser?.email ?? "superadmin@buildx.edu",
   );
-  const [contactInfo, setContactInfo] = useState(
-    existingEvent?.contactInfo ?? '+91 98490 11220',
-  );
-  const [instructions, setInstructions] = useState(existingEvent?.instructions ?? '');
+  const [contactInfo, setContactInfo] = useState(existingEvent?.contactInfo ?? "+91 98490 11220");
+  const [instructions, setInstructions] = useState(existingEvent?.instructions ?? "");
 
-  const [posterUrl, setPosterUrl] = useState(existingEvent?.posterUrl ?? '');
-  const [posterFileName, setPosterFileName] = useState(existingEvent?.posterFileName ?? '');
+  const [posterUrl, setPosterUrl] = useState(existingEvent?.posterUrl ?? "");
+  const [posterFileName, setPosterFileName] = useState(existingEvent?.posterFileName ?? "");
   const [uploadingPoster, setUploadingPoster] = useState(false);
 
   const [assignedAdminIds, setAssignedAdminIds] = useState<string[]>(
     existingEvent?.assignedAdminIds ?? [],
   );
-  const [certRule, setCertRule] = useState<'present_only' | 'registered_or_present'>(
-    existingEvent?.certificateEligibilityRule ?? 'present_only',
+  const [certRule, setCertRule] = useState<"present_only" | "registered_or_present">(
+    existingEvent?.certificateEligibilityRule ?? "present_only",
   );
   const [defaultTemplateId, setDefaultTemplateId] = useState(
-    existingEvent?.defaultCertificateTemplateId ?? '',
+    existingEvent?.defaultCertificateTemplateId ?? "",
   );
   const [customFields, setCustomFields] = useState<EventCustomFieldDef[]>(
     existingEvent?.customFields ?? [],
@@ -149,8 +129,8 @@ export function CreateEventPage({
   useEffect(() => {
     void (async () => {
       const [evRes, certRes] = await Promise.all([
-        fetch('/api/events', { cache: 'no-store' }),
-        fetch('/api/certificates/templates', { cache: 'no-store' }),
+        fetch("/api/events", { cache: "no-store" }),
+        fetch("/api/certificates/templates", { cache: "no-store" }),
       ]);
       if (evRes.ok) {
         const data = (await evRes.json()) as { assignableAdmins?: UserAccount[] };
@@ -167,20 +147,20 @@ export function CreateEventPage({
     setUploadingPoster(true);
     try {
       const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/events/poster', { method: 'POST', body: formData });
+      formData.append("file", file);
+      const res = await fetch("/api/events/poster", { method: "POST", body: formData });
       const data = (await res.json()) as {
         posterUrl?: string;
         fileName?: string;
         error?: string;
       };
       if (!res.ok) {
-        showToast(data.error ?? 'Poster upload failed.', 'error');
+        showToast(data.error ?? "Poster upload failed.", "error");
         return;
       }
-      setPosterUrl(data.posterUrl ?? '');
+      setPosterUrl(data.posterUrl ?? "");
       setPosterFileName(data.fileName ?? file.name);
-      showToast('Event poster uploaded securely.', 'success');
+      showToast("Event poster uploaded securely.", "success");
     } finally {
       setUploadingPoster(false);
     }
@@ -203,9 +183,9 @@ export function CreateEventPage({
       ...prev,
       {
         id: `cf-${Date.now()}`,
-        label: '',
+        label: "",
         required: false,
-        placeholder: '',
+        placeholder: "",
       },
     ]);
   };
@@ -219,11 +199,10 @@ export function CreateEventPage({
         category,
         eventType,
         departmentCode: departmentCode || undefined,
-        eligibleDepartments:
-          eligibilityMode === 'all' ? [] : eligibleDepartments,
+        eligibleDepartments: eligibilityMode === "all" ? [] : eligibleDepartments,
         associationName: associationName.trim() || undefined,
         eligibleBranches: eligibleBranchesText
-          .split(',')
+          .split(",")
           .map((s) => s.trim())
           .filter(Boolean),
         eligibilityMode,
@@ -255,24 +234,24 @@ export function CreateEventPage({
       };
 
       const res = await fetch(
-        isEdit ? `/api/events/${encodeURIComponent(existingEvent!.id)}` : '/api/events',
+        isEdit ? `/api/events/${encodeURIComponent(existingEvent!.id)}` : "/api/events",
         {
-          method: isEdit ? 'PATCH' : 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: isEdit ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         },
       );
       const data = (await res.json()) as { event?: EventRecord; error?: string };
       if (!res.ok || !data.event) {
-        showToast(data.error ?? 'Failed to save event.', 'error');
+        showToast(data.error ?? "Failed to save event.", "error");
         return;
       }
 
-      if (isEdit && publishNow && data.event.status === 'Draft') {
+      if (isEdit && publishNow && data.event.status === "Draft") {
         await fetch(`/api/events/${encodeURIComponent(data.event.id)}/publish`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'publish' }),
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "publish" }),
         });
       }
 
@@ -282,7 +261,7 @@ export function CreateEventPage({
           : publishNow
             ? `Event ${data.event.eventCode} created & published.`
             : `Event ${data.event.eventCode} saved as Draft.`,
-        'success',
+        "success",
       );
       await refreshState();
       if (onSaved) {
@@ -303,7 +282,7 @@ export function CreateEventPage({
           description="Only authorized Super Admin accounts can create and publish new BuildX events."
           icon={CalendarPlus}
           backLabel="Back to All Events"
-          onBack={() => router.push('/events')}
+          onBack={() => router.push("/events")}
           illustrationSrc="/assets/campus_building_wide.png"
         />
         <Card className="p-6 text-xs text-slate-600">
@@ -321,7 +300,7 @@ export function CreateEventPage({
           description="Configure college-level, branch-level, or association-level events with independent registration dates, eligibility targeting, custom forms, team assignments, and certificate rules."
           icon={CalendarPlus}
           backLabel="Back to All Events"
-          onBack={() => router.push('/events')}
+          onBack={() => router.push("/events")}
           illustrationSrc="/assets/campus_building_wide.png"
           actions={
             <div className="flex flex-wrap gap-2">
@@ -360,7 +339,7 @@ export function CreateEventPage({
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Main Form */}
-        <div className="xl:col-span-8 space-y-5">
+        <div className="space-y-5 xl:col-span-8">
           <Card className="border-slate-200/80 shadow-xs">
             <CardHeader className="border-b border-slate-100 pb-3">
               <CardTitle className="text-sm font-semibold text-slate-900">
@@ -412,9 +391,9 @@ export function CreateEventPage({
                     onChange={(e) => {
                       const next = e.target.value as EventType;
                       setEventType(next);
-                      if (next === 'College-Level') setEligibilityMode('all');
-                      else if (next === 'Branch-Level') setEligibilityMode('departments');
-                      else setEligibilityMode('branches_associations');
+                      if (next === "College-Level") setEligibilityMode("all");
+                      else if (next === "Branch-Level") setEligibilityMode("departments");
+                      else setEligibilityMode("branches_associations");
                     }}
                     className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
                   >
@@ -443,7 +422,7 @@ export function CreateEventPage({
                 </div>
               </div>
 
-              {eventType === 'Association-Level' && (
+              {eventType === "Association-Level" && (
                 <div className="space-y-1.5">
                   <Label htmlFor="evt-assoc">Association / Club Name</Label>
                   <Input
@@ -472,7 +451,7 @@ export function CreateEventPage({
                     onChange={(e) => {
                       const f = e.target.files?.[0];
                       if (f) void handleUploadPoster(f);
-                      e.target.value = '';
+                      e.target.value = "";
                     }}
                   />
                   <Button
@@ -484,7 +463,7 @@ export function CreateEventPage({
                     className="gap-1.5 bg-white text-xs"
                   >
                     <ImagePlus className="h-3.5 w-3.5" />
-                    {uploadingPoster ? 'Uploading…' : posterFileName || 'Upload Poster'}
+                    {uploadingPoster ? "Uploading…" : posterFileName || "Upload Poster"}
                   </Button>
                 </div>
                 {posterUrl && (
@@ -492,7 +471,7 @@ export function CreateEventPage({
                   <img
                     src={posterUrl}
                     alt="Event Poster"
-                    className="mt-2 h-36 w-full rounded-lg object-cover border border-slate-200"
+                    className="mt-2 h-36 w-full rounded-lg border border-slate-200 object-cover"
                   />
                 )}
               </div>
@@ -578,7 +557,7 @@ export function CreateEventPage({
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
                 <input
                   type="checkbox"
                   checked={requireApproval}
@@ -602,35 +581,29 @@ export function CreateEventPage({
                 <Label>Audience Eligibility Scope</Label>
                 <select
                   value={eligibilityMode}
-                  onChange={(e) =>
-                    setEligibilityMode(e.target.value as EventEligibilityMode)
-                  }
+                  onChange={(e) => setEligibilityMode(e.target.value as EventEligibilityMode)}
                   className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
                 >
                   <option value="all">College-Wide (All Eligible BuildX Students)</option>
                   <option value="departments">Selected Departments Only</option>
-                  <option value="branches_associations">
-                    Selected Branches / Associations
-                  </option>
+                  <option value="branches_associations">Selected Branches / Associations</option>
                 </select>
               </div>
 
-              {eligibilityMode !== 'all' && (
+              {eligibilityMode !== "all" && (
                 <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
                   <div>
-                    <Label className="text-[11px] text-slate-600">
-                      Eligible Departments
-                    </Label>
+                    <Label className="text-[11px] text-slate-600">Eligible Departments</Label>
                     <div className="mt-1.5 flex flex-wrap gap-2">
                       {state.departments.map((d) => (
                         <button
                           key={d.id}
                           type="button"
                           onClick={() => toggleDept(d.code)}
-                          className={`rounded-md border px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                          className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium ${
                             eligibleDepartments.includes(d.code)
-                              ? 'border-[#1a73e8] bg-[#e6f0ff] text-[#1d4ed8]'
-                              : 'border-slate-200 bg-white text-slate-600'
+                              ? "border-[#1a73e8] bg-[#e6f0ff] text-[#1d4ed8]"
+                              : "border-slate-200 bg-white text-slate-600"
                           }`}
                         >
                           {d.code}
@@ -638,7 +611,7 @@ export function CreateEventPage({
                       ))}
                     </div>
                   </div>
-                  {eligibilityMode === 'branches_associations' && (
+                  {eligibilityMode === "branches_associations" && (
                     <div className="space-y-1">
                       <Label className="text-[11px] text-slate-600">
                         Branches (comma-separated)
@@ -671,7 +644,8 @@ export function CreateEventPage({
                       Configurable Registration Questions
                     </p>
                     <p className="text-[11px] text-slate-500">
-                      Collect team names, problem tracks, laptop/dietary notes, or GitHub URLs during student registration.
+                      Collect team names, problem tracks, laptop/dietary notes, or GitHub URLs
+                      during student registration.
                     </p>
                   </div>
                   <Button
@@ -700,10 +674,10 @@ export function CreateEventPage({
                         )
                       }
                       placeholder="Field label (e.g. Team Name)"
-                      className="sm:col-span-5 h-8 bg-white text-xs"
+                      className="h-8 bg-white text-xs sm:col-span-5"
                     />
                     <Input
-                      value={cf.placeholder ?? ''}
+                      value={cf.placeholder ?? ""}
                       onChange={(e) =>
                         setCustomFields((prev) =>
                           prev.map((item, i) =>
@@ -712,9 +686,9 @@ export function CreateEventPage({
                         )
                       }
                       placeholder="Placeholder hint"
-                      className="sm:col-span-4 h-8 bg-white text-xs"
+                      className="h-8 bg-white text-xs sm:col-span-4"
                     />
-                    <label className="sm:col-span-2 inline-flex items-center gap-1.5 text-xs cursor-pointer">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs sm:col-span-2">
                       <input
                         type="checkbox"
                         checked={cf.required}
@@ -732,10 +706,8 @@ export function CreateEventPage({
                       type="button"
                       size="icon-sm"
                       variant="ghost"
-                      onClick={() =>
-                        setCustomFields((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      className="sm:col-span-1 text-rose-600"
+                      onClick={() => setCustomFields((prev) => prev.filter((_, i) => i !== idx))}
+                      className="text-rose-600 sm:col-span-1"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -747,7 +719,7 @@ export function CreateEventPage({
         </div>
 
         {/* Right Column: Organizers, Admins, Certificates, Reminders */}
-        <div className="xl:col-span-4 space-y-5">
+        <div className="space-y-5 xl:col-span-4">
           <Card className="border-slate-200/80 shadow-xs">
             <CardHeader className="border-b border-slate-100 pb-3">
               <CardTitle className="text-sm font-semibold text-slate-900">
@@ -757,24 +729,15 @@ export function CreateEventPage({
             <CardContent className="space-y-3 pt-4 text-xs">
               <div className="space-y-1">
                 <Label>Organizer Name</Label>
-                <Input
-                  value={organizerName}
-                  onChange={(e) => setOrganizerName(e.target.value)}
-                />
+                <Input value={organizerName} onChange={(e) => setOrganizerName(e.target.value)} />
               </div>
               <div className="space-y-1">
                 <Label>Organizer Email</Label>
-                <Input
-                  value={organizerEmail}
-                  onChange={(e) => setOrganizerEmail(e.target.value)}
-                />
+                <Input value={organizerEmail} onChange={(e) => setOrganizerEmail(e.target.value)} />
               </div>
               <div className="space-y-1">
                 <Label>Event Contact Info</Label>
-                <Input
-                  value={contactInfo}
-                  onChange={(e) => setContactInfo(e.target.value)}
-                />
+                <Input value={contactInfo} onChange={(e) => setContactInfo(e.target.value)} />
               </div>
               <div className="space-y-1">
                 <Label>Participant Instructions</Label>
@@ -796,17 +759,18 @@ export function CreateEventPage({
             </CardHeader>
             <CardContent className="space-y-2 pt-4 text-xs">
               <p className="text-[11px] text-slate-500">
-                Assigned admins gain access to manage registrations, attendance, and certificates for this event.
+                Assigned admins gain access to manage registrations, attendance, and certificates
+                for this event.
               </p>
               {assignableAdmins.map((adm) => (
                 <label
                   key={adm.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 cursor-pointer hover:bg-slate-50"
+                  className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50"
                 >
                   <div>
                     <p className="font-medium text-slate-900">{adm.name}</p>
                     <p className="text-[11px] text-slate-500">
-                      {adm.email} · {adm.departmentCode || 'All'}
+                      {adm.email} · {adm.departmentCode || "All"}
                     </p>
                   </div>
                   <input
@@ -831,7 +795,7 @@ export function CreateEventPage({
                 <select
                   value={certRule}
                   onChange={(e) =>
-                    setCertRule(e.target.value as 'present_only' | 'registered_or_present')
+                    setCertRule(e.target.value as "present_only" | "registered_or_present")
                   }
                   className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
                 >
@@ -857,7 +821,7 @@ export function CreateEventPage({
                 </select>
               </div>
               <div className="space-y-2 border-t border-slate-100 pt-2">
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
                     checked={onRegOpen}
@@ -865,7 +829,7 @@ export function CreateEventPage({
                   />
                   Notify eligible students on publish
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
                     checked={hours24}
@@ -873,7 +837,7 @@ export function CreateEventPage({
                   />
                   Enable 24-hour reminder preset
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
                     checked={hours2}
@@ -905,9 +869,9 @@ export function CreateEventPage({
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>{name || 'Untitled BuildX Event'}</DialogTitle>
+            <DialogTitle>{name || "Untitled BuildX Event"}</DialogTitle>
             <DialogDescription>
-              {eventType} · {category} · {venue || 'Venue TBD'}
+              {eventType} · {category} · {venue || "Venue TBD"}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-xs">
@@ -921,11 +885,11 @@ export function CreateEventPage({
               </span>
             </div>
             <p className="whitespace-pre-wrap text-slate-700">
-              {description || 'No description provided yet.'}
+              {description || "No description provided yet."}
             </p>
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1">
+            <div className="space-y-1 rounded-lg border border-slate-200 bg-slate-50 p-3">
               <p>
-                <strong>Registration Window:</strong> {registrationOpenDate} to{' '}
+                <strong>Registration Window:</strong> {registrationOpenDate} to{" "}
                 {registrationCloseDate}
               </p>
               <p>

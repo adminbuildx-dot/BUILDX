@@ -61,11 +61,46 @@ interface QrVersionSpec {
 // Version 1..6 ECC Level L specs (single-block or balanced blocks, plenty for <=134 byte verification URLs)
 const QR_VERSIONS_L: QrVersionSpec[] = [
   { version: 1, size: 21, dataCodewords: 19, eccCodewords: 7, blocks: 1, alignmentCenters: [] },
-  { version: 2, size: 25, dataCodewords: 34, eccCodewords: 10, blocks: 1, alignmentCenters: [6, 18] },
-  { version: 3, size: 29, dataCodewords: 55, eccCodewords: 15, blocks: 1, alignmentCenters: [6, 22] },
-  { version: 4, size: 33, dataCodewords: 80, eccCodewords: 20, blocks: 1, alignmentCenters: [6, 26] },
-  { version: 5, size: 37, dataCodewords: 108, eccCodewords: 26, blocks: 1, alignmentCenters: [6, 30] },
-  { version: 6, size: 41, dataCodewords: 136, eccCodewords: 18, blocks: 2, alignmentCenters: [6, 34] },
+  {
+    version: 2,
+    size: 25,
+    dataCodewords: 34,
+    eccCodewords: 10,
+    blocks: 1,
+    alignmentCenters: [6, 18],
+  },
+  {
+    version: 3,
+    size: 29,
+    dataCodewords: 55,
+    eccCodewords: 15,
+    blocks: 1,
+    alignmentCenters: [6, 22],
+  },
+  {
+    version: 4,
+    size: 33,
+    dataCodewords: 80,
+    eccCodewords: 20,
+    blocks: 1,
+    alignmentCenters: [6, 26],
+  },
+  {
+    version: 5,
+    size: 37,
+    dataCodewords: 108,
+    eccCodewords: 26,
+    blocks: 1,
+    alignmentCenters: [6, 30],
+  },
+  {
+    version: 6,
+    size: 41,
+    dataCodewords: 136,
+    eccCodewords: 18,
+    blocks: 2,
+    alignmentCenters: [6, 34],
+  },
 ];
 
 function selectVersion(byteLength: number): QrVersionSpec {
@@ -78,7 +113,7 @@ function selectVersion(byteLength: number): QrVersionSpec {
 }
 
 function encodeDataCodewords(text: string, spec: QrVersionSpec): number[] {
-  const utf8 = Array.from(Buffer.from(text, 'utf8'));
+  const utf8 = Array.from(Buffer.from(text, "utf8"));
   const maxBytes = Math.min(utf8.length, spec.dataCodewords - 2);
   const bits: number[] = [];
 
@@ -129,7 +164,7 @@ function computeFormatBits(maskPattern: number): number {
 }
 
 export function generateQrMatrix(text: string): boolean[][] {
-  const spec = selectVersion(Buffer.byteLength(text, 'utf8'));
+  const spec = selectVersion(Buffer.byteLength(text, "utf8"));
   const size = spec.size;
   const dataBytes = encodeDataCodewords(text, spec);
 
@@ -199,11 +234,7 @@ export function generateQrMatrix(text: string): boolean[][] {
   const centers = spec.alignmentCenters;
   for (const cr of centers) {
     for (const cc of centers) {
-      if (
-        (cr <= 8 && cc <= 8) ||
-        (cr <= 8 && cc >= size - 9) ||
-        (cr >= size - 9 && cc <= 8)
-      ) {
+      if ((cr <= 8 && cc <= 8) || (cr <= 8 && cc >= size - 9) || (cr >= size - 9 && cc <= 8)) {
         continue;
       }
       for (let dr = -2; dr <= 2; dr++) {
@@ -367,5 +398,5 @@ export function renderQrSvgMarkup(text: string, sizePx = 120): string {
     }
   }
   const viewSize = n + 4;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 ${viewSize} ${viewSize}" shape-rendering="crispEdges"><rect width="${viewSize}" height="${viewSize}" fill="#ffffff"/>${rects.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 ${viewSize} ${viewSize}" shape-rendering="crispEdges"><rect width="${viewSize}" height="${viewSize}" fill="#ffffff"/>${rects.join("")}</svg>`;
 }

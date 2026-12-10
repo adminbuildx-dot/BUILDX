@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { attachSessionCookie, verifyRequestOrigin } from '@/lib/auth';
-import { getPublicBuildXState, verifySignInPassword } from '@/lib/server-store';
+import { NextRequest, NextResponse } from "next/server";
+import { attachSessionCookie, verifyRequestOrigin } from "@/lib/auth";
+import { getPublicBuildXState, verifySignInPassword } from "@/lib/server-store";
 
 export async function POST(req: NextRequest) {
   if (!verifyRequestOrigin(req)) {
-    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
 
   try {
@@ -14,20 +14,20 @@ export async function POST(req: NextRequest) {
       password?: string;
     };
     const identifier =
-      typeof body.identifier === 'string'
+      typeof body.identifier === "string"
         ? body.identifier
-        : typeof body.email === 'string'
+        : typeof body.email === "string"
           ? body.email
           : undefined;
 
     const check = await verifySignInPassword(
-      typeof body.password === 'string' ? body.password : undefined,
+      typeof body.password === "string" ? body.password : undefined,
       identifier,
     );
     if (!check.ok || !check.user) {
       return NextResponse.json(
         {
-          error: check.error ?? 'Authentication failed.',
+          error: check.error ?? "Authentication failed.",
           requiresPassword: check.requiresPassword,
         },
         { status: 401 },
@@ -39,6 +39,6 @@ export async function POST(req: NextRequest) {
     attachSessionCookie(res, false, req, { id: check.user.id, role: check.user.role });
     return res;
   } catch {
-    return NextResponse.json({ error: 'Invalid sign-in request.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid sign-in request." }, { status: 400 });
   }
 }

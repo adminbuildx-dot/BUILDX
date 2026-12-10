@@ -1,4 +1,4 @@
-import zlib from 'node:zlib';
+import zlib from "node:zlib";
 
 // Standard CRC32 lookup table for ZIP local/central headers
 const CRC_TABLE = new Uint32Array(256);
@@ -41,8 +41,8 @@ export function buildZipArchive(entries: ZipEntryInput[]): Buffer {
     (now.getDate() & 0x1f);
 
   for (const entry of entries) {
-    const cleanName = entry.fileName.replace(/^[\\/]+/, '').replace(/\.\./g, '_');
-    const nameBuf = Buffer.from(cleanName, 'utf8');
+    const cleanName = entry.fileName.replace(/^[\\/]+/, "").replace(/\.\./g, "_");
+    const nameBuf = Buffer.from(cleanName, "utf8");
     const crc = crc32(entry.data);
     const compressed = zlib.deflateRawSync(entry.data);
     const useStore = compressed.length >= entry.data.length;

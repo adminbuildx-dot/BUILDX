@@ -6,13 +6,7 @@ import { StatusBadge } from "@/components/blocks/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/misc";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useStudentStore } from "@/lib/student-store";
 import { formatDate, formatStudentTag, initials } from "@/lib/utils";
 import {
@@ -59,7 +53,9 @@ export default function ProfilePage() {
       <Card>
         <CardContent className="grid gap-6 pt-6 sm:grid-cols-[auto_1fr]">
           <Avatar className="size-24">
-            {profile.avatarUrl ? <AvatarImage src={profile.avatarUrl} alt={profile.fullName} /> : null}
+            {profile.avatarUrl ? (
+              <AvatarImage src={profile.avatarUrl} alt={profile.fullName} />
+            ) : null}
             <AvatarFallback className="text-2xl">{initials(profile.fullName)}</AvatarFallback>
           </Avatar>
 
@@ -74,9 +70,7 @@ export default function ProfilePage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {profile.openToCollab ? (
-                  <Badge variant="success">Open to collaborate</Badge>
-                ) : null}
+                {profile.openToCollab ? <Badge variant="success">Open to collaborate</Badge> : null}
                 <Badge variant="outline" className="capitalize">
                   {profile.visibility} visibility
                 </Badge>

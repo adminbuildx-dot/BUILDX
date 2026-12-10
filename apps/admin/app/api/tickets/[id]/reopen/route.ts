@@ -1,12 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/api-guard';
-import { getPublicBuildXState } from '@/lib/server-store';
-import { getTicketDetailBundleForUser, reopenTicketOnServer } from '@/lib/tickets';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/api-guard";
+import { getPublicBuildXState } from "@/lib/server-store";
+import { getTicketDetailBundleForUser, reopenTicketOnServer } from "@/lib/tickets";
 
-export async function POST(
-  req: NextRequest,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   const auth = requireAuth(req, { requireOrigin: true });
   if (auth.errorResponse) return auth.errorResponse;
   const { id } = await context.params;
@@ -15,7 +12,7 @@ export async function POST(
     const body = (await req.json()) as { reopeningReason?: string };
     const res = await reopenTicketOnServer(
       id,
-      { reopeningReason: String(body.reopeningReason ?? '') },
+      { reopeningReason: String(body.reopeningReason ?? "") },
       auth.user,
     );
     if (!res.ok) {
@@ -30,7 +27,6 @@ export async function POST(
       state,
     });
   } catch {
-    return NextResponse.json({ error: 'Invalid reopen payload.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid reopen payload." }, { status: 400 });
   }
 }
-

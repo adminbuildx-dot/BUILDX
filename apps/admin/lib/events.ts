@@ -1,12 +1,12 @@
-import crypto from 'node:crypto';
+import crypto from "node:crypto";
 import {
   allocateNextEventCode,
   allocateNextRegistrationRef,
   getDb,
   seedInitialEventsAndCertificates,
-} from '@/lib/db';
-import { getUserRecordById } from '@/lib/auth';
-import { dispatchPersonalizedEmailItems } from '@/lib/email-transport';
+} from "@/lib/db";
+import { getUserRecordById } from "@/lib/auth";
+import { dispatchPersonalizedEmailItems } from "@/lib/email-transport";
 import {
   canCreateOrPublishEvent,
   canManageEvent,
@@ -16,13 +16,13 @@ import {
   canViewEvent,
   isStudentEligibleForEvent,
   roleIdToAuditRole,
-} from '@/lib/permissions';
-import { INITIAL_BUILDX_STATE } from '@/lib/seedData';
+} from "@/lib/permissions";
+import { INITIAL_BUILDX_STATE } from "@/lib/seedData";
 import {
   appendBuildXNotificationAndAudit,
   formatNowTimestamp,
   readBuildXRawState,
-} from '@/lib/server-store';
+} from "@/lib/server-store";
 import type {
   CertificateCategory,
   EventActivityLog,
@@ -42,7 +42,7 @@ import type {
   EventTaskStatus,
   EventType,
   UserAccount,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 interface EventRow {
   id: string;
@@ -74,7 +74,7 @@ interface EventRow {
   instructions: string | null;
   assigned_admin_ids_json: string;
   assigned_admin_names_json: string;
-  certificate_eligibility_rule: 'present_only' | 'registered_or_present';
+  certificate_eligibility_rule: "present_only" | "registered_or_present";
   default_certificate_template_id: string | null;
   custom_fields_json: string;
   reminder_config_json: string;
@@ -248,7 +248,7 @@ function mapRegistrationRow(row: RegistrationRow): EventRegistration {
 function mapTaskRow(row: TaskRow): EventTask {
   const today = todayIsoDate();
   const effectiveStatus: EventTaskStatus =
-    row.status !== 'Completed' && row.due_date && row.due_date < today ? 'Overdue' : row.status;
+    row.status !== "Completed" && row.due_date && row.due_date < today ? "Overdue" : row.status;
   return {
     id: row.id,
     eventId: row.event_id,
@@ -281,7 +281,7 @@ function appendEventActivity(
     `INSERT INTO event_activities (id, event_id, actor_name, actor_role, action, summary, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
   ).run(
-    `eact-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    `eact-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
     eventId,
     actor.name,
     roleIdToAuditRole(actor.role),
@@ -294,9 +294,7 @@ function appendEventActivity(
 export function getEventById(eventId: string): EventRecord | null {
   const db = getDb();
   seedInitialEventsAndCertificates(db, INITIAL_BUILDX_STATE);
-  const row = db.prepare('SELECT * FROM events WHERE id = ?').get(eventId) as
-    | EventRow
-    | undefined;
+  const row = db.prepare("SELECT * FROM events WHERE id = ?").get(eventId) as EventRow | undefined;
   return row ? mapEventRow(row) : null;
 }
 
@@ -304,7 +302,7 @@ export function listEventsForUser(user: UserAccount): EventRecord[] {
   const db = getDb();
   seedInitialEventsAndCertificates(db, INITIAL_BUILDX_STATE);
   const rows = db
-    .prepare('SELECT * FROM events ORDER BY event_date DESC, created_at DESC')
+    .prepare("SELECT * FROM events ORDER BY event_date DESC, created_at DESC")
     .all() as unknown as EventRow[];
 
   return rows.map(mapEventRow).filter((event) => canViewEvent(user, event));
@@ -324,26 +322,26 @@ export function getEventSummaryStatsForUser(user: UserAccount): EventSummaryStat
 
   let openTasks = 0;
   let overdueTasks = 0;
-  if (user.role === 'super_admin' || user.role === 'admin') {
+  if (user.role === "super_admin" || user.role === "admin") {
     const taskRows = db
-      .prepare('SELECT status, due_date, assigned_admin_id FROM event_tasks')
+      .prepare("SELECT status, due_date, assigned_admin_id FROM event_tasks")
       .all() as Array<{ status: string; due_date: string; assigned_admin_id: string | null }>;
     const scopedTasks = taskRows.filter((t) =>
-      user.role === 'admin' ? t.assigned_admin_id === user.id : true,
+      user.role === "admin" ? t.assigned_admin_id === user.id : true,
     );
-    openTasks = scopedTasks.filter((t) => t.status !== 'Completed').length;
-    overdueTasks = scopedTasks.filter((t) => t.status !== 'Completed' && t.due_date < today).length;
+    openTasks = scopedTasks.filter((t) => t.status !== "Completed").length;
+    overdueTasks = scopedTasks.filter((t) => t.status !== "Completed" && t.due_date < today).length;
   }
 
   return {
     totalEvents: visible.length,
     upcomingEvents: visible.filter(
-      (e) => (e.status === 'Published' || e.status === 'Ongoing') && e.eventDate >= today,
+      (e) => (e.status === "Published" || e.status === "Ongoing") && e.eventDate >= today,
     ).length,
-    publishedEvents: visible.filter((e) => e.status === 'Published').length,
+    publishedEvents: visible.filter((e) => e.status === "Published").length,
     activeRegistrations,
-    completedEvents: visible.filter((e) => e.status === 'Completed').length,
-    cancelledEvents: visible.filter((e) => e.status === 'Cancelled').length,
+    completedEvents: visible.filter((e) => e.status === "Completed").length,
+    cancelledEvents: visible.filter((e) => e.status === "Cancelled").length,
     openTasks,
     overdueTasks,
     certificatesIssued,
@@ -376,7 +374,7 @@ export interface CreateOrUpdateEventInput {
   contactInfo: string;
   instructions?: string;
   assignedAdminIds?: string[];
-  certificateEligibilityRule?: 'present_only' | 'registered_or_present';
+  certificateEligibilityRule?: "present_only" | "registered_or_present";
   defaultCertificateTemplateId?: string;
   customFields?: EventCustomFieldDef[];
   reminderConfig?: EventReminderConfig;
@@ -384,40 +382,40 @@ export interface CreateOrUpdateEventInput {
 }
 
 function validateEventInput(input: CreateOrUpdateEventInput): void {
-  if (!input.name.trim()) throw new Error('Event name is required.');
-  if (!input.description.trim()) throw new Error('Event description is required.');
-  if (!input.venue.trim()) throw new Error('Venue is required.');
+  if (!input.name.trim()) throw new Error("Event name is required.");
+  if (!input.description.trim()) throw new Error("Event description is required.");
+  if (!input.venue.trim()) throw new Error("Venue is required.");
   if (!input.eventDate || !/^\d{4}-\d{2}-\d{2}$/.test(input.eventDate)) {
-    throw new Error('Valid event date (YYYY-MM-DD) is required.');
+    throw new Error("Valid event date (YYYY-MM-DD) is required.");
   }
   if (!input.registrationOpenDate || !/^\d{4}-\d{2}-\d{2}$/.test(input.registrationOpenDate)) {
-    throw new Error('Valid registration opening date is required.');
+    throw new Error("Valid registration opening date is required.");
   }
   if (!input.registrationCloseDate || !/^\d{4}-\d{2}-\d{2}$/.test(input.registrationCloseDate)) {
-    throw new Error('Valid registration closing date is required.');
+    throw new Error("Valid registration closing date is required.");
   }
   if (input.registrationOpenDate > input.registrationCloseDate) {
-    throw new Error('Registration opening date cannot be later than registration closing date.');
+    throw new Error("Registration opening date cannot be later than registration closing date.");
   }
   if (input.startTime && input.endTime && input.startTime >= input.endTime) {
-    throw new Error('Event end time must be later than start time.');
+    throw new Error("Event end time must be later than start time.");
   }
   if (!Number.isFinite(input.maxCapacity) || input.maxCapacity < 1 || input.maxCapacity > 50000) {
-    throw new Error('Maximum capacity must be between 1 and 50,000.');
+    throw new Error("Maximum capacity must be between 1 and 50,000.");
   }
   if (
-    input.eligibilityMode === 'departments' &&
+    input.eligibilityMode === "departments" &&
     (!input.eligibleDepartments || input.eligibleDepartments.length === 0) &&
     !input.departmentCode
   ) {
-    throw new Error('Select at least one eligible department for department-scoped events.');
+    throw new Error("Select at least one eligible department for department-scoped events.");
   }
   if (
-    input.eligibilityMode === 'branches_associations' &&
+    input.eligibilityMode === "branches_associations" &&
     (!input.eligibleBranches || input.eligibleBranches.length === 0) &&
     !input.associationName?.trim()
   ) {
-    throw new Error('Specify eligible branches or association name for association-level events.');
+    throw new Error("Specify eligible branches or association name for association-level events.");
   }
 }
 
@@ -427,7 +425,7 @@ function resolveAssignedAdminNames(adminIds: string[]): { ids: string[]; names: 
   const names: string[] = [];
   for (const id of uniqueIds) {
     const rec = getUserRecordById(id);
-    if (rec && rec.active && (rec.role === 'super_admin' || rec.role === 'admin')) {
+    if (rec && rec.active && (rec.role === "super_admin" || rec.role === "admin")) {
       ids.push(rec.id);
       names.push(rec.name);
     }
@@ -440,15 +438,15 @@ export async function createEventRecord(
   actor: UserAccount,
 ): Promise<EventRecord> {
   if (!canCreateOrPublishEvent(actor)) {
-    throw new Error('Only authorized Super Admins can create events.');
+    throw new Error("Only authorized Super Admins can create events.");
   }
   const db = getDb();
   seedInitialEventsAndCertificates(db, INITIAL_BUILDX_STATE);
   validateEventInput(input);
-  const id = `evt-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+  const id = `evt-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
   const eventCode = allocateNextEventCode(db);
   const stamp = formatNowTimestamp();
-  const initialStatus: EventStatus = input.publishNow ? 'Published' : 'Draft';
+  const initialStatus: EventStatus = input.publishNow ? "Published" : "Draft";
   const assigned = resolveAssignedAdminNames(input.assignedAdminIds ?? []);
 
   db.prepare(
@@ -471,7 +469,9 @@ export async function createEventRecord(
     input.eventType,
     initialStatus,
     input.departmentCode?.trim() || null,
-    JSON.stringify(input.eligibleDepartments ?? (input.departmentCode ? [input.departmentCode] : [])),
+    JSON.stringify(
+      input.eligibleDepartments ?? (input.departmentCode ? [input.departmentCode] : []),
+    ),
     input.associationName?.trim() || null,
     JSON.stringify(input.eligibleBranches ?? []),
     input.eligibilityMode,
@@ -479,8 +479,8 @@ export async function createEventRecord(
     input.posterUrl?.trim() || null,
     input.posterFileName?.trim() || null,
     input.eventDate,
-    input.startTime || '09:30',
-    input.endTime || '17:00',
+    input.startTime || "09:30",
+    input.endTime || "17:00",
     input.venue.trim(),
     input.registrationOpenDate,
     input.registrationCloseDate,
@@ -492,7 +492,7 @@ export async function createEventRecord(
     input.instructions?.trim() || null,
     JSON.stringify(assigned.ids),
     JSON.stringify(assigned.names),
-    input.certificateEligibilityRule ?? 'present_only',
+    input.certificateEligibilityRule ?? "present_only",
     input.defaultCertificateTemplateId ?? null,
     JSON.stringify(input.customFields ?? []),
     JSON.stringify(
@@ -512,17 +512,17 @@ export async function createEventRecord(
   appendEventActivity(
     id,
     actor,
-    input.publishNow ? 'Event Created & Published' : 'Event Draft Created',
+    input.publishNow ? "Event Created & Published" : "Event Draft Created",
     `${eventCode} (${input.name.trim()}) saved as ${initialStatus}.`,
   );
 
   await appendBuildXNotificationAndAudit({
     actorUser: actor,
-    activityAction: input.publishNow ? 'published event' : 'created draft event',
+    activityAction: input.publishNow ? "published event" : "created draft event",
     activityTarget: `${eventCode} · ${input.name.trim()}`,
     audit: {
-      action: input.publishNow ? 'Event Published' : 'Event Created',
-      summary: `${input.publishNow ? 'Created and published' : 'Created draft'} event ${eventCode} "${input.name.trim()}" (${input.eventType}, ${input.eventDate})`,
+      action: input.publishNow ? "Event Published" : "Event Created",
+      summary: `${input.publishNow ? "Created and published" : "Created draft"} event ${eventCode} "${input.name.trim()}" (${input.eventType}, ${input.eventDate})`,
       affectedEntity: eventCode,
       newStatus: initialStatus,
     },
@@ -539,7 +539,7 @@ export async function createEventRecord(
   });
 
   const created = getEventById(id);
-  if (!created) throw new Error('Failed to load created event.');
+  if (!created) throw new Error("Failed to load created event.");
   return created;
 }
 
@@ -549,9 +549,9 @@ export async function updateEventRecord(
   actor: UserAccount,
 ): Promise<EventRecord> {
   const existing = getEventById(eventId);
-  if (!existing) throw new Error('Event not found.');
+  if (!existing) throw new Error("Event not found.");
   if (!canManageEvent(actor, existing)) {
-    throw new Error('You do not have permission to edit this event.');
+    throw new Error("You do not have permission to edit this event.");
   }
 
   const merged: CreateOrUpdateEventInput = {
@@ -559,14 +559,18 @@ export async function updateEventRecord(
     description: patch.description ?? existing.description,
     category: patch.category ?? existing.category,
     eventType: patch.eventType ?? existing.eventType,
-    departmentCode: patch.departmentCode !== undefined ? patch.departmentCode : existing.departmentCode,
+    departmentCode:
+      patch.departmentCode !== undefined ? patch.departmentCode : existing.departmentCode,
     eligibleDepartments: patch.eligibleDepartments ?? existing.eligibleDepartments,
-    associationName: patch.associationName !== undefined ? patch.associationName : existing.associationName,
+    associationName:
+      patch.associationName !== undefined ? patch.associationName : existing.associationName,
     eligibleBranches: patch.eligibleBranches ?? existing.eligibleBranches,
     eligibilityMode: patch.eligibilityMode ?? existing.eligibilityMode,
-    eligibilityNotes: patch.eligibilityNotes !== undefined ? patch.eligibilityNotes : existing.eligibilityNotes,
+    eligibilityNotes:
+      patch.eligibilityNotes !== undefined ? patch.eligibilityNotes : existing.eligibilityNotes,
     posterUrl: patch.posterUrl !== undefined ? patch.posterUrl : existing.posterUrl,
-    posterFileName: patch.posterFileName !== undefined ? patch.posterFileName : existing.posterFileName,
+    posterFileName:
+      patch.posterFileName !== undefined ? patch.posterFileName : existing.posterFileName,
     eventDate: patch.eventDate ?? existing.eventDate,
     startTime: patch.startTime ?? existing.startTime,
     endTime: patch.endTime ?? existing.endTime,
@@ -580,7 +584,8 @@ export async function updateEventRecord(
     contactInfo: patch.contactInfo ?? existing.contactInfo,
     instructions: patch.instructions !== undefined ? patch.instructions : existing.instructions,
     assignedAdminIds: patch.assignedAdminIds ?? existing.assignedAdminIds,
-    certificateEligibilityRule: patch.certificateEligibilityRule ?? existing.certificateEligibilityRule,
+    certificateEligibilityRule:
+      patch.certificateEligibilityRule ?? existing.certificateEligibilityRule,
     defaultCertificateTemplateId:
       patch.defaultCertificateTemplateId !== undefined
         ? patch.defaultCertificateTemplateId
@@ -591,8 +596,12 @@ export async function updateEventRecord(
   validateEventInput(merged);
 
   const nextStatus = patch.status ?? existing.status;
-  if (nextStatus === 'Published' && existing.status === 'Draft' && !canCreateOrPublishEvent(actor)) {
-    throw new Error('Only Super Admin can publish draft events.');
+  if (
+    nextStatus === "Published" &&
+    existing.status === "Draft" &&
+    !canCreateOrPublishEvent(actor)
+  ) {
+    throw new Error("Only Super Admin can publish draft events.");
   }
 
   const assigned = resolveAssignedAdminNames(merged.assignedAdminIds ?? []);
@@ -640,7 +649,7 @@ export async function updateEventRecord(
     merged.instructions?.trim() || null,
     JSON.stringify(assigned.ids),
     JSON.stringify(assigned.names),
-    merged.certificateEligibilityRule ?? 'present_only',
+    merged.certificateEligibilityRule ?? "present_only",
     merged.defaultCertificateTemplateId ?? null,
     JSON.stringify(merged.customFields ?? []),
     JSON.stringify(merged.reminderConfig ?? existing.reminderConfig),
@@ -652,21 +661,21 @@ export async function updateEventRecord(
   appendEventActivity(
     eventId,
     actor,
-    'Event Updated',
-    `Updated ${existing.eventCode} details${nextStatus !== existing.status ? ` (status: ${existing.status} -> ${nextStatus})` : ''}.`,
+    "Event Updated",
+    `Updated ${existing.eventCode} details${nextStatus !== existing.status ? ` (status: ${existing.status} -> ${nextStatus})` : ""}.`,
   );
 
   await appendBuildXNotificationAndAudit({
     actorUser: actor,
-    activityAction: 'updated event',
+    activityAction: "updated event",
     activityTarget: `${existing.eventCode} · ${merged.name.trim()}`,
     audit: {
       action:
-        nextStatus === 'Archived'
-          ? 'Event Archived'
-          : nextStatus === 'Cancelled'
-            ? 'Event Cancelled'
-            : 'Event Updated',
+        nextStatus === "Archived"
+          ? "Event Archived"
+          : nextStatus === "Cancelled"
+            ? "Event Cancelled"
+            : "Event Updated",
       summary: `Updated event ${existing.eventCode} "${merged.name.trim()}"`,
       affectedEntity: existing.eventCode,
       previousStatus: existing.status,
@@ -676,34 +685,34 @@ export async function updateEventRecord(
   });
 
   const updated = getEventById(eventId);
-  if (!updated) throw new Error('Event reload failed.');
+  if (!updated) throw new Error("Event reload failed.");
   return updated;
 }
 
 export async function transitionEventLifecycle(
   eventId: string,
-  action: 'publish' | 'cancel' | 'archive' | 'complete',
+  action: "publish" | "cancel" | "archive" | "complete",
   actor: UserAccount,
   reason?: string,
 ): Promise<{ event: EventRecord; notifiedCount: number }> {
   const existing = getEventById(eventId);
-  if (!existing) throw new Error('Event not found.');
+  if (!existing) throw new Error("Event not found.");
   if (!canCreateOrPublishEvent(actor)) {
-    throw new Error('Only Super Admin can change event lifecycle status.');
+    throw new Error("Only Super Admin can change event lifecycle status.");
   }
 
   const stamp = formatNowTimestamp();
   const db = getDb();
   let nextStatus: EventStatus = existing.status;
 
-  if (action === 'publish') nextStatus = 'Published';
-  else if (action === 'cancel') {
-    if (!reason?.trim()) throw new Error('A cancellation reason is required.');
-    nextStatus = 'Cancelled';
-  } else if (action === 'archive') {
-    nextStatus = 'Archived';
-  } else if (action === 'complete') {
-    nextStatus = 'Completed';
+  if (action === "publish") nextStatus = "Published";
+  else if (action === "cancel") {
+    if (!reason?.trim()) throw new Error("A cancellation reason is required.");
+    nextStatus = "Cancelled";
+  } else if (action === "archive") {
+    nextStatus = "Archived";
+  } else if (action === "complete") {
+    nextStatus = "Completed";
   }
 
   db.prepare(
@@ -719,14 +728,14 @@ export async function transitionEventLifecycle(
   const rawState = await readBuildXRawState();
   let notifiedCount = 0;
 
-  if (action === 'publish') {
+  if (action === "publish") {
     const eligibleStudents = rawState.students.filter((st) => {
-      if (st.status !== 'Active') return false;
+      if (st.status !== "Active") return false;
       const pseudoUser: UserAccount = {
         id: st.id,
         name: st.name,
         email: st.email,
-        role: 'student',
+        role: "student",
         studentId: st.studentId,
         departmentCode: st.departmentCode,
         active: true,
@@ -747,9 +756,9 @@ export async function transitionEventLifecycle(
         rawState.settings.email,
       );
     }
-  } else if (action === 'cancel') {
+  } else if (action === "cancel") {
     const regs = listEventRegistrations(eventId).filter(
-      (r) => r.status === 'Confirmed' || r.status === 'Pending Approval',
+      (r) => r.status === "Confirmed" || r.status === "Pending Approval",
     );
     notifiedCount = regs.length;
     if (regs.length > 0) {
@@ -769,7 +778,7 @@ export async function transitionEventLifecycle(
     eventId,
     actor,
     `Event ${nextStatus}`,
-    `Transitioned ${updated.eventCode} from ${existing.status} to ${nextStatus}${reason?.trim() ? ` (${reason.trim()})` : ''}.`,
+    `Transitioned ${updated.eventCode} from ${existing.status} to ${nextStatus}${reason?.trim() ? ` (${reason.trim()})` : ""}.`,
   );
 
   await appendBuildXNotificationAndAudit({
@@ -778,13 +787,13 @@ export async function transitionEventLifecycle(
     activityTarget: `${updated.eventCode} · ${updated.name}`,
     audit: {
       action:
-        action === 'publish'
-          ? 'Event Published'
-          : action === 'cancel'
-            ? 'Event Cancelled'
-            : action === 'archive'
-              ? 'Event Archived'
-              : 'Event Updated',
+        action === "publish"
+          ? "Event Published"
+          : action === "cancel"
+            ? "Event Cancelled"
+            : action === "archive"
+              ? "Event Archived"
+              : "Event Updated",
       summary: `${actor.name} set event ${updated.eventCode} status to ${nextStatus}`,
       affectedEntity: updated.eventCode,
       previousStatus: existing.status,
@@ -793,21 +802,21 @@ export async function transitionEventLifecycle(
       recipientsNotified: notifiedCount,
     },
     notifications:
-      action === 'publish'
+      action === "publish"
         ? [
             {
-              id: `notif-evt-pub-${eventId}-${stamp.replace(/\s+/g, '')}`,
+              id: `notif-evt-pub-${eventId}-${stamp.replace(/\s+/g, "")}`,
               title: `Event Published: ${updated.name}`,
               description: `${updated.eventType} on ${updated.eventDate} at ${updated.venue}. Registration closes ${updated.registrationCloseDate}.`,
               targetRoute: `/events/${eventId}`,
             },
           ]
-        : action === 'cancel'
+        : action === "cancel"
           ? [
               {
-                id: `notif-evt-can-${eventId}-${stamp.replace(/\s+/g, '')}`,
+                id: `notif-evt-can-${eventId}-${stamp.replace(/\s+/g, "")}`,
                 title: `Event Cancelled: ${updated.name}`,
-                description: `Cancelled: ${reason?.trim() ?? 'Administrative decision'}.`,
+                description: `Cancelled: ${reason?.trim() ?? "Administrative decision"}.`,
                 targetRoute: `/events/${eventId}`,
               },
             ]
@@ -824,7 +833,7 @@ export function listEventRegistrations(
   const db = getDb();
   seedInitialEventsAndCertificates(db, INITIAL_BUILDX_STATE);
 
-  if (actorUser?.role === 'student') {
+  if (actorUser?.role === "student") {
     const emailLower = actorUser.email.trim().toLowerCase();
     const rows = eventId
       ? (db
@@ -846,10 +855,10 @@ export function listEventRegistrations(
 
   const rows = eventId
     ? (db
-        .prepare('SELECT * FROM event_registrations WHERE event_id = ? ORDER BY registered_at DESC')
+        .prepare("SELECT * FROM event_registrations WHERE event_id = ? ORDER BY registered_at DESC")
         .all(eventId) as unknown as RegistrationRow[])
     : (db
-        .prepare('SELECT * FROM event_registrations ORDER BY registered_at DESC')
+        .prepare("SELECT * FROM event_registrations ORDER BY registered_at DESC")
         .all() as unknown as RegistrationRow[]);
 
   return rows.map(mapRegistrationRow);
@@ -869,22 +878,27 @@ export async function registerStudentForEvent(input: {
   adminBypassWindow?: boolean;
 }): Promise<EventRegistration> {
   const event = getEventById(input.eventId);
-  if (!event) throw new Error('Event not found.');
+  if (!event) throw new Error("Event not found.");
 
-  if (event.status !== 'Published' && event.status !== 'Ongoing') {
+  if (event.status !== "Published" && event.status !== "Ongoing") {
     throw new Error(`Registration is unavailable because event status is "${event.status}".`);
   }
 
-  const isStudentActor = input.actor.role === 'student';
+  const isStudentActor = input.actor.role === "student";
   if (isStudentActor && !isStudentEligibleForEvent(input.actor, event)) {
-    throw new Error('You are not eligible to register for this event based on its department/branch scope.');
+    throw new Error(
+      "You are not eligible to register for this event based on its department/branch scope.",
+    );
   }
   if (!isStudentActor && !canManageEventRegistrationsAndAttendance(input.actor, event)) {
-    throw new Error('You do not have permission to register participants for this event.');
+    throw new Error("You do not have permission to register participants for this event.");
   }
 
   const today = todayIsoDate();
-  if (!input.adminBypassWindow && (today < event.registrationOpenDate || today > event.registrationCloseDate)) {
+  if (
+    !input.adminBypassWindow &&
+    (today < event.registrationOpenDate || today > event.registrationCloseDate)
+  ) {
     throw new Error(
       `Registration window is ${event.registrationOpenDate} to ${event.registrationCloseDate}.`,
     );
@@ -894,7 +908,7 @@ export async function registerStudentForEvent(input: {
   const emailLower = email.toLowerCase();
   const roll = input.studentRollNumber.trim().toUpperCase();
   if (!email || !input.studentName.trim() || !roll || !input.departmentCode.trim()) {
-    throw new Error('Student name, email, roll number, and department are required.');
+    throw new Error("Student name, email, roll number, and department are required.");
   }
 
   // Validate required custom fields
@@ -909,12 +923,14 @@ export async function registerStudentForEvent(input: {
 
   const db = getDb();
   const stamp = formatNowTimestamp();
-  const regId = `reg-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
-  let registrationRef = '';
-  const qrToken = `BXQR-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
-  const initialStatus: EventRegistrationStatus = event.requireApproval ? 'Pending Approval' : 'Confirmed';
+  const regId = `reg-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+  let registrationRef = "";
+  const qrToken = `BXQR-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
+  const initialStatus: EventRegistrationStatus = event.requireApproval
+    ? "Pending Approval"
+    : "Confirmed";
 
-  db.exec('BEGIN IMMEDIATE');
+  db.exec("BEGIN IMMEDIATE");
   try {
     const existingDup = db
       .prepare(
@@ -923,8 +939,10 @@ export async function registerStudentForEvent(input: {
       )
       .get(event.id, emailLower) as { id: string; status: string } | undefined;
 
-    if (existingDup && existingDup.status !== 'Cancelled' && existingDup.status !== 'Rejected') {
-      throw new Error('Duplicate registration blocked: this student is already registered for the event.');
+    if (existingDup && existingDup.status !== "Cancelled" && existingDup.status !== "Rejected") {
+      throw new Error(
+        "Duplicate registration blocked: this student is already registered for the event.",
+      );
     }
 
     const activeCap = db
@@ -990,20 +1008,20 @@ export async function registerStudentForEvent(input: {
         stamp,
       );
     }
-    db.exec('COMMIT');
+    db.exec("COMMIT");
   } catch (err) {
-    db.exec('ROLLBACK');
+    db.exec("ROLLBACK");
     throw err;
   }
 
   const saved = db
-    .prepare('SELECT * FROM event_registrations WHERE registration_ref = ?')
+    .prepare("SELECT * FROM event_registrations WHERE registration_ref = ?")
     .get(registrationRef) as unknown as RegistrationRow;
 
   appendEventActivity(
     event.id,
     input.actor,
-    'Student Registered',
+    "Student Registered",
     `${input.studentName.trim()} (${roll}) registered — ${registrationRef} (${initialStatus}).`,
   );
 
@@ -1022,10 +1040,10 @@ export async function registerStudentForEvent(input: {
 
   await appendBuildXNotificationAndAudit({
     actorUser: input.actor,
-    activityAction: 'registered for event',
+    activityAction: "registered for event",
     activityTarget: `${event.eventCode} (${registrationRef})`,
     audit: {
-      action: 'Event Registration',
+      action: "Event Registration",
       summary: `${input.studentName.trim()} (${roll}) registered for ${event.eventCode} (${registrationRef})`,
       affectedEntity: registrationRef,
       departmentCode: input.departmentCode.trim().toUpperCase(),
@@ -1052,22 +1070,22 @@ export async function updateRegistrationStatus(
   certificateCategory?: CertificateCategory,
 ): Promise<EventRegistration> {
   const event = getEventById(eventId);
-  if (!event) throw new Error('Event not found.');
+  if (!event) throw new Error("Event not found.");
 
   const db = getDb();
   const row = db
-    .prepare('SELECT * FROM event_registrations WHERE id = ? AND event_id = ?')
+    .prepare("SELECT * FROM event_registrations WHERE id = ? AND event_id = ?")
     .get(registrationId, eventId) as unknown as RegistrationRow | undefined;
 
-  if (!row) throw new Error('Registration record not found.');
+  if (!row) throw new Error("Registration record not found.");
 
   const isOwnCancel =
-    actor.role === 'student' &&
-    status === 'Cancelled' &&
+    actor.role === "student" &&
+    status === "Cancelled" &&
     row.student_email_lower === actor.email.trim().toLowerCase();
 
   if (!isOwnCancel && !canManageEventRegistrationsAndAttendance(actor, event)) {
-    throw new Error('Permission denied to modify this registration.');
+    throw new Error("Permission denied to modify this registration.");
   }
 
   const stamp = formatNowTimestamp();
@@ -1082,14 +1100,14 @@ export async function updateRegistrationStatus(
   appendEventActivity(
     eventId,
     actor,
-    'Registration Updated',
+    "Registration Updated",
     `${row.registration_ref} (${row.student_name}) changed from ${row.status} to ${status}.`,
   );
 
   await appendBuildXNotificationAndAudit({
     actorUser: actor,
     audit: {
-      action: 'Event Registration',
+      action: "Event Registration",
       summary: `Updated registration ${row.registration_ref} for ${event.eventCode} -> ${status}`,
       affectedEntity: row.registration_ref,
       previousStatus: row.status,
@@ -1098,7 +1116,7 @@ export async function updateRegistrationStatus(
   });
 
   const updated = db
-    .prepare('SELECT * FROM event_registrations WHERE id = ?')
+    .prepare("SELECT * FROM event_registrations WHERE id = ?")
     .get(registrationId) as unknown as RegistrationRow;
   return mapRegistrationRow(updated);
 }
@@ -1116,16 +1134,16 @@ export async function markAttendanceBulk(
   actor: UserAccount,
 ): Promise<{ updatedCount: number; registrations: EventRegistration[] }> {
   const event = getEventById(eventId);
-  if (!event) throw new Error('Event not found.');
+  if (!event) throw new Error("Event not found.");
   if (!canManageEventRegistrationsAndAttendance(actor, event)) {
-    throw new Error('Permission denied to update attendance for this event.');
+    throw new Error("Permission denied to update attendance for this event.");
   }
 
   const db = getDb();
   const stamp = formatNowTimestamp();
   let updatedCount = 0;
 
-  db.exec('BEGIN IMMEDIATE');
+  db.exec("BEGIN IMMEDIATE");
   try {
     if (input.qrToken?.trim()) {
       const token = input.qrToken.trim().toUpperCase();
@@ -1136,9 +1154,11 @@ export async function markAttendanceBulk(
         .get(eventId, token) as { id: string; status: string } | undefined;
 
       if (!target) {
-        throw new Error(`QR check-in token "${token}" does not match any registration in this event.`);
+        throw new Error(
+          `QR check-in token "${token}" does not match any registration in this event.`,
+        );
       }
-      if (target.status !== 'Confirmed') {
+      if (target.status !== "Confirmed") {
         throw new Error(`Registration is currently "${target.status}" and cannot be checked in.`);
       }
 
@@ -1175,25 +1195,25 @@ export async function markAttendanceBulk(
       if (info.changes > 0) updatedCount += 1;
     }
 
-    db.exec('COMMIT');
+    db.exec("COMMIT");
   } catch (err) {
-    db.exec('ROLLBACK');
+    db.exec("ROLLBACK");
     throw err;
   }
 
   appendEventActivity(
     eventId,
     actor,
-    'Attendance Updated',
-    `Marked attendance for ${updatedCount} registration(s)${input.qrToken ? ` via QR (${input.qrToken})` : ''}.`,
+    "Attendance Updated",
+    `Marked attendance for ${updatedCount} registration(s)${input.qrToken ? ` via QR (${input.qrToken})` : ""}.`,
   );
 
   await appendBuildXNotificationAndAudit({
     actorUser: actor,
-    activityAction: 'updated attendance for',
+    activityAction: "updated attendance for",
     activityTarget: `${event.eventCode} (${updatedCount} participant(s))`,
     audit: {
-      action: 'Attendance Updated',
+      action: "Attendance Updated",
       summary: `Updated attendance for ${updatedCount} participant(s) in ${event.eventCode}`,
       affectedEntity: event.eventCode,
     },
@@ -1205,10 +1225,7 @@ export async function markAttendanceBulk(
   };
 }
 
-export function listEventTasksForUser(
-  user: UserAccount,
-  eventId?: string,
-): EventTask[] {
+export function listEventTasksForUser(user: UserAccount, eventId?: string): EventTask[] {
   const db = getDb();
   seedInitialEventsAndCertificates(db, INITIAL_BUILDX_STATE);
   const sql = eventId
@@ -1225,8 +1242,8 @@ export function listEventTasksForUser(
     : db.prepare(sql).all()) as unknown as TaskRow[];
 
   const mapped = rows.map(mapTaskRow);
-  if (user.role === 'super_admin') return mapped;
-  if (user.role === 'admin') {
+  if (user.role === "super_admin") return mapped;
+  if (user.role === "admin") {
     const visibleEventIds = new Set(listEventsForUser(user).map((e) => e.id));
     return mapped.filter((t) => t.assignedAdminId === user.id || visibleEventIds.has(t.eventId));
   }
@@ -1246,22 +1263,22 @@ export async function createEventTask(
   actor: UserAccount,
 ): Promise<EventTask> {
   const event = getEventById(eventId);
-  if (!event) throw new Error('Event not found.');
+  if (!event) throw new Error("Event not found.");
   if (!canManageEventTasks(actor, event)) {
-    throw new Error('Only authorized administrators can assign event tasks.');
+    throw new Error("Only authorized administrators can assign event tasks.");
   }
-  if (!input.title.trim()) throw new Error('Task title is required.');
+  if (!input.title.trim()) throw new Error("Task title is required.");
   if (input.startDate && input.dueDate && input.startDate > input.dueDate) {
-    throw new Error('Due date cannot be earlier than start date.');
+    throw new Error("Due date cannot be earlier than start date.");
   }
 
   const db = getDb();
   const stamp = formatNowTimestamp();
-  const taskId = `task-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+  const taskId = `task-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
   const assignee = input.assignedAdminId?.trim()
     ? getUserRecordById(input.assignedAdminId.trim())
     : undefined;
-  const status: EventTaskStatus = assignee ? 'Assigned' : 'Pending';
+  const status: EventTaskStatus = assignee ? "Assigned" : "Pending";
 
   db.prepare(
     `INSERT INTO event_tasks (
@@ -1291,12 +1308,12 @@ export async function createEventTask(
     `INSERT INTO event_task_activities (id, task_id, event_id, actor_name, actor_role, action, previous_value, new_value, note, created_at)
      VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
   ).run(
-    `tact-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    `tact-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
     taskId,
     eventId,
     actor.name,
     roleIdToAuditRole(actor.role),
-    assignee ? 'Task Assigned' : 'Task Created',
+    assignee ? "Task Assigned" : "Task Created",
     assignee ? assignee.name : status,
     input.title.trim(),
     stamp,
@@ -1305,17 +1322,17 @@ export async function createEventTask(
   appendEventActivity(
     eventId,
     actor,
-    'Task Created',
-    `Task "${input.title.trim()}"${assignee ? ` assigned to ${assignee.name}` : ''} (due ${input.dueDate || event.eventDate}).`,
+    "Task Created",
+    `Task "${input.title.trim()}"${assignee ? ` assigned to ${assignee.name}` : ""} (due ${input.dueDate || event.eventDate}).`,
   );
 
   await appendBuildXNotificationAndAudit({
     actorUser: actor,
-    activityAction: 'assigned event task',
+    activityAction: "assigned event task",
     activityTarget: `${event.eventCode} · ${input.title.trim()}`,
     audit: {
-      action: 'Task Assigned',
-      summary: `Created event task "${input.title.trim()}" for ${event.eventCode}${assignee ? ` -> ${assignee.name}` : ''}`,
+      action: "Task Assigned",
+      summary: `Created event task "${input.title.trim()}" for ${event.eventCode}${assignee ? ` -> ${assignee.name}` : ""}`,
       affectedEntity: taskId,
       newStatus: status,
     },
@@ -1353,7 +1370,7 @@ export async function updateEventTask(
   actor: UserAccount,
 ): Promise<EventTask> {
   const event = getEventById(eventId);
-  if (!event) throw new Error('Event not found.');
+  if (!event) throw new Error("Event not found.");
   const db = getDb();
   const row = db
     .prepare(
@@ -1363,14 +1380,14 @@ export async function updateEventTask(
     )
     .get(taskId, eventId) as unknown as TaskRow | undefined;
 
-  if (!row) throw new Error('Task not found.');
+  if (!row) throw new Error("Task not found.");
   const currentTask = mapTaskRow(row);
 
   if (!canUpdateEventTask(actor, currentTask, event)) {
-    throw new Error('You are not authorized to update this event task.');
+    throw new Error("You are not authorized to update this event task.");
   }
   if (patch.assignedAdminId !== undefined && !canManageEventTasks(actor, event)) {
-    throw new Error('Only Super Admin or event leads can reassign tasks.');
+    throw new Error("Only Super Admin or event leads can reassign tasks.");
   }
 
   const stamp = formatNowTimestamp();
@@ -1383,11 +1400,11 @@ export async function updateEventTask(
 
   const nextStatus = patch.status ?? row.status;
   const assigneeId =
-    patch.assignedAdminId !== undefined ? nextAssignee?.id ?? null : row.assigned_admin_id;
+    patch.assignedAdminId !== undefined ? (nextAssignee?.id ?? null) : row.assigned_admin_id;
   const assigneeName =
-    patch.assignedAdminId !== undefined ? nextAssignee?.name ?? null : row.assigned_admin_name;
+    patch.assignedAdminId !== undefined ? (nextAssignee?.name ?? null) : row.assigned_admin_name;
   const assigneeEmail =
-    patch.assignedAdminId !== undefined ? nextAssignee?.email ?? null : row.assigned_admin_email;
+    patch.assignedAdminId !== undefined ? (nextAssignee?.email ?? null) : row.assigned_admin_email;
 
   db.prepare(
     `UPDATE event_tasks
@@ -1416,12 +1433,12 @@ export async function updateEventTask(
     `INSERT INTO event_task_activities (id, task_id, event_id, actor_name, actor_role, action, previous_value, new_value, note, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
-    `tact-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    `tact-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
     taskId,
     eventId,
     actor.name,
     roleIdToAuditRole(actor.role),
-    patch.assignedAdminId !== undefined ? 'Task Reassigned' : 'Task Updated',
+    patch.assignedAdminId !== undefined ? "Task Reassigned" : "Task Updated",
     row.status,
     nextStatus,
     patch.completionNotes?.trim() || (nextAssignee ? `Reassigned to ${nextAssignee.name}` : null),
@@ -1431,16 +1448,16 @@ export async function updateEventTask(
   appendEventActivity(
     eventId,
     actor,
-    'Task Updated',
-    `Task "${row.title}" status updated to ${nextStatus}${assigneeName ? ` (${assigneeName})` : ''}.`,
+    "Task Updated",
+    `Task "${row.title}" status updated to ${nextStatus}${assigneeName ? ` (${assigneeName})` : ""}.`,
   );
 
   await appendBuildXNotificationAndAudit({
     actorUser: actor,
-    activityAction: 'updated event task',
+    activityAction: "updated event task",
     activityTarget: `${event.eventCode} · ${row.title}`,
     audit: {
-      action: 'Task Updated',
+      action: "Task Updated",
       summary: `Updated task "${row.title}" on ${event.eventCode} (${row.status} -> ${nextStatus})`,
       affectedEntity: taskId,
       previousStatus: row.status,
@@ -1461,34 +1478,34 @@ export async function updateEventTask(
 export async function dispatchEventNotificationsAndReminders(
   eventId: string,
   input: {
-    kind: 'reminder_24h' | 'reminder_2h' | 'announcement' | 'custom_update';
+    kind: "reminder_24h" | "reminder_2h" | "announcement" | "custom_update";
     customSubject?: string;
     customMessage?: string;
   },
   actor: UserAccount,
 ): Promise<{ recipientCount: number; deliveryNote: string }> {
   const event = getEventById(eventId);
-  if (!event) throw new Error('Event not found.');
+  if (!event) throw new Error("Event not found.");
   if (!canManageEvent(actor, event)) {
-    throw new Error('Permission denied to dispatch notifications for this event.');
+    throw new Error("Permission denied to dispatch notifications for this event.");
   }
 
   const rawState = await readBuildXRawState();
   const regs = listEventRegistrations(eventId).filter(
-    (r) => r.status === 'Confirmed' || r.status === 'Pending Approval',
+    (r) => r.status === "Confirmed" || r.status === "Pending Approval",
   );
 
   const recipients =
-    input.kind === 'announcement'
+    input.kind === "announcement"
       ? rawState.students
-          .filter((s) => s.status === 'Active')
+          .filter((s) => s.status === "Active")
           .map((s) => ({ name: s.name, email: s.email, ref: event.eventCode }))
       : regs.map((r) => ({ name: r.studentName, email: r.studentEmail, ref: r.registrationRef }));
 
   const defaultSubject =
-    input.kind === 'reminder_24h'
+    input.kind === "reminder_24h"
       ? `[24h Reminder] ${event.name} is tomorrow (${event.eventDate})`
-      : input.kind === 'reminder_2h'
+      : input.kind === "reminder_2h"
         ? `[Starting Soon] ${event.name} begins at ${event.startTime}`
         : `[BuildX Event Update] ${event.name}`;
 
@@ -1513,7 +1530,7 @@ export async function dispatchEventNotificationsAndReminders(
     ...event.reminderConfig,
     lastReminderSentAt: stamp,
   };
-  db.prepare('UPDATE events SET reminder_config_json = ?, updated_at = ? WHERE id = ?').run(
+  db.prepare("UPDATE events SET reminder_config_json = ?, updated_at = ? WHERE id = ?").run(
     JSON.stringify(nextReminderConfig),
     stamp,
     eventId,
@@ -1522,16 +1539,16 @@ export async function dispatchEventNotificationsAndReminders(
   appendEventActivity(
     eventId,
     actor,
-    'Notification Dispatched',
+    "Notification Dispatched",
     `Sent ${input.kind} notice to ${recipients.length} recipient(s). ${relayRes.note}`,
   );
 
   await appendBuildXNotificationAndAudit({
     actorUser: actor,
-    activityAction: 'dispatched event reminder',
+    activityAction: "dispatched event reminder",
     activityTarget: `${event.eventCode} (${recipients.length} recipients)`,
     audit: {
-      action: 'Email Sent',
+      action: "Email Sent",
       summary: `Sent ${input.kind} notifications for ${event.eventCode} to ${recipients.length} recipient(s)`,
       affectedEntity: event.eventCode,
       recipientsNotified: recipients.length,
@@ -1552,7 +1569,10 @@ export async function dispatchEventNotificationsAndReminders(
   };
 }
 
-export function getEventDetailBundle(eventId: string, user: UserAccount): {
+export function getEventDetailBundle(
+  eventId: string,
+  user: UserAccount,
+): {
   event: EventRecord;
   registrations: EventRegistration[];
   tasks: EventTask[];
@@ -1567,7 +1587,7 @@ export function getEventDetailBundle(eventId: string, user: UserAccount): {
   const tasks = listEventTasksForUser(user, eventId);
 
   const taskActivities = (
-    user.role === 'student'
+    user.role === "student"
       ? []
       : (db
           .prepare(
@@ -1575,17 +1595,17 @@ export function getEventDetailBundle(eventId: string, user: UserAccount): {
              FROM event_task_activities WHERE event_id = ? ORDER BY created_at DESC LIMIT 60`,
           )
           .all(eventId) as Array<{
-            id: string;
-            task_id: string;
-            event_id: string;
-            actor_name: string;
-            actor_role: EventTaskActivity['actorRole'];
-            action: string;
-            previous_value: string | null;
-            new_value: string | null;
-            note: string | null;
-            created_at: string;
-          }>)
+          id: string;
+          task_id: string;
+          event_id: string;
+          actor_name: string;
+          actor_role: EventTaskActivity["actorRole"];
+          action: string;
+          previous_value: string | null;
+          new_value: string | null;
+          note: string | null;
+          created_at: string;
+        }>)
   ).map((r) => ({
     id: r.id,
     taskId: r.task_id,
@@ -1600,7 +1620,7 @@ export function getEventDetailBundle(eventId: string, user: UserAccount): {
   }));
 
   const activities = (
-    user.role === 'student'
+    user.role === "student"
       ? []
       : (db
           .prepare(
@@ -1608,14 +1628,14 @@ export function getEventDetailBundle(eventId: string, user: UserAccount): {
              FROM event_activities WHERE event_id = ? ORDER BY created_at DESC LIMIT 80`,
           )
           .all(eventId) as Array<{
-            id: string;
-            event_id: string;
-            actor_name: string;
-            actor_role: EventActivityLog['actorRole'];
-            action: string;
-            summary: string;
-            created_at: string;
-          }>)
+          id: string;
+          event_id: string;
+          actor_name: string;
+          actor_role: EventActivityLog["actorRole"];
+          action: string;
+          summary: string;
+          created_at: string;
+        }>)
   ).map((r) => ({
     id: r.id,
     eventId: r.event_id,

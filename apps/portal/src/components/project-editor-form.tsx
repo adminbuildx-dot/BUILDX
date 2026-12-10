@@ -8,15 +8,7 @@ import { COVER_PRESETS } from "@/lib/seed-data";
 import { useStudentStore } from "@/lib/student-store";
 import type { ProjectKind, StudentProject } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import {
-  CheckCircle2,
-  Lightbulb,
-  Plus,
-  Save,
-  ShieldCheck,
-  Trash2,
-  X,
-} from "lucide-react";
+import { CheckCircle2, Lightbulb, Plus, Save, ShieldCheck, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -158,9 +150,7 @@ export function ProjectEditorForm({ initial }: { initial?: StudentProject }) {
               <span
                 className={cn(
                   "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                  s.done
-                    ? "bg-accent-brand text-white"
-                    : "bg-primary text-primary-foreground",
+                  s.done ? "bg-accent-brand text-white" : "bg-primary text-primary-foreground",
                 )}
               >
                 {s.done ? <CheckCircle2 className="size-3.5" aria-hidden /> : s.num}
@@ -334,9 +324,7 @@ export function ProjectEditorForm({ initial }: { initial?: StudentProject }) {
                 onClick={() => setKind("solo")}
                 className={cn(
                   "rounded-md px-3 py-1 transition",
-                  kind === "solo"
-                    ? "bg-card text-foreground shadow-2xs"
-                    : "text-muted-foreground",
+                  kind === "solo" ? "bg-card text-foreground shadow-2xs" : "text-muted-foreground",
                 )}
               >
                 Individual
@@ -346,9 +334,7 @@ export function ProjectEditorForm({ initial }: { initial?: StudentProject }) {
                 onClick={() => setKind("team")}
                 className={cn(
                   "rounded-md px-3 py-1 transition",
-                  kind === "team"
-                    ? "bg-card text-foreground shadow-2xs"
-                    : "text-muted-foreground",
+                  kind === "team" ? "bg-card text-foreground shadow-2xs" : "text-muted-foreground",
                 )}
               >
                 Team (2–5)
@@ -399,15 +385,15 @@ export function ProjectEditorForm({ initial }: { initial?: StudentProject }) {
                       variant="ghost"
                       size="icon"
                       aria-label="Remove collaborator"
-                      onClick={() =>
-                        setTeamMembers((prev) => prev.filter((_, i) => i !== idx))
-                      }
+                      onClick={() => setTeamMembers((prev) => prev.filter((_, i) => i !== idx))}
                       className="text-danger hover:text-danger"
                     >
                       <Trash2 className="size-4" aria-hidden />
                     </Button>
                   ) : (
-                    <span className="text-muted-foreground hidden px-2 text-xs sm:inline">Lead</span>
+                    <span className="text-muted-foreground hidden px-2 text-xs sm:inline">
+                      Lead
+                    </span>
                   )}
                 </div>
               ))}
@@ -502,10 +488,7 @@ export function ProjectEditorForm({ initial }: { initial?: StudentProject }) {
               <Save className="size-4" aria-hidden />
               Save as Draft
             </Button>
-            <Button
-              type="submit"
-              className="bg-accent-brand hover:bg-accent-brand/90 text-white"
-            >
+            <Button type="submit" className="bg-accent-brand hover:bg-accent-brand/90 text-white">
               <ShieldCheck className="size-4" aria-hidden />
               Submit for Admin Verification
             </Button>

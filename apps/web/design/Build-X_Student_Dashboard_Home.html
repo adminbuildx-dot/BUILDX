@@ -1,0 +1,451 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Build-X - Student Dashboard</title>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#0055F5',
+              600: '#004ee0',
+              700: '#0040b8',
+            },
+            canvasBg: '#F3F7FC',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- Font Awesome Icons -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style data-purpose="custom-styling">
+    /* Subtle custom styles for precise visual fidelity */
+    .hero-gradient {
+      background: linear-gradient(108deg, #d8ebfd 0%, #e8f3fe 50%, #d5e8fc 100%);
+    }
+    .badge-slant {
+      transform: perspective(600px) rotateY(-8deg);
+      box-shadow: 0 4px 14px rgba(0, 78, 224, 0.08);
+    }
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-[#F3F7FC] text-[#1E293B] font-sans antialiased min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+<!-- BEGIN: TopNavigationBar -->
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-6 lg:px-12 py-3" data-purpose="main-header">
+<div class="max-w-[1600px] mx-auto flex items-center justify-between">
+<!-- Brand Logo -->
+<div class="flex items-center space-x-2">
+<a class="flex items-center space-x-2.5 group" href="#">
+<div class="w-8 h-8 flex items-center justify-center"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBqShtT0X_fyh2z0LIm4KS35N68xNR5z3DhWto15RUFeymjHkS2SaIe_qChSnoc_rEdrUeIZhq3TWNQMWclqUGcmIk3MOElSyxZ0L3ClknATzVHErYCtZ_o-92FElU2yCD091Ja65y8Ifq8FCAVwPWcpzAJYDuFuliGnu89yjBHmIEWqhRSpfrkq94v-gqvoHN-y-ZkFr2Uy1jGAle0musVIrUBbJ1mbC7DTrb6c5W4x4AnVNw8Ym9VQ" alt="Build-X Logo" class="w-8 h-8 object-contain transition-transform group-hover:scale-105"></div>
+<span class="text-xl font-bold tracking-tight text-slate-900 flex items-center">
+            Build<span class="text-brand-500">-X</span>
+</span>
+</a>
+</div>
+<!-- Navigation Links -->
+<nav class="hidden md:flex items-center space-x-10 text-[15px] font-medium text-slate-600">
+<a class="text-brand-500 font-semibold relative py-2 after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2.5px] after:bg-brand-500 after:rounded-full" href="#">Home</a>
+<a class="hover:text-slate-900 transition-colors py-2" href="#">Projects</a>
+<a class="hover:text-slate-900 transition-colors py-2 flex items-center space-x-1.5" href="#">
+<i class="fa-solid fa-cloud-arrow-up text-brand-500 text-sm"></i>
+<span>Upload Project</span>
+</a>
+<a class="hover:text-slate-900 transition-colors py-2" href="#">Explore</a>
+<a class="hover:text-slate-900 transition-colors py-2" href="#">Contact</a>
+</nav>
+<!-- User Actions & Profile Area -->
+<div class="flex items-center space-x-4">
+<!-- Notification Dropdown Container -->
+<div class="relative">
+<button aria-label="View notifications" class="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition relative focus:outline-none" data-purpose="toggle-notifications" id="notification-button" fdprocessedid="tsrzx4"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_KykhKFTJCYyad6N51GJiqqnaKJki_rfnVbaD_x-A2_eDOUcE3om4R-SlOFJ3bLZ9p74GsgnntiRFb_x1fOywYpsO6PheEVhgV6vVnEtlMn_U7ZX8Eo51vwfr6SPy1tivjRlcL_CfesDRV51kAIAThFoTE-cw_g_qOa-LuURrpANjAUc96VCJKA66IM6Wc4uyb37Q7ONRW-Dh4ZzjV1fHBGMsu0MBurDaDo15exRo_niQrFPMZ4Vgpg" alt="Notifications" class="w-5 h-5 object-contain"><span class="absolute top-2 right-2 w-2.5 h-2.5 bg-brand-500 rounded-full ring-2 ring-white"></span></button>
+<!-- Notification Dropdown Panel (matches IMAGE_5) -->
+<div class="hidden absolute right-0 mt-3 w-[420px] bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 z-50 transition-all origin-top-right" id="notification-dropdown">
+<!-- Header -->
+<div class="flex items-center justify-between pb-3 border-b border-slate-100">
+<div class="flex items-center space-x-2">
+<i class="fa-regular fa-bell text-slate-800 text-lg"></i>
+<h3 class="font-bold text-slate-900 text-lg">Notifications</h3>
+</div>
+<button class="text-xs font-semibold text-brand-500 hover:text-brand-700 flex items-center space-x-1">
+<i class="fa-solid fa-check text-[11px]"></i>
+<span>Mark all as read</span>
+</button>
+</div>
+<!-- Category Pills -->
+<div class="flex items-center space-x-2 py-3.5 overflow-x-auto scrollbar-none text-xs font-medium">
+<button class="px-3.5 py-1.5 bg-brand-500 text-white rounded-full font-semibold shadow-sm">All (4)</button>
+<button class="px-3.5 py-1.5 bg-slate-100 text-slate-600 rounded-full hover:bg-slate-200 transition">Projects (2)</button>
+<button class="px-3.5 py-1.5 bg-slate-100 text-slate-600 rounded-full hover:bg-slate-200 transition">Guidance (1)</button>
+<button class="px-3.5 py-1.5 bg-slate-100 text-slate-600 rounded-full hover:bg-slate-200 transition">Others (1)</button>
+</div>
+<!-- Notification Items List -->
+<div class="space-y-3.5 mt-1">
+<!-- Item 1 -->
+<div class="flex items-start space-x-3 p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer relative group">
+<div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0 mt-0.5">
+<i class="fa-solid fa-circle-check text-base"></i>
+</div>
+<div class="flex-1 pr-4">
+<p class="text-xs font-bold text-slate-900 leading-snug">Your project “MediTrack” has been verified!</p>
+<p class="text-[11px] text-slate-500 mt-0.5">It is now visible to all students.</p>
+</div>
+<div class="flex flex-col items-end space-y-1">
+<span class="w-2 h-2 bg-brand-500 rounded-full"></span>
+<span class="text-[10px] text-slate-400">2h ago</span>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex items-start space-x-3 p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer relative group">
+<div class="w-9 h-9 rounded-xl bg-blue-50 text-brand-500 flex items-center justify-center shrink-0 mt-0.5">
+<i class="fa-regular fa-comment-dots text-base"></i>
+</div>
+<div class="flex-1 pr-4">
+<p class="text-xs font-bold text-slate-900 leading-snug">New guidance reply from Admin.</p>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-tight">A response has been added to your guidance request “React State Management”.</p>
+</div>
+<div class="flex flex-col items-end space-y-1">
+<span class="w-2 h-2 bg-brand-500 rounded-full"></span>
+<span class="text-[10px] text-slate-400">5h ago</span>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="flex items-start space-x-3 p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer relative group">
+<div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-500 flex items-center justify-center shrink-0 mt-0.5">
+<i class="fa-solid fa-user-group text-sm"></i>
+</div>
+<div class="flex-1 pr-4">
+<p class="text-xs font-bold text-slate-900 leading-snug">P. Harsha started following you.</p>
+</div>
+<div class="flex flex-col items-end space-y-1">
+<span class="w-2 h-2 bg-brand-500 rounded-full"></span>
+<span class="text-[10px] text-slate-400">6h ago</span>
+</div>
+</div>
+<!-- Item 4 -->
+<div class="flex items-start space-x-3 p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer relative group">
+<div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 mt-0.5">
+<i class="fa-solid fa-bullhorn text-sm"></i>
+</div>
+<div class="flex-1 pr-4">
+<p class="text-xs font-bold text-slate-900 leading-snug">New project review update.</p>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-tight">Your project “Smart Waste Management” is currently under review.</p>
+</div>
+<div class="flex flex-col items-end space-y-1">
+<span class="text-[10px] text-slate-400">8h ago</span>
+</div>
+</div>
+</div>
+<!-- Footer Link -->
+<div class="mt-4 pt-3 border-t border-slate-100 text-center">
+<a class="inline-flex items-center space-x-1.5 text-xs font-bold text-brand-500 hover:text-brand-600 transition" href="#">
+<span>View All Notifications</span>
+<i class="fa-solid fa-arrow-right text-[11px]"></i>
+</a>
+</div>
+</div>
+</div>
+<!-- User Profile Pill -->
+<button class="flex items-center space-x-2.5 pl-2 pr-1 py-1 rounded-full hover:bg-slate-100 transition group focus:outline-none" fdprocessedid="cezl3">
+<div class="w-9 h-9 rounded-full overflow-hidden bg-slate-200 ring-2 ring-white">
+<img alt="K. Nikhil avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxsoGlwF_M2q6P0F91_8giQhUEU2hDobzZ3Uu96q9Sl9SHXz4xGxQxWtC1VntmT9V7ugcWXCKBAEyY2ZbHJg8R2dNujOmPkNx2eKGOFiJKMs7nLv1__xchsFi3pmwm9tuvJNiTBcX4EkJrw6TMiW80HPRroLvLq5i8VCWiKRB8Y2VHCKfWmD6smUdTAWH7knxx5NAXna3hvXdOB0ofmt0GtL6NVPLa77RY5ooW7qZg">
+</div>
+<span class="text-sm font-semibold text-slate-800 tracking-tight">K. Nikhil</span>
+<i class="fa-solid fa-chevron-down text-[11px] text-slate-400 group-hover:text-slate-600 pr-1 transition-transform"></i>
+</button>
+</div>
+</div>
+</header>
+<!-- END: TopNavigationBar -->
+<!-- BEGIN: MainDashboardContent -->
+<main class="max-w-[1600px] w-full mx-auto px-6 lg:px-12 py-6 space-y-6 flex-1">
+<!-- BEGIN: WelcomeHeroBanner -->
+<section class="relative rounded-3xl overflow-hidden hero-gradient border border-blue-100 shadow-sm p-8 lg:p-12" data-purpose="welcome-hero">
+<!-- Vector Background Accent Illustrations -->
+<div class="absolute inset-0 pointer-events-none opacity-40 mix-blend-multiply overflow-hidden">
+<svg class="absolute -right-20 -bottom-20 w-[600px] h-[600px] text-blue-200" fill="currentColor" viewBox="0 0 200 200">
+<path d="M42.7,-62.9C50.9,-52.8,50.1,-34.4,51.7,-19.2C53.4,-4,57.4,8,55.4,20.8C53.4,33.5,45.4,47.1,33.8,55.9C22.2,64.8,7,69,-8.8,69.5C-24.6,70,-41,66.8,-53.4,56.7C-65.7,46.5,-74,29.3,-74.6,12.5C-75.1,-4.2,-68,-20.6,-57.4,-33.4C-46.8,-46.3,-32.8,-55.6,-18.2,-61.8C-3.6,-68,11.5,-71.1,26.2,-68.8C40.9,-66.6,55.2,-58.9,42.7,-62.9Z" transform="translate(100 100)"></path>
+</svg>
+</div>
+<div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+<!-- Left Texts & Actions -->
+<div class="max-w-xl space-y-4">
+<div class="inline-flex items-center space-x-2">
+<h1 class="text-3xl lg:text-[40px] font-black tracking-tight text-slate-900 leading-tight">
+              Welcome back, <span class="text-brand-500">Nikhil!</span> 👋
+            </h1>
+</div>
+<p class="text-slate-600 text-[15px] lg:text-base font-normal leading-relaxed">
+            Discover verified student projects, get inspired, collaborate, and showcase your innovations on Build-X.
+          </p>
+<div class="flex items-center space-x-3.5 pt-3">
+<a class="inline-flex items-center space-x-2 bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-md shadow-brand-500/25 transition-all" href="#">
+<i class="fa-solid fa-cloud-arrow-up text-base"></i>
+<span>Upload Project</span>
+</a>
+<a class="inline-flex items-center space-x-2 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm px-5 py-3 rounded-xl border border-slate-200 transition" href="#">
+<span>Explore Projects</span>
+<i class="fa-solid fa-arrow-right text-xs text-brand-500"></i>
+</a>
+</div>
+</div>
+<!-- Campus Students Illustration & Floating Pillars -->
+<div class="relative flex items-center justify-center lg:justify-end w-full lg:w-auto"><div class="relative w-full max-w-[660px] h-[250px] lg:h-[280px] flex items-end justify-end overflow-hidden rounded-2xl"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCW2Zp0t4nNpz0wcUTsjnpqv-88QzPXpo5WIL9Mu_wh3MIGug1E-f15XR0_PQ1lNxgPLeg76P9XVq7y5fKiz8P6Z5-R4Bz3p4dWVn435O55tO6EG7iSSh3tYtpFER3JBzbsWzsWuv9YT8gm0RthEXkoAw15Ae6wKUoR8rxO6ttahI28PtaAfRXdaS8Y96rTbprZ81BTbyEBjB8eO2jS4Z9VDG8Vff0PhFg1Y-Tw4YgCDOBeFMNu_V8txQ" alt="Campus Background" class="absolute inset-0 w-full h-full object-cover object-bottom opacity-40 mix-blend-multiply pointer-events-none"><div class="relative z-10 flex items-end justify-between w-full h-full px-2 pb-0"><div class="relative flex-1 h-full flex items-end justify-center"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCf-2v0BVnfAoWlV73BIpyi5EcqVKkqI21tAfuwaRQj0nvvI0Q8nZZeX5TIdeWmDN17VLuaR_OxxWnhUXPmjKTPGFzdHUwEHsEAFoAwSb-kfZ1vy1lQkpdlXIsrgi-NUB-UA1DBCCblJYaFIucWNMAnZmUS7-bIqAdt2Uy6PweLCScMG_1d06Rwexva5qSVzI6HJNQfT9E6TJMV9Rijv6v3Npss-9nnKUnfXO7zsYQGU3EGUmTvKNNejg" alt="Build-X Students Group" class="max-h-[270px] w-auto object-contain object-bottom drop-shadow-md"></div><div class="relative z-20 shrink-0 mb-4"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDs2_7d8usM5nxdhtwhsldb3jA2aiO5Mv7Nv_8n3hS0VGxpiqMSyNgCVCixRQKlwNjU4iZ35Il9Aq3RBYZp7BBzbdVaUnHEtwW0nvxAskHG_Oop15eN0xjnGvol6uYs_hYO4zkSeZHWyD2F7gZfIvPPTml00e_3wMOHYAPz1AvFbdXlOIZ1a943dfGTOQGU5z0r9h2OaM0N7wlm3vMubHb9YbVbHqtKBgn3GAFzb7Sq5y7f_0uksySy0g" alt="Build Collaborate Innovate Grow" class="w-36 sm:w-44 drop-shadow-lg object-contain transition-transform hover:scale-105"></div></div></div></div>
+</div>
+</section>
+<!-- END: WelcomeHeroBanner -->
+<!-- BEGIN: FilterToolbar -->
+<section class="bg-white rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200/80 flex flex-wrap lg:flex-nowrap items-center gap-3" data-purpose="filter-bar">
+<!-- Label -->
+<div class="flex items-center space-x-2 px-3 shrink-0">
+<span class="text-sm font-bold text-slate-800 tracking-tight">Filter Projects:</span>
+</div>
+<!-- Department Selector -->
+<div class="relative shrink-0">
+<div class="flex items-center space-x-2 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-slate-200 transition cursor-pointer">
+<i class="fa-regular fa-user text-slate-400 text-xs"></i>
+<span>All Departments</span>
+<i class="fa-solid fa-chevron-down text-[10px] text-slate-400 pl-2"></i>
+</div>
+</div>
+<!-- Category Selector -->
+<div class="relative shrink-0">
+<div class="flex items-center space-x-2 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-slate-200 transition cursor-pointer">
+<i class="fa-solid fa-layer-group text-slate-400 text-xs"></i>
+<span>All Categories</span>
+<i class="fa-solid fa-chevron-down text-[10px] text-slate-400 pl-2"></i>
+</div>
+</div>
+<!-- Verified Toggle Switch -->
+<div class="flex items-center space-x-3 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 shrink-0">
+<div class="flex items-center space-x-1.5">
+<i class="fa-solid fa-shield-halved text-brand-500 text-xs"></i>
+<span class="text-xs sm:text-sm font-medium text-slate-700">Verified Only</span>
+</div>
+<!-- Switch Element -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox">
+<div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
+</label>
+</div>
+<!-- Search Input Container -->
+<div class="relative flex-1 min-w-[240px]">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+<i class="fa-solid fa-magnifying-glass text-xs"></i>
+</div>
+<input class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 placeholder-slate-400 transition" placeholder="Search projects, technologies, or students..." type="text" fdprocessedid="7b00fu">
+</div>
+</section>
+<!-- END: FilterToolbar -->
+<!-- BEGIN: VerifiedProjectsSection -->
+<section class="space-y-4" data-purpose="verified-projects-grid">
+<!-- Section Title & Link -->
+<div class="flex items-center justify-between">
+<div class="space-y-0.5 border-l-4 border-brand-500 pl-3">
+<div class="flex items-center space-x-2">
+<h2 class="text-xl font-bold tracking-tight text-slate-900">Verified Projects</h2>
+<i class="fa-solid fa-circle-check text-brand-500 text-base"></i>
+</div>
+<p class="text-xs sm:text-sm text-slate-500 font-normal">Explore top verified projects from across departments.</p>
+</div>
+<a class="text-xs sm:text-sm font-bold text-brand-500 hover:text-brand-600 flex items-center space-x-1.5 group transition" href="#">
+<span>View All Projects</span>
+<i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
+</a>
+</div>
+<!-- Projects 5-Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+<!-- Card 1: CampusAssist AI -->
+<article class="bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-md transition-all group flex flex-col">
+<!-- Thumbnail -->
+<div class="relative h-36 bg-slate-950 overflow-hidden"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgYuQV27fJAmZKs9kL6Bn_Ncpp1OAy5dOUYYoOxQ1ugQq22YLooeb6LV-TaE0s6vhwJ7u6B3zDfm-4wEqyPxysO6EYlOC6XLpT_eha09xoWbLg9ymNiQtCukL4FBZhTBUpi-mI1_hkb2sCtwR1qswVmv7lWBiZtpoBS3ihLcgZumN_lm73nHOhEBb008rMJC_dzuZYDttiylAEfu8OmRg49H2TRauuCYPMTtG368fi-ibdSeMFInJYPg" alt="CampusAssist AI Thumbnail" class="w-full h-full object-cover transition-transform group-hover:scale-105"><div class="absolute top-2.5 right-2.5 w-5 h-5 bg-brand-500 rounded-full flex items-center justify-center text-white text-[10px] shadow ring-2 ring-white/20"><i class="fa-solid fa-check"></i></div><div class="absolute bottom-2.5 left-2.5 bg-white/90 backdrop-blur-sm text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">AI/ML</div></div>
+<!-- Body -->
+<div class="p-3.5 flex flex-col flex-1 justify-between">
+<div class="space-y-1">
+<h3 class="font-bold text-sm text-slate-900 group-hover:text-brand-500 transition line-clamp-1">CampusAssist AI</h3>
+<p class="text-slate-500 text-[11px] leading-relaxed line-clamp-2">An AI chatbot to assist students with campus information and services.</p>
+</div>
+<!-- Author Meta -->
+<div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<img alt="K. Nikhil" class="w-5 h-5 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDj_FKK4Cp3ADodtnZnWdldPUIBXxNv5EoVgqLZ96stsI9n3dRnt392PGRK-Lc6OskbO3YbArTWrFIZhjjrbXOVEcYSA0FMFQebsBmfRTKBVcm5-zpugwSFryp8mAMC59TAiy2ZPklSDB6LvLaMWEuSYrgSwhpkVmMbVxE0kBWZMnuPDg5vSvoWLWebe6aXujtKwz9fAbAoE8IsPcuib1Oz8SUG7cTBFiWwoSGeLGU7">
+<span class="text-[11px] font-medium text-slate-700">By K. Nikhil</span>
+</div>
+<span class="text-[10px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">CSE</span>
+</div>
+</div>
+</article>
+<!-- Card 2: AgroDrone -->
+<article class="bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-md transition-all group flex flex-col">
+<!-- Thumbnail -->
+<div class="relative h-36 bg-slate-950 overflow-hidden"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwTaLdh3wPiWs69xUcRRM8imYXvyljqUjZdXZVOzQrG87bpfnU5--e-e9eIKjF8AAq-ui-gs3c8pVDScesHRbFXrIFePwhHTu_1Nad8nICEq9j1KGF1VID5DcbbTXWDYKgpWCagv4zkhH8apnXunfnrUGL-WK-uLjT1NBdM1FxDp5SGushDLmNOPczfHWvRh6luxvBgcmjD6736vEayVtCcJe-ic1gPZZXsfJpMb3S40w0K_xxvq9Lpw" alt="AgroDrone Thumbnail" class="w-full h-full object-cover transition-transform group-hover:scale-105"><div class="absolute top-2.5 right-2.5 w-5 h-5 bg-brand-500 rounded-full flex items-center justify-center text-white text-[10px] shadow ring-2 ring-white/20"><i class="fa-solid fa-check"></i></div><div class="absolute bottom-2.5 left-2.5 bg-white/90 backdrop-blur-sm text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">IoT</div></div>
+<!-- Body -->
+<div class="p-3.5 flex flex-col flex-1 justify-between">
+<div class="space-y-1">
+<h3 class="font-bold text-sm text-slate-900 group-hover:text-brand-500 transition line-clamp-1">AgroDrone</h3>
+<p class="text-slate-500 text-[11px] leading-relaxed line-clamp-2">IoT-based drone for smart agriculture monitoring and crop analysis.</p>
+</div>
+<div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<img alt="P. Harsha" class="w-5 h-5 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTZggn8JDbywFeuuHUWTYkogLYXun-I12gI6zOz8-1ewy1YuDmYt-v6oyJMuMajNiOkDJ6s2Lx2j4QD1NCmfLsq3iEpJK8JIv4tdM2yPDuy8NLwBJv87M0XNU43HOrr5roUrPw0bxszR564T5_FWMwQq8KA3abFbYgzQZ_jNbxSXi8gzF4A_SkmtVbyRt8TkEC3SYlZNmCLb9hF1HlHG75ygrLVAsINpjzKiArbWxc">
+<span class="text-[11px] font-medium text-slate-700">By P. Harsha</span>
+</div>
+<span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">ECE</span>
+</div>
+</div>
+</article>
+<!-- Card 3: SafeNet -->
+<article class="bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-md transition-all group flex flex-col">
+<!-- Thumbnail -->
+<div class="relative h-36 bg-slate-950 overflow-hidden"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqLa_ike873BAolrHadw21ZPswTMQKGf7fP5bpbGZqTa_JqwAU3XitQx-iUZ1nPsyBPFa_JmPaOxj5pgfVa9RmOvXSYlskrOHTmDJTnlcOuM3TXx-AbBX5ASUAxt8QPpKExmCpO6FfyrpymhOrfl-jCB9XYouOWRV1JWpV96_ULNYxyTVP3W9JBsoiHnNeuPpoPowRVjyVHW4E5GAJ1uNWwgk_RedEaIVYjX0_TEnYsSn1F0fco3P1Rg" alt="SafeNet Thumbnail" class="w-full h-full object-cover transition-transform group-hover:scale-105"><div class="absolute top-2.5 right-2.5 w-5 h-5 bg-brand-500 rounded-full flex items-center justify-center text-white text-[10px] shadow ring-2 ring-white/20"><i class="fa-solid fa-check"></i></div><div class="absolute bottom-2.5 left-2.5 bg-white/90 backdrop-blur-sm text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">Cybersecurity</div></div>
+<!-- Body -->
+<div class="p-3.5 flex flex-col flex-1 justify-between">
+<div class="space-y-1">
+<h3 class="font-bold text-sm text-slate-900 group-hover:text-brand-500 transition line-clamp-1">SafeNet</h3>
+<p class="text-slate-500 text-[11px] leading-relaxed line-clamp-2">A network threat detection system using machine learning.</p>
+</div>
+<div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<img alt="M. Charan" class="w-5 h-5 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyHoIa5L1yN44d79KbZqgqtwfrofJOs5VJXqNbD9zFt7CstcHk81iu3vMB2ZO0qjrD5b2Y3KRDoRF2j-XbH7MYk-i5bGwRtLyuSgwr1xUR0hC1JuK5QXJFw2AC_iAtqF7_HBXv8SC8NUl3Dijq2Mn4k1JhDZCixEVMhLIZKavnBj5OE_YW_WkIRb78QOpBWpd6_mEdNKcUTIozqNcnvYLupr0P5Jli04C0BfMhfQ8E">
+<span class="text-[11px] font-medium text-slate-700">By M. Charan</span>
+</div>
+<span class="text-[10px] font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full">IT</span>
+</div>
+</div>
+</article>
+<!-- Card 4: MediTrack -->
+<article class="bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-md transition-all group flex flex-col">
+<!-- Thumbnail -->
+<div class="relative h-36 bg-slate-950 overflow-hidden"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxTJmmkf7PnhAjHgjlqxe6e3Nqrg_aNQJ9sW79lCabyh1v8v32j2m47ASAVTENz9zyIGXB4l9SF0FhIPjsPLarOOHqP3IcTDsEiwTmof2ejWlPZx4qo3f-064gQT7DebTk71iBJi7dSLZ6o2VCC9yrYJCWIDcTVbmdVy5YYi-tDzEa3CPOMVh9LqIxnXr7Mm8xf_AKMHbMO8pNLN_4ogE7oMu908Z8bJl-xzqO2da3Lod3nWR2ixv_rw" alt="MediTrack Thumbnail" class="w-full h-full object-cover transition-transform group-hover:scale-105"><div class="absolute top-2.5 right-2.5 w-5 h-5 bg-brand-500 rounded-full flex items-center justify-center text-white text-[10px] shadow ring-2 ring-white/20"><i class="fa-solid fa-check"></i></div><div class="absolute bottom-2.5 left-2.5 bg-white/90 backdrop-blur-sm text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">Healthcare</div></div>
+<!-- Body -->
+<div class="p-3.5 flex flex-col flex-1 justify-between">
+<div class="space-y-1">
+<h3 class="font-bold text-sm text-slate-900 group-hover:text-brand-500 transition line-clamp-1">MediTrack</h3>
+<p class="text-slate-500 text-[11px] leading-relaxed line-clamp-2">A smart health monitoring system for real-time patient tracking.</p>
+</div>
+<div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<img alt="S. Divya" class="w-5 h-5 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWbodFPqVnshQeoHhD2IlOnsJ534qTv21dpx_YzDcChjvT0kZyMAqQzCRnzGWism8hV9nLVkH76HgRdgjR2vxF_1rV2ZgWh2OKhIpJplXnzd6TdvD9Av4eUU3b0dpABdbeu_H6RRHLd0HZvJcDsnFcMvrCF2NnKiQhjWuc_7S4rJZWgbnzLeqE37X_ejx-6lDucDv_0fNRrJGV-uCfZCdSkfcxfDmCadrtU_uVRTdv">
+<span class="text-[11px] font-medium text-slate-700">By S. Divya</span>
+</div>
+<span class="text-[10px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">CSE</span>
+</div>
+</div>
+</article>
+<!-- Card 5: EcoCampus -->
+<article class="bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-md transition-all group flex flex-col">
+<!-- Thumbnail -->
+<div class="relative h-36 bg-slate-950 overflow-hidden"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsHCSqhRq7931Pa-9SkQocZMCeCCoThXWyjw89JElFeVAFMi3DFJ7pxezgKptkdV3K6UztUoik0-F-_PEwO6o0aUbmC0NKsQZBBnhcAjHC0y-wRYKB0M9HFN5KpFA6Iw2n1_JrZRoH-WmHe3_TSEmfvbO8-Wn2WPFvDhygPIYyjVTjDJGBO-oJFHv2CehpE6JGWqU0VdOdZSTJSymoq7JXXqez7v3-B_R8ciBG-97wQyQtvRb6x0RlIA" alt="EcoCampus Thumbnail" class="w-full h-full object-cover transition-transform group-hover:scale-105"><div class="absolute top-2.5 right-2.5 w-5 h-5 bg-brand-500 rounded-full flex items-center justify-center text-white text-[10px] shadow ring-2 ring-white/20"><i class="fa-solid fa-check"></i></div><div class="absolute bottom-2.5 left-2.5 bg-white/90 backdrop-blur-sm text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">Sustainability</div></div>
+<!-- Body -->
+<div class="p-3.5 flex flex-col flex-1 justify-between">
+<div class="space-y-1">
+<h3 class="font-bold text-sm text-slate-900 group-hover:text-brand-500 transition line-clamp-1">EcoCampus</h3>
+<p class="text-slate-500 text-[11px] leading-relaxed line-clamp-2">A smart energy management system for a greener campus.</p>
+</div>
+<div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<img alt="R. Karthik" class="w-5 h-5 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOvv6yg_MtwLNxqtTTqsby_gGu0AnYG9nMmEBVaaEcQQNuXGw3vYdD6mLHuH8YX78kfANPmzYTNqmwmGyyCrg6704PlpMbGIlnMZjsp-zKywt5mEwpBVayBtDkiCreK6rxI_RWykqJ5HjheLRsAGkf3hI7EKR22Lz4X0nAfMpe1_rDqxiACQTPhuI0nN6jhkNCtxFVsAujZ679p17qr0VZoVOVIQCftepRnyHylRoS">
+<span class="text-[11px] font-medium text-slate-700">By R. Karthik</span>
+</div>
+<span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">EEE</span>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- END: VerifiedProjectsSection -->
+<!-- BEGIN: BottomActionCardsSection -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2" data-purpose="bottom-action-cards">
+<!-- Card Left: Continue Your Work -->
+<div class="bg-white rounded-3xl p-6 lg:p-7 border border-slate-200/90 shadow-sm flex flex-col justify-between space-y-5">
+<div>
+<div class="flex items-center space-x-3 mb-1">
+<div class="w-7 h-7 rounded-full bg-blue-50 text-brand-500 flex items-center justify-center">
+<i class="fa-regular fa-clock text-sm"></i>
+</div>
+<h2 class="text-lg font-bold text-slate-900 tracking-tight">Continue Your Work</h2>
+</div>
+<p class="text-xs sm:text-sm text-slate-500 ml-10">You have a project draft in progress.</p>
+</div>
+<!-- Draft Subcard -->
+<div class="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-4 flex items-center justify-between">
+<div class="flex items-center space-x-4">
+<div class="w-12 h-12 rounded-xl bg-blue-100/60 text-brand-500 flex items-center justify-center shrink-0"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeV1KBbzlTQq-51R0TKfLK14jHlH7fGC-ARYugze4cBgxAE5rZKssqjzdK-v3aZGndEjdRGrpzddbFj_kaAs_Ia1lm4eS0yNiBP3rUAfz6uT2W34r-dQGHkjdDsHf3ts8PX5N1PaPoCGzXZec2gMbC2vcnyHvDXsjlSikd3pPqTp7ixV9AufvGveRG-xtff277Mp96Rrybn7STtSBxILr3gSJjQglCa_6Tlc3dI_GQrazXCJu5IyKLBg" alt="Coding Laptop" class="w-10 h-10 object-contain"></div>
+<div>
+<h4 class="font-bold text-sm sm:text-base text-slate-900">Smart Waste Management</h4>
+<div class="flex items-center space-x-2 text-xs text-slate-500 mt-0.5">
+<span class="font-semibold text-slate-700">Draft</span>
+<span>•</span>
+<span>Last edited 2 days ago</span>
+</div>
+</div>
+</div>
+<a class="inline-flex items-center space-x-2 bg-white hover:bg-slate-50 text-brand-500 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl border border-brand-500 transition shadow-sm" href="#">
+<span>Continue</span>
+<i class="fa-solid fa-arrow-right text-xs"></i>
+</a>
+</div>
+</div>
+<!-- Card Right: Showcase Your Innovation -->
+<div class="bg-gradient-to-r from-[#e7f1fd] to-[#dcedfd] rounded-3xl p-6 lg:p-7 border border-blue-100 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+<!-- Mountain Trophy Illustration Representation -->
+<div class="relative w-36 sm:w-44 h-36 shrink-0 flex items-center justify-center"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFofGd27W6h-SGoBNLnTUXjx85vDGC8c-r3nvtwj90P8Viu1EogPZcmIJ5YBLWR7fKZVVv8J6AiPrR2GGn_idfDXcHEDNYzfc1gW8MKL0xSzKtpOSboevKPIzsAMWdWsah7T8kZa2gQTY9F7jKnp3VJo3DKsVRwq3Q_paSbZkDWoi4KiZmCQGmSwK3zQW_f2DZW81IVAVZs1_yfbSEmM28A_G3ELme53QGO6Z6-K5f9ic47LPnS_U3rw" alt="Achievement Trophy" class="w-36 sm:w-44 h-36 object-contain drop-shadow-lg transform transition group-hover:scale-105"></div>
+<!-- Content -->
+<div class="space-y-3 flex-1 text-center sm:text-left">
+<h2 class="text-xl lg:text-2xl font-black text-slate-900 tracking-tight">Showcase Your Innovation</h2>
+<p class="text-xs sm:text-sm text-slate-600 max-w-sm leading-relaxed">
+            Upload your project, get it verified, and inspire the campus community.
+          </p>
+<div class="pt-1">
+<a class="inline-flex items-center space-x-2 bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-xl shadow-md shadow-brand-500/25 transition" href="#">
+<span>Upload Project</span>
+<i class="fa-solid fa-arrow-right text-xs"></i>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- END: BottomActionCardsSection -->
+</main>
+<!-- END: MainDashboardContent -->
+<!-- BEGIN: InteractiveScripts -->
+<script data-purpose="notification-toggle">
+    // Toggle for the Notification Dropdown (allows viewing IMAGE_3 and IMAGE_5 states)
+    const bellBtn = document.getElementById('notification-button');
+    const dropdown = document.getElementById('notification-dropdown');
+
+    if (bellBtn && dropdown) {
+      bellBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle('hidden');
+      });
+
+      // Close when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!dropdown.contains(e.target) && !bellBtn.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+<!-- END: InteractiveScripts -->
+
+
+<span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_IFRAME_FORM_DETECTION" style="display: none;"></span>
+
+<span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_IFRAME_FORM_DETECTION" style="display: none;"></span></body></html>

@@ -1,60 +1,56 @@
-export type AccountStatus = 'Active' | 'Inactive' | 'Suspended';
-export type DepartmentStatus = 'Active' | 'Inactive';
+export type AccountStatus = "Active" | "Inactive" | "Suspended";
+export type DepartmentStatus = "Active" | "Inactive";
 export type ProjectStatus =
-  | 'Pending'
-  | 'Under Review'
-  | 'Revision Required'
-  | 'Approved'
-  | 'Rejected';
+  "Pending" | "Under Review" | "Revision Required" | "Approved" | "Rejected";
 
 export const PERMISSION_SCOPES = [
-  'dashboard:read',
-  'students:read',
-  'projects:review',
-  'projects:approve',
-  'projects:publish',
-  'certificates:issue',
-  'certificates:revoke',
-  'email:read',
-  'email:send',
-  'email:broadcast',
-  'crm:write',
-  'tickets:write',
-  'tickets:read_all',
-  'tickets:read_assigned',
-  'tickets:read_department',
-  'tickets:read_own',
-  'tickets:create',
-  'tickets:assign',
-  'tickets:reply',
-  'tickets:internal_note',
-  'tickets:resolve',
-  'tickets:close',
-  'tickets:reopen',
-  'tickets:manage',
-  'tickets:review_project',
-  'roles:write',
-  'audit:read',
-  'feature_flags:write',
-  'settings:write',
+  "dashboard:read",
+  "students:read",
+  "projects:review",
+  "projects:approve",
+  "projects:publish",
+  "certificates:issue",
+  "certificates:revoke",
+  "email:read",
+  "email:send",
+  "email:broadcast",
+  "crm:write",
+  "tickets:write",
+  "tickets:read_all",
+  "tickets:read_assigned",
+  "tickets:read_department",
+  "tickets:read_own",
+  "tickets:create",
+  "tickets:assign",
+  "tickets:reply",
+  "tickets:internal_note",
+  "tickets:resolve",
+  "tickets:close",
+  "tickets:reopen",
+  "tickets:manage",
+  "tickets:review_project",
+  "roles:write",
+  "audit:read",
+  "feature_flags:write",
+  "settings:write",
   // Event Management, Certificates & Import Engine
-  'events:read',
-  'events:create',
-  'events:manage',
-  'events:publish',
-  'events:registrations',
-  'events:attendance',
-  'events:tasks_manage',
-  'events:tasks_assigned',
-  'certificates:templates',
-  'certificates:generate',
-  'certificates:distribute',
-  'import:manage',
-  'import:presets',
+  "events:read",
+  "events:create",
+  "events:manage",
+  "events:publish",
+  "events:registrations",
+  "events:attendance",
+  "events:tasks_manage",
+  "events:tasks_assigned",
+  "certificates:templates",
+  "certificates:generate",
+  "certificates:distribute",
+  "import:manage",
+  "import:presets",
 ] as const;
 
 export type PermissionScope = (typeof PERMISSION_SCOPES)[number];
-export type RoleId = 'super_admin' | 'admin' | 'principal' | 'hod' | 'student';
+export type RoleId = "super_admin" | "admin" | "principal" | "hod" | "student";
 
 export interface Student {
   id: string;
@@ -227,8 +223,8 @@ export interface EmailCampaignLog {
   recipientCount: number;
   sentAt: string;
   senderEmail: string;
-  status: 'Sent';
-  deliveryMode?: 'smtp' | 'server_queue';
+  status: "Sent";
+  deliveryMode?: "smtp" | "server_queue";
   sampleRecipients: string[];
   attachments?: EmailAttachmentMeta[];
   rolePreviews?: {
@@ -238,39 +234,39 @@ export interface EmailCampaignLog {
   }[];
 }
 
-export type AuditLogScope = 'student' | 'admin' | 'principal_hod';
-export type AuditActorRole = 'Student' | 'Admin' | 'Super Admin' | 'Principal' | 'HOD';
+export type AuditLogScope = "student" | "admin" | "principal_hod";
+export type AuditActorRole = "Student" | "Admin" | "Super Admin" | "Principal" | "HOD";
 
 export type AuditActionType =
-  | 'Submitted'
-  | 'Approved'
-  | 'Rejected'
-  | 'Revision Required'
-  | 'Under Review'
-  | 'Comment Added'
-  | 'Project Updated'
-  | 'Account Updated'
-  | 'Settings Updated'
-  | 'Email Sent'
-  | 'Access & Roles'
-  | 'Ticket Created'
-  | 'Ticket Assigned'
-  | 'Ticket Updated'
-  | 'Ticket Resolved'
-  | 'Ticket Closed'
-  | 'Ticket Reopened'
-  | 'Event Created'
-  | 'Event Published'
-  | 'Event Updated'
-  | 'Event Cancelled'
-  | 'Event Archived'
-  | 'Event Registration'
-  | 'Attendance Updated'
-  | 'Task Assigned'
-  | 'Task Updated'
-  | 'Certificate Issued'
-  | 'Certificate Revoked'
-  | 'Bulk Import';
+  | "Submitted"
+  | "Approved"
+  | "Rejected"
+  | "Revision Required"
+  | "Under Review"
+  | "Comment Added"
+  | "Project Updated"
+  | "Account Updated"
+  | "Settings Updated"
+  | "Email Sent"
+  | "Access & Roles"
+  | "Ticket Created"
+  | "Ticket Assigned"
+  | "Ticket Updated"
+  | "Ticket Resolved"
+  | "Ticket Closed"
+  | "Ticket Reopened"
+  | "Event Created"
+  | "Event Published"
+  | "Event Updated"
+  | "Event Cancelled"
+  | "Event Archived"
+  | "Event Registration"
+  | "Attendance Updated"
+  | "Task Assigned"
+  | "Task Updated"
+  | "Certificate Issued"
+  | "Certificate Revoked"
+  | "Bulk Import";
 
 export interface AuditLogEntry {
   id: string;
@@ -291,19 +287,19 @@ export interface AuditLogEntry {
   recipientsNotified?: number;
 }
 
-export type MailFolder = 'inbox' | 'sent' | 'drafts' | 'trash';
+export type MailFolder = "inbox" | "sent" | "drafts" | "trash";
 
 export interface MailRecipientRef {
   name: string;
   email: string;
-  role?: 'Student' | 'HOD' | 'Principal' | 'Custom';
+  role?: "Student" | "HOD" | "Principal" | "Custom";
   departmentCode?: string;
 }
 
 export interface MailMessage {
   id: string;
   folder: MailFolder;
-  originalFolder?: 'inbox' | 'sent' | 'drafts';
+  originalFolder?: "inbox" | "sent" | "drafts";
   fromName: string;
   fromEmail: string;
   fromRole?: string;
@@ -318,17 +314,17 @@ export interface MailMessage {
   projectCode?: string;
   inReplyToId?: string;
   recipientCount?: number;
-  deliveryMode?: 'smtp' | 'server_queue';
+  deliveryMode?: "smtp" | "server_queue";
   attachments?: EmailAttachmentMeta[];
 }
 
 export type EmailTemplateCategory =
-  | 'Academic Notice'
-  | 'Project Review'
-  | 'Event Invitation'
-  | 'Compliance'
-  | 'External Outreach'
-  | 'General';
+  | "Academic Notice"
+  | "Project Review"
+  | "Event Invitation"
+  | "Compliance"
+  | "External Outreach"
+  | "General";
 
 export interface EmailTemplate {
   id: string;
@@ -356,75 +352,61 @@ export interface UserAccount {
   createdAt: string;
 }
 
-export type TicketType =
-  | 'Project Review'
-  | 'Student Support'
-  | 'Team Request';
+export type TicketType = "Project Review" | "Student Support" | "Team Request";
 
 export type TicketSource =
-  | 'Student Portal'
-  | 'Project Upload'
-  | 'Phone'
-  | 'Admin Created'
-  | 'System Generated'
-  | 'Team Request'
-  | 'Other';
+  | "Student Portal"
+  | "Project Upload"
+  | "Phone"
+  | "Admin Created"
+  | "System Generated"
+  | "Team Request"
+  | "Other";
 
-export type TicketPriority = 'Low' | 'Normal' | 'High' | 'Urgent';
+export type TicketPriority = "Low" | "Normal" | "High" | "Urgent";
 
 export type TicketStatus =
-  | 'New'
-  | 'Assigned'
-  | 'In Progress'
-  | 'Waiting for Student'
-  | 'Resolved'
-  | 'Closed'
-  | 'Reopened';
+  "New" | "Assigned" | "In Progress" | "Waiting for Student" | "Resolved" | "Closed" | "Reopened";
 
 export type TicketCategory =
-  | 'Project Submission'
-  | 'Project Revision'
-  | 'Login Problems'
-  | 'Registration Problems'
-  | 'Project Upload Failures'
-  | 'File Upload Errors'
-  | 'Website Errors'
-  | 'Technical Problems'
-  | 'Profile Problems'
-  | 'Incorrect Project Information'
-  | 'Approval Questions'
-  | 'Team Member Addition'
-  | 'Team Member Removal'
-  | 'Team Information Change'
-  | 'Team Corrections'
-  | 'Team Assistance'
-  | 'Other';
+  | "Project Submission"
+  | "Project Revision"
+  | "Login Problems"
+  | "Registration Problems"
+  | "Project Upload Failures"
+  | "File Upload Errors"
+  | "Website Errors"
+  | "Technical Problems"
+  | "Profile Problems"
+  | "Incorrect Project Information"
+  | "Approval Questions"
+  | "Team Member Addition"
+  | "Team Member Removal"
+  | "Team Information Change"
+  | "Team Corrections"
+  | "Team Assistance"
+  | "Other";
 
 export type TeamRequestType =
-  | 'Add Member'
-  | 'Remove Member'
-  | 'Update Team Info'
-  | 'Team Correction'
-  | 'Team Assistance'
-  | 'Other';
+  | "Add Member"
+  | "Remove Member"
+  | "Update Team Info"
+  | "Team Correction"
+  | "Team Assistance"
+  | "Other";
 
 export type TicketResolutionType =
-  | 'Approved'
-  | 'Rejected'
-  | 'Fixed'
-  | 'Answered'
-  | 'Team Updated'
-  | 'Duplicate'
-  | 'No Action Needed'
-  | 'Other';
+  | "Approved"
+  | "Rejected"
+  | "Fixed"
+  | "Answered"
+  | "Team Updated"
+  | "Duplicate"
+  | "No Action Needed"
+  | "Other";
 
 export type TicketQueueTab =
-  | 'all'
-  | 'unassigned'
-  | 'project-reviews'
-  | 'student-support'
-  | 'team-requests'
-  | 'closed-revived';
+  "all" | "unassigned" | "project-reviews" | "student-support" | "team-requests" | "closed-revived";
 
 export interface TicketTeamDetails {
   requestType: TeamRequestType;
@@ -498,8 +480,8 @@ export interface TicketMessage {
   authorId?: string;
   authorName: string;
   authorRole: AuditActorRole;
-  visibility: 'public' | 'internal';
-  messageType: 'reply' | 'internal_note' | 'info_request' | 'system';
+  visibility: "public" | "internal";
+  messageType: "reply" | "internal_note" | "info_request" | "system";
   body: string;
   createdAt: string;
 }
@@ -514,7 +496,7 @@ export interface TicketAttachment {
   uploadedById?: string;
   uploadedByName: string;
   uploadedByRole: AuditActorRole;
-  visibility: 'public' | 'internal';
+  visibility: "public" | "internal";
   createdAt: string;
 }
 
@@ -550,8 +532,8 @@ export interface TicketEmailDelivery {
   eventType: string;
   recipients: string[];
   subject: string;
-  deliveryMode: 'smtp' | 'server_queue' | 'failed';
-  status: 'sent' | 'queued' | 'failed';
+  deliveryMode: "smtp" | "server_queue" | "failed";
+  status: "sent" | "queued" | "failed";
   errorMessage?: string;
   retryCount: number;
   createdAt: string;
@@ -596,7 +578,7 @@ export interface TicketSummaryStats {
 }
 
 export interface StorageHealthInfo {
-  engine: 'sqlite';
+  engine: "sqlite";
   dbPath: string;
   isDurable: boolean;
   warning?: string;
@@ -606,27 +588,22 @@ export interface StorageHealthInfo {
 // Event Management, Certificates & Import Engine Types
 // ==================================================
 
-export type EventType = 'College-Level' | 'Branch-Level' | 'Association-Level';
+export type EventType = "College-Level" | "Branch-Level" | "Association-Level";
 
 export type EventCategory =
-  | 'Technical Events'
-  | 'Workshops'
-  | 'Hackathons'
-  | 'Cultural Events'
-  | 'Seminars'
-  | 'Competitions'
-  | 'Sports'
-  | 'Other';
+  | "Technical Events"
+  | "Workshops"
+  | "Hackathons"
+  | "Cultural Events"
+  | "Seminars"
+  | "Competitions"
+  | "Sports"
+  | "Other";
 
 export type EventStatus =
-  | 'Draft'
-  | 'Published'
-  | 'Ongoing'
-  | 'Completed'
-  | 'Cancelled'
-  | 'Archived';
+  "Draft" | "Published" | "Ongoing" | "Completed" | "Cancelled" | "Archived";
 
-export type EventEligibilityMode = 'all' | 'departments' | 'branches_associations';
+export type EventEligibilityMode = "all" | "departments" | "branches_associations";
 
 export interface EventCustomFieldDef {
   id: string;
@@ -672,7 +649,7 @@ export interface EventRecord {
   instructions?: string;
   assignedAdminIds: string[];
   assignedAdminNames: string[];
-  certificateEligibilityRule: 'present_only' | 'registered_or_present';
+  certificateEligibilityRule: "present_only" | "registered_or_present";
   defaultCertificateTemplateId?: string;
   customFields: EventCustomFieldDef[];
   reminderConfig: EventReminderConfig;
@@ -688,13 +665,9 @@ export interface EventRecord {
   certificatesIssuedCount?: number;
 }
 
-export type EventRegistrationStatus =
-  | 'Confirmed'
-  | 'Pending Approval'
-  | 'Rejected'
-  | 'Cancelled';
+export type EventRegistrationStatus = "Confirmed" | "Pending Approval" | "Rejected" | "Cancelled";
 
-export type EventAttendanceStatus = 'Unmarked' | 'Present' | 'Absent';
+export type EventAttendanceStatus = "Unmarked" | "Present" | "Absent";
 
 export interface EventRegistration {
   id: string;
@@ -718,13 +691,8 @@ export interface EventRegistration {
   updatedAt: string;
 }
 
-export type EventTaskPriority = 'Low' | 'Normal' | 'High' | 'Urgent';
-export type EventTaskStatus =
-  | 'Pending'
-  | 'Assigned'
-  | 'In Progress'
-  | 'Completed'
-  | 'Overdue';
+export type EventTaskPriority = "Low" | "Normal" | "High" | "Urgent";
+export type EventTaskStatus = "Pending" | "Assigned" | "In Progress" | "Completed" | "Overdue";
 
 export interface EventTask {
   id: string;
@@ -770,28 +738,17 @@ export interface EventActivityLog {
 }
 
 export type CertificateCategory =
-  | 'Participation Certificate'
-  | 'Winner Certificate'
-  | 'Runner-up Certificate'
-  | 'Volunteer Certificate'
-  | 'Organizer Certificate'
-  | 'Custom Certificate';
+  | "Participation Certificate"
+  | "Winner Certificate"
+  | "Runner-up Certificate"
+  | "Volunteer Certificate"
+  | "Organizer Certificate"
+  | "Custom Certificate";
 
 export type CertificateDistributionStatus =
-  | 'Generated'
-  | 'Queued'
-  | 'Sending'
-  | 'Sent'
-  | 'Delivered'
-  | 'Failed'
-  | 'Resend Pending';
+  "Generated" | "Queued" | "Sending" | "Sent" | "Delivered" | "Failed" | "Resend Pending";
 
-export type CertificateTemplateElementType =
-  | 'text'
-  | 'placeholder'
-  | 'logo'
-  | 'signature'
-  | 'qr';
+export type CertificateTemplateElementType = "text" | "placeholder" | "logo" | "signature" | "qr";
 
 export interface CertificateTemplateElement {
   id: string;
@@ -802,11 +759,11 @@ export interface CertificateTemplateElement {
   yPercent: number; // 0..100 from top
   widthPercent: number; // 5..95
   heightPercent: number; // 4..60
-  fontFamily: 'Helvetica' | 'Times' | 'Courier';
+  fontFamily: "Helvetica" | "Times" | "Courier";
   fontSize: number; // pt in 842x595 PDF landscape coordinates
-  fontWeight: 'normal' | 'bold';
+  fontWeight: "normal" | "bold";
   color: string; // hex #RRGGBB
-  align: 'left' | 'center' | 'right';
+  align: "left" | "center" | "right";
 }
 
 export interface CertificateTemplate {
@@ -843,7 +800,7 @@ export interface CertificateRecord {
   departmentCode: string;
   issuingOrganization: string;
   issueDate: string;
-  validityStatus: 'Valid' | 'Revoked';
+  validityStatus: "Valid" | "Revoked";
   revokedAt?: string;
   revokedByName?: string;
   revocationReason?: string;
@@ -861,7 +818,7 @@ export interface CertificateDeliveryLog {
   certificateId: string;
   certificateCode: string;
   recipientEmail: string;
-  deliveryMode: 'smtp' | 'server_queue' | 'failed';
+  deliveryMode: "smtp" | "server_queue" | "failed";
   status: CertificateDistributionStatus;
   message: string;
   attemptCount: number;
@@ -878,12 +835,12 @@ export interface PublicCertificateVerification {
   customCategoryLabel?: string;
   issuingOrganization: string;
   issueDate: string;
-  validityStatus: 'Valid' | 'Revoked';
+  validityStatus: "Valid" | "Revoked";
   revokedAt?: string;
   revocationReason?: string;
 }
 
-export type SpreadsheetColumnDataType = 'email' | 'phone' | 'number' | 'date' | 'text' | 'empty';
+export type SpreadsheetColumnDataType = "email" | "phone" | "number" | "date" | "text" | "empty";
 
 export interface SpreadsheetWorksheetData {
   name: string;
@@ -902,7 +859,7 @@ export interface ParsedSpreadsheetColumn {
 export interface SpreadsheetParseResult {
   fileName: string;
   fileSize: number;
-  format: 'xlsx' | 'csv';
+  format: "xlsx" | "csv";
   worksheets: SpreadsheetWorksheetData[];
 }
 
@@ -925,7 +882,14 @@ export interface ImportColumnMappingItem {
 
 export interface ImportValidationIssue {
   rowNumber: number; // 1-based sheet row
-  type: 'missing_required' | 'invalid_email' | 'duplicate_email' | 'duplicate_roll' | 'invalid_phone' | 'empty_row' | 'mapping_conflict';
+  type:
+    | "missing_required"
+    | "invalid_email"
+    | "duplicate_email"
+    | "duplicate_roll"
+    | "invalid_phone"
+    | "empty_row"
+    | "mapping_conflict";
   field?: string;
   message: string;
   rawRow: Record<string, string>;
@@ -952,7 +916,7 @@ export interface ImportValidationSummary {
   validRecords: ImportMappedRecord[];
 }
 
-export type ImportPresetScope = 'bulk_email' | 'certificates' | 'shared';
+export type ImportPresetScope = "bulk_email" | "certificates" | "shared";
 
 export interface ImportMappingPreset {
   id: string;
@@ -976,8 +940,8 @@ export interface EmailDispatchBatch {
   sentCount: number;
   failedCount: number;
   queuedCount: number;
-  status: 'Pending' | 'Processing' | 'Completed' | 'Partial Failure' | 'Failed';
-  deliveryMode: 'smtp' | 'server_queue';
+  status: "Pending" | "Processing" | "Completed" | "Partial Failure" | "Failed";
+  deliveryMode: "smtp" | "server_queue";
   createdByName: string;
   createdAt: string;
   updatedAt: string;
@@ -990,7 +954,7 @@ export interface EmailDispatchItem {
   recipientEmail: string;
   renderedSubject: string;
   renderedBody: string;
-  status: 'Pending' | 'Sent' | 'Queued' | 'Failed';
+  status: "Pending" | "Sent" | "Queued" | "Failed";
   errorMessage?: string;
   retryCount: number;
   lastAttemptAt?: string;

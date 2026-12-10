@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { Check, ChevronDown } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import * as React from "react";
+import { Check, ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface SelectContextValue {
   value: string;
@@ -13,10 +13,10 @@ interface SelectContextValue {
 }
 
 const SelectContext = React.createContext<SelectContextValue>({
-  value: '',
+  value: "",
   open: false,
   setOpen: () => {},
-  listboxId: '',
+  listboxId: "",
 });
 
 export function Select({
@@ -40,13 +40,13 @@ export function Select({
       }
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === "Escape") setOpen(false);
     };
-    document.addEventListener('mousedown', handlePointer);
-    document.addEventListener('keydown', handleKey);
+    document.addEventListener("mousedown", handlePointer);
+    document.addEventListener("keydown", handleKey);
     return () => {
-      document.removeEventListener('mousedown', handlePointer);
-      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener("mousedown", handlePointer);
+      document.removeEventListener("keydown", handleKey);
     };
   }, [open]);
 
@@ -61,12 +61,12 @@ export function Select({
 
 export function SelectTrigger({
   id,
-  'aria-label': ariaLabel,
+  "aria-label": ariaLabel,
   className,
   children,
 }: {
   id?: string;
-  'aria-label'?: string;
+  "aria-label"?: string;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -81,7 +81,7 @@ export function SelectTrigger({
       aria-label={ariaLabel}
       onClick={() => setOpen((o) => !o)}
       className={cn(
-        'flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-left text-xs text-slate-900 transition-colors hover:border-slate-300 focus-visible:outline-2 focus-visible:outline-[var(--bx-accent)] cursor-pointer',
+        "flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-left text-xs text-slate-900 transition-colors hover:border-slate-300 focus-visible:outline-2 focus-visible:outline-[var(--bx-accent)]",
         className,
       )}
     >
@@ -110,7 +110,7 @@ export function SelectContent({
       id={listboxId}
       role="listbox"
       className={cn(
-        'absolute left-0 z-50 mt-1 max-h-60 w-full min-w-[10rem] overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg',
+        "absolute left-0 z-50 mt-1 max-h-60 w-full min-w-[10rem] overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg",
         className,
       )}
     >
@@ -140,10 +140,10 @@ export function SelectItem({
         ctx.setOpen(false);
       }}
       className={cn(
-        'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer',
+        "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors",
         selected
-          ? 'bg-[var(--bx-accent-soft)] font-semibold text-[var(--bx-accent-soft-text)]'
-          : 'text-slate-700 hover:bg-slate-100',
+          ? "bg-[var(--bx-accent-soft)] font-semibold text-[var(--bx-accent-soft-text)]"
+          : "text-slate-700 hover:bg-slate-100",
         className,
       )}
     >

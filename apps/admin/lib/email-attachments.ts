@@ -1,25 +1,25 @@
-import crypto from 'node:crypto';
-import fs from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
+import crypto from "node:crypto";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import {
   EMAIL_ATTACHMENT_MAX_COUNT,
   EMAIL_ATTACHMENT_MAX_FILE_BYTES,
   EMAIL_ATTACHMENT_MAX_TOTAL_BYTES,
   sanitizeAttachmentFileName,
   validateAttachmentMetadata,
-} from '@/lib/analytics';
-import type { EmailAttachmentMeta } from '@/types/buildx';
+} from "@/lib/analytics";
+import type { EmailAttachmentMeta } from "@/types/buildx";
 
 const SAFE_ATTACHMENT_ID_REGEX = /^[a-zA-Z0-9_-]{6,80}$/;
 
 function getAttachmentsBaseDir(): string {
   const dataDir = process.env.BUILDX_DATA_DIR
     ? path.resolve(process.env.BUILDX_DATA_DIR)
-    : process.env.NODE_ENV === 'production'
-      ? path.join(os.tmpdir(), 'buildx-admin-console')
-      : path.resolve(process.cwd(), 'data');
-  return path.resolve(dataDir, 'attachments');
+    : process.env.NODE_ENV === "production"
+      ? path.join(os.tmpdir(), "buildx-admin-console")
+      : path.resolve(process.cwd(), "data");
+  return path.resolve(dataDir, "attachments");
 }
 
 function resolveContainedPath(baseDir: string, fileName: string): string | null {
@@ -51,34 +51,32 @@ export async function saveUploadedAttachmentOnServer(input: {
     sizeBytes: input.buffer.byteLength,
   });
   if (!check.valid) {
-    throw new Error(check.error ?? 'Invalid email attachment.');
+    throw new Error(check.error ?? "Invalid email attachment.");
   }
 
   const baseDir = getAttachmentsBaseDir();
   await fs.mkdir(baseDir, { recursive: true });
 
-  const id = `att-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
+  const id = `att-${Date.now()}-${crypto.randomBytes(6).toString("hex")}`;
   const binPath = resolveContainedPath(baseDir, `${id}.bin`);
   const metaPath = resolveContainedPath(baseDir, `${id}.meta.json`);
   if (!binPath || !metaPath) {
-    throw new Error('Failed to resolve attachment storage path.');
+    throw new Error("Failed to resolve attachment storage path.");
   }
 
   const meta: EmailAttachmentMeta = {
     id,
     fileName: cleanName,
-    mimeType: input.mimeType?.trim() || 'application/octet-stream',
+    mimeType: input.mimeType?.trim() || "application/octet-stream",
     sizeBytes: input.buffer.byteLength,
   };
 
   await fs.writeFile(binPath, input.buffer);
-  await fs.writeFile(metaPath, JSON.stringify(meta, null, 2), 'utf8');
+  await fs.writeFile(metaPath, JSON.stringify(meta, null, 2), "utf8");
   return meta;
 }
 
-export async function readStoredAttachmentMeta(
-  id: string,
-): Promise<EmailAttachmentMeta | null> {
+export async function readStoredAttachmentMeta(id: string): Promise<EmailAttachmentMeta | null> {
   if (!isValidAttachmentId(id)) return null;
   const baseDir = getAttachmentsBaseDir();
   const metaPath = resolveContainedPath(baseDir, `${id}.meta.json`);
@@ -86,21 +84,18 @@ export async function readStoredAttachmentMeta(
   if (!metaPath || !binPath) return null;
 
   try {
-    const [rawMeta, stat] = await Promise.all([
-      fs.readFile(metaPath, 'utf8'),
-      fs.stat(binPath),
-    ]);
+    const [rawMeta, stat] = await Promise.all([fs.readFile(metaPath, "utf8"), fs.stat(binPath)]);
     const parsed = JSON.parse(rawMeta) as Partial<EmailAttachmentMeta>;
-    if (!parsed || parsed.id !== id || typeof parsed.fileName !== 'string') {
+    if (!parsed || parsed.id !== id || typeof parsed.fileName !== "string") {
       return null;
     }
     return {
       id,
       fileName: sanitizeAttachmentFileName(parsed.fileName),
       mimeType:
-        typeof parsed.mimeType === 'string' && parsed.mimeType.trim()
+        typeof parsed.mimeType === "string" && parsed.mimeType.trim()
           ? parsed.mimeType.trim()
-          : 'application/octet-stream',
+          : "application/octet-stream",
       sizeBytes: stat.size,
     };
   } catch {
@@ -148,8 +143,8 @@ export async function resolveVerifiedAttachmentsOnServer(
   let totalBytes = 0;
 
   for (const item of requested) {
-    if (!item || typeof item.id !== 'string' || !isValidAttachmentId(item.id)) {
-      return { attachments: [], error: 'Invalid attachment reference.' };
+    if (!item || typeof item.id !== "string" || !isValidAttachmentId(item.id)) {
+      return { attachments: [], error: "Invalid attachment reference." };
     }
     if (seen.has(item.id)) continue;
     seen.add(item.id);
@@ -158,7 +153,7 @@ export async function resolveVerifiedAttachmentsOnServer(
     if (!meta) {
       return {
         attachments: [],
-        error: 'One or more attached files could not be found on the server.',
+        error: "One or more attached files could not be found on the server.",
       };
     }
     if (meta.sizeBytes > EMAIL_ATTACHMENT_MAX_FILE_BYTES) {
@@ -171,7 +166,7 @@ export async function resolveVerifiedAttachmentsOnServer(
     if (totalBytes > EMAIL_ATTACHMENT_MAX_TOTAL_BYTES) {
       return {
         attachments: [],
-        error: 'Total email attachment size exceeds the 25 MB limit.',
+        error: "Total email attachment size exceeds the 25 MB limit.",
       };
     }
     verified.push(meta);
@@ -214,20 +209,20 @@ export async function deleteStoredAttachmentIfUnused(id: string): Promise<boolea
 
 const MAX_MEDIA_ASSET_BYTES = 12 * 1024 * 1024;
 const ALLOWED_MEDIA_MIME: Record<string, string> = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  webp: 'image/webp',
-  pdf: 'application/pdf',
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  pdf: "application/pdf",
 };
 
 function getPrivateMediaBaseDir(): string {
   const dataDir = process.env.BUILDX_DATA_DIR
     ? path.resolve(process.env.BUILDX_DATA_DIR)
-    : process.env.NODE_ENV === 'production'
-      ? path.join(os.tmpdir(), 'buildx-admin-console')
-      : path.resolve(process.cwd(), 'data');
-  return path.resolve(dataDir, 'media-assets');
+    : process.env.NODE_ENV === "production"
+      ? path.join(os.tmpdir(), "buildx-admin-console")
+      : path.resolve(process.cwd(), "data");
+  return path.resolve(dataDir, "media-assets");
 }
 
 export async function savePrivateMediaAsset(input: {
@@ -237,37 +232,37 @@ export async function savePrivateMediaAsset(input: {
   allowPdf?: boolean;
 }): Promise<EmailAttachmentMeta> {
   const cleanName = sanitizeAttachmentFileName(input.fileName);
-  const ext = cleanName.split('.').pop()?.toLowerCase() ?? '';
+  const ext = cleanName.split(".").pop()?.toLowerCase() ?? "";
   if (!ALLOWED_MEDIA_MIME[ext]) {
-    throw new Error('Only PNG, JPG, JPEG, WEBP, or PDF files are permitted.');
+    throw new Error("Only PNG, JPG, JPEG, WEBP, or PDF files are permitted.");
   }
-  if (ext === 'pdf' && !input.allowPdf) {
-    throw new Error('Only PNG, JPG, JPEG, or WEBP image files are permitted.');
+  if (ext === "pdf" && !input.allowPdf) {
+    throw new Error("Only PNG, JPG, JPEG, or WEBP image files are permitted.");
   }
   if (input.buffer.byteLength <= 0 || input.buffer.byteLength > MAX_MEDIA_ASSET_BYTES) {
-    throw new Error('File must be between 1 byte and 12 MB.');
+    throw new Error("File must be between 1 byte and 12 MB.");
   }
 
   // Basic magic byte verification
-  if (ext === 'png') {
+  if (ext === "png") {
     const isPng = input.buffer.length >= 8 && input.buffer.readUInt32BE(0) === 0x89504e47;
-    if (!isPng) throw new Error('Uploaded file is not a valid PNG image.');
-  } else if (ext === 'jpg' || ext === 'jpeg') {
+    if (!isPng) throw new Error("Uploaded file is not a valid PNG image.");
+  } else if (ext === "jpg" || ext === "jpeg") {
     const isJpg = input.buffer.length >= 3 && input.buffer[0] === 0xff && input.buffer[1] === 0xd8;
-    if (!isJpg) throw new Error('Uploaded file is not a valid JPEG image.');
-  } else if (ext === 'pdf') {
-    const isPdf = input.buffer.subarray(0, 5).toString('ascii') === '%PDF-';
-    if (!isPdf) throw new Error('Uploaded file is not a valid PDF document.');
+    if (!isJpg) throw new Error("Uploaded file is not a valid JPEG image.");
+  } else if (ext === "pdf") {
+    const isPdf = input.buffer.subarray(0, 5).toString("ascii") === "%PDF-";
+    if (!isPdf) throw new Error("Uploaded file is not a valid PDF document.");
   }
 
   const baseDir = getPrivateMediaBaseDir();
   await fs.mkdir(baseDir, { recursive: true });
 
-  const id = `med-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
+  const id = `med-${Date.now()}-${crypto.randomBytes(6).toString("hex")}`;
   const binPath = resolveContainedPath(baseDir, `${id}.bin`);
   const metaPath = resolveContainedPath(baseDir, `${id}.meta.json`);
   if (!binPath || !metaPath) {
-    throw new Error('Failed to resolve private media storage path.');
+    throw new Error("Failed to resolve private media storage path.");
   }
 
   const meta: EmailAttachmentMeta = {
@@ -278,7 +273,7 @@ export async function savePrivateMediaAsset(input: {
   };
 
   await fs.writeFile(binPath, input.buffer);
-  await fs.writeFile(metaPath, JSON.stringify(meta, null, 2), 'utf8');
+  await fs.writeFile(metaPath, JSON.stringify(meta, null, 2), "utf8");
   return meta;
 }
 
@@ -291,18 +286,18 @@ export async function readPrivateMediaAsset(id: string): Promise<StoredAttachmen
 
   try {
     const [rawMeta, buffer] = await Promise.all([
-      fs.readFile(metaPath, 'utf8'),
+      fs.readFile(metaPath, "utf8"),
       fs.readFile(binPath),
     ]);
     const parsed = JSON.parse(rawMeta) as Partial<EmailAttachmentMeta>;
-    if (!parsed || parsed.id !== id || typeof parsed.fileName !== 'string') {
+    if (!parsed || parsed.id !== id || typeof parsed.fileName !== "string") {
       return null;
     }
     return {
       meta: {
         id,
         fileName: sanitizeAttachmentFileName(parsed.fileName),
-        mimeType: parsed.mimeType ?? 'application/octet-stream',
+        mimeType: parsed.mimeType ?? "application/octet-stream",
         sizeBytes: buffer.byteLength,
       },
       buffer,

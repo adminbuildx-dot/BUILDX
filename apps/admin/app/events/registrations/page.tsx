@@ -1,4 +1,4 @@
-import { EventRegistrationsPage } from '@/components/views/EventRegistrationsPage';
+import { EventRegistrationsPage } from "@/components/views/EventRegistrationsPage";
 
 export default function EventRegistrationsRoutePage() {
   return <EventRegistrationsPage />;

@@ -12,7 +12,7 @@ export function isDevAuthBypass() {
 
 export const DEV_USER = {
   id: "00000000-0000-4000-8000-000000000001",
-  email: "dev@svce.ac.in",
+  email: "dev@svce.edu.in",
   full_name: "Dev User",
 } as const;
 

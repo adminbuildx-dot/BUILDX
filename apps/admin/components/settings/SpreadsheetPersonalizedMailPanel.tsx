@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -12,10 +12,13 @@ import {
   Send,
   Sparkles,
   Users,
-} from 'lucide-react';
-import { DataImportMapper, type DataImportConfirmedPayload } from '@/components/import/DataImportMapper';
-import { EmailAttachmentsBar } from '@/components/settings/EmailAttachmentsBar';
-import { Button } from '@/components/ui/button';
+} from "lucide-react";
+import {
+  DataImportMapper,
+  type DataImportConfirmedPayload,
+} from "@/components/import/DataImportMapper";
+import { EmailAttachmentsBar } from "@/components/settings/EmailAttachmentsBar";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -23,7 +26,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
+} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -31,8 +34,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label, Textarea } from '@/components/ui/input-primitives';
+} from "@/components/ui/dialog";
+import { Input, Label, Textarea } from "@/components/ui/input-primitives";
 import {
   Table,
   TableBody,
@@ -40,18 +43,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/ui/table";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   buildRecordPlaceholderMap,
   findMissingPlaceholdersInRecords,
   renderPersonalizedTemplate,
-} from '@/lib/spreadsheet-helpers';
-import type {
-  EmailAttachmentMeta,
-  EmailDispatchBatch,
-  EmailDispatchItem,
-} from '@/types/buildx';
+} from "@/lib/spreadsheet-helpers";
+import type { EmailAttachmentMeta, EmailDispatchBatch, EmailDispatchItem } from "@/types/buildx";
 
 interface SpreadsheetPersonalizedMailPanelProps {
   senderName: string;
@@ -65,21 +64,21 @@ export function SpreadsheetPersonalizedMailPanel({
   senderName,
   senderEmail,
   smtpHost,
-  initialSubject = '',
-  initialBody = '',
+  initialSubject = "",
+  initialBody = "",
 }: SpreadsheetPersonalizedMailPanelProps) {
   const { state, showToast, refreshState } = useBuildX();
   const [importedPayload, setImportedPayload] = useState<DataImportConfirmedPayload | null>(null);
   const [subject, setSubject] = useState(
-    initialSubject || 'Hello {{name}}, Important BuildX Announcement',
+    initialSubject || "Hello {{name}}, Important BuildX Announcement",
   );
   const [body, setBody] = useState(
     initialBody ||
-      'Dear {{name}},\n\nWe are pleased to share an important announcement from BuildX.\n\nYour department: {{department}}\n\nFor further information, please contact the BuildX team.\n\nRegards,\nBuildX Administration',
+      "Dear {{name}},\n\nWe are pleased to share an important announcement from BuildX.\n\nYour department: {{department}}\n\nFor further information, please contact the BuildX team.\n\nRegards,\nBuildX Administration",
   );
   const [attachments, setAttachments] = useState<EmailAttachmentMeta[]>([]);
   const [previewIdx, setPreviewIdx] = useState(0);
-  const [activeFieldTarget, setActiveFieldTarget] = useState<'subject' | 'body'>('body');
+  const [activeFieldTarget, setActiveFieldTarget] = useState<"subject" | "body">("body");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [ignoreWarnings, setIgnoreWarnings] = useState(false);
   const [sending, setSending] = useState(false);
@@ -95,7 +94,7 @@ export function SpreadsheetPersonalizedMailPanel({
   const fetchBatches = useCallback(async () => {
     setLoadingBatches(true);
     try {
-      const res = await fetch('/api/email/batches', { cache: 'no-store' });
+      const res = await fetch("/api/email/batches", { cache: "no-store" });
       if (res.ok) {
         const data = (await res.json()) as { batches?: EmailDispatchBatch[] };
         setBatches(data.batches ?? []);
@@ -107,7 +106,7 @@ export function SpreadsheetPersonalizedMailPanel({
 
   useEffect(() => {
     let active = true;
-    fetch('/api/email/batches', { cache: 'no-store' })
+    fetch("/api/email/batches", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { batches?: EmailDispatchBatch[] } | null) => {
         if (active && data?.batches) setBatches(data.batches);
@@ -120,11 +119,11 @@ export function SpreadsheetPersonalizedMailPanel({
 
   const availablePlaceholders = useMemo(() => {
     const standard = [
-      { key: 'name', label: 'Name' },
-      { key: 'email', label: 'Email' },
-      { key: 'phone', label: 'Phone' },
-      { key: 'roll_number', label: 'Roll Number' },
-      { key: 'department', label: 'Department' },
+      { key: "name", label: "Name" },
+      { key: "email", label: "Email" },
+      { key: "phone", label: "Phone" },
+      { key: "roll_number", label: "Roll Number" },
+      { key: "department", label: "Department" },
     ];
     const custom = (importedPayload?.customFields ?? []).map((cf) => ({
       key: cf.key,
@@ -165,21 +164,24 @@ export function SpreadsheetPersonalizedMailPanel({
 
   const insertPlaceholder = (key: string) => {
     const token = `{{${key}}}`;
-    if (activeFieldTarget === 'subject') {
-      setSubject((prev) => `${prev}${prev.endsWith(' ') || prev === '' ? '' : ' '}${token}`);
+    if (activeFieldTarget === "subject") {
+      setSubject((prev) => `${prev}${prev.endsWith(" ") || prev === "" ? "" : " "}${token}`);
     } else {
-      setBody((prev) => `${prev}${prev.endsWith(' ') || prev.endsWith('\n') || prev === '' ? '' : ' '}${token}`);
+      setBody(
+        (prev) =>
+          `${prev}${prev.endsWith(" ") || prev.endsWith("\n") || prev === "" ? "" : " "}${token}`,
+      );
     }
   };
 
   const handleOpenConfirm = (e: React.FormEvent) => {
     e.preventDefault();
     if (records.length === 0) {
-      showToast('Confirm an Excel/CSV recipient list before dispatching.', 'error');
+      showToast("Confirm an Excel/CSV recipient list before dispatching.", "error");
       return;
     }
     if (!subject.trim() || !body.trim()) {
-      showToast('Subject and email body are required.', 'error');
+      showToast("Subject and email body are required.", "error");
       return;
     }
     setIgnoreWarnings(missingPlaceholders.length === 0);
@@ -190,9 +192,9 @@ export function SpreadsheetPersonalizedMailPanel({
     if (!importedPayload) return;
     setSending(true);
     try {
-      const res = await fetch('/api/email/batches', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/email/batches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           subjectTemplate: subject,
           bodyTemplate: body,
@@ -208,10 +210,10 @@ export function SpreadsheetPersonalizedMailPanel({
         batch?: EmailDispatchBatch;
       };
       if (!res.ok) {
-        showToast(data.error ?? 'Failed to dispatch batch.', 'error');
+        showToast(data.error ?? "Failed to dispatch batch.", "error");
         return;
       }
-      showToast(data.deliveryNote ?? 'Batch personalized emails processed.', 'success');
+      showToast(data.deliveryNote ?? "Batch personalized emails processed.", "success");
       setConfirmOpen(false);
       await fetchBatches();
       await refreshState();
@@ -222,7 +224,7 @@ export function SpreadsheetPersonalizedMailPanel({
 
   const handleInspectBatch = async (batchId: string) => {
     const res = await fetch(`/api/email/batches?id=${encodeURIComponent(batchId)}`, {
-      cache: 'no-store',
+      cache: "no-store",
     });
     if (res.ok) {
       const data = (await res.json()) as {
@@ -231,7 +233,7 @@ export function SpreadsheetPersonalizedMailPanel({
       };
       setInspectedBatch(data);
     } else {
-      showToast('Failed to load batch item details.', 'error');
+      showToast("Failed to load batch item details.", "error");
     }
   };
 
@@ -239,16 +241,16 @@ export function SpreadsheetPersonalizedMailPanel({
     setRetryingBatchId(batchId);
     try {
       const res = await fetch(`/api/email/batches/${encodeURIComponent(batchId)}/retry`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ includeQueued }),
       });
       const data = (await res.json()) as { error?: string; deliveryNote?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Failed to retry batch items.', 'error');
+        showToast(data.error ?? "Failed to retry batch items.", "error");
         return;
       }
-      showToast(data.deliveryNote ?? 'Batch retry completed.', 'success');
+      showToast(data.deliveryNote ?? "Batch retry completed.", "success");
       await fetchBatches();
       if (inspectedBatch?.batch.id === batchId) {
         await handleInspectBatch(batchId);
@@ -264,7 +266,7 @@ export function SpreadsheetPersonalizedMailPanel({
       {!importedPayload ? (
         <DataImportMapper
           scope="bulk_email"
-          requiredFields={['email', 'name']}
+          requiredFields={["email", "name"]}
           checkDuplicateRollNumbers={false}
           confirmButtonLabel="Confirm & Proceed to Personalized Email"
           onConfirm={(payload) => {
@@ -272,7 +274,7 @@ export function SpreadsheetPersonalizedMailPanel({
             setPreviewIdx(0);
             showToast(
               `Confirmed ${payload.records.length} validated recipient(s) from ${payload.fileName}.`,
-              'success',
+              "success",
             );
           }}
         />
@@ -287,7 +289,7 @@ export function SpreadsheetPersonalizedMailPanel({
                 </CardTitle>
                 <CardDescription className="text-xs">
                   Dataset confirmed from <strong>{importedPayload.fileName}</strong> (
-                  {importedPayload.worksheetName}) ·{' '}
+                  {importedPayload.worksheetName}) ·{" "}
                   <span className="font-semibold text-emerald-700">
                     {records.length} validated unique recipient(s)
                   </span>
@@ -313,13 +315,14 @@ export function SpreadsheetPersonalizedMailPanel({
                 <div className="flex items-center gap-2.5">
                   <Users className="h-4 w-4 text-[var(--bx-accent)]" />
                   <span>
-                    <strong>{records.length}</strong> recipient(s) ready ·{' '}
+                    <strong>{records.length}</strong> recipient(s) ready ·{" "}
                     <span className="text-slate-500">
-                      Mapped fields: {importedPayload.mappings.map((m) => m.destinationLabel).join(', ')}
+                      Mapped fields:{" "}
+                      {importedPayload.mappings.map((m) => m.destinationLabel).join(", ")}
                     </span>
                   </span>
                 </div>
-                <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 border border-slate-200">
+                <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600">
                   Chunked batch dispatch · {smtpHost}
                 </span>
               </div>
@@ -328,15 +331,15 @@ export function SpreadsheetPersonalizedMailPanel({
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Label className="text-xs font-medium text-slate-700">
-                    Insert Personalized Placeholders (click to insert into{' '}
+                    Insert Personalized Placeholders (click to insert into{" "}
                     <button
                       type="button"
                       onClick={() =>
-                        setActiveFieldTarget((t) => (t === 'subject' ? 'body' : 'subject'))
+                        setActiveFieldTarget((t) => (t === "subject" ? "body" : "subject"))
                       }
-                      className="font-semibold text-[var(--bx-accent)] underline cursor-pointer"
+                      className="cursor-pointer font-semibold text-[var(--bx-accent)] underline"
                     >
-                      {activeFieldTarget === 'subject' ? 'Subject' : 'Message Body'}
+                      {activeFieldTarget === "subject" ? "Subject" : "Message Body"}
                     </button>
                     )
                   </Label>
@@ -347,7 +350,7 @@ export function SpreadsheetPersonalizedMailPanel({
                       key={ph.key}
                       type="button"
                       onClick={() => insertPlaceholder(ph.key)}
-                      className="inline-flex items-center gap-1 rounded-md border border-[var(--bx-accent-border)] bg-[var(--bx-accent-soft)] px-2.5 py-1 text-[11px] font-mono font-medium text-[var(--bx-accent-soft-text)] hover:bg-blue-100 cursor-pointer"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--bx-accent-border)] bg-[var(--bx-accent-soft)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--bx-accent-soft-text)] hover:bg-blue-100"
                     >
                       {`{{${ph.key}}}`}
                       <span className="font-sans text-[10px] text-slate-500">({ph.label})</span>
@@ -362,11 +365,12 @@ export function SpreadsheetPersonalizedMailPanel({
                   <div>
                     <p className="font-semibold">Unmapped or empty placeholder warning</p>
                     <p className="mt-0.5">
-                      The placeholder(s){' '}
+                      The placeholder(s){" "}
                       <span className="font-mono font-semibold">
-                        {missingPlaceholders.map((m) => `{{${m}}}`).join(', ')}
-                      </span>{' '}
-                      do not have values across all mapped recipients. Unresolved placeholders render blank unless mapped.
+                        {missingPlaceholders.map((m) => `{{${m}}}`).join(", ")}
+                      </span>{" "}
+                      do not have values across all mapped recipients. Unresolved placeholders
+                      render blank unless mapped.
                     </p>
                   </div>
                 </div>
@@ -382,7 +386,7 @@ export function SpreadsheetPersonalizedMailPanel({
                     <Input
                       id="sp-subject"
                       value={subject}
-                      onFocus={() => setActiveFieldTarget('subject')}
+                      onFocus={() => setActiveFieldTarget("subject")}
                       onChange={(e) => setSubject(e.target.value)}
                       placeholder="Hello {{name}}, Important BuildX Announcement"
                     />
@@ -395,7 +399,7 @@ export function SpreadsheetPersonalizedMailPanel({
                       id="sp-body"
                       rows={9}
                       value={body}
-                      onFocus={() => setActiveFieldTarget('body')}
+                      onFocus={() => setActiveFieldTarget("body")}
                       onChange={(e) => setBody(e.target.value)}
                     />
                   </div>
@@ -407,7 +411,7 @@ export function SpreadsheetPersonalizedMailPanel({
                 </div>
 
                 {/* Right: Live Personalized Sample Preview */}
-                <div className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                <div className="flex flex-col space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
                       <Eye className="h-3.5 w-3.5 text-[var(--bx-accent)]" />
@@ -428,19 +432,25 @@ export function SpreadsheetPersonalizedMailPanel({
                   </div>
 
                   {sampleRecord && (
-                    <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-2.5 text-xs flex-1">
-                      <div className="border-b border-slate-100 pb-2 space-y-1">
+                    <div className="flex-1 space-y-2.5 rounded-lg border border-slate-200 bg-white p-3.5 text-xs">
+                      <div className="space-y-1 border-b border-slate-100 pb-2">
                         <div>
                           <span className="text-slate-400">To: </span>
-                          <span className="font-medium text-slate-900">{sampleRecord.name}</span>{' '}
-                          <span className="font-mono text-slate-500">&lt;{sampleRecord.email}&gt;</span>
+                          <span className="font-medium text-slate-900">
+                            {sampleRecord.name}
+                          </span>{" "}
+                          <span className="font-mono text-slate-500">
+                            &lt;{sampleRecord.email}&gt;
+                          </span>
                         </div>
                         <div>
                           <span className="text-slate-400">Subject: </span>
-                          <span className="font-semibold text-slate-900">{sampleRendered.subject}</span>
+                          <span className="font-semibold text-slate-900">
+                            {sampleRendered.subject}
+                          </span>
                         </div>
                       </div>
-                      <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-700">
+                      <pre className="font-sans text-xs leading-relaxed whitespace-pre-wrap text-slate-700">
                         {sampleRendered.body}
                         {`\n\n--\n${senderName} (${state.settings.general.platformName})\nContact: ${senderEmail}`}
                       </pre>
@@ -456,7 +466,7 @@ export function SpreadsheetPersonalizedMailPanel({
               </p>
               <Button type="submit" disabled={sending} className="gap-1.5 text-xs">
                 <Send className="h-3.5 w-3.5" />
-                {sending ? 'Dispatching…' : `Review & Send to ${records.length} Recipients`}
+                {sending ? "Dispatching…" : `Review & Send to ${records.length} Recipients`}
               </Button>
             </CardFooter>
           </form>
@@ -483,7 +493,7 @@ export function SpreadsheetPersonalizedMailPanel({
             disabled={loadingBatches}
             className="gap-1.5 text-xs"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loadingBatches ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loadingBatches ? "animate-spin" : ""}`} />
             Refresh
           </Button>
         </div>
@@ -517,26 +527,26 @@ export function SpreadsheetPersonalizedMailPanel({
                     {b.totalRecipients}
                   </TableCell>
                   <TableCell className="px-4 py-3 tabular-nums">
-                    <span className="text-emerald-700 font-medium">{b.sentCount} sent</span>
-                    {' · '}
-                    <span className="text-amber-700 font-medium">{b.queuedCount} queued</span>
-                    {' · '}
-                    <span className="text-rose-700 font-medium">{b.failedCount} failed</span>
+                    <span className="font-medium text-emerald-700">{b.sentCount} sent</span>
+                    {" · "}
+                    <span className="font-medium text-amber-700">{b.queuedCount} queued</span>
+                    {" · "}
+                    <span className="font-medium text-rose-700">{b.failedCount} failed</span>
                   </TableCell>
                   <TableCell className="px-4 py-3">
                     <span
                       className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${
-                        b.status === 'Completed'
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                          : b.status === 'Failed'
-                            ? 'border-rose-200 bg-rose-50 text-rose-700'
-                            : 'border-amber-200 bg-amber-50 text-amber-800'
+                        b.status === "Completed"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : b.status === "Failed"
+                            ? "border-rose-200 bg-rose-50 text-rose-700"
+                            : "border-amber-200 bg-amber-50 text-amber-800"
                       }`}
                     >
-                      {b.status} ({b.deliveryMode === 'smtp' ? 'SMTP' : 'Queued'})
+                      {b.status} ({b.deliveryMode === "smtp" ? "SMTP" : "Queued"})
                     </span>
                   </TableCell>
-                  <TableCell className="px-4 py-3 text-right space-x-1">
+                  <TableCell className="space-x-1 px-4 py-3 text-right">
                     <Button
                       type="button"
                       variant="ghost"
@@ -553,7 +563,7 @@ export function SpreadsheetPersonalizedMailPanel({
                         size="sm"
                         disabled={retryingBatchId === b.id}
                         onClick={() => void handleRetryBatch(b.id, b.failedCount === 0)}
-                        className="text-xs bg-white"
+                        className="bg-white text-xs"
                       >
                         <RotateCcw className="mr-1 h-3 w-3" />
                         Retry
@@ -577,7 +587,7 @@ export function SpreadsheetPersonalizedMailPanel({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-xs">
-            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-1.5">
+            <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
               <div className="flex justify-between">
                 <span className="text-slate-500">Total unique recipients:</span>
                 <strong className="text-slate-900">{records.length}</strong>
@@ -593,7 +603,7 @@ export function SpreadsheetPersonalizedMailPanel({
             </div>
 
             {missingPlaceholders.length > 0 && (
-              <label className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900 cursor-pointer">
+              <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900">
                 <input
                   type="checkbox"
                   checked={ignoreWarnings}
@@ -601,16 +611,17 @@ export function SpreadsheetPersonalizedMailPanel({
                   className="mt-0.5"
                 />
                 <span>
-                  I acknowledge that {missingPlaceholders.map((m) => `{{${m}}}`).join(', ')} are empty for some rows and want to send anyway.
+                  I acknowledge that {missingPlaceholders.map((m) => `{{${m}}}`).join(", ")} are
+                  empty for some rows and want to send anyway.
                 </span>
               </label>
             )}
 
             <div className="rounded-lg border border-slate-200 bg-white p-3">
-              <p className="mb-1 text-[11px] font-semibold uppercase text-slate-400">
+              <p className="mb-1 text-[11px] font-semibold text-slate-400 uppercase">
                 Sample Output ({sampleRecord?.email})
               </p>
-              <pre className="max-h-44 overflow-y-auto whitespace-pre-wrap font-sans text-xs text-slate-700">
+              <pre className="max-h-44 overflow-y-auto font-sans text-xs whitespace-pre-wrap text-slate-700">
                 {sampleRendered.body}
               </pre>
             </div>
@@ -626,7 +637,7 @@ export function SpreadsheetPersonalizedMailPanel({
               className="gap-1.5"
             >
               <Mail className="h-3.5 w-3.5" />
-              {sending ? 'Sending batch…' : `Confirm & Send (${records.length})`}
+              {sending ? "Sending batch…" : `Confirm & Send (${records.length})`}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -661,15 +672,17 @@ export function SpreadsheetPersonalizedMailPanel({
                       <p className="font-medium text-slate-900">{item.recipientName}</p>
                       <p className="font-mono text-[11px] text-slate-500">{item.recipientEmail}</p>
                     </TableCell>
-                    <TableCell className="px-3 py-2 text-slate-700">{item.renderedSubject}</TableCell>
+                    <TableCell className="px-3 py-2 text-slate-700">
+                      {item.renderedSubject}
+                    </TableCell>
                     <TableCell className="px-3 py-2">
                       <span
                         className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium ${
-                          item.status === 'Sent'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : item.status === 'Failed'
-                              ? 'bg-rose-50 text-rose-700'
-                              : 'bg-amber-50 text-amber-800'
+                          item.status === "Sent"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : item.status === "Failed"
+                              ? "bg-rose-50 text-rose-700"
+                              : "bg-amber-50 text-amber-800"
                         }`}
                       >
                         <CheckCircle2 className="h-3 w-3" />
@@ -678,7 +691,7 @@ export function SpreadsheetPersonalizedMailPanel({
                     </TableCell>
                     <TableCell className="px-3 py-2 text-slate-500">
                       Retries: {item.retryCount}
-                      {item.errorMessage ? ` · ${item.errorMessage}` : ''}
+                      {item.errorMessage ? ` · ${item.errorMessage}` : ""}
                     </TableCell>
                   </TableRow>
                 ))}

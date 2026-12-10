@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import * as React from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const SheetContext = React.createContext<{ onClose: () => void }>({ onClose: () => {} });
 
@@ -20,19 +20,15 @@ export function Sheet({
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
 }) {
-  const mounted = React.useSyncExternalStore(
-    subscribeNoop,
-    getClientMounted,
-    getServerMounted,
-  );
+  const mounted = React.useSyncExternalStore(subscribeNoop, getClientMounted, getServerMounted);
 
   React.useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onOpenChange(false);
+      if (e.key === "Escape") onOpenChange(false);
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
   }, [open, onOpenChange]);
 
   if (!mounted || !open) return null;
@@ -53,12 +49,12 @@ export function Sheet({
 }
 
 export function SheetContent({
-  side = 'right',
+  side = "right",
   showCloseButton = true,
   className,
   children,
 }: {
-  side?: 'left' | 'right';
+  side?: "left" | "right";
   showCloseButton?: boolean;
   className?: string;
   children: React.ReactNode;
@@ -69,8 +65,8 @@ export function SheetContent({
       role="dialog"
       aria-modal="true"
       className={cn(
-        'relative z-10 flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-xl',
-        side === 'left' ? 'mr-auto border-r border-slate-200' : 'ml-auto border-l border-slate-200',
+        "relative z-10 flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-xl",
+        side === "left" ? "mr-auto border-r border-slate-200" : "ml-auto border-l border-slate-200",
         className,
       )}
     >
@@ -79,7 +75,7 @@ export function SheetContent({
           type="button"
           onClick={onClose}
           aria-label="Close panel"
-          className="absolute top-3.5 right-3.5 z-20 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+          className="absolute top-3.5 right-3.5 z-20 cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
         >
           <X className="h-4 w-4" />
         </button>
@@ -90,13 +86,13 @@ export function SheetContent({
 }
 
 export function SheetHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('space-y-1 p-5 pb-3 pr-10', className)} {...props} />;
+  return <div className={cn("space-y-1 p-5 pr-10 pb-3", className)} {...props} />;
 }
 
 export function SheetTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h2
-      className={cn('font-display text-base font-semibold text-slate-900', className)}
+      className={cn("font-display text-base font-semibold text-slate-900", className)}
       {...props}
     />
   );
@@ -106,5 +102,5 @@ export function SheetDescription({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn('text-xs text-slate-500', className)} {...props} />;
+  return <p className={cn("text-xs text-slate-500", className)} {...props} />;
 }

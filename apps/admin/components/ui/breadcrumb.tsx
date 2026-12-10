@@ -1,8 +1,14 @@
-import * as React from 'react';
-import { ChevronRight } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import * as React from "react";
+import { ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export function Breadcrumb({ children, className }: { children: React.ReactNode; className?: string }) {
+export function Breadcrumb({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <nav aria-label="Breadcrumb" className={className}>
       {children}
@@ -18,7 +24,7 @@ export function BreadcrumbList({
   className?: string;
 }) {
   return (
-    <ol className={cn('flex flex-wrap items-center gap-1.5 text-xs text-slate-500', className)}>
+    <ol className={cn("flex flex-wrap items-center gap-1.5 text-xs text-slate-500", className)}>
       {children}
     </ol>
   );
@@ -31,7 +37,7 @@ export function BreadcrumbItem({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <li className={cn('inline-flex items-center gap-1.5', className)}>{children}</li>;
+  return <li className={cn("inline-flex items-center gap-1.5", className)}>{children}</li>;
 }
 
 export function BreadcrumbLink({
@@ -49,7 +55,7 @@ export function BreadcrumbLink({
     <a
       href={href}
       onClick={onClick}
-      className={cn('transition-colors hover:text-slate-900', className)}
+      className={cn("transition-colors hover:text-slate-900", className)}
     >
       {children}
     </a>
@@ -64,7 +70,7 @@ export function BreadcrumbPage({
   className?: string;
 }) {
   return (
-    <span aria-current="page" className={cn('font-medium text-slate-900', className)}>
+    <span aria-current="page" className={cn("font-medium text-slate-900", className)}>
       {children}
     </span>
   );
@@ -72,11 +78,7 @@ export function BreadcrumbPage({
 
 export function BreadcrumbSeparator({ className }: { className?: string }) {
   return (
-    <li
-      role="presentation"
-      aria-hidden="true"
-      className={cn('text-slate-400', className)}
-    >
+    <li role="presentation" aria-hidden="true" className={cn("text-slate-400", className)}>
       <ChevronRight className="h-3.5 w-3.5" />
     </li>
   );

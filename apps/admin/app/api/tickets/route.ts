@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/api-guard';
-import { listActiveAssignees } from '@/lib/auth';
-import { resolveDatabaseLocation } from '@/lib/db';
-import { resolveVerifiedAttachmentsOnServer } from '@/lib/email-attachments';
-import { getPublicBuildXState } from '@/lib/server-store';
-import { createTicketOnServer, listTicketsForUser } from '@/lib/tickets';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/api-guard";
+import { listActiveAssignees } from "@/lib/auth";
+import { resolveDatabaseLocation } from "@/lib/db";
+import { resolveVerifiedAttachmentsOnServer } from "@/lib/email-attachments";
+import { getPublicBuildXState } from "@/lib/server-store";
+import { createTicketOnServer, listTicketsForUser } from "@/lib/tickets";
 import type {
   EmailAttachmentMeta,
   TicketCategory,
@@ -14,30 +14,28 @@ import type {
   TicketStatus,
   TicketTeamDetails,
   TicketType,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const auth = requireAuth(req);
   if (auth.errorResponse) return auth.errorResponse;
 
   const { searchParams } = req.nextUrl;
-  const queue = (searchParams.get('queue') ?? 'all') as TicketQueueTab;
-  const query = searchParams.get('q') ?? '';
-  const ticketType = (searchParams.get('ticketType') ?? 'all') as 'all' | TicketType;
-  const category = (searchParams.get('category') ?? 'all') as 'all' | TicketCategory;
-  const priority = (searchParams.get('priority') ?? 'all') as 'all' | TicketPriority;
-  const status = (searchParams.get('status') ?? 'all') as 'all' | TicketStatus;
-  const departmentCode = searchParams.get('departmentCode') ?? 'all';
-  const assignedAdminId = searchParams.get('assignedAdminId') ?? 'all';
-  const source = (searchParams.get('source') ?? 'all') as 'all' | TicketSource;
-  const fromDate = searchParams.get('fromDate') ?? '';
-  const toDate = searchParams.get('toDate') ?? '';
-  const closedRevivedSubTab = (searchParams.get('closedRevivedSubTab') ?? 'all') as
-    | 'all'
-    | 'Closed'
-    | 'Reopened';
+  const queue = (searchParams.get("queue") ?? "all") as TicketQueueTab;
+  const query = searchParams.get("q") ?? "";
+  const ticketType = (searchParams.get("ticketType") ?? "all") as "all" | TicketType;
+  const category = (searchParams.get("category") ?? "all") as "all" | TicketCategory;
+  const priority = (searchParams.get("priority") ?? "all") as "all" | TicketPriority;
+  const status = (searchParams.get("status") ?? "all") as "all" | TicketStatus;
+  const departmentCode = searchParams.get("departmentCode") ?? "all";
+  const assignedAdminId = searchParams.get("assignedAdminId") ?? "all";
+  const source = (searchParams.get("source") ?? "all") as "all" | TicketSource;
+  const fromDate = searchParams.get("fromDate") ?? "";
+  const toDate = searchParams.get("toDate") ?? "";
+  const closedRevivedSubTab = (searchParams.get("closedRevivedSubTab") ?? "all") as
+    "all" | "Closed" | "Reopened";
 
   const result = listTicketsForUser(auth.user, {
     queue,
@@ -55,9 +53,7 @@ export async function GET(req: NextRequest) {
   });
 
   const assignees =
-    auth.user.role === 'super_admin' || auth.user.role === 'admin'
-      ? listActiveAssignees()
-      : [];
+    auth.user.role === "super_admin" || auth.user.role === "admin" ? listActiveAssignees() : [];
 
   return NextResponse.json({
     tickets: result.tickets,
@@ -99,13 +95,13 @@ export async function POST(req: NextRequest) {
 
     const res = await createTicketOnServer(
       {
-        title: String(body.title ?? ''),
-        description: String(body.description ?? ''),
-        category: (body.category ?? 'Other') as TicketCategory,
-        ticketType: (body.ticketType ?? 'Student Support') as TicketType,
+        title: String(body.title ?? ""),
+        description: String(body.description ?? ""),
+        category: (body.category ?? "Other") as TicketCategory,
+        ticketType: (body.ticketType ?? "Student Support") as TicketType,
         source: (body.source ??
-          (auth.user.role === 'student' ? 'Student Portal' : 'Admin Created')) as TicketSource,
-        priority: (body.priority ?? 'Normal') as TicketPriority,
+          (auth.user.role === "student" ? "Student Portal" : "Admin Created")) as TicketSource,
+        priority: (body.priority ?? "Normal") as TicketPriority,
         requesterId: body.requesterId,
         requesterName: String(body.requesterName ?? auth.user.name),
         requesterEmail: String(body.requesterEmail ?? auth.user.email),
@@ -121,10 +117,7 @@ export async function POST(req: NextRequest) {
     );
 
     if (!res.ok) {
-      return NextResponse.json(
-        { error: res.error, errors: res.errors },
-        { status: res.status },
-      );
+      return NextResponse.json({ error: res.error, errors: res.errors }, { status: res.status });
     }
 
     const state = await getPublicBuildXState(auth.user);
@@ -137,7 +130,6 @@ export async function POST(req: NextRequest) {
       { status: res.duplicatePrevented ? 200 : 201 },
     );
   } catch {
-    return NextResponse.json({ error: 'Invalid ticket payload.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid ticket payload." }, { status: 400 });
   }
 }
-

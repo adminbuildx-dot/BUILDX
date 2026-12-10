@@ -1,5 +1,5 @@
-# Supabase CLI config for local development (`pnpm db:start`).
-# Production settings (hooks, redirect URLs, SMTP) are mirrored in the dashboard — see docs/runbooks/deploy.md.
+﻿# Supabase CLI config for local development (`pnpm db:start`).
+# Production settings (hooks, redirect URLs, SMTP) are mirrored in the dashboard â€” see docs/runbooks/deploy.md.
 project_id = "buildx"
 
 [api]
@@ -30,7 +30,7 @@ port = 54323
 api_url = "http://127.0.0.1"
 
 # Local mail catcher: open http://127.0.0.1:54324 to read OTP / magic-link emails.
-[inbucket]
+[local_smtp]
 enabled = true
 port = 54324
 
@@ -80,7 +80,7 @@ uri = "pg-functions://postgres/public/hook_before_user_created"
 enabled = true
 uri = "pg-functions://postgres/public/custom_access_token_hook"
 
-# Google OAuth: the portal passes `hd=svce.ac.in` as a hint; the hook still enforces the domain.
+# Google OAuth: the portal passes `hd=svce.edu.in` as a hint; the hook still enforces the domain.
 [auth.external.google]
 enabled = false
 client_id = "env(SUPABASE_AUTH_GOOGLE_CLIENT_ID)"

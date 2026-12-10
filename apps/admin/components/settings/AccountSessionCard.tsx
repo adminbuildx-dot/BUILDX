@@ -1,18 +1,12 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { CheckCircle2, Eye, EyeOff, KeyRound, LogOut } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Input, Label } from '@/components/ui/input-primitives';
-import { useBuildX } from '@/context/BuildXContext';
-import { validateChangePasswordInput } from '@/lib/analytics';
+import React, { useState } from "react";
+import { CheckCircle2, Eye, EyeOff, KeyRound, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input, Label } from "@/components/ui/input-primitives";
+import { useBuildX } from "@/context/BuildXContext";
+import { validateChangePasswordInput } from "@/lib/analytics";
 
 export function AccountSessionCard({
   minPasswordLength,
@@ -22,14 +16,14 @@ export function AccountSessionCard({
   requireSpecialChars: boolean;
 }) {
   const { state, changePassword, signOut } = useBuildX();
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const platformHandle = state.settings.general.platformName.trim().toLowerCase() || 'buildx';
+  const platformHandle = state.settings.general.platformName.trim().toLowerCase() || "buildx";
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,8 +41,8 @@ export function AccountSessionCard({
     const ok = await changePassword(newPassword, confirmPassword);
     setSubmitting(false);
     if (ok) {
-      setNewPassword('');
-      setConfirmPassword('');
+      setNewPassword("");
+      setConfirmPassword("");
       setShowNew(false);
       setShowConfirm(false);
       setErrors({});
@@ -76,27 +70,23 @@ export function AccountSessionCard({
               <div className="relative">
                 <Input
                   id="new-password"
-                  type={showNew ? 'text' : 'password'}
+                  type={showNew ? "text" : "password"}
                   placeholder="Enter new password"
                   autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => {
                     setNewPassword(e.target.value);
-                    setErrors((prev) => ({ ...prev, newPassword: '' }));
+                    setErrors((prev) => ({ ...prev, newPassword: "" }));
                   }}
                   className="pr-9"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNew((v) => !v)}
-                  aria-label={showNew ? 'Hide new password' : 'Show new password'}
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  aria-label={showNew ? "Hide new password" : "Show new password"}
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-slate-400 hover:text-slate-700"
                 >
-                  {showNew ? (
-                    <EyeOff className="h-3.5 w-3.5" />
-                  ) : (
-                    <Eye className="h-3.5 w-3.5" />
-                  )}
+                  {showNew ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </button>
               </div>
               {errors.newPassword && (
@@ -111,21 +101,21 @@ export function AccountSessionCard({
               <div className="relative">
                 <Input
                   id="confirm-password"
-                  type={showConfirm ? 'text' : 'password'}
+                  type={showConfirm ? "text" : "password"}
                   placeholder="Re-enter new password"
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => {
                     setConfirmPassword(e.target.value);
-                    setErrors((prev) => ({ ...prev, confirmPassword: '' }));
+                    setErrors((prev) => ({ ...prev, confirmPassword: "" }));
                   }}
                   className="pr-9"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm((v) => !v)}
-                  aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 text-slate-400 hover:text-slate-700"
                 >
                   {showConfirm ? (
                     <EyeOff className="h-3.5 w-3.5" />
@@ -144,7 +134,7 @@ export function AccountSessionCard({
             <div className="space-y-0.5">
               <p className="text-[11px] text-slate-500">
                 Minimum {minPasswordLength} characters
-                {requireSpecialChars ? ' with at least one number and one special character' : ''}.
+                {requireSpecialChars ? " with at least one number and one special character" : ""}.
               </p>
               {state.passwordLastUpdated && (
                 <p className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
@@ -154,7 +144,7 @@ export function AccountSessionCard({
               )}
             </div>
             <Button type="submit" disabled={submitting} className="text-xs">
-              {submitting ? 'Updating…' : 'Change password'}
+              {submitting ? "Updating…" : "Change password"}
             </Button>
           </div>
         </form>

@@ -1,18 +1,10 @@
-'use client';
+"use client";
 
-import React, { useMemo, useState } from 'react';
-import {
-  Building2,
-  MoreHorizontal,
-  Plus,
-  Search,
-  UserCheck,
-  UserX,
-  Users,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Switch } from '@/components/ui/controls';
+import React, { useMemo, useState } from "react";
+import { Building2, MoreHorizontal, Plus, Search, UserCheck, UserX, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/controls";
 import {
   Dialog,
   DialogContent,
@@ -20,15 +12,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Input, Label } from '@/components/ui/input-primitives';
+} from "@/components/ui/dropdown-menu";
+import { Input, Label } from "@/components/ui/input-primitives";
 import {
   Table,
   TableBody,
@@ -36,21 +28,21 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/ui/table";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   computeDashboardMetrics,
   formatDisplayDate,
   validatePrincipalInput,
-} from '@/lib/analytics';
+} from "@/lib/analytics";
 import {
   AvatarMonogram,
   EmptyState,
   PageHeroBanner,
   StatusTag,
   SummaryStatCard,
-} from '@/components/common/UiPrimitives';
-import type { Principal } from '@/types/buildx';
+} from "@/components/common/UiPrimitives";
+import type { Principal } from "@/types/buildx";
 
 export function PrincipalsPage() {
   const {
@@ -62,16 +54,16 @@ export function PrincipalsPage() {
     deletePrincipal,
   } = useBuildX();
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Principal | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
-    name: '',
-    email: '',
-    institution: '',
-    phone: '',
+    name: "",
+    email: "",
+    institution: "",
+    phone: "",
     active: true,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -97,7 +89,7 @@ export function PrincipalsPage() {
 
   const openCreate = () => {
     setEditing(null);
-    setForm({ name: '', email: '', institution: '', phone: '', active: true });
+    setForm({ name: "", email: "", institution: "", phone: "", active: true });
     setErrors({});
     setModalOpen(true);
   };
@@ -217,7 +209,7 @@ export function PrincipalsPage() {
             title="No principal accounts found"
             description="No principals matched your search criteria."
             actionLabel="Clear search"
-            onAction={() => setQuery('')}
+            onAction={() => setQuery("")}
           />
         ) : (
           <Table>
@@ -255,7 +247,7 @@ export function PrincipalsPage() {
                         onCheckedChange={() => void togglePrincipalActive(p.id)}
                         aria-label={`Toggle access for ${p.name}`}
                       />
-                      <StatusTag status={p.active ? 'Active' : 'Inactive'} />
+                      <StatusTag status={p.active ? "Active" : "Inactive"} />
                     </div>
                   </TableCell>
                   <TableCell className="px-4 py-3.5 text-slate-500 tabular-nums">
@@ -307,7 +299,7 @@ export function PrincipalsPage() {
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>
-              {editing ? 'Edit Principal Account' : 'Create Principal Account'}
+              {editing ? "Edit Principal Account" : "Create Principal Account"}
             </DialogTitle>
             <DialogDescription className="text-xs">
               Grant institutional oversight access for a campus principal.
@@ -368,9 +360,7 @@ export function PrincipalsPage() {
                 onChange={(e) => setForm((f) => ({ ...f, institution: e.target.value }))}
                 placeholder="BuildX School of Engineering"
               />
-              {errors.institution && (
-                <p className="text-xs text-rose-600">{errors.institution}</p>
-              )}
+              {errors.institution && <p className="text-xs text-rose-600">{errors.institution}</p>}
             </div>
 
             <DialogFooter className="gap-2 pt-2">
@@ -378,7 +368,7 @@ export function PrincipalsPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={saving}>
-                {saving ? 'Saving…' : editing ? 'Save Changes' : 'Create Account'}
+                {saving ? "Saving…" : editing ? "Save Changes" : "Create Account"}
               </Button>
             </DialogFooter>
           </form>

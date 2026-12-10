@@ -20,7 +20,7 @@ export const env = createEnv({
     NEXT_PUBLIC_ADMIN_URL: z.url(),
     NEXT_PUBLIC_CDN_URL: z.url(),
     NEXT_PUBLIC_COOKIE_DOMAIN: z.string().optional(),
-    NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS: z.string().default("svce.ac.in"),
+    NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS: z.string().default("svce.edu.in"),
     NEXT_PUBLIC_POSTHOG_KEY: z.string().optional(),
     NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN: z.enum(["true", "false"]).default("false"),
   },
@@ -41,9 +41,5 @@ export const env = createEnv({
 });
 
 // `?? ` covers SKIP_ENV_VALIDATION builds, where zod defaults are not applied.
-export const allowedDomains = (
-  (env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS as string | undefined) ?? "svce.ac.in"
-)
-  .split(",")
-  .map((d) => d.trim())
-  .filter(Boolean);
+// UI validation is fixed to the student domain. The database Auth hook is the server authority.
+export const allowedDomains = ["svce.edu.in"];

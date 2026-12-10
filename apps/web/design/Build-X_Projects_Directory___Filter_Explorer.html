@@ -1,0 +1,636 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Build-X - Verified Projects Directory</title>
+<!-- Tailwind CSS v3 with Forms & Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              blue: '#0055F5',
+              darkNavy: '#0B1026',
+              border: '#E2E8F0',
+              cardBorder: '#D9E3F0',
+              bgLight: '#F4F8FD',
+              tagBg: '#EDF5FF',
+              verifiedGreen: '#16A34A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-layout">
+    body {
+      background-color: #F4F8FD;
+      color: #0B1026;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Custom Scrollbar for subtle feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+<!-- BEGIN: MainHeader -->
+<header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+<div class="max-w-[1500px] mx-auto px-6 h-16 flex items-center justify-between">
+<!-- Brand Logo -->
+<div class="flex items-center space-x-3">
+<a class="flex items-center space-x-2.5" href="#">
+<div class="w-8 h-8 flex items-center justify-center relative"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxSitvN717_3SQHIt0yP9tPiP3kL4txIMid1TjdjI-FBnKAZxkCYYDs-_7iZOwQ61gx1R1uXZyGChS9HxQHRbCjdRxYuFt7ff1aSuKIlxacxYmgmWuN8PaLFzWRUQoS1zdV-ruVVWCBiqeOJx_pxBzuEOHzlfXuR_f7nTDmlpEgPu5ELc5JHyIayf67J8L3Ljs9T8QGEGYYJKsjP1bWHP9XRS59aLm-z7AO5rfBLcp-rCyj_fGkLTUXg" alt="Build-X" class="w-full h-full object-contain"></div>
+<span class="text-2xl font-bold tracking-tight text-[#0B1026]">Build-X</span>
+</a>
+</div>
+<!-- Navigation Links -->
+<nav class="hidden md:flex items-center space-x-8 text-[15px] font-medium text-slate-600">
+<a class="hover:text-brand-blue transition-colors py-5" href="#">Home</a>
+<a class="text-brand-blue font-semibold border-b-2 border-brand-blue py-5" href="#">Projects</a>
+<a class="hover:text-brand-blue transition-colors flex items-center space-x-1.5 py-5" href="#">
+<svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Upload Project</span>
+</a>
+<a class="hover:text-brand-blue transition-colors py-5" href="#">Explore</a>
+<a class="hover:text-brand-blue transition-colors py-5" href="#">Contact</a>
+</nav>
+<!-- Right User Controls & Notifications -->
+<div class="flex items-center space-x-5">
+<!-- Notification Bell -->
+<button aria-label="Notifications" class="relative p-2 text-slate-600 hover:text-slate-900 rounded-full hover:bg-slate-100 transition" fdprocessedid="0x2xi1">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<!-- Active Dot -->
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-brand-blue rounded-full ring-2 ring-white"></span>
+</button>
+<!-- User Profile Pill -->
+<div class="flex items-center space-x-2.5 cursor-pointer pl-1 group">
+<img alt="K. Nikhil Avatar" class="w-8 h-8 rounded-full border border-slate-200 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCilCA_rMu8HsEfH8NJQ5ZdWmAdH4SQdfsKXXch2QFqLpPxNiOPgUD8VUR-9b9kL4zh7-bx3pNVQwM6_ur2Idf32OZJzrXxdrwE4jMRShYCiEbhh1RiZDpLdO5fL7Y-HLF-HKjqEQ3zaj0bMP73RlK4LGFy7XkXI-C64tEUvKdaClSob0tZ7xs2S8WH3cx2fu5qjBG_QTboqDwOTf8nTZWqupA6GokAoltnOB3K2Ep2">
+<span class="text-sm font-semibold text-slate-800 group-hover:text-brand-blue transition">K. Nikhil</span>
+<svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: MainContentArea -->
+<main class="flex-1 max-w-[1500px] w-full mx-auto px-6 py-6 space-y-6">
+<!-- BEGIN: HeroBanner -->
+<section class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#DDEBFE] via-[#E8F1FD] to-[#D9ECFF] border border-[#CFE1F7] shadow-sm min-h-[175px] flex items-center" data-purpose="hero-banner">
+<div class="grid grid-cols-1 lg:grid-cols-12 w-full h-full items-center">
+<!-- Banner Text Content -->
+<div class="lg:col-span-6 p-7 z-10 space-y-2">
+<h1 class="text-3xl md:text-4xl font-extrabold text-[#0B1026] tracking-tight">Projects</h1>
+<p class="text-slate-600 text-sm md:text-[15px] leading-relaxed max-w-xl">
+            Explore a collection of verified student projects from various departments and domains. Get inspired, learn from real implementations, and connect with the innovators.
+          </p>
+</div>
+<!-- Banner Visual / Domain Ribbon Chips -->
+<div class="lg:col-span-6 relative h-48 md:h-full flex items-center justify-end overflow-hidden pr-6"><div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-40"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCv_bo_FnVYUIX78p8gBmHP-TgkaVr9j0fGU2B4XGpBN8_NRbEIqzKFBrHiFFOa64xIhDP6MmVWHAowxeQFWuJieO6T701FJ_6qLBAXMJhSt_pOpFneTCHWLoFjkcfST5MQ9_W72QikUsTwFNaLM8jcWwlAbQQ-TsV1prlUIp1vecqzke2vxkASsc9jzmZtfvMFSDUtXyzRJRf-wbaPrF98U3hKPEiH8k1ArSRCryTT2wB_CTIAx_p2VA" alt="Campus Building" class="w-full h-full object-cover object-center"></div><div class="relative z-10 flex items-end justify-center h-full mr-4"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRIYhJdvmg_5EoMBMuSDR2t-YeHEwFfFago_0zReJYvbqkT5Li6V51zcpjfu1kalrEbOlLVSglAhYGQvKlxVRY1tm_ohfhLoWSBGQ3XLSZrZG5jV6owTq408RCE9yMu3HsaD-p3SKpj_9XzFhgyC9Miekp2yHPt1F9eabS-G0tChtXgA_QvdBn7hnGrIDP_PbP_yI8XLXIaltQ3HSXbnDWWhZfXkWhnoft36l29wJgoAhJLmIyQ-DjgA" alt="Students Trio" class="h-44 md:h-48 object-contain object-bottom"></div><div class="relative z-20 flex flex-col items-center justify-center shrink-0 pr-4"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyNzt2_L7PNZ3ySZm9u1QBwB1cfmZ9oBsvf0AbQM_28XxDN5d8oMofco5BhYofr6E5oO24SRVoZUA6UvzrUFaP2XCfY9kz6Ap9g2kUeFyVI_gXI62IlUdtgtd3G-6KlFo9YWJAnrpCIAzUMyoI-cthETPlFVV-tp-qr4CDhUKEaYmdJAFnYlLrL4DvzXvsVZ7Z41ZM9aXNf_SZuTN3E0Wj6zyY8DAvHfOtlV331jEVjsilv86B9045hQ" alt="Build Collaborate Innovate Grow" class="h-36 md:h-40 object-contain drop-shadow-md hover:scale-105 transition duration-300"></div></div>
+</div>
+</section>
+<!-- END: HeroBanner -->
+<!-- BEGIN: MainContentGrid (Sidebar + Project List) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- BEGIN: LeftFilterSidebar -->
+<aside class="lg:col-span-3 bg-white border border-[#D9E3F0] rounded-2xl p-5 shadow-sm space-y-6" data-purpose="filter-sidebar">
+<!-- Filter Header -->
+<div class="flex items-center space-x-2 pb-4 border-b border-slate-100">
+<svg class="w-5 h-5 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<h2 class="text-base font-bold text-[#0B1026]">Filter Projects</h2>
+</div>
+<!-- Department Section -->
+<div class="space-y-3">
+<div class="flex items-center justify-between cursor-pointer">
+<span class="text-sm font-bold text-slate-900">Department</span>
+<svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M5 15l7-7 7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="space-y-2.5 pt-1">
+<label class="flex items-center space-x-3 text-sm text-slate-700 cursor-pointer font-semibold">
+<input checked="" class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>All Departments</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>CSM</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>CSC</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>CSD</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>CSE</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>IT</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>EEE</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>ECE</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>MECH</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>CIVIL</span>
+</label>
+</div>
+</div>
+<hr class="border-slate-100">
+<!-- Project Category Section -->
+<div class="space-y-3">
+<div class="flex items-center justify-between cursor-pointer">
+<span class="text-sm font-bold text-slate-900">Project Category</span>
+<svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M5 15l7-7 7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="space-y-2.5 pt-1">
+<label class="flex items-center space-x-3 text-sm text-slate-700 cursor-pointer font-semibold">
+<input checked="" class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>All Categories</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>AI / ML</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>IoT</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>Cybersecurity</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>Web / App</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>Healthcare</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>Sustainability</span>
+</label>
+<label class="flex items-center space-x-3 text-sm text-slate-600 hover:text-slate-900 cursor-pointer">
+<input class="w-4 h-4 text-brand-blue rounded border-slate-300 focus:ring-brand-blue" type="checkbox">
+<span>Others</span>
+</label>
+</div>
+</div>
+</aside>
+<!-- END: LeftFilterSidebar -->
+<!-- BEGIN: RightProjectsContent -->
+<section class="lg:col-span-9 space-y-5" data-purpose="projects-main">
+<!-- Search & Control Header Bar -->
+<div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+<!-- Search Bar -->
+<div class="relative flex-1">
+<span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</span>
+<input class="w-full bg-white border border-[#D9E3F0] rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-brand-blue focus:border-brand-blue shadow-sm" placeholder="Search projects by title, technology, or student..." type="text" fdprocessedid="qs15fd">
+</div>
+<!-- Sort & Display Controls -->
+<div class="flex items-center space-x-3 shrink-0">
+<!-- Sort dropdown -->
+<div class="flex items-center space-x-2 bg-white border border-[#D9E3F0] rounded-xl px-3 py-2 text-sm shadow-sm">
+<span class="text-slate-500 font-medium">Sort by:</span>
+<select class="border-0 bg-transparent py-0 pl-1 pr-6 font-semibold text-slate-800 text-sm focus:ring-0 cursor-pointer" fdprocessedid="ktyp9m">
+<option>Most Recent</option>
+<option>Most Popular</option>
+<option>Highest Rated</option>
+</select>
+</div>
+<!-- View Toggle Buttons -->
+<div class="flex items-center bg-white border border-[#D9E3F0] rounded-xl p-1 shadow-sm">
+<button aria-label="Grid View" class="p-1.5 rounded-lg bg-brand-blue text-white" fdprocessedid="9ozmpe">
+<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+<path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+</svg>
+</button>
+<button aria-label="List View" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700" fdprocessedid="8g111">
+<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+<path clip-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" fill-rule="evenodd"></path>
+</svg>
+</button>
+</div>
+<!-- Upload Project Button -->
+<button class="flex items-center space-x-2 bg-brand-blue hover:bg-blue-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition" fdprocessedid="tuorxd">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Upload Project</span>
+</button>
+</div>
+</div>
+<!-- Count Indicator -->
+<div class="text-sm font-medium text-slate-600">
+          Showing <span class="font-bold text-brand-blue">12+</span> Verified Projects
+        </div>
+<!-- BEGIN: ProjectCardsGrid -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+<!-- Card 1: CampusAssist AI -->
+<article class="bg-white rounded-2xl border border-[#D9E3F0] overflow-hidden shadow-sm hover:shadow-md transition group flex flex-col justify-between" data-purpose="project-card">
+<div>
+<!-- Card Image / Carousel Header -->
+<div class="relative h-44 w-full bg-slate-900 overflow-hidden">
+<img alt="CampusAssist AI thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRmQLxw6H842ezabSb5-vHaIPEbOfZvBfom3Gtnc-URQ8aWcu2yURL8F5NeHALiQA6uOySeoxcUrN-GVM901-Zb6y6Ybwc4au9ZNQqwkGxNt9oOBj9F-SUcNUVuDBdQJ9bo1SiSAQnAyY5fEli444qlAUlFJUB4BhmA6y6HeRSQxTpkYF8sPthRTVm3_I31ny58sVOpIAP7TTIAg4FTPND0IhscupyxV1SKsGfcJafBcp2A8YX3bEIFg">
+<!-- Category Badge Left -->
+<div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm text-slate-800 text-xs font-bold px-2.5 py-1 rounded-md shadow">
+                  AI / ML
+                </div>
+<!-- Verified Badge Right -->
+<div class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-[#16A34A] text-xs font-bold px-2.5 py-1 rounded-full shadow flex items-center space-x-1">
+<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+<path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+</svg>
+<span>Verified</span>
+</div>
+<!-- Carousel Controls Navigation -->
+<button class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="dhu75d">
+                  ‹
+                </button>
+<button class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="z4ia7">
+                  ›
+                </button>
+<!-- Dots indicator -->
+<div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-1">
+<span class="w-3 h-1 bg-white rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+</div>
+</div>
+<!-- Card Content -->
+<div class="p-4 space-y-2">
+<h3 class="text-base font-bold text-slate-900 group-hover:text-brand-blue transition">CampusAssist AI</h3>
+<p class="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                  An AI chatbot to assist students with campus information, academic queries and services.
+                </p>
+</div>
+</div>
+<!-- Card Footer / Metadata -->
+<div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs mt-2">
+<div class="flex items-center space-x-2">
+<img alt="K. Nikhil" class="w-6 h-6 rounded-full border border-slate-200 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxxhf-IZRiQ5BUPLDhnzDDhPxyr_G7AoWL4i9vii9aE3WiX9R36SSKxzEmOW-1AYKdr-cMwmvcDUtcULd4QJlfoUW1CndRncsN2S7I8hwwFkch0Mwg9NNGN25OQwq-CKVWi_mkB6go8-O1dNQz2EizqE6Dm3AJYwPOliyMovZ5vzIsVBdz9NJMvNY5ZCv0Giw0oCXrZKlkXUzihYtwDFjeg835RI0sM6ovjOM5wvHFvIuL81w8TApXUw">
+<span class="text-slate-700 font-medium truncate max-w-[105px]">By <strong>K. Nikhil</strong> <span class="text-slate-400 font-normal">(Team Lead)</span></span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="bg-[#EDF5FF] text-brand-blue font-bold px-2 py-0.5 rounded text-[11px]">CSE</span>
+<span class="flex items-center text-slate-500 font-medium">
+<svg class="w-3.5 h-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+                  4
+                </span>
+</div>
+</div>
+</article>
+<!-- Card 2: AgroDrone -->
+<article class="bg-white rounded-2xl border border-[#D9E3F0] overflow-hidden shadow-sm hover:shadow-md transition group flex flex-col justify-between" data-purpose="project-card">
+<div>
+<!-- Image Banner -->
+<div class="relative h-44 w-full bg-slate-900 overflow-hidden">
+<img alt="AgroDrone thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAA9RcPOvvHFFEVEmuTsgnz3xxwPGET2ASnBvFj8FCJxfp6zo6NYsVZ-8ioNDAlU3wINXNXaDLJ44bbnb4L2gR1OtWSe39CCumPAGAfMfnD_v5ozShMkWnpbkaQ0oxF7ENwmpG9njOdcrLMLGJ9X9Dv3KDhkgpckT2l8W91dd3nViFNUaTcHkUXzjZigndV36BKZj7f-5E7vyQdSMk-JZkSgRnMcG4077SBPd5h37fxDoYfjlXIGX5EBA">
+<div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm text-slate-800 text-xs font-bold px-2.5 py-1 rounded-md shadow">
+                  IoT
+                </div>
+<div class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-[#16A34A] text-xs font-bold px-2.5 py-1 rounded-full shadow flex items-center space-x-1">
+<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+<path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+</svg>
+<span>Verified</span>
+</div>
+<button class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="dqvjen">
+                  ‹
+                </button>
+<button class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="zcndc">
+                  ›
+                </button>
+<div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-1">
+<span class="w-3 h-1 bg-white rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+</div>
+</div>
+<!-- Card Content -->
+<div class="p-4 space-y-2">
+<h3 class="text-base font-bold text-slate-900 group-hover:text-brand-blue transition">AgroDrone</h3>
+<p class="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                  IoT-based drone for smart agriculture monitoring, crop health analysis and yield prediction.
+                </p>
+</div>
+</div>
+<!-- Card Footer -->
+<div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs mt-2">
+<div class="flex items-center space-x-2">
+<img alt="P. Harsha" class="w-6 h-6 rounded-full border border-slate-200 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDn5AcfJMBm2xQc6x_z_gllDZrPkFROE8-LNcKjraxMqFMP7iHQL4adIh18ufbm-jAxVPvr8HoZy9WxVRKXx5uh5Wwxhf99CNDI0uqA_NwUu_kh38WMRVKdst1qMzCNdCSffzJXnDAGwXQ-9rm1a3y1vEM6ZdYqpQM0jnyKy41Ouqe37k4M4_BTgGy9itWZx4yLB_iwmLsAQufxu25cYsyfz-muGv09ElulnM_RIxGDgIN2Xm1qbwKicg">
+<span class="text-slate-700 font-medium">By <strong>P. Harsha</strong></span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="bg-[#EDF5FF] text-brand-blue font-bold px-2 py-0.5 rounded text-[11px]">ECE</span>
+<span class="flex items-center text-slate-500 font-medium">
+<svg class="w-3.5 h-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+                  3
+                </span>
+</div>
+</div>
+</article>
+<!-- Card 3: SafeNet -->
+<article class="bg-white rounded-2xl border border-[#D9E3F0] overflow-hidden shadow-sm hover:shadow-md transition group flex flex-col justify-between" data-purpose="project-card">
+<div>
+<!-- Image Banner -->
+<div class="relative h-44 w-full bg-slate-900 overflow-hidden">
+<img alt="SafeNet thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEQKW6p6lmVJwEEC211jlLTGyWGih70EVEnhbteXewyjYpzqqX99K7SftFHTWfgCu4QF2ehTRx_azpIey1Lcg14etuz4ZKsoBs4cuIxRl68CBFOOXxzAnbdl4izOEzRbcLabFNjvwRv3Kij7cWgzUEkNqYFZzJnOr4O5UOnUHVxHo3QmlKVF-VgkwYbLiZL4p8ImRW3tNObeZebMPYrDEzzUuUTW1ntmwEE-w5TTSU8aHJwngEOZmuIw">
+<div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm text-slate-800 text-xs font-bold px-2.5 py-1 rounded-md shadow">
+                  Cybersecurity
+                </div>
+<div class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-[#16A34A] text-xs font-bold px-2.5 py-1 rounded-full shadow flex items-center space-x-1">
+<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+<path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+</svg>
+<span>Verified</span>
+</div>
+<button class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="x3ygg">
+                  ‹
+                </button>
+<button class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="2yooc">
+                  ›
+                </button>
+<div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-1">
+<span class="w-3 h-1 bg-white rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+</div>
+</div>
+<!-- Card Content -->
+<div class="p-4 space-y-2">
+<h3 class="text-base font-bold text-slate-900 group-hover:text-brand-blue transition">SafeNet</h3>
+<p class="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                  A network threat detection system using machine learning to identify and prevent attacks.
+                </p>
+</div>
+</div>
+<!-- Card Footer -->
+<div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs mt-2">
+<div class="flex items-center space-x-2">
+<img alt="M. Charan" class="w-6 h-6 rounded-full border border-slate-200 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQx4i56Re9vq8Q0ozkgdKjsmOqtcpCIGpVFw3rhp3F-GE9AASSaNotYabBObz5V92zRjlqNyTs2ticsExFmQvZHMrS8GW4xUcwe9k6DzO9OdGRG3DKiL71qyFe7FhVpIf44e2eJez3tdu8_DS3IVmw_B5eiRLEz15soMgnGS-z8d8vSZO-bwNSp-CXxwMnt739Qh-VDUcoPRVlf6nJc-T_Af0zy8_qK257BZ4rj4XZEZw2bZzKA-y_AA">
+<span class="text-slate-700 font-medium">By <strong>M. Charan</strong></span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="bg-[#EDF5FF] text-brand-blue font-bold px-2 py-0.5 rounded text-[11px]">IT</span>
+<span class="flex items-center text-slate-500 font-medium">
+<svg class="w-3.5 h-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+                  5
+                </span>
+</div>
+</div>
+</article>
+<!-- Card 4: MediTrack -->
+<article class="bg-white rounded-2xl border border-[#D9E3F0] overflow-hidden shadow-sm hover:shadow-md transition group flex flex-col justify-between" data-purpose="project-card">
+<div>
+<!-- Image Banner -->
+<div class="relative h-44 w-full bg-slate-900 overflow-hidden">
+<img alt="MediTrack thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuApKRJfP-veDF01vEW9C1GDuaZtLBi-GDFcWAuhH1u075A5DZ59UbQUj_fQDJyF6RHZvnEbwUcUxaGehyiC7d4zBacYz1P6xQTH2L8rJGxwgG5M4RnZ8DZgINGMkbhRY9lc6r0DYKnybxpZG03fNhc3A2yEmx2efW_WgsW1bO7Q0rRIVLssJHcZI172MpJXBHvfGx316iBm9ZIXMvH8ZVwjEYeETMkOO-BIWD-sxQhOjqou5baPrjLC1g">
+<div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm text-slate-800 text-xs font-bold px-2.5 py-1 rounded-md shadow">
+                  Healthcare
+                </div>
+<div class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-[#16A34A] text-xs font-bold px-2.5 py-1 rounded-full shadow flex items-center space-x-1">
+<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+<path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+</svg>
+<span>Verified</span>
+</div>
+<button class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="86szr">
+                  ‹
+                </button>
+<button class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="yoyi3k">
+                  ›
+                </button>
+<div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-1">
+<span class="w-3 h-1 bg-white rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+</div>
+</div>
+<!-- Card Content -->
+<div class="p-4 space-y-2">
+<h3 class="text-base font-bold text-slate-900 group-hover:text-brand-blue transition">MediTrack</h3>
+<p class="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                  A smart health monitoring system for real-time patient tracking and health insights.
+                </p>
+</div>
+</div>
+<!-- Card Footer -->
+<div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs mt-2">
+<div class="flex items-center space-x-2">
+<img alt="S. Divya" class="w-6 h-6 rounded-full border border-slate-200 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDq_R2bYocVVepNsjPRWlYkG8L20nJ87yiaP71I83JLR-xT8iTz2ngE3cGsKjbdaZKsOVlPxSKt4TR2NnhibqTOQmoxSaVQW6yko45hk8PcD52_trHwTxbURjwbPiKs4vr3iVhYj9wTodkQ5R4vLF4zy3jNMNtWMZqsTs2eRDqERA_4RMVFt7fn0SIWQbxe2B2NvKF6NPqm69nsdJsubfJ5mxoHLEmy9KDdfEha1i31UNiOlB9bTFEIQ">
+<span class="text-slate-700 font-medium">By <strong>S. Divya</strong></span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="bg-[#EDF5FF] text-brand-blue font-bold px-2 py-0.5 rounded text-[11px]">CSE</span>
+<span class="flex items-center text-slate-500 font-medium">
+<svg class="w-3.5 h-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+                  4
+                </span>
+</div>
+</div>
+</article>
+<!-- Card 5: EcoCampus -->
+<article class="bg-white rounded-2xl border border-[#D9E3F0] overflow-hidden shadow-sm hover:shadow-md transition group flex flex-col justify-between" data-purpose="project-card">
+<div>
+<!-- Image Banner -->
+<div class="relative h-44 w-full bg-slate-900 overflow-hidden">
+<img alt="EcoCampus thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWlmHegv7HEAY72IlQn42El9bAvLFErjt5S5mG2lU_vAZcAAbajq9Gkm5LizYyAEZdBpn3nd6uRAv15tFlvSW6UMPyYu1AXgpkromBc6f0FC6bA3zo-Sszq1cbHg4tdAlUcAY5vPsBd18XlWFw85Dzc2X_53beQo2aenIcG53zKRwbyo8tUvIJ61f3DaV3ShQV7CoZtwH7be4JB_RfKncU4rTafnCZyzBQBVlzjUbeifmnvBi4kfAy5Q">
+<div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm text-slate-800 text-xs font-bold px-2.5 py-1 rounded-md shadow">
+                  Sustainability
+                </div>
+<div class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-[#16A34A] text-xs font-bold px-2.5 py-1 rounded-full shadow flex items-center space-x-1">
+<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+<path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+</svg>
+<span>Verified</span>
+</div>
+<button class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="9192og">
+                  ‹
+                </button>
+<button class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="ouhyq">
+                  ›
+                </button>
+<div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-1">
+<span class="w-3 h-1 bg-white rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+</div>
+</div>
+<!-- Card Content -->
+<div class="p-4 space-y-2">
+<h3 class="text-base font-bold text-slate-900 group-hover:text-brand-blue transition">EcoCampus</h3>
+<p class="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                  A smart energy management system for a greener and more efficient campus.
+                </p>
+</div>
+</div>
+<!-- Card Footer -->
+<div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs mt-2">
+<div class="flex items-center space-x-2">
+<img alt="R. Karthik" class="w-6 h-6 rounded-full border border-slate-200 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDh9XWiGwnwDiOwDe8yyP2AVDSnKoHeUZkXc6Xr-aSQqbuQwgF2ukcPbAXKPNyestPiwGctYBYZBQbG5jlAA25fGS225q-EE2WiKyLf3DaqTEw9gcX_ZGvRm3kSSyrC8qFNnpZwsaCz6olF_hLYIH0B5vVCztK3cfNXB9RK8sy4JQCYkLsdmVrRWM-rEtjuxL_p_3tKmT6dL-ZLfQ5mrBCo9shscyJD69RBZf3r60i82BtqSOPMUT2DaQ">
+<span class="text-slate-700 font-medium">By <strong>R. Karthik</strong></span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="bg-[#EDF5FF] text-brand-blue font-bold px-2 py-0.5 rounded text-[11px]">EEE</span>
+<span class="flex items-center text-slate-500 font-medium">
+<svg class="w-3.5 h-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+                  3
+                </span>
+</div>
+</div>
+</article>
+<!-- Card 6: EduVerse -->
+<article class="bg-white rounded-2xl border border-[#D9E3F0] overflow-hidden shadow-sm hover:shadow-md transition group flex flex-col justify-between" data-purpose="project-card">
+<div>
+<!-- Image Banner -->
+<div class="relative h-44 w-full bg-slate-900 overflow-hidden">
+<img alt="EduVerse thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD34WOZHDG6LakeCtJW0u_eyunNSquSIXq919cRVp0JVKbkcoMznJADYw281UkwHek62MybATx0-t3J1nQPnWmn33QivpfgX5B5LhnmbOCRh62XU_SNmdOAoxIYOyNmuKyHB_AmgYiZM5uZURio7Y9qpCEu1xGwBm_dCiYTMy0TIZe06GOLzdXQtEk_FWGeWz0gAc2bYaucL1UnvpDl98kZ84b5xDzpNJJZl3cT3lZM0Ez5pDNrjbsLVA">
+<div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm text-slate-800 text-xs font-bold px-2.5 py-1 rounded-md shadow">
+                  AR / VR
+                </div>
+<div class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-[#16A34A] text-xs font-bold px-2.5 py-1 rounded-full shadow flex items-center space-x-1">
+<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20">
+<path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+</svg>
+<span>Verified</span>
+</div>
+<button class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="c3wsfs">
+                  ‹
+                </button>
+<button class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-xs text-xs" fdprocessedid="l60h5">
+                  ›
+                </button>
+<div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-1">
+<span class="w-3 h-1 bg-white rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+<span class="w-1 h-1 bg-white/50 rounded-full"></span>
+</div>
+</div>
+<!-- Card Content -->
+<div class="p-4 space-y-2">
+<h3 class="text-base font-bold text-slate-900 group-hover:text-brand-blue transition">EduVerse</h3>
+<p class="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                  An immersive AR/VR learning platform for interactive and experiential education.
+                </p>
+</div>
+</div>
+<!-- Card Footer -->
+<div class="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs mt-2">
+<div class="flex items-center space-x-2">
+<img alt="A. Rahul" class="w-6 h-6 rounded-full border border-slate-200 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeV1KBbzlTQq-51R0TKfLK14jHlH7fGC-ARYugze4cBgxAE5rZKssqjzdK-v3aZGndEjdRGrpzddbFj_kaAs_Ia1lm4eS0yNiBP3rUAfz6uT2W34r-dQGHkjdDsHf3ts8PX5N1PaPoCGzXZec2gMbC2vcnyHvDXsjlSikd3pPqTp7ixV9AufvGveRG-xtff277Mp96Rrybn7STtSBxILr3gSJjQglCa_6Tlc3dI_GQrazXCJu5IyKLBg">
+<span class="text-slate-700 font-medium truncate max-w-[105px]">By <strong>A. Rahul</strong> <span class="text-slate-400 font-normal">(Team Lead)</span></span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="bg-[#EDF5FF] text-brand-blue font-bold px-2 py-0.5 rounded text-[11px]">CSE</span>
+<span class="flex items-center text-slate-500 font-medium">
+<svg class="w-3.5 h-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+                  5
+                </span>
+</div>
+</div>
+</article>
+</div>
+<!-- END: ProjectCardsGrid -->
+<!-- BEGIN: PaginationBar -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 pb-4" data-purpose="pagination-bar">
+<p class="text-sm text-slate-500 font-medium">
+            Showing <span class="font-semibold text-slate-700">1–6</span> of <span class="font-semibold text-slate-700">48</span> projects
+          </p>
+<div class="flex items-center space-x-1.5">
+<!-- Prev Button -->
+<button aria-label="Previous Page" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 hover:text-slate-700 hover:border-slate-300 transition" fdprocessedid="z4yuyt">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<!-- Page Numbers -->
+<button class="w-8 h-8 flex items-center justify-center rounded-lg bg-brand-blue text-white text-sm font-bold shadow-sm" fdprocessedid="u6y7zv">
+              1
+            </button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-transparent bg-white text-slate-600 hover:bg-slate-100 text-sm font-medium transition" fdprocessedid="oa7dma">
+              2
+            </button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-transparent bg-white text-slate-600 hover:bg-slate-100 text-sm font-medium transition" fdprocessedid="ao7p1n">
+              3
+            </button>
+<span class="w-6 text-center text-slate-400 text-sm font-semibold">...</span>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-transparent bg-white text-slate-600 hover:bg-slate-100 text-sm font-medium transition" fdprocessedid="4b9w8h">
+              8
+            </button>
+<!-- Next Button -->
+<button aria-label="Next Page" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:border-slate-300 transition" fdprocessedid="9valuy">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+<!-- END: PaginationBar -->
+</section>
+<!-- END: RightProjectsContent -->
+</div>
+<!-- END: MainContentGrid -->
+</main>
+<!-- END: MainContentArea -->
+
+
+<span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span><span id="PING_IFRAME_FORM_DETECTION" style="display: none;"></span></body></html>

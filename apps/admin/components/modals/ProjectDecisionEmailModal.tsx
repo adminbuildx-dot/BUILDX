@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useMemo, useState } from 'react';
-import { Mail, Send } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import React, { useMemo, useState } from "react";
+import { Mail, Send } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,16 +10,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Label, Textarea } from '@/components/ui/input-primitives';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/ui/dialog";
+import { Label, Textarea } from "@/components/ui/input-primitives";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   buildProjectDecisionEmail,
   buildRoleFormattedDispatches,
   getProjectAssociatedRecipients,
-} from '@/lib/analytics';
-import type { ProjectStatus, ProjectSubmission } from '@/types/buildx';
+} from "@/lib/analytics";
+import type { ProjectStatus, ProjectSubmission } from "@/types/buildx";
 
 export function ProjectDecisionEmailModal({
   project,
@@ -52,12 +52,12 @@ function ProjectDecisionEmailModalInner({
   onClose: () => void;
 }) {
   const { state, updateProjectStatus } = useBuildX();
-  const [note, setNote] = useState('');
-  const [error, setError] = useState('');
-  const [previewRole, setPreviewRole] = useState<string>('Student');
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+  const [previewRole, setPreviewRole] = useState<string>("Student");
   const [submitting, setSubmitting] = useState(false);
 
-  const requiresNote = targetStatus === 'Revision Required' || targetStatus === 'Rejected';
+  const requiresNote = targetStatus === "Revision Required" || targetStatus === "Rejected";
 
   const recipients = useMemo(
     () => getProjectAssociatedRecipients(state, project.id),
@@ -83,39 +83,44 @@ function ProjectDecisionEmailModalInner({
         senderName: state.settings.email.senderName,
         platformName: state.settings.general.platformName,
       }),
-    [recipients, emailContent, state.settings.email.senderName, state.settings.general.platformName],
+    [
+      recipients,
+      emailContent,
+      state.settings.email.senderName,
+      state.settings.general.platformName,
+    ],
   );
 
   const titleByStatus: Record<ProjectStatus, string> = {
-    Approved: 'Approve Project & Notify Team',
-    Rejected: 'Reject Project & Send Reason',
-    'Revision Required': 'Request Revision & Notify Team',
-    'Under Review': 'Mark Under Review & Notify Team',
-    Pending: 'Update Project Status & Notify Team',
+    Approved: "Approve Project & Notify Team",
+    Rejected: "Reject Project & Send Reason",
+    "Revision Required": "Request Revision & Notify Team",
+    "Under Review": "Mark Under Review & Notify Team",
+    Pending: "Update Project Status & Notify Team",
   };
 
   const labelByStatus: Record<ProjectStatus, string> = {
-    Approved: 'Approval message (optional)',
-    Rejected: 'Reason for rejection',
-    'Revision Required': 'What revisions are needed?',
-    'Under Review': 'Review message (optional)',
-    Pending: 'Message (optional)',
+    Approved: "Approval message (optional)",
+    Rejected: "Reason for rejection",
+    "Revision Required": "What revisions are needed?",
+    "Under Review": "Review message (optional)",
+    Pending: "Message (optional)",
   };
 
   const placeholderByStatus: Record<ProjectStatus, string> = {
-    Approved: 'Optional congratulations or next steps for the team...',
-    Rejected: 'Enter the reason for rejection to send to the project team...',
-    'Revision Required': 'Enter the revisions needed for this project...',
-    'Under Review': 'Optional note on current review progress...',
-    Pending: 'Enter optional message...',
+    Approved: "Optional congratulations or next steps for the team...",
+    Rejected: "Enter the reason for rejection to send to the project team...",
+    "Revision Required": "Enter the revisions needed for this project...",
+    "Under Review": "Optional note on current review progress...",
+    Pending: "Enter optional message...",
   };
 
   const submitLabelByStatus: Record<ProjectStatus, string> = {
-    Approved: 'Approve & send email',
-    Rejected: 'Reject & send email',
-    'Revision Required': 'Done',
-    'Under Review': 'Confirm & send email',
-    Pending: 'Update & send email',
+    Approved: "Approve & send email",
+    Rejected: "Reject & send email",
+    "Revision Required": "Done",
+    "Under Review": "Confirm & send email",
+    Pending: "Update & send email",
   };
 
   const activePreview =
@@ -125,9 +130,9 @@ function ProjectDecisionEmailModalInner({
     e.preventDefault();
     if (requiresNote && !note.trim()) {
       setError(
-        targetStatus === 'Rejected'
-          ? 'Please enter the reason for rejection before sending.'
-          : 'Please enter what revisions are needed before clicking Done.',
+        targetStatus === "Rejected"
+          ? "Please enter the reason for rejection before sending."
+          : "Please enter what revisions are needed before clicking Done.",
       );
       return;
     }
@@ -148,8 +153,8 @@ function ProjectDecisionEmailModalInner({
             {titleByStatus[targetStatus]}
           </DialogTitle>
           <DialogDescription>
-            Updating <strong className="text-slate-900">{project.title}</strong> ({project.code}) to{' '}
-            <strong className="text-slate-900">{targetStatus}</strong> and emailing all{' '}
+            Updating <strong className="text-slate-900">{project.title}</strong> ({project.code}) to{" "}
+            <strong className="text-slate-900">{targetStatus}</strong> and emailing all{" "}
             {recipients.length} project-associated recipients.
           </DialogDescription>
         </DialogHeader>
@@ -162,7 +167,7 @@ function ProjectDecisionEmailModalInner({
             <div className="flex flex-wrap gap-1.5 text-xs text-slate-600">
               {recipients.map((r, idx) => (
                 <span key={r.id}>
-                  <strong className="font-medium text-slate-900">{r.name}</strong>{' '}
+                  <strong className="font-medium text-slate-900">{r.name}</strong>{" "}
                   <span className="text-slate-500">({r.projectRoleLabel ?? r.role})</span>
                   {idx < recipients.length - 1 ? <span aria-hidden="true"> · </span> : null}
                 </span>
@@ -182,7 +187,7 @@ function ProjectDecisionEmailModalInner({
               value={note}
               onChange={(e) => {
                 setNote(e.target.value);
-                if (error) setError('');
+                if (error) setError("");
               }}
             />
             {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
@@ -196,7 +201,8 @@ function ProjectDecisionEmailModalInner({
                     Outgoing Email Preview ({activePreview.role} format)
                   </p>
                   <p className="text-[11px] text-slate-500">
-                    Subject: <span className="font-medium text-slate-700">{emailContent.subject}</span>
+                    Subject:{" "}
+                    <span className="font-medium text-slate-700">{emailContent.subject}</span>
                   </p>
                 </div>
                 {planned.rolePreviews.length > 1 && (
@@ -213,7 +219,7 @@ function ProjectDecisionEmailModalInner({
               </div>
               <pre
                 aria-label="Project decision email preview"
-                className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-3 font-sans text-xs leading-relaxed text-slate-800"
+                className="max-h-48 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3 font-sans text-xs leading-relaxed whitespace-pre-wrap text-slate-800"
               >
                 {activePreview.formattedEmail}
               </pre>
@@ -227,11 +233,11 @@ function ProjectDecisionEmailModalInner({
             <Button
               type="submit"
               disabled={submitting}
-              variant={targetStatus === 'Rejected' ? 'destructive' : 'default'}
+              variant={targetStatus === "Rejected" ? "destructive" : "default"}
               className="gap-1.5 text-xs"
             >
               <Send className="h-3.5 w-3.5" />
-              {submitting ? 'Sending…' : submitLabelByStatus[targetStatus]}
+              {submitting ? "Sending…" : submitLabelByStatus[targetStatus]}
             </Button>
           </DialogFooter>
         </form>

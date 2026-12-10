@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { validatePrincipalInput } from '@/lib/analytics';
-import { guardMutation, guardRead } from '@/lib/api-guard';
-import { createPrincipalRecord, getPublicBuildXState } from '@/lib/server-store';
+import { NextRequest, NextResponse } from "next/server";
+import { validatePrincipalInput } from "@/lib/analytics";
+import { guardMutation, guardRead } from "@/lib/api-guard";
+import { createPrincipalRecord, getPublicBuildXState } from "@/lib/server-store";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const denied = guardRead(req);
@@ -25,10 +25,10 @@ export async function POST(req: NextRequest) {
       active?: boolean;
     };
     const validation = validatePrincipalInput({
-      name: String(body.name ?? ''),
-      email: String(body.email ?? ''),
-      institution: String(body.institution ?? ''),
-      phone: String(body.phone ?? ''),
+      name: String(body.name ?? ""),
+      email: String(body.email ?? ""),
+      institution: String(body.institution ?? ""),
+      phone: String(body.phone ?? ""),
     });
     if (!validation.valid) {
       return NextResponse.json({ errors: validation.errors }, { status: 400 });
@@ -42,6 +42,6 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ state }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 }

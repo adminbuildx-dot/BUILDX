@@ -1,20 +1,20 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { filterStudents, validateStudentInput } from '@/lib/analytics';
-import { guardMutation, guardRead } from '@/lib/api-guard';
-import { createStudentRecord, getPublicBuildXState } from '@/lib/server-store';
-import type { AccountStatus } from '@/types/buildx';
+import { NextRequest, NextResponse } from "next/server";
+import { filterStudents, validateStudentInput } from "@/lib/analytics";
+import { guardMutation, guardRead } from "@/lib/api-guard";
+import { createStudentRecord, getPublicBuildXState } from "@/lib/server-store";
+import type { AccountStatus } from "@/types/buildx";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const denied = guardRead(req);
   if (denied) return denied;
   const state = await getPublicBuildXState();
   const { searchParams } = req.nextUrl;
-  const q = searchParams.get('q') ?? searchParams.get('query') ?? '';
-  const dept = searchParams.get('dept') ?? searchParams.get('department') ?? 'all';
-  const year = searchParams.get('year') ?? 'all';
-  const status = searchParams.get('status') ?? 'all';
+  const q = searchParams.get("q") ?? searchParams.get("query") ?? "";
+  const dept = searchParams.get("dept") ?? searchParams.get("department") ?? "all";
+  const year = searchParams.get("year") ?? "all";
+  const status = searchParams.get("status") ?? "all";
   const students = filterStudents(state.students, q, dept, year, status);
   return NextResponse.json({ students, total: students.length });
 }
@@ -34,20 +34,20 @@ export async function POST(req: NextRequest) {
       gpa?: string;
     };
     const validation = validateStudentInput({
-      name: String(body.name ?? ''),
-      email: String(body.email ?? ''),
-      studentId: String(body.studentId ?? ''),
-      departmentCode: String(body.departmentCode ?? ''),
+      name: String(body.name ?? ""),
+      email: String(body.email ?? ""),
+      studentId: String(body.studentId ?? ""),
+      departmentCode: String(body.departmentCode ?? ""),
     });
     if (!validation.valid) {
       return NextResponse.json({ errors: validation.errors }, { status: 400 });
     }
     const yearNum = Number(body.year);
     const validYear = ([1, 2, 3, 4].includes(yearNum) ? yearNum : 1) as 1 | 2 | 3 | 4;
-    const allowedStatuses: AccountStatus[] = ['Active', 'Inactive', 'Suspended'];
+    const allowedStatuses: AccountStatus[] = ["Active", "Inactive", "Suspended"];
     const validStatus: AccountStatus = allowedStatuses.includes(body.status as AccountStatus)
       ? (body.status as AccountStatus)
-      : 'Active';
+      : "Active";
 
     const { state, student } = await createStudentRecord({
       name: String(body.name).trim(),
@@ -57,11 +57,11 @@ export async function POST(req: NextRequest) {
       year: validYear,
       status: validStatus,
       phone: body.phone ? String(body.phone).trim() : undefined,
-      gpa: body.gpa ? String(body.gpa).trim() : '8.5',
+      gpa: body.gpa ? String(body.gpa).trim() : "8.5",
     });
 
     return NextResponse.json({ state, student }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 }

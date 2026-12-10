@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from "react";
 import {
   Check,
   ChevronRight,
@@ -12,8 +12,8 @@ import {
   Trash2,
   Upload,
   Users,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -21,7 +21,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
+} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -29,27 +29,27 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label, Textarea } from '@/components/ui/input-primitives';
+} from "@/components/ui/dialog";
+import { Input, Label, Textarea } from "@/components/ui/input-primitives";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/ui/select";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   EMAIL_TEMPLATE_CATEGORIES,
   filterEmailTemplates,
   formatFormalEmailForRecipient,
   validateEmailTemplateInput,
-} from '@/lib/analytics';
-import type { EmailTemplate, EmailTemplateCategory } from '@/types/buildx';
+} from "@/lib/analytics";
+import type { EmailTemplate, EmailTemplateCategory } from "@/types/buildx";
 
-export type TemplateDispatchTarget = 'single' | 'bulk' | 'external-bulk';
+export type TemplateDispatchTarget = "single" | "bulk" | "external-bulk";
 
-type TemplateSectionView = 'existing' | 'create';
+type TemplateSectionView = "existing" | "create";
 
 export function EmailTemplatesPanel({
   senderName,
@@ -64,17 +64,17 @@ export function EmailTemplatesPanel({
   const templates = useMemo(() => state.emailTemplates ?? [], [state.emailTemplates]);
   const platformName = state.settings.general.platformName;
 
-  const [sectionView, setSectionView] = useState<TemplateSectionView>('existing');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<string>('All');
+  const [sectionView, setSectionView] = useState<TemplateSectionView>("existing");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("All");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   // Create template form state
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<EmailTemplateCategory>('Academic Notice');
-  const [description, setDescription] = useState('');
-  const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('');
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState<EmailTemplateCategory>("Academic Notice");
+  const [description, setDescription] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
@@ -123,18 +123,18 @@ export function EmailTemplatesPanel({
       return;
     }
 
-    setTitle('');
-    setCategory('Academic Notice');
-    setDescription('');
-    setSubject('');
-    setBody('');
+    setTitle("");
+    setCategory("Academic Notice");
+    setDescription("");
+    setSubject("");
+    setBody("");
     setErrors({});
-    setSearchQuery('');
-    setCategoryFilter('All');
+    setSearchQuery("");
+    setCategoryFilter("All");
     if (res.template) {
       setSelectedId(res.template.id);
     }
-    setSectionView('existing');
+    setSectionView("existing");
   };
 
   const handleDeleteTemplate = async (tpl: EmailTemplate) => {
@@ -153,21 +153,24 @@ export function EmailTemplatesPanel({
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     {
-      target: 'single',
-      label: 'Targeted Recipients',
-      description: 'Pick individual students, HODs, or principals from the institutional directory.',
+      target: "single",
+      label: "Targeted Recipients",
+      description:
+        "Pick individual students, HODs, or principals from the institutional directory.",
       icon: Mail,
     },
     {
-      target: 'bulk',
-      label: 'Bulk Mail',
-      description: 'Broadcast to role, department, account status, or project groups with role formatting.',
+      target: "bulk",
+      label: "Bulk Mail",
+      description:
+        "Broadcast to role, department, account status, or project groups with role formatting.",
       icon: Users,
     },
     {
-      target: 'external-bulk',
-      label: 'External Bulk Mail',
-      description: 'Upload any document to extract external email addresses and send solely to them.',
+      target: "external-bulk",
+      label: "External Bulk Mail",
+      description:
+        "Upload any document to extract external email addresses and send solely to them.",
       icon: Upload,
     },
   ];
@@ -196,17 +199,17 @@ export function EmailTemplatesPanel({
               <button
                 type="button"
                 role="tab"
-                aria-selected={sectionView === 'existing'}
-                onClick={() => setSectionView('existing')}
-                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors sm:flex-initial cursor-pointer ${
-                  sectionView === 'existing'
-                    ? 'bg-white text-[var(--bx-accent-soft-text)] shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                aria-selected={sectionView === "existing"}
+                onClick={() => setSectionView("existing")}
+                className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors sm:flex-initial ${
+                  sectionView === "existing"
+                    ? "bg-white text-[var(--bx-accent-soft-text)] shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <FileText className="h-3.5 w-3.5" />
                 <span>Existing Templates</span>
-                <span className="ml-0.5 font-mono text-[11px] tabular-nums text-slate-500">
+                <span className="ml-0.5 font-mono text-[11px] text-slate-500 tabular-nums">
                   ({templates.length})
                 </span>
               </button>
@@ -214,12 +217,12 @@ export function EmailTemplatesPanel({
               <button
                 type="button"
                 role="tab"
-                aria-selected={sectionView === 'create'}
-                onClick={() => setSectionView('create')}
-                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors sm:flex-initial cursor-pointer ${
-                  sectionView === 'create'
-                    ? 'bg-white text-[var(--bx-accent-soft-text)] shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                aria-selected={sectionView === "create"}
+                onClick={() => setSectionView("create")}
+                className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors sm:flex-initial ${
+                  sectionView === "create"
+                    ? "bg-white text-[var(--bx-accent-soft-text)] shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <FilePlus2 className="h-3.5 w-3.5" />
@@ -229,7 +232,7 @@ export function EmailTemplatesPanel({
           </div>
         </CardHeader>
 
-        {sectionView === 'existing' ? (
+        {sectionView === "existing" ? (
           <CardContent className="space-y-4 pt-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-1 flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -246,13 +249,13 @@ export function EmailTemplatesPanel({
                 </div>
 
                 <div className="w-full sm:w-52">
-                  <Select
-                    value={categoryFilter}
-                    onValueChange={(v) => v && setCategoryFilter(v)}
-                  >
-                    <SelectTrigger aria-label="Filter by template category" className="w-full text-xs">
+                  <Select value={categoryFilter} onValueChange={(v) => v && setCategoryFilter(v)}>
+                    <SelectTrigger
+                      aria-label="Filter by template category"
+                      className="w-full text-xs"
+                    >
                       <SelectValue>
-                        {categoryFilter === 'All' ? 'All categories' : categoryFilter}
+                        {categoryFilter === "All" ? "All categories" : categoryFilter}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -269,8 +272,8 @@ export function EmailTemplatesPanel({
 
               <Button
                 type="button"
-                onClick={() => setSectionView('create')}
-                className="bx-accent-btn gap-1.5 whitespace-nowrap shrink-0 text-xs"
+                onClick={() => setSectionView("create")}
+                className="bx-accent-btn shrink-0 gap-1.5 text-xs whitespace-nowrap"
               >
                 <FilePlus2 className="h-3.5 w-3.5" />
                 New template
@@ -282,13 +285,13 @@ export function EmailTemplatesPanel({
                 <LayoutTemplate className="mx-auto h-7 w-7 text-slate-400" />
                 <p className="mt-3 text-sm font-semibold text-slate-900">
                   {templates.length === 0
-                    ? 'No email templates created yet'
-                    : 'No matching templates found'}
+                    ? "No email templates created yet"
+                    : "No matching templates found"}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
                   {templates.length === 0
-                    ? 'Create your first reusable email template to speed up targeted and bulk outreach.'
-                    : 'Try clearing your search query or switching to All categories.'}
+                    ? "Create your first reusable email template to speed up targeted and bulk outreach."
+                    : "Try clearing your search query or switching to All categories."}
                 </p>
                 <div className="mt-4 flex justify-center gap-2">
                   {templates.length > 0 && (
@@ -296,8 +299,8 @@ export function EmailTemplatesPanel({
                       type="button"
                       variant="outline"
                       onClick={() => {
-                        setSearchQuery('');
-                        setCategoryFilter('All');
+                        setSearchQuery("");
+                        setCategoryFilter("All");
                       }}
                       className="text-xs"
                     >
@@ -306,7 +309,7 @@ export function EmailTemplatesPanel({
                   )}
                   <Button
                     type="button"
-                    onClick={() => setSectionView('create')}
+                    onClick={() => setSectionView("create")}
                     className="bx-accent-btn gap-1.5 text-xs"
                   >
                     <FilePlus2 className="h-3.5 w-3.5" />
@@ -325,17 +328,17 @@ export function EmailTemplatesPanel({
                         key={tpl.id}
                         className={`rounded-xl border p-3.5 transition-colors ${
                           isSelected
-                            ? 'border-[var(--bx-accent-border)] bg-[var(--bx-surface-tint)]'
-                            : 'border-slate-200 bg-white hover:border-slate-300'
+                            ? "border-[var(--bx-accent-border)] bg-[var(--bx-surface-tint)]"
+                            : "border-slate-200 bg-white hover:border-slate-300"
                         }`}
                       >
                         <button
                           type="button"
                           onClick={() => setSelectedId(tpl.id)}
-                          className="w-full text-left cursor-pointer"
+                          className="w-full cursor-pointer text-left"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-sm font-semibold leading-snug text-slate-900">
+                            <p className="text-sm leading-snug font-semibold text-slate-900">
                               {tpl.title}
                             </p>
                           </div>
@@ -350,21 +353,19 @@ export function EmailTemplatesPanel({
                         </button>
 
                         <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
-                          <span className="text-[11px] text-slate-500">
-                            By {tpl.createdBy}
-                          </span>
+                          <span className="text-[11px] text-slate-500">By {tpl.createdBy}</span>
                           <Button
                             type="button"
                             size="sm"
-                            variant={isSelected ? 'default' : 'outline'}
+                            variant={isSelected ? "default" : "outline"}
                             onClick={() => {
                               setSelectedId(tpl.id);
                               setTemplateToUse(tpl);
                             }}
                             className={
                               isSelected
-                                ? 'bx-accent-btn h-7 gap-1 px-2.5 text-[11px] whitespace-nowrap'
-                                : 'bx-accent-outline-btn h-7 gap-1 px-2.5 text-[11px] whitespace-nowrap'
+                                ? "bx-accent-btn h-7 gap-1 px-2.5 text-[11px] whitespace-nowrap"
+                                : "bx-accent-outline-btn h-7 gap-1 px-2.5 text-[11px] whitespace-nowrap"
                             }
                           >
                             <Check className="h-3 w-3" />
@@ -415,7 +416,7 @@ export function EmailTemplatesPanel({
 
                           <div>
                             <p className="text-xs font-medium text-slate-500">Message body</p>
-                            <pre className="mt-1 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 font-sans text-xs leading-relaxed text-slate-800">
+                            <pre className="mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 font-sans text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
                               {activeTemplate.body}
                             </pre>
                           </div>
@@ -428,10 +429,10 @@ export function EmailTemplatesPanel({
                           variant="outline"
                           disabled={deletingId === activeTemplate.id}
                           onClick={() => void handleDeleteTemplate(activeTemplate)}
-                          className="gap-1.5 border-rose-200 bg-white text-xs text-rose-700 hover:bg-rose-50 hover:text-rose-800 whitespace-nowrap"
+                          className="gap-1.5 border-rose-200 bg-white text-xs whitespace-nowrap text-rose-700 hover:bg-rose-50 hover:text-rose-800"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
-                          {deletingId === activeTemplate.id ? 'Removing…' : 'Delete template'}
+                          {deletingId === activeTemplate.id ? "Removing…" : "Delete template"}
                         </Button>
 
                         <Button
@@ -465,7 +466,7 @@ export function EmailTemplatesPanel({
                       value={title}
                       onChange={(e) => {
                         setTitle(e.target.value);
-                        if (errors.title) setErrors((prev) => ({ ...prev, title: '' }));
+                        if (errors.title) setErrors((prev) => ({ ...prev, title: "" }));
                       }}
                       aria-invalid={Boolean(errors.title)}
                     />
@@ -483,7 +484,7 @@ export function EmailTemplatesPanel({
                       onValueChange={(v) => {
                         if (v) {
                           setCategory(v as EmailTemplateCategory);
-                          if (errors.category) setErrors((prev) => ({ ...prev, category: '' }));
+                          if (errors.category) setErrors((prev) => ({ ...prev, category: "" }));
                         }
                       }}
                     >
@@ -528,7 +529,7 @@ export function EmailTemplatesPanel({
                     value={subject}
                     onChange={(e) => {
                       setSubject(e.target.value);
-                      if (errors.subject) setErrors((prev) => ({ ...prev, subject: '' }));
+                      if (errors.subject) setErrors((prev) => ({ ...prev, subject: "" }));
                     }}
                     aria-invalid={Boolean(errors.subject)}
                   />
@@ -548,7 +549,7 @@ export function EmailTemplatesPanel({
                     value={body}
                     onChange={(e) => {
                       setBody(e.target.value);
-                      if (errors.body) setErrors((prev) => ({ ...prev, body: '' }));
+                      if (errors.body) setErrors((prev) => ({ ...prev, body: "" }));
                     }}
                     aria-invalid={Boolean(errors.body)}
                   />
@@ -562,16 +563,16 @@ export function EmailTemplatesPanel({
                 <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                   <p className="text-xs font-semibold text-slate-900">Template Live Preview</p>
                   <p className="mt-0.5 text-[11px] text-slate-500">
-                    Previewed from <span className="font-medium text-slate-700">{senderName}</span>{' '}
+                    Previewed from <span className="font-medium text-slate-700">{senderName}</span>{" "}
                     &lt;<span className="font-mono">{senderEmail}</span>&gt;
                   </p>
-                  <pre className="mt-3 max-h-80 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-3.5 font-sans text-xs leading-relaxed text-slate-800">
+                  <pre className="mt-3 max-h-80 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3.5 font-sans text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
                     {formatFormalEmailForRecipient(
                       {
-                        name: 'Recipient Name',
-                        email: 'recipient@buildx.edu',
-                        role: 'Student',
-                        departmentCode: 'CSE',
+                        name: "Recipient Name",
+                        email: "recipient@buildx.edu",
+                        role: "Student",
+                        departmentCode: "CSE",
                         institution: platformName,
                       },
                       {
@@ -596,7 +597,7 @@ export function EmailTemplatesPanel({
                   variant="outline"
                   onClick={() => {
                     setErrors({});
-                    setSectionView('existing');
+                    setSectionView("existing");
                   }}
                   className="bg-white text-xs"
                 >
@@ -608,7 +609,7 @@ export function EmailTemplatesPanel({
                   className="bx-accent-btn gap-1.5 text-xs whitespace-nowrap"
                 >
                   <FilePlus2 className="h-3.5 w-3.5" />
-                  {saving ? 'Saving template…' : 'Save template'}
+                  {saving ? "Saving template…" : "Save template"}
                 </Button>
               </div>
             </CardFooter>
@@ -625,11 +626,9 @@ export function EmailTemplatesPanel({
           <DialogHeader>
             <DialogTitle>Choose how to send this template</DialogTitle>
             <DialogDescription>
-              Select whether to load{' '}
-              <strong className="text-slate-900">
-                &ldquo;{templateToUse?.title}&rdquo;
-              </strong>{' '}
-              into Targeted Recipients, Bulk Mail, or External Bulk Mail.
+              Select whether to load{" "}
+              <strong className="text-slate-900">&ldquo;{templateToUse?.title}&rdquo;</strong> into
+              Targeted Recipients, Bulk Mail, or External Bulk Mail.
             </DialogDescription>
           </DialogHeader>
 
@@ -646,7 +645,7 @@ export function EmailTemplatesPanel({
                     setTemplateToUse(null);
                     onUseTemplate(chosen, choice.target);
                   }}
-                  className="group flex w-full items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-3.5 text-left transition-colors hover:border-[var(--bx-accent-border)] hover:bg-[var(--bx-surface-tint)] cursor-pointer"
+                  className="group flex w-full cursor-pointer items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-3.5 text-left transition-colors hover:border-[var(--bx-accent-border)] hover:bg-[var(--bx-surface-tint)]"
                 >
                   <span className="bx-accent-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border">
                     <Icon className="h-4 w-4" />

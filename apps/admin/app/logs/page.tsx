@@ -1,4 +1,4 @@
-import { AuditLogsPage } from '@/components/views/AuditLogsPage';
+import { AuditLogsPage } from "@/components/views/AuditLogsPage";
 
 export default function AuditLogsRoutePage() {
   return <AuditLogsPage />;

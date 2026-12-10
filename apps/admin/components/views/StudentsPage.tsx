@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Download,
   MoreHorizontal,
@@ -13,10 +13,10 @@ import {
   UserCheck,
   UserX,
   Users,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/controls';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/controls";
 import {
   Dialog,
   DialogContent,
@@ -24,29 +24,29 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Input, Label } from '@/components/ui/input-primitives';
+} from "@/components/ui/dropdown-menu";
+import { Input, Label } from "@/components/ui/input-primitives";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from '@/components/ui/sheet';
+} from "@/components/ui/sheet";
 import {
   Table,
   TableBody,
@@ -54,15 +54,15 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   countStudentStatuses,
   filterStudents,
   formatDisplayDate,
   validateStudentInput,
-} from '@/lib/analytics';
+} from "@/lib/analytics";
 import {
   AvatarMonogram,
   EmptyState,
@@ -70,19 +70,19 @@ import {
   Pagination,
   StatusTag,
   SummaryStatCard,
-} from '@/components/common/UiPrimitives';
-import type { AccountStatus, Student, UserAccount } from '@/types/buildx';
+} from "@/components/common/UiPrimitives";
+import type { AccountStatus, Student, UserAccount } from "@/types/buildx";
 
 const PAGE_SIZE = 10;
 
-type AccountsTab = 'students' | 'admins' | 'restricted';
+type AccountsTab = "students" | "admins" | "restricted";
 
 const ROLE_LABEL: Record<string, string> = {
-  super_admin: 'Super Admin',
-  admin: 'Platform Admin',
-  principal: 'Principal',
-  hod: 'Department HOD',
-  student: 'Student',
+  super_admin: "Super Admin",
+  admin: "Platform Admin",
+  principal: "Principal",
+  hod: "Department HOD",
+  student: "Student",
 };
 
 export function StudentsPage() {
@@ -98,11 +98,11 @@ export function StudentsPage() {
     setPendingCreateModal,
   } = useBuildX();
 
-  const [activeTab, setActiveTab] = useState<AccountsTab>('students');
-  const [query, setQuery] = useState('');
-  const [deptFilter, setDeptFilter] = useState('all');
-  const [yearFilter, setYearFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [activeTab, setActiveTab] = useState<AccountsTab>("students");
+  const [query, setQuery] = useState("");
+  const [deptFilter, setDeptFilter] = useState("all");
+  const [yearFilter, setYearFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -112,27 +112,27 @@ export function StudentsPage() {
 
   const [staffAccounts, setStaffAccounts] = useState<UserAccount[]>([]);
   const [staffLoaded, setStaffLoaded] = useState(false);
-  const loadingStaff = activeTab === 'admins' && !staffLoaded;
+  const loadingStaff = activeTab === "admins" && !staffLoaded;
 
   const [formState, setFormState] = useState({
-    name: '',
-    email: '',
-    studentId: '',
-    departmentCode: 'CSE',
+    name: "",
+    email: "",
+    studentId: "",
+    departmentCode: "CSE",
     year: 1 as 1 | 2 | 3 | 4,
-    status: 'Active' as AccountStatus,
-    phone: '',
+    status: "Active" as AccountStatus,
+    phone: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (activeTab !== 'admins' || staffLoaded) return;
+    if (activeTab !== "admins" || staffLoaded) return;
     let active = true;
-    fetch('/api/auth/accounts?mode=signin', { cache: 'no-store' })
+    fetch("/api/auth/accounts?mode=signin", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { accounts: [] }))
       .then((data: { accounts?: UserAccount[] }) => {
         if (!active) return;
-        const staff = (data.accounts ?? []).filter((a) => a.role !== 'student');
+        const staff = (data.accounts ?? []).filter((a) => a.role !== "student");
         setStaffAccounts(staff);
       })
       .catch(() => undefined)
@@ -144,14 +144,11 @@ export function StudentsPage() {
     };
   }, [activeTab, staffLoaded]);
 
-  const statusCounts = useMemo(
-    () => countStudentStatuses(state.students),
-    [state.students],
-  );
+  const statusCounts = useMemo(() => countStudentStatuses(state.students), [state.students]);
 
   const baseStudents = useMemo(() => {
-    if (activeTab === 'restricted') {
-      return state.students.filter((s) => s.status !== 'Active');
+    if (activeTab === "restricted") {
+      return state.students.filter((s) => s.status !== "Active");
     }
     return state.students;
   }, [state.students, activeTab]);
@@ -164,7 +161,7 @@ export function StudentsPage() {
   const filteredStaff = useMemo(() => {
     const q = query.trim().toLowerCase();
     return staffAccounts.filter((acc) => {
-      if (deptFilter !== 'all' && acc.departmentCode !== deptFilter) return false;
+      if (deptFilter !== "all" && acc.departmentCode !== deptFilter) return false;
       if (!q) return true;
       return (
         acc.name.toLowerCase().includes(q) ||
@@ -196,11 +193,11 @@ export function StudentsPage() {
     );
   };
 
-  const effectiveAddModalOpen = addModalOpen || pendingCreateModal === 'student';
+  const effectiveAddModalOpen = addModalOpen || pendingCreateModal === "student";
 
   const closeAddModal = () => {
     setAddModalOpen(false);
-    if (pendingCreateModal === 'student') {
+    if (pendingCreateModal === "student") {
       setPendingCreateModal(null);
     }
   };
@@ -208,13 +205,13 @@ export function StudentsPage() {
   const openAddModal = useCallback(() => {
     setEditingStudent(null);
     setFormState({
-      name: '',
-      email: '',
+      name: "",
+      email: "",
       studentId: `BX2026CS${String(100 + state.students.length).slice(-3)}`,
-      departmentCode: 'CSE',
+      departmentCode: "CSE",
       year: 1,
-      status: 'Active',
-      phone: '',
+      status: "Active",
+      phone: "",
     });
     setFormErrors({});
     setAddModalOpen(true);
@@ -229,7 +226,7 @@ export function StudentsPage() {
       departmentCode: stu.departmentCode,
       year: stu.year,
       status: stu.status,
-      phone: stu.phone ?? '',
+      phone: stu.phone ?? "",
     });
     setFormErrors({});
     setAddModalOpen(true);
@@ -265,7 +262,7 @@ export function StudentsPage() {
         year: formState.year,
         status: formState.status,
         phone: formState.phone.trim() || undefined,
-        gpa: '8.5',
+        gpa: "8.5",
       });
       if (ok) setPage(1);
     }
@@ -281,9 +278,9 @@ export function StudentsPage() {
       year: yearFilter,
       status: statusFilter,
     });
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = `/api/students/export?${params.toString()}`;
-    a.download = 'buildx-students.csv';
+    a.download = "buildx-students.csv";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -291,10 +288,10 @@ export function StudentsPage() {
   };
 
   const resetFilters = () => {
-    setQuery('');
-    setDeptFilter('all');
-    setYearFilter('all');
-    setStatusFilter('all');
+    setQuery("");
+    setDeptFilter("all");
+    setYearFilter("all");
+    setStatusFilter("all");
     setPage(1);
   };
 
@@ -338,10 +335,10 @@ export function StudentsPage() {
           sublabel="Registered accounts"
           icon={Users}
           tone="blue"
-          active={activeTab === 'students' && statusFilter === 'all'}
+          active={activeTab === "students" && statusFilter === "all"}
           onClick={() => {
-            setActiveTab('students');
-            setStatusFilter('all');
+            setActiveTab("students");
+            setStatusFilter("all");
             setPage(1);
           }}
         />
@@ -351,10 +348,10 @@ export function StudentsPage() {
           sublabel="Accounts enabled"
           icon={UserCheck}
           tone="emerald"
-          active={activeTab === 'students' && statusFilter === 'Active'}
+          active={activeTab === "students" && statusFilter === "Active"}
           onClick={() => {
-            setActiveTab('students');
-            setStatusFilter('Active');
+            setActiveTab("students");
+            setStatusFilter("Active");
             setPage(1);
           }}
         />
@@ -364,10 +361,10 @@ export function StudentsPage() {
           sublabel="Pending / inactive"
           icon={UserX}
           tone="amber"
-          active={statusFilter === 'Inactive'}
+          active={statusFilter === "Inactive"}
           onClick={() => {
-            setActiveTab('students');
-            setStatusFilter('Inactive');
+            setActiveTab("students");
+            setStatusFilter("Inactive");
             setPage(1);
           }}
         />
@@ -377,10 +374,10 @@ export function StudentsPage() {
           sublabel="Access restricted"
           icon={ShieldAlert}
           tone="rose"
-          active={statusFilter === 'Suspended'}
+          active={statusFilter === "Suspended"}
           onClick={() => {
-            setActiveTab('students');
-            setStatusFilter('Suspended');
+            setActiveTab("students");
+            setStatusFilter("Suspended");
             setPage(1);
           }}
         />
@@ -436,9 +433,9 @@ export function StudentsPage() {
                 setPage(1);
               }}
               placeholder={
-                activeTab === 'admins'
-                  ? 'Search institutional staff by name, email, or role...'
-                  : 'Search by name, email, or roll number...'
+                activeTab === "admins"
+                  ? "Search institutional staff by name, email, or role..."
+                  : "Search by name, email, or roll number..."
               }
               className="h-9 rounded-xl border-slate-200 bg-[#f8faff] pl-9 text-xs"
             />
@@ -454,10 +451,11 @@ export function StudentsPage() {
                 }
               }}
             >
-              <SelectTrigger aria-label="Filter by department" className="h-9 w-40 rounded-xl bg-white text-xs">
-                <SelectValue>
-                  {deptFilter === 'all' ? 'All departments' : deptFilter}
-                </SelectValue>
+              <SelectTrigger
+                aria-label="Filter by department"
+                className="h-9 w-40 rounded-xl bg-white text-xs"
+              >
+                <SelectValue>{deptFilter === "all" ? "All departments" : deptFilter}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All departments</SelectItem>
@@ -469,7 +467,7 @@ export function StudentsPage() {
               </SelectContent>
             </Select>
 
-            {activeTab !== 'admins' && (
+            {activeTab !== "admins" && (
               <>
                 <Select
                   value={yearFilter}
@@ -480,9 +478,12 @@ export function StudentsPage() {
                     }
                   }}
                 >
-                  <SelectTrigger aria-label="Filter by year" className="h-9 w-32 rounded-xl bg-white text-xs">
+                  <SelectTrigger
+                    aria-label="Filter by year"
+                    className="h-9 w-32 rounded-xl bg-white text-xs"
+                  >
                     <SelectValue>
-                      {yearFilter === 'all' ? 'All years' : `Year ${yearFilter}`}
+                      {yearFilter === "all" ? "All years" : `Year ${yearFilter}`}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -503,9 +504,12 @@ export function StudentsPage() {
                     }
                   }}
                 >
-                  <SelectTrigger aria-label="Filter by status" className="h-9 w-36 rounded-xl bg-white text-xs">
+                  <SelectTrigger
+                    aria-label="Filter by status"
+                    className="h-9 w-36 rounded-xl bg-white text-xs"
+                  >
                     <SelectValue>
-                      {statusFilter === 'all' ? 'All status' : statusFilter}
+                      {statusFilter === "all" ? "All status" : statusFilter}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -518,7 +522,7 @@ export function StudentsPage() {
               </>
             )}
 
-            {(query || deptFilter !== 'all' || yearFilter !== 'all' || statusFilter !== 'all') && (
+            {(query || deptFilter !== "all" || yearFilter !== "all" || statusFilter !== "all") && (
               <Button
                 type="button"
                 variant="outline"
@@ -534,7 +538,7 @@ export function StudentsPage() {
         </div>
 
         {/* Bulk Action Bar */}
-        {activeTab !== 'admins' && selectedIds.length > 0 && (
+        {activeTab !== "admins" && selectedIds.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-200/70 bg-[#eef5ff] px-5 py-2.5 text-xs">
             <span className="font-semibold text-[#1d4ed8] tabular-nums">
               {selectedIds.length} student(s) selected
@@ -545,7 +549,7 @@ export function StudentsPage() {
                 variant="outline"
                 size="sm"
                 onClick={async () => {
-                  const ok = await bulkUpdateStudentStatus(selectedIds, 'Active');
+                  const ok = await bulkUpdateStudentStatus(selectedIds, "Active");
                   if (ok) setSelectedIds([]);
                 }}
                 className="gap-1 bg-white text-emerald-700 hover:bg-emerald-50"
@@ -558,7 +562,7 @@ export function StudentsPage() {
                 variant="outline"
                 size="sm"
                 onClick={async () => {
-                  const ok = await bulkUpdateStudentStatus(selectedIds, 'Suspended');
+                  const ok = await bulkUpdateStudentStatus(selectedIds, "Suspended");
                   if (ok) setSelectedIds([]);
                 }}
                 className="gap-1 bg-white text-amber-800 hover:bg-amber-50"
@@ -584,7 +588,7 @@ export function StudentsPage() {
         )}
 
         {/* Table Content */}
-        {activeTab === 'admins' ? (
+        {activeTab === "admins" ? (
           loadingStaff ? (
             <div className="px-6 py-12 text-center text-xs text-slate-500">
               Loading institutional admin &amp; faculty accounts…
@@ -625,10 +629,10 @@ export function StudentsPage() {
                       </span>
                     </TableCell>
                     <TableCell className="px-5 py-3.5 font-medium text-slate-700">
-                      {acc.departmentCode ?? 'Institution-wide'}
+                      {acc.departmentCode ?? "Institution-wide"}
                     </TableCell>
                     <TableCell className="px-5 py-3.5">
-                      <StatusTag status={acc.active ? 'Active' : 'Inactive'} />
+                      <StatusTag status={acc.active ? "Active" : "Inactive"} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -719,29 +723,23 @@ export function StudentsPage() {
                         <MoreHorizontal className="h-4 w-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-44">
-                        <DropdownMenuItem
-                          onClick={() => setDrawerStudent(s)}
-                          className="text-xs"
-                        >
+                        <DropdownMenuItem onClick={() => setDrawerStudent(s)} className="text-xs">
                           View profile
                         </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => openEditModal(s)}
-                          className="text-xs"
-                        >
+                        <DropdownMenuItem onClick={() => openEditModal(s)} className="text-xs">
                           Edit details
                         </DropdownMenuItem>
-                        {s.status !== 'Active' && (
+                        {s.status !== "Active" && (
                           <DropdownMenuItem
-                            onClick={() => void setStudentStatus(s.id, 'Active')}
+                            onClick={() => void setStudentStatus(s.id, "Active")}
                             className="text-xs text-emerald-700"
                           >
                             Activate account
                           </DropdownMenuItem>
                         )}
-                        {s.status !== 'Suspended' && (
+                        {s.status !== "Suspended" && (
                           <DropdownMenuItem
-                            onClick={() => void setStudentStatus(s.id, 'Suspended')}
+                            onClick={() => void setStudentStatus(s.id, "Suspended")}
                             className="text-xs text-amber-700"
                           >
                             Suspend account
@@ -764,7 +762,7 @@ export function StudentsPage() {
           </Table>
         )}
 
-        {activeTab !== 'admins' && (
+        {activeTab !== "admins" && (
           <Pagination
             page={safePage}
             totalPages={totalPages}
@@ -786,7 +784,7 @@ export function StudentsPage() {
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>
-              {editingStudent ? 'Edit student account' : 'Add student account'}
+              {editingStudent ? "Edit student account" : "Add student account"}
             </DialogTitle>
             <DialogDescription>
               Provision institutional portal credentials and department enrollment.
@@ -924,11 +922,7 @@ export function StudentsPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={saving} className="text-xs">
-                {saving
-                  ? 'Saving…'
-                  : editingStudent
-                    ? 'Save changes'
-                    : 'Create student'}
+                {saving ? "Saving…" : editingStudent ? "Save changes" : "Create student"}
               </Button>
             </DialogFooter>
           </form>
@@ -936,13 +930,10 @@ export function StudentsPage() {
       </Dialog>
 
       {/* Student Profile Drawer */}
-      <Sheet
-        open={Boolean(drawerStudent)}
-        onOpenChange={(open) => !open && setDrawerStudent(null)}
-      >
+      <Sheet open={Boolean(drawerStudent)} onOpenChange={(open) => !open && setDrawerStudent(null)}>
         <SheetContent side="right" className="sm:max-w-md">
           <SheetHeader className="border-b border-slate-100 pb-4">
-            <SheetTitle>{drawerStudent?.name ?? 'Student profile'}</SheetTitle>
+            <SheetTitle>{drawerStudent?.name ?? "Student profile"}</SheetTitle>
             <SheetDescription className="font-mono text-xs">
               {drawerStudent?.studentId}
             </SheetDescription>
@@ -964,7 +955,9 @@ export function StudentsPage() {
               <dl className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-[#f8faff] text-xs">
                 <div className="flex justify-between px-4 py-3">
                   <dt className="text-slate-500">Student ID</dt>
-                  <dd className="font-mono font-medium text-slate-900">{drawerStudent.studentId}</dd>
+                  <dd className="font-mono font-medium text-slate-900">
+                    {drawerStudent.studentId}
+                  </dd>
                 </div>
                 <div className="flex justify-between px-4 py-3">
                   <dt className="text-slate-500">Department</dt>
@@ -976,7 +969,9 @@ export function StudentsPage() {
                 </div>
                 <div className="flex justify-between px-4 py-3">
                   <dt className="text-slate-500">Current CGPA</dt>
-                  <dd className="font-mono font-medium text-slate-900">{drawerStudent.gpa ?? '8.5'}</dd>
+                  <dd className="font-mono font-medium text-slate-900">
+                    {drawerStudent.gpa ?? "8.5"}
+                  </dd>
                 </div>
                 <div className="flex justify-between px-4 py-3">
                   <dt className="text-slate-500">Submitted Projects</dt>
@@ -1009,7 +1004,7 @@ export function StudentsPage() {
                   type="button"
                   onClick={async () => {
                     const next: AccountStatus =
-                      drawerStudent.status === 'Active' ? 'Suspended' : 'Active';
+                      drawerStudent.status === "Active" ? "Suspended" : "Active";
                     const ok = await setStudentStatus(drawerStudent.id, next);
                     if (ok) {
                       setDrawerStudent({ ...drawerStudent, status: next });
@@ -1017,7 +1012,7 @@ export function StudentsPage() {
                   }}
                   className="flex-1 text-xs"
                 >
-                  {drawerStudent.status === 'Active' ? 'Suspend account' : 'Activate account'}
+                  {drawerStudent.status === "Active" ? "Suspend account" : "Activate account"}
                 </Button>
               </div>
             </div>

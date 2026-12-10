@@ -1,12 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import {
-  type BulkEmailRecipient,
-  validateBulkEmailInput,
-} from '@/lib/analytics';
-import { guardMutation } from '@/lib/api-guard';
-import { resolveVerifiedAttachmentsOnServer } from '@/lib/email-attachments';
-import { sendAndLogEmailCampaign } from '@/lib/server-store';
-import type { EmailAttachmentMeta } from '@/types/buildx';
+import { NextRequest, NextResponse } from "next/server";
+import { type BulkEmailRecipient, validateBulkEmailInput } from "@/lib/analytics";
+import { guardMutation } from "@/lib/api-guard";
+import { resolveVerifiedAttachmentsOnServer } from "@/lib/email-attachments";
+import { sendAndLogEmailCampaign } from "@/lib/server-store";
+import type { EmailAttachmentMeta } from "@/types/buildx";
 
 export async function POST(req: NextRequest) {
   const denied = guardMutation(req);
@@ -22,8 +19,8 @@ export async function POST(req: NextRequest) {
       attachments?: EmailAttachmentMeta[];
     };
 
-    const subject = String(body.subject ?? '');
-    const messageBody = String(body.body ?? '');
+    const subject = String(body.subject ?? "");
+    const messageBody = String(body.body ?? "");
     const recipients = Array.isArray(body.recipients) ? body.recipients : [];
     const invalidEmails = Array.isArray(body.invalidEmails) ? body.invalidEmails : [];
 
@@ -53,6 +50,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result);
   } catch {
-    return NextResponse.json({ error: 'Invalid email dispatch payload.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid email dispatch payload." }, { status: 400 });
   }
 }

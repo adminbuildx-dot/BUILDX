@@ -1,4 +1,4 @@
-import { ProjectDetailPage } from '@/components/views/ProjectDetailPage';
+import { ProjectDetailPage } from "@/components/views/ProjectDetailPage";
 
 export default async function ProjectDetailRoutePage({
   params,

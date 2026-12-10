@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/api-guard';
-import { isStudentAssociatedWithProject } from '@/lib/permissions';
-import { getPublicBuildXState } from '@/lib/server-store';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/api-guard";
+import { isStudentAssociatedWithProject } from "@/lib/permissions";
+import { getPublicBuildXState } from "@/lib/server-store";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(
   req: NextRequest,
@@ -15,24 +15,21 @@ export async function GET(
   const state = await getPublicBuildXState(auth.user);
   const project = state.projects.find((p) => p.id === id);
   if (!project) {
-    return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
+    return NextResponse.json({ error: "Project not found." }, { status: 404 });
+  }
+  if (auth.user.role === "student" && !isStudentAssociatedWithProject(auth.user, project)) {
+    return NextResponse.json({ error: "Access denied." }, { status: 403 });
   }
   if (
-    auth.user.role === 'student' &&
-    !isStudentAssociatedWithProject(auth.user, project)
-  ) {
-    return NextResponse.json({ error: 'Access denied.' }, { status: 403 });
-  }
-  if (
-    auth.user.role === 'hod' &&
+    auth.user.role === "hod" &&
     auth.user.departmentCode &&
     project.departmentCode !== auth.user.departmentCode
   ) {
-    return NextResponse.json({ error: 'Access denied.' }, { status: 403 });
+    return NextResponse.json({ error: "Access denied." }, { status: 403 });
   }
   const doc = project.documents.find((d) => d.id === docId);
   if (!doc) {
-    return NextResponse.json({ error: 'Document not found.' }, { status: 404 });
+    return NextResponse.json({ error: "Document not found." }, { status: 404 });
   }
 
   const content = [
@@ -48,14 +45,14 @@ export async function GET(
     ``,
     `Project Abstract:`,
     project.abstract,
-  ].join('\n');
+  ].join("\n");
 
-  const filename = doc.name.replace(/\.pdf$/i, '.txt').replace(/[^a-zA-Z0-9._-]/g, '_');
+  const filename = doc.name.replace(/\.pdf$/i, ".txt").replace(/[^a-zA-Z0-9._-]/g, "_");
   return new NextResponse(content, {
     status: 200,
     headers: {
-      'Content-Type': 'text/plain; charset=utf-8',
-      'Content-Disposition': `attachment; filename="${filename}"`,
+      "Content-Type": "text/plain; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${filename}"`,
     },
   });
 }

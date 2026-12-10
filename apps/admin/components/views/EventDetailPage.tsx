@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Activity,
   AlertTriangle,
@@ -25,14 +25,10 @@ import {
   Send,
   UserPlus,
   Users,
-} from 'lucide-react';
-import {
-  PageHeroBanner,
-  StatusTag,
-  SummaryStatCard,
-} from '@/components/common/UiPrimitives';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+} from "lucide-react";
+import { PageHeroBanner, StatusTag, SummaryStatCard } from "@/components/common/UiPrimitives";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -40,8 +36,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label, Textarea } from '@/components/ui/input-primitives';
+} from "@/components/ui/dialog";
+import { Input, Label, Textarea } from "@/components/ui/input-primitives";
 import {
   Table,
   TableBody,
@@ -49,11 +45,11 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CertificatesPage } from '@/components/views/CertificatesPage';
-import { CreateEventPage } from '@/components/views/CreateEventPage';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CertificatesPage } from "@/components/views/CertificatesPage";
+import { CreateEventPage } from "@/components/views/CreateEventPage";
+import { useBuildX } from "@/context/BuildXContext";
 import type {
   CertificateCategory,
   EventActivityLog,
@@ -66,26 +62,26 @@ import type {
   EventTaskPriority,
   EventTaskStatus,
   UserAccount,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 type EventDetailTab =
-  | 'overview'
-  | 'registrations'
-  | 'attendance'
-  | 'tasks'
-  | 'certificates'
-  | 'notifications'
-  | 'history';
+  | "overview"
+  | "registrations"
+  | "attendance"
+  | "tasks"
+  | "certificates"
+  | "notifications"
+  | "history";
 
 export function EventDetailPage({ eventId }: { eventId: string }) {
   const router = useRouter();
   const { state, showToast, refreshState } = useBuildX();
   const user = state.currentUser;
-  const isStudent = user?.role === 'student';
-  const isSuperAdmin = user?.role === 'super_admin';
-  const isStaff = user?.role === 'super_admin' || user?.role === 'admin';
+  const isStudent = user?.role === "student";
+  const isSuperAdmin = user?.role === "super_admin";
+  const isStaff = user?.role === "super_admin" || user?.role === "admin";
 
-  const [activeTab, setActiveTab] = useState<EventDetailTab>('overview');
+  const [activeTab, setActiveTab] = useState<EventDetailTab>("overview");
   const [loading, setLoading] = useState(true);
   const [event, setEvent] = useState<EventRecord | null>(null);
   const [registrations, setRegistrations] = useState<EventRegistration[]>([]);
@@ -97,53 +93,53 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
   // Lifecycle / Edit modals
   const [editOpen, setEditOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
-  const [cancelReason, setCancelReason] = useState('');
+  const [cancelReason, setCancelReason] = useState("");
 
   // Registrations & Attendance State
-  const [regSearch, setRegSearch] = useState('');
-  const [regDeptFilter, setRegDeptFilter] = useState('ALL');
-  const [regStatusFilter, setRegStatusFilter] = useState('ALL');
+  const [regSearch, setRegSearch] = useState("");
+  const [regDeptFilter, setRegDeptFilter] = useState("ALL");
+  const [regStatusFilter, setRegStatusFilter] = useState("ALL");
   const [selectedAttIds, setSelectedAttIds] = useState<string[]>([]);
-  const [qrInput, setQrInput] = useState('');
+  const [qrInput, setQrInput] = useState("");
   const [manualRegOpen, setManualRegOpen] = useState(false);
   const [manualRegForm, setManualRegForm] = useState({
-    studentName: '',
-    studentEmail: '',
-    studentRollNumber: '',
-    departmentCode: 'CSE',
+    studentName: "",
+    studentEmail: "",
+    studentRollNumber: "",
+    departmentCode: "CSE",
     academicYear: 3,
-    phone: '',
+    phone: "",
   });
   const [stuRegOpen, setStuRegOpen] = useState(false);
   const [stuCustomAnswers, setStuCustomAnswers] = useState<Record<string, string>>({});
-  const [stuPhone, setStuPhone] = useState('');
+  const [stuPhone, setStuPhone] = useState("");
 
   // Tasks Modal
   const [taskOpen, setTaskOpen] = useState(false);
   const [taskForm, setTaskForm] = useState({
-    title: '',
-    description: '',
-    assignedAdminId: '',
-    priority: 'Normal' as EventTaskPriority,
+    title: "",
+    description: "",
+    assignedAdminId: "",
+    priority: "Normal" as EventTaskPriority,
     startDate: new Date().toISOString().slice(0, 10),
     dueDate: new Date().toISOString().slice(0, 10),
   });
   const [editingTaskNoteId, setEditingTaskNoteId] = useState<string | null>(null);
-  const [completionNotesDraft, setCompletionNotesDraft] = useState('');
+  const [completionNotesDraft, setCompletionNotesDraft] = useState("");
 
   // Notifications & Reminders
   const [reminderKind, setReminderKind] = useState<
-    'announcement' | 'reminder_24h' | 'reminder_2h' | 'custom_update'
-  >('reminder_24h');
-  const [customNotifSubject, setCustomNotifSubject] = useState('');
-  const [customNotifBody, setCustomNotifBody] = useState('');
+    "announcement" | "reminder_24h" | "reminder_2h" | "custom_update"
+  >("reminder_24h");
+  const [customNotifSubject, setCustomNotifSubject] = useState("");
+  const [customNotifBody, setCustomNotifBody] = useState("");
   const [sendingReminder, setSendingReminder] = useState(false);
 
   const loadBundle = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch(`/api/events/${encodeURIComponent(eventId)}`, {
-        cache: 'no-store',
+        cache: "no-store",
       });
       if (!res.ok) {
         setEvent(null);
@@ -170,7 +166,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/events/${encodeURIComponent(eventId)}`, { cache: 'no-store' })
+    fetch(`/api/events/${encodeURIComponent(eventId)}`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then(
         (
@@ -209,8 +205,8 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
   const filteredRegistrations = useMemo(() => {
     const q = regSearch.trim().toLowerCase();
     return registrations.filter((r) => {
-      if (regDeptFilter !== 'ALL' && r.departmentCode !== regDeptFilter) return false;
-      if (regStatusFilter !== 'ALL' && r.status !== regStatusFilter) return false;
+      if (regDeptFilter !== "ALL" && r.departmentCode !== regDeptFilter) return false;
+      if (regStatusFilter !== "ALL" && r.status !== regStatusFilter) return false;
       if (!q) return true;
       return (
         r.studentName.toLowerCase().includes(q) ||
@@ -222,12 +218,12 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
   }, [registrations, regSearch, regDeptFilter, regStatusFilter]);
 
   const handleLifecycleAction = async (
-    action: 'publish' | 'cancel' | 'archive' | 'complete',
+    action: "publish" | "cancel" | "archive" | "complete",
     reason?: string,
   ) => {
     const res = await fetch(`/api/events/${encodeURIComponent(eventId)}/publish`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, reason }),
     });
     const data = (await res.json()) as {
@@ -236,47 +232,47 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
       notifiedCount?: number;
     };
     if (!res.ok) {
-      showToast(data.error ?? `Failed to ${action} event.`, 'error');
+      showToast(data.error ?? `Failed to ${action} event.`, "error");
       return;
     }
     showToast(
-      `Event ${action} completed${data.notifiedCount ? ` (${data.notifiedCount} notified)` : ''}.`,
-      'success',
+      `Event ${action} completed${data.notifiedCount ? ` (${data.notifiedCount} notified)` : ""}.`,
+      "success",
     );
     setCancelOpen(false);
-    setCancelReason('');
+    setCancelReason("");
     await loadBundle();
     await refreshState();
   };
 
   const handleManualRegister = async () => {
     const res = await fetch(`/api/events/${encodeURIComponent(eventId)}/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...manualRegForm, adminBypassWindow: true }),
     });
     const data = (await res.json()) as { error?: string; registration?: EventRegistration };
     if (!res.ok) {
-      showToast(data.error ?? 'Failed to add registration.', 'error');
+      showToast(data.error ?? "Failed to add registration.", "error");
       return;
     }
-    showToast(`Added registration ${data.registration?.registrationRef}.`, 'success');
+    showToast(`Added registration ${data.registration?.registrationRef}.`, "success");
     setManualRegOpen(false);
     setManualRegForm({
-      studentName: '',
-      studentEmail: '',
-      studentRollNumber: '',
-      departmentCode: 'CSE',
+      studentName: "",
+      studentEmail: "",
+      studentRollNumber: "",
+      departmentCode: "CSE",
       academicYear: 3,
-      phone: '',
+      phone: "",
     });
     await loadBundle();
   };
 
   const handleStudentRegister = async () => {
     const res = await fetch(`/api/events/${encodeURIComponent(eventId)}/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         phone: stuPhone.trim() || undefined,
         customAnswers: stuCustomAnswers,
@@ -284,10 +280,10 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
     });
     const data = (await res.json()) as { error?: string; registration?: EventRegistration };
     if (!res.ok) {
-      showToast(data.error ?? 'Registration failed.', 'error');
+      showToast(data.error ?? "Registration failed.", "error");
       return;
     }
-    showToast(`Confirmed! Reference: ${data.registration?.registrationRef}`, 'success');
+    showToast(`Confirmed! Reference: ${data.registration?.registrationRef}`, "success");
     setStuRegOpen(false);
     await loadBundle();
     await refreshState();
@@ -299,16 +295,16 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
     certificateCategory?: CertificateCategory,
   ) => {
     const res = await fetch(`/api/events/${encodeURIComponent(eventId)}/register`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ registrationId, status, certificateCategory }),
     });
     const data = (await res.json()) as { error?: string };
     if (!res.ok) {
-      showToast(data.error ?? 'Failed to update registration.', 'error');
+      showToast(data.error ?? "Failed to update registration.", "error");
       return;
     }
-    showToast('Registration updated.', 'success');
+    showToast("Registration updated.", "success");
     await loadBundle();
   };
 
@@ -318,22 +314,25 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
   ) => {
     const ids = targetIds ?? selectedAttIds;
     if (ids.length === 0) {
-      showToast('Select participants first.', 'error');
+      showToast("Select participants first.", "error");
       return;
     }
     const res = await fetch(`/api/events/${encodeURIComponent(eventId)}/attendance`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         updates: ids.map((registrationId) => ({ registrationId, attendanceStatus })),
       }),
     });
     const data = (await res.json()) as { error?: string; updatedCount?: number };
     if (!res.ok) {
-      showToast(data.error ?? 'Attendance update failed.', 'error');
+      showToast(data.error ?? "Attendance update failed.", "error");
       return;
     }
-    showToast(`Marked ${data.updatedCount ?? ids.length} participant(s) as ${attendanceStatus}.`, 'success');
+    showToast(
+      `Marked ${data.updatedCount ?? ids.length} participant(s) as ${attendanceStatus}.`,
+      "success",
+    );
     setSelectedAttIds([]);
     await loadBundle();
   };
@@ -342,38 +341,38 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
     e.preventDefault();
     if (!qrInput.trim()) return;
     const res = await fetch(`/api/events/${encodeURIComponent(eventId)}/attendance`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ qrToken: qrInput.trim() }),
     });
     const data = (await res.json()) as { error?: string };
     if (!res.ok) {
-      showToast(data.error ?? 'QR check-in failed.', 'error');
+      showToast(data.error ?? "QR check-in failed.", "error");
       return;
     }
-    showToast(`QR Check-in successful for token ${qrInput.trim().toUpperCase()}.`, 'success');
-    setQrInput('');
+    showToast(`QR Check-in successful for token ${qrInput.trim().toUpperCase()}.`, "success");
+    setQrInput("");
     await loadBundle();
   };
 
   const handleCreateTask = async () => {
     const res = await fetch(`/api/events/${encodeURIComponent(eventId)}/tasks`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(taskForm),
     });
     const data = (await res.json()) as { error?: string };
     if (!res.ok) {
-      showToast(data.error ?? 'Failed to create task.', 'error');
+      showToast(data.error ?? "Failed to create task.", "error");
       return;
     }
-    showToast('Event task assigned.', 'success');
+    showToast("Event task assigned.", "success");
     setTaskOpen(false);
     setTaskForm({
-      title: '',
-      description: '',
-      assignedAdminId: '',
-      priority: 'Normal',
+      title: "",
+      description: "",
+      assignedAdminId: "",
+      priority: "Normal",
       startDate: new Date().toISOString().slice(0, 10),
       dueDate: event?.eventDate ?? new Date().toISOString().slice(0, 10),
     });
@@ -385,16 +384,16 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
     patch: { status?: EventTaskStatus; assignedAdminId?: string; completionNotes?: string },
   ) => {
     const res = await fetch(`/api/events/${encodeURIComponent(eventId)}/tasks`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ taskId, ...patch }),
     });
     const data = (await res.json()) as { error?: string };
     if (!res.ok) {
-      showToast(data.error ?? 'Failed to update task.', 'error');
+      showToast(data.error ?? "Failed to update task.", "error");
       return;
     }
-    showToast('Task updated.', 'success');
+    showToast("Task updated.", "success");
     setEditingTaskNoteId(null);
     await loadBundle();
   };
@@ -403,8 +402,8 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
     setSendingReminder(true);
     try {
       const res = await fetch(`/api/events/${encodeURIComponent(eventId)}/reminders`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind: reminderKind,
           customSubject: customNotifSubject.trim() || undefined,
@@ -413,12 +412,12 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
       });
       const data = (await res.json()) as { error?: string; deliveryNote?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Reminder dispatch failed.', 'error');
+        showToast(data.error ?? "Reminder dispatch failed.", "error");
         return;
       }
-      showToast(data.deliveryNote ?? 'Event notifications dispatched.', 'success');
-      setCustomNotifSubject('');
-      setCustomNotifBody('');
+      showToast(data.deliveryNote ?? "Event notifications dispatched.", "success");
+      setCustomNotifSubject("");
+      setCustomNotifBody("");
       await loadBundle();
       await refreshState();
     } finally {
@@ -428,9 +427,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
 
   if (loading) {
     return (
-      <Card className="p-10 text-center text-xs text-slate-500">
-        Loading event workspace…
-      </Card>
+      <Card className="p-10 text-center text-xs text-slate-500">Loading event workspace…</Card>
     );
   }
 
@@ -441,15 +438,15 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
           title="Event Not Found"
           description="This event does not exist or is outside your current role permissions."
           backLabel="Back to All Events"
-          onBack={() => router.push('/events')}
+          onBack={() => router.push("/events")}
           illustrationSrc="/assets/campus_building_wide.png"
         />
       </div>
     );
   }
 
-  const confirmedCount = registrations.filter((r) => r.status === 'Confirmed').length;
-  const presentCount = registrations.filter((r) => r.attendanceStatus === 'Present').length;
+  const confirmedCount = registrations.filter((r) => r.status === "Confirmed").length;
+  const presentCount = registrations.filter((r) => r.attendanceStatus === "Present").length;
   const myReg = isStudent ? registrations[0] : undefined;
 
   return (
@@ -463,12 +460,12 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
         }
         description={`${event.eventCode} · ${event.eventType} · ${event.category} · ${event.eventDate} (${event.startTime} - ${event.endTime}) · ${event.venue}`}
         backLabel="Back to All Events"
-        onBack={() => router.push('/events')}
+        onBack={() => router.push("/events")}
         illustrationSrc="/assets/campus_building_wide.png"
         actions={
           <div className="flex flex-wrap gap-2">
             {isStudent ? (
-              myReg && myReg.status !== 'Cancelled' ? (
+              myReg && myReg.status !== "Cancelled" ? (
                 <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   <span className="font-semibold text-emerald-700">
@@ -476,7 +473,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                   </span>
                 </div>
               ) : (
-                event.status === 'Published' && (
+                event.status === "Published" && (
                   <Button type="button" onClick={() => setStuRegOpen(true)} className="text-xs">
                     Register for Event
                   </Button>
@@ -494,23 +491,23 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                   >
                     <Edit3 className="h-3.5 w-3.5" /> Edit
                   </Button>
-                  {event.status === 'Draft' && (
+                  {event.status === "Draft" && (
                     <Button
                       type="button"
                       size="sm"
-                      onClick={() => void handleLifecycleAction('publish')}
+                      onClick={() => void handleLifecycleAction("publish")}
                       className="gap-1.5 text-xs"
                     >
                       <Rocket className="h-3.5 w-3.5" /> Publish
                     </Button>
                   )}
-                  {(event.status === 'Published' || event.status === 'Ongoing') && (
+                  {(event.status === "Published" || event.status === "Ongoing") && (
                     <>
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
-                        onClick={() => void handleLifecycleAction('complete')}
+                        onClick={() => void handleLifecycleAction("complete")}
                         className="gap-1.5 bg-white text-xs text-emerald-700"
                       >
                         <CalendarCheck className="h-3.5 w-3.5" /> Mark Completed
@@ -526,12 +523,12 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                       </Button>
                     </>
                   )}
-                  {event.status !== 'Archived' && (
+                  {event.status !== "Archived" && (
                     <Button
                       type="button"
                       size="sm"
                       variant="ghost"
-                      onClick={() => void handleLifecycleAction('archive')}
+                      onClick={() => void handleLifecycleAction("archive")}
                       className="gap-1.5 text-xs text-slate-600"
                     >
                       <Archive className="h-3.5 w-3.5" /> Archive
@@ -566,7 +563,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
         />
         <SummaryStatCard
           label="Open Team Tasks"
-          value={tasks.filter((t) => t.status !== 'Completed').length}
+          value={tasks.filter((t) => t.status !== "Completed").length}
           icon={ListChecks}
           tone="amber"
         />
@@ -574,10 +571,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
 
       {/* 7-Tab Event Workspace */}
       <Card className="overflow-hidden border-slate-200/80 shadow-xs">
-        <Tabs
-          value={activeTab}
-          onValueChange={(v) => setActiveTab(v as EventDetailTab)}
-        >
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as EventDetailTab)}>
           <div className="overflow-x-auto border-b border-slate-200 bg-slate-50/70 px-5 py-3">
             <TabsList>
               <TabsTrigger value="overview" className="text-xs">
@@ -597,7 +591,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                 </>
               )}
               <TabsTrigger value="certificates" className="text-xs">
-                {isStaff ? '5. Certificates' : 'My Certificates'}
+                {isStaff ? "5. Certificates" : "My Certificates"}
               </TabsTrigger>
               {isStaff && (
                 <>
@@ -615,7 +609,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
           <div className="p-5">
             {/* TAB 1: OVERVIEW */}
             <TabsContent value="overview" className="mt-0 space-y-5">
-              {event.status === 'Cancelled' && event.cancelledReason && (
+              {event.status === "Cancelled" && event.cancelledReason && (
                 <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <div>
@@ -626,33 +620,33 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
               )}
 
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                <div className="lg:col-span-8 space-y-4">
+                <div className="space-y-4 lg:col-span-8">
                   {event.posterUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={event.posterUrl}
                       alt={event.name}
-                      className="max-h-60 w-full rounded-xl object-cover border border-slate-200"
+                      className="max-h-60 w-full rounded-xl border border-slate-200 object-cover"
                     />
                   )}
-                  <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 className="text-xs font-semibold tracking-wide text-slate-400 uppercase">
                       Event Description &amp; Guidelines
                     </h3>
-                    <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap text-slate-700">
                       {event.description}
                     </p>
                     {event.instructions && (
                       <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50/70 p-3 text-xs text-slate-700">
-                        <strong className="text-[#1d4ed8]">Participant Instructions:</strong>{' '}
+                        <strong className="text-[#1d4ed8]">Participant Instructions:</strong>{" "}
                         {event.instructions}
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="lg:col-span-4 space-y-4 text-xs">
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+                <div className="space-y-4 text-xs lg:col-span-4">
+                  <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                     <h3 className="font-semibold text-slate-900">Schedule &amp; Venue</h3>
                     <p className="flex items-center gap-2 text-slate-700">
                       <CalendarCheck className="h-3.5 w-3.5 text-[#1a73e8]" />
@@ -662,7 +656,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                       <MapPin className="h-3.5 w-3.5 text-[#1a73e8]" />
                       {event.venue}
                     </p>
-                    <div className="border-t border-slate-200 pt-2 space-y-1 text-[11px] text-slate-600">
+                    <div className="space-y-1 border-t border-slate-200 pt-2 text-[11px] text-slate-600">
                       <p>
                         <strong>Registration Open:</strong> {event.registrationOpenDate}
                       </p>
@@ -670,27 +664,27 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                         <strong>Registration Close:</strong> {event.registrationCloseDate}
                       </p>
                       <p>
-                        <strong>Eligibility:</strong>{' '}
-                        {event.eligibilityMode === 'all'
-                          ? 'College-Wide (All Eligible Students)'
-                          : event.eligibleDepartments.join(', ') ||
-                            event.eligibleBranches.join(', ')}
+                        <strong>Eligibility:</strong>{" "}
+                        {event.eligibilityMode === "all"
+                          ? "College-Wide (All Eligible Students)"
+                          : event.eligibleDepartments.join(", ") ||
+                            event.eligibleBranches.join(", ")}
                       </p>
                       {event.eligibilityNotes && <p>{event.eligibilityNotes}</p>}
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+                  <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
                     <h3 className="font-semibold text-slate-900">Organizer &amp; Admins</h3>
                     <p className="text-slate-700">
                       {event.organizerName} ({event.organizerEmail})
                     </p>
                     <p className="text-slate-500">{event.contactInfo}</p>
                     <p className="pt-1 text-[11px] text-slate-500">
-                      <strong>Assigned Admins:</strong>{' '}
+                      <strong>Assigned Admins:</strong>{" "}
                       {event.assignedAdminNames.length > 0
-                        ? event.assignedAdminNames.join(', ')
-                        : 'Super Admin Only'}
+                        ? event.assignedAdminNames.join(", ")
+                        : "Super Admin Only"}
                     </p>
                   </div>
                 </div>
@@ -700,8 +694,8 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
             {/* TAB 2: REGISTRATIONS */}
             <TabsContent value="registrations" className="mt-0 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 flex-1">
-                  <div className="relative min-w-[200px] max-w-xs flex-1">
+                <div className="flex flex-1 flex-wrap items-center gap-2">
+                  <div className="relative max-w-xs min-w-[200px] flex-1">
                     <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                     <Input
                       value={regSearch}
@@ -804,7 +798,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                           <TableCell className="px-3">
                             {isStaff ? (
                               <select
-                                value={r.certificateCategory ?? 'Participation Certificate'}
+                                value={r.certificateCategory ?? "Participation Certificate"}
                                 onChange={(e) =>
                                   void handleRegStatusChange(
                                     r.id,
@@ -821,17 +815,17 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                 <option value="Organizer Certificate">Organizer</option>
                               </select>
                             ) : (
-                              <span>{r.certificateCategory ?? 'Participation'}</span>
+                              <span>{r.certificateCategory ?? "Participation"}</span>
                             )}
                           </TableCell>
-                          <TableCell className="px-3 text-right space-x-1">
-                            {isStaff && r.status === 'Pending Approval' && (
+                          <TableCell className="space-x-1 px-3 text-right">
+                            {isStaff && r.status === "Pending Approval" && (
                               <>
                                 <Button
                                   type="button"
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => void handleRegStatusChange(r.id, 'Confirmed')}
+                                  onClick={() => void handleRegStatusChange(r.id, "Confirmed")}
                                   className="h-7 text-[11px] text-emerald-700"
                                 >
                                   Approve
@@ -840,19 +834,19 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                   type="button"
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => void handleRegStatusChange(r.id, 'Rejected')}
+                                  onClick={() => void handleRegStatusChange(r.id, "Rejected")}
                                   className="h-7 text-[11px] text-rose-600"
                                 >
                                   Reject
                                 </Button>
                               </>
                             )}
-                            {r.status !== 'Cancelled' && (isStaff || isStudent) && (
+                            {r.status !== "Cancelled" && (isStaff || isStudent) && (
                               <Button
                                 type="button"
                                 size="sm"
                                 variant="ghost"
-                                onClick={() => void handleRegStatusChange(r.id, 'Cancelled')}
+                                onClick={() => void handleRegStatusChange(r.id, "Cancelled")}
                                 className="h-7 text-[11px] text-slate-500 hover:text-rose-600"
                               >
                                 Cancel
@@ -877,7 +871,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                       value={qrInput}
                       onChange={(e) => setQrInput(e.target.value)}
                       placeholder="Scan / enter QR Check-In Token (e.g. qr-evt1-...)"
-                      className="h-8 w-72 bg-white text-xs font-mono"
+                      className="h-8 w-72 bg-white font-mono text-xs"
                     />
                     <Button type="submit" size="sm" className="h-8 text-xs">
                       QR Check-In
@@ -889,7 +883,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                       type="button"
                       size="sm"
                       variant="outline"
-                      onClick={() => void handleBulkAttendance('Present')}
+                      onClick={() => void handleBulkAttendance("Present")}
                       className="h-8 bg-white text-xs text-emerald-700"
                     >
                       Mark Present ({selectedAttIds.length})
@@ -898,7 +892,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                       type="button"
                       size="sm"
                       variant="outline"
-                      onClick={() => void handleBulkAttendance('Absent')}
+                      onClick={() => void handleBulkAttendance("Absent")}
                       className="h-8 bg-white text-xs text-rose-600"
                     >
                       Mark Absent ({selectedAttIds.length})
@@ -969,14 +963,14 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                           <TableCell className="px-3 text-slate-500">
                             {r.attendanceMarkedAt
                               ? `${r.attendanceMarkedAt} (${r.attendanceMarkedByName})`
-                              : '—'}
+                              : "—"}
                           </TableCell>
-                          <TableCell className="px-3 text-right space-x-1">
+                          <TableCell className="space-x-1 px-3 text-right">
                             <Button
                               type="button"
                               size="sm"
                               variant="outline"
-                              onClick={() => void handleBulkAttendance('Present', [r.id])}
+                              onClick={() => void handleBulkAttendance("Present", [r.id])}
                               className="h-7 text-[11px] text-emerald-700"
                             >
                               Present
@@ -985,7 +979,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                               type="button"
                               size="sm"
                               variant="ghost"
-                              onClick={() => void handleBulkAttendance('Absent', [r.id])}
+                              onClick={() => void handleBulkAttendance("Absent", [r.id])}
                               className="h-7 text-[11px] text-rose-600"
                             >
                               Absent
@@ -1008,7 +1002,8 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                       Event Team &amp; Task Assignments
                     </h3>
                     <p className="text-xs text-slate-500">
-                      Assign event milestones to administrators, track deadlines, and monitor completion progress.
+                      Assign event milestones to administrators, track deadlines, and monitor
+                      completion progress.
                     </p>
                   </div>
                   <Button
@@ -1043,14 +1038,14 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                       ) : (
                         tasks.map((t) => (
                           <TableRow key={t.id}>
-                            <TableCell className="px-3 py-2.5 max-w-xs">
+                            <TableCell className="max-w-xs px-3 py-2.5">
                               <p className="font-semibold text-slate-900">{t.title}</p>
                               <p className="text-[11px] text-slate-500">{t.description}</p>
                             </TableCell>
                             <TableCell className="px-3 py-2.5">
                               {isSuperAdmin ? (
                                 <select
-                                  value={t.assignedAdminId ?? ''}
+                                  value={t.assignedAdminId ?? ""}
                                   onChange={(e) =>
                                     void handleUpdateTask(t.id, {
                                       assignedAdminId: e.target.value,
@@ -1066,7 +1061,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                   ))}
                                 </select>
                               ) : (
-                                <span>{t.assignedAdminName ?? 'Unassigned'}</span>
+                                <span>{t.assignedAdminName ?? "Unassigned"}</span>
                               )}
                             </TableCell>
                             <TableCell className="px-3 py-2.5">
@@ -1078,7 +1073,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                             </TableCell>
                             <TableCell className="px-3 py-2.5">
                               <select
-                                value={t.status === 'Overdue' ? 'In Progress' : t.status}
+                                value={t.status === "Overdue" ? "In Progress" : t.status}
                                 onChange={(e) =>
                                   void handleUpdateTask(t.id, {
                                     status: e.target.value as EventTaskStatus,
@@ -1091,7 +1086,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                 <option value="In Progress">In Progress</option>
                                 <option value="Completed">Completed</option>
                               </select>
-                              {t.status === 'Overdue' && (
+                              {t.status === "Overdue" && (
                                 <span className="mt-1 inline-block">
                                   <StatusTag status="Overdue" />
                                 </span>
@@ -1124,11 +1119,11 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                   type="button"
                                   onClick={() => {
                                     setEditingTaskNoteId(t.id);
-                                    setCompletionNotesDraft(t.completionNotes ?? '');
+                                    setCompletionNotesDraft(t.completionNotes ?? "");
                                   }}
-                                  className="text-left text-[11px] text-slate-600 hover:text-[#1a73e8] cursor-pointer"
+                                  className="cursor-pointer text-left text-[11px] text-slate-600 hover:text-[#1a73e8]"
                                 >
-                                  {t.completionNotes || 'Add note…'}
+                                  {t.completionNotes || "Add note…"}
                                 </button>
                               )}
                             </TableCell>
@@ -1159,7 +1154,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                   <CardContent className="space-y-4 pt-4 text-xs">
                     {event.reminderConfig.lastReminderSentAt && (
                       <p className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-blue-800">
-                        Last reminder dispatched at:{' '}
+                        Last reminder dispatched at:{" "}
                         <strong>{event.reminderConfig.lastReminderSentAt}</strong>
                       </p>
                     )}
@@ -1168,9 +1163,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                       <Label>Notification Preset</Label>
                       <select
                         value={reminderKind}
-                        onChange={(e) =>
-                          setReminderKind(e.target.value as typeof reminderKind)
-                        }
+                        onChange={(e) => setReminderKind(e.target.value as typeof reminderKind)}
                         className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
                       >
                         <option value="reminder_24h">
@@ -1214,9 +1207,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                       className="gap-1.5 text-xs"
                     >
                       <Send className="h-3.5 w-3.5" />
-                      {sendingReminder
-                        ? 'Sending Notifications…'
-                        : 'Send Event Notification Now'}
+                      {sendingReminder ? "Sending Notifications…" : "Send Event Notification Now"}
                     </Button>
                   </CardContent>
                 </Card>
@@ -1227,12 +1218,12 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
             {isStaff && (
               <TabsContent value="history" className="mt-0 space-y-5">
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                  <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+                  <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
                     <h4 className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
                       <History className="h-4 w-4 text-[#1a73e8]" />
                       Event Audit Timeline ({activities.length})
                     </h4>
-                    <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1 text-xs">
+                    <div className="max-h-80 space-y-2.5 overflow-y-auto pr-1 text-xs">
                       {activities.map((a) => (
                         <div
                           key={a.id}
@@ -1252,12 +1243,12 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+                  <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
                     <h4 className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
                       <Activity className="h-4 w-4 text-[#1a73e8]" />
                       Task Activity History ({taskActivities.length})
                     </h4>
-                    <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1 text-xs">
+                    <div className="max-h-80 space-y-2.5 overflow-y-auto pr-1 text-xs">
                       {taskActivities.length === 0 ? (
                         <p className="text-slate-500">No task activity recorded yet.</p>
                       ) : (
@@ -1275,8 +1266,8 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                               </span>
                             </div>
                             <p className="mt-0.5 text-slate-600">
-                              {ta.previousValue ? `${ta.previousValue} → ` : ''}
-                              {ta.newValue} {ta.note ? `(${ta.note})` : ''}
+                              {ta.previousValue ? `${ta.previousValue} → ` : ""}
+                              {ta.newValue} {ta.note ? `(${ta.note})` : ""}
                             </p>
                           </div>
                         ))
@@ -1292,10 +1283,12 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
 
       {/* Edit Event Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-5xl max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-h-[85vh] max-w-5xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Event · {event.eventCode}</DialogTitle>
-            <DialogDescription>Modify event details, dates, capacity, or eligibility.</DialogDescription>
+            <DialogDescription>
+              Modify event details, dates, capacity, or eligibility.
+            </DialogDescription>
           </DialogHeader>
           <CreateEventPage
             existingEvent={event}
@@ -1329,7 +1322,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
             <Button
               type="button"
               variant="destructive"
-              onClick={() => void handleLifecycleAction('cancel', cancelReason)}
+              onClick={() => void handleLifecycleAction("cancel", cancelReason)}
             >
               Confirm Cancel Event
             </Button>
@@ -1348,16 +1341,12 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
             <Input
               placeholder="Student Full Name"
               value={manualRegForm.studentName}
-              onChange={(e) =>
-                setManualRegForm((f) => ({ ...f, studentName: e.target.value }))
-              }
+              onChange={(e) => setManualRegForm((f) => ({ ...f, studentName: e.target.value }))}
             />
             <Input
               placeholder="Student Email"
               value={manualRegForm.studentEmail}
-              onChange={(e) =>
-                setManualRegForm((f) => ({ ...f, studentEmail: e.target.value }))
-              }
+              onChange={(e) => setManualRegForm((f) => ({ ...f, studentEmail: e.target.value }))}
             />
             <div className="grid grid-cols-2 gap-2">
               <Input
@@ -1384,9 +1373,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
             <Input
               placeholder="Phone (optional)"
               value={manualRegForm.phone}
-              onChange={(e) =>
-                setManualRegForm((f) => ({ ...f, phone: e.target.value }))
-              }
+              onChange={(e) => setManualRegForm((f) => ({ ...f, phone: e.target.value }))}
             />
           </div>
           <DialogFooter>
@@ -1418,10 +1405,10 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
             {event.customFields.map((cf) => (
               <div key={cf.id} className="space-y-1">
                 <Label>
-                  {cf.label} {cf.required && '*'}
+                  {cf.label} {cf.required && "*"}
                 </Label>
                 <Input
-                  value={stuCustomAnswers[cf.id] ?? ''}
+                  value={stuCustomAnswers[cf.id] ?? ""}
                   onChange={(e) =>
                     setStuCustomAnswers((prev) => ({ ...prev, [cf.id]: e.target.value }))
                   }
@@ -1462,9 +1449,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
               <Textarea
                 rows={2}
                 value={taskForm.description}
-                onChange={(e) =>
-                  setTaskForm((f) => ({ ...f, description: e.target.value }))
-                }
+                onChange={(e) => setTaskForm((f) => ({ ...f, description: e.target.value }))}
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -1472,9 +1457,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                 <Label>Assign Admin</Label>
                 <select
                   value={taskForm.assignedAdminId}
-                  onChange={(e) =>
-                    setTaskForm((f) => ({ ...f, assignedAdminId: e.target.value }))
-                  }
+                  onChange={(e) => setTaskForm((f) => ({ ...f, assignedAdminId: e.target.value }))}
                   className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"
                 >
                   <option value="">Unassigned</option>
@@ -1510,9 +1493,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                 <Input
                   type="date"
                   value={taskForm.startDate}
-                  onChange={(e) =>
-                    setTaskForm((f) => ({ ...f, startDate: e.target.value }))
-                  }
+                  onChange={(e) => setTaskForm((f) => ({ ...f, startDate: e.target.value }))}
                 />
               </div>
               <div className="space-y-1">
@@ -1520,9 +1501,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                 <Input
                   type="date"
                   value={taskForm.dueDate}
-                  onChange={(e) =>
-                    setTaskForm((f) => ({ ...f, dueDate: e.target.value }))
-                  }
+                  onChange={(e) => setTaskForm((f) => ({ ...f, dueDate: e.target.value }))}
                 />
               </div>
             </div>

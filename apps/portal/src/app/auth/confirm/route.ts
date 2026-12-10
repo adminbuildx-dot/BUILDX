@@ -1,4 +1,5 @@
 import { createClient } from "@buildx/db/server";
+import { isVerifiedStudentEmail } from "@buildx/auth/email-policy";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
 import { safeNext } from "@/lib/safe-next";
@@ -12,7 +13,14 @@ export async function GET(request: NextRequest) {
   if (tokenHash && type) {
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
+    if (!error) {
+      const { data } = await supabase.auth.getUser();
+      if (isVerifiedStudentEmail(data.user?.email, data.user?.email_confirmed_at)) {
+        return NextResponse.redirect(`${origin}${next}`);
+      }
+      await supabase.auth.signOut();
+      return NextResponse.redirect(`${origin}/login?error=domain`);
+    }
   }
   return NextResponse.redirect(`${origin}/login?error=auth`);
 }

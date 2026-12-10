@@ -3,9 +3,9 @@
 --
 -- Every seeded account signs in with email OTP (read codes at http://127.0.0.1:54324).
 -- For local e2e/dev convenience they also share one password: BuildX@local-2026
---   superadmin@svce.ac.in  admin@svce.ac.in  principal@svce.ac.in  hod.cse@svce.ac.in
---   mentor.cse@svce.ac.in  reviewer@svce.ac.in  gdg.lead@svce.ac.in  partner@example.com
---   student01@svce.ac.in … student30@svce.ac.in
+--   superadmin@svce.edu.in  admin@svce.edu.in  principal@svce.edu.in  hod.cse@svce.edu.in
+--   mentor.cse@svce.edu.in  reviewer@svce.edu.in  gdg.lead@svce.edu.in  partner@example.com
+--   student01@svce.edu.in … student30@svce.edu.in
 -- =============================================================================
 
 set session_replication_role = default;
@@ -93,13 +93,13 @@ declare
   r record;
 begin
   for r in select * from (values
-    ('superadmin@svce.ac.in', 'Aarav Raman', 'super_admin', null),
-    ('admin@svce.ac.in', 'Divya Krishnan', 'admin', null),
-    ('principal@svce.ac.in', 'Dr. S. Ganesh', 'principal', null),
-    ('hod.cse@svce.ac.in', 'Dr. Meena Sundar', 'hod', 'CSE'),
-    ('mentor.cse@svce.ac.in', 'Prof. Karthik Iyer', 'faculty_mentor', 'CSE'),
-    ('reviewer@svce.ac.in', 'Ananya Rao', 'reviewer', null),
-    ('gdg.lead@svce.ac.in', 'Rohit Venkat', 'club_lead', null)
+    ('superadmin@svce.edu.in', 'Aarav Raman', 'super_admin', null),
+    ('admin@svce.edu.in', 'Divya Krishnan', 'admin', null),
+    ('principal@svce.edu.in', 'Dr. S. Ganesh', 'principal', null),
+    ('hod.cse@svce.edu.in', 'Dr. Meena Sundar', 'hod', 'CSE'),
+    ('mentor.cse@svce.edu.in', 'Prof. Karthik Iyer', 'faculty_mentor', 'CSE'),
+    ('reviewer@svce.edu.in', 'Ananya Rao', 'reviewer', null),
+    ('gdg.lead@svce.edu.in', 'Rohit Venkat', 'club_lead', null)
   ) as v(email, name, role, dept)
   loop
     v_id := pg_temp.seed_user(r.email, r.name);
@@ -131,7 +131,7 @@ declare
 begin
   for i in 1..30 loop
     v_name := v_first[i] || ' ' || v_last[1 + (i % 10)];
-    v_email := format('student%s@svce.ac.in', lpad(i::text, 2, '0'));
+    v_email := format('student%s@svce.edu.in', lpad(i::text, 2, '0'));
     v_id := pg_temp.seed_user(v_email, v_name);
     update public.profiles set
       handle = lower(v_first[i]) || '-' || lpad(i::text, 2, '0'),
@@ -179,14 +179,14 @@ declare
 begin
   for i in 1..20 loop
     v_status := v_statuses[i];
-    v_owner := md5('user:' || format('student%s@svce.ac.in', lpad(i::text, 2, '0')))::uuid;
+    v_owner := md5('user:' || format('student%s@svce.edu.in', lpad(i::text, 2, '0')))::uuid;
     v_dept := pg_temp.dept(v_codes[1 + (i % 6)]);
     v_project := md5('project:' || i)::uuid;
     v_team := null;
 
     if i % 2 = 0 then
       v_team := md5('team:' || i)::uuid;
-      v_mate := md5('user:' || format('student%s@svce.ac.in', lpad((i + 10)::text, 2, '0')))::uuid;
+      v_mate := md5('user:' || format('student%s@svce.edu.in', lpad((i + 10)::text, 2, '0')))::uuid;
       insert into public.teams (id, name, slug, department_id, created_by)
       values (v_team, 'Team ' || v_titles[i], 'team-' || lower(regexp_replace(v_titles[i], '[^a-zA-Z0-9]+', '-', 'g')), v_dept, v_owner)
       on conflict do nothing;
@@ -244,7 +244,7 @@ begin
       insert into public.project_status_history (project_id, from_status, to_status, actor_id, note, created_at)
       values (v_project, v_prev, s,
               case when s in ('under_review','approved','rejected','revision_required','published','featured')
-                   then md5('user:reviewer@svce.ac.in')::uuid else v_owner end,
+                   then md5('user:reviewer@svce.edu.in')::uuid else v_owner end,
               case s when 'revision_required' then 'Please add a demo video and architecture notes.' else null end,
               now() - interval '20 days' + (array_position(v_flow, s) * interval '2 days'));
       v_prev := s;
@@ -255,7 +255,7 @@ $$;
 
 -- A review with rubric scores for every approved/published project.
 insert into public.project_reviews (id, project_id, reviewer_id, rubric_id, decision, feedback, total_score)
-select md5('review:' || p.id)::uuid, p.id, md5('user:reviewer@svce.ac.in')::uuid, '00000000-0000-4000-8000-0000000000a1',
+select md5('review:' || p.id)::uuid, p.id, md5('user:reviewer@svce.edu.in')::uuid, '00000000-0000-4000-8000-0000000000a1',
        'approve', 'Strong execution and clear impact.', 8.2
 from public.projects p where p.status in ('approved', 'published', 'featured')
 on conflict do nothing;
@@ -283,21 +283,21 @@ on conflict do nothing;
 
 -- A pending invite for the e2e "accept invite" flow.
 insert into public.team_invites (team_id, project_id, email, invited_by, token)
-values (md5('team:2')::uuid, md5('project:2')::uuid, 'student25@svce.ac.in',
-        md5('user:student02@svce.ac.in')::uuid, 'seed-invite-token-0000000000000001')
+values (md5('team:2')::uuid, md5('project:2')::uuid, 'student25@svce.edu.in',
+        md5('user:student02@svce.edu.in')::uuid, 'seed-invite-token-0000000000000001')
 on conflict do nothing;
 
 -- ----------------------------------------------------------------- events --
 insert into public.events (id, slug, title, type, summary, starts_at, ends_at, venue, capacity, status, created_by) values
   (md5('event:1')::uuid, 'buildx-hackathon-2026', 'BuildX Hackathon 2026', 'hackathon',
    '36 hours, 60 teams, one campus.', now() - interval '40 days', now() - interval '38 days', 'SVCE Main Auditorium', 300,
-   'published', md5('user:gdg.lead@svce.ac.in')::uuid),
+   'published', md5('user:gdg.lead@svce.edu.in')::uuid),
   (md5('event:2')::uuid, 'build-with-ai-workshop', 'Build with AI — hands-on workshop', 'workshop',
    'Ship your first AI feature in an afternoon.', now() + interval '10 days', now() + interval '10 days 4 hours', 'CSE Seminar Hall', 120,
-   'published', md5('user:gdg.lead@svce.ac.in')::uuid),
+   'published', md5('user:gdg.lead@svce.edu.in')::uuid),
   (md5('event:3')::uuid, 'demo-day-winter-2026', 'Demo Day — Winter 2026', 'demo_day',
    'Showcase your project to recruiters and partners.', now() + interval '30 days', now() + interval '30 days 6 hours', 'Convention Centre', 400,
-   'published', md5('user:admin@svce.ac.in')::uuid)
+   'published', md5('user:admin@svce.edu.in')::uuid)
 on conflict do nothing;
 
 insert into public.event_registrations (event_id, profile_id, status)
@@ -310,7 +310,7 @@ on conflict do nothing;
 
 insert into public.announcements (title, body_html, status, publish_at, created_by) values
   ('Submissions for Demo Day are open', '<p>Submit your project before the 20th to be considered for Demo Day.</p>',
-   'published', now() - interval '1 day', md5('user:admin@svce.ac.in')::uuid)
+   'published', now() - interval '1 day', md5('user:admin@svce.edu.in')::uuid)
 on conflict do nothing;
 
 insert into public.faqs (question, answer_html, category, position) values
@@ -327,7 +327,7 @@ on conflict do nothing;
 insert into public.posts (slug, title, excerpt, body_html, status, published_at, author_id) values
   ('introducing-buildx', 'Introducing BuildX', 'A home for everything SVCE students build.',
    '<p>BuildX showcases products built by SVCE students — powered by GDG on Campus SVCE and backed by CSM.</p>',
-   'published', now() - interval '20 days', md5('user:gdg.lead@svce.ac.in')::uuid)
+   'published', now() - interval '20 days', md5('user:gdg.lead@svce.edu.in')::uuid)
 on conflict do nothing;
 
 -- ----------------------------------------------------------- certificates --
@@ -337,8 +337,8 @@ select
   '00000000-0000-4000-8000-0000000000c1',
   p.id, p.full_name, 'Participant — BuildX Hackathon 2026', md5('event:1')::uuid,
   encode(extensions.digest('BX-2026-' || upper(substr(md5(p.id::text), 1, 6)) || '|' || p.id, 'sha256'), 'hex'),
-  md5('user:gdg.lead@svce.ac.in')::uuid
-from public.profiles p where p.email in ('student01@svce.ac.in', 'student02@svce.ac.in', 'student03@svce.ac.in')
+  md5('user:gdg.lead@svce.edu.in')::uuid
+from public.profiles p where p.email in ('student01@svce.edu.in', 'student02@svce.edu.in', 'student03@svce.edu.in')
 on conflict do nothing;
 
 -- -------------------------------------------------------------- email/CRM --
@@ -373,11 +373,11 @@ insert into public.crm_stages (pipeline_id, name, position, probability) values
 on conflict do nothing;
 
 insert into public.support_tickets (subject, requester_id, requester_email, source) values
-  ('Cannot upload project cover image', md5('user:student05@svce.ac.in')::uuid, 'student05@svce.ac.in', 'portal');
+  ('Cannot upload project cover image', md5('user:student05@svce.edu.in')::uuid, 'student05@svce.edu.in', 'portal');
 
 -- In-app notifications so the bell has data on first run.
 insert into public.notifications (user_id, type, title, href, created_at)
-select md5('user:student04@svce.ac.in')::uuid, 'project.status_changed', '"StudySync" needs changes', '/projects/' || md5('project:4')::uuid, now() - interval '1 hour';
+select md5('user:student04@svce.edu.in')::uuid, 'project.status_changed', '"StudySync" needs changes', '/projects/' || md5('project:4')::uuid, now() - interval '1 hour';
 
 alter table public.project_status_history enable trigger on_project_status_changed;
 alter table public.team_invites enable trigger on_team_invite_created;

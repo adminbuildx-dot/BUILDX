@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/access.ts",
     "./server": "./src/server.ts",
+    "./email-policy": "./src/email-policy.ts",
     "./actions": "./src/actions.ts",
     "./proxy": "./src/proxy.ts",
     "./csp": "./src/csp.ts",

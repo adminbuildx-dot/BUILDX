@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import {
   ArrowLeft,
   Check,
@@ -18,15 +18,9 @@ import {
   Upload,
   Users,
   X,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -34,36 +28,36 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label, Separator, Textarea } from '@/components/ui/input-primitives';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useBuildX } from '@/context/BuildXContext';
-import { formatDisplayDate, getProjectVerificationRecords } from '@/lib/analytics';
+} from "@/components/ui/dialog";
+import { Input, Label, Separator, Textarea } from "@/components/ui/input-primitives";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBuildX } from "@/context/BuildXContext";
+import { formatDisplayDate, getProjectVerificationRecords } from "@/lib/analytics";
 import {
   AvatarMonogram,
   EmptyState,
   resolveProjectThumbnail,
   StatusTag,
-} from '@/components/common/UiPrimitives';
-import { ProjectDecisionEmailModal } from '@/components/modals/ProjectDecisionEmailModal';
-import type { ProjectDocument, ProjectStatus, TicketRecord } from '@/types/buildx';
+} from "@/components/common/UiPrimitives";
+import { ProjectDecisionEmailModal } from "@/components/modals/ProjectDecisionEmailModal";
+import type { ProjectDocument, ProjectStatus, TicketRecord } from "@/types/buildx";
 
-type DetailTab = 'details' | 'documents' | 'team' | 'history';
+type DetailTab = "details" | "documents" | "team" | "history";
 
 export function ProjectDetailPage({ projectId }: { projectId: string }) {
   const { state, navigate, addProjectComment, submitProjectRevision, showToast } = useBuildX();
-  const isStudent = state.currentUser?.role === 'student';
+  const isStudent = state.currentUser?.role === "student";
 
-  const [activeTab, setActiveTab] = useState<DetailTab>('details');
-  const [commentText, setCommentText] = useState('');
+  const [activeTab, setActiveTab] = useState<DetailTab>("details");
+  const [commentText, setCommentText] = useState("");
   const [postingComment, setPostingComment] = useState(false);
   const [previewDoc, setPreviewDoc] = useState<ProjectDocument | null>(null);
   const [decisionStatus, setDecisionStatus] = useState<ProjectStatus | null>(null);
   const [linkedTicket, setLinkedTicket] = useState<TicketRecord | null>(null);
   const [revisionOpen, setRevisionOpen] = useState(false);
-  const [revDocName, setRevDocName] = useState('');
-  const [revSummary, setRevSummary] = useState('');
-  const [revNote, setRevNote] = useState('');
+  const [revDocName, setRevDocName] = useState("");
+  const [revSummary, setRevSummary] = useState("");
+  const [revNote, setRevNote] = useState("");
   const [submittingRev, setSubmittingRev] = useState(false);
 
   const project = state.projects.find((p) => p.id === projectId);
@@ -71,7 +65,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
   useEffect(() => {
     if (!project) return;
     fetch(`/api/tickets?queue=project-reviews&q=${encodeURIComponent(project.code)}`, {
-      cache: 'no-store',
+      cache: "no-store",
     })
       .then((r) => (r.ok ? r.json() : { tickets: [] }))
       .then((data: { tickets?: TicketRecord[] }) => {
@@ -81,9 +75,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
       .catch(() => undefined);
   }, [project]);
 
-  const verificationRecord = project
-    ? (getProjectVerificationRecords([project])[0] ?? null)
-    : null;
+  const verificationRecord = project ? (getProjectVerificationRecords([project])[0] ?? null) : null;
 
   if (!project) {
     return (
@@ -92,7 +84,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
           title="Project submission not found"
           description="The requested submission could not be located."
           actionLabel="Back to approvals"
-          onAction={() => navigate('/projects')}
+          onAction={() => navigate("/projects")}
         />
       </Card>
     );
@@ -100,16 +92,16 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
 
   const thumbnail = resolveProjectThumbnail(project.category, project.title);
   const teamMembers = [
-    { name: project.studentName, studentId: project.studentId, role: 'Project Lead' },
+    { name: project.studentName, studentId: project.studentId, role: "Project Lead" },
     ...(project.contributors ?? []).map((c) => ({
       name: c.name,
       studentId: c.studentId,
-      role: c.role || 'Team Member',
+      role: c.role || "Team Member",
     })),
   ];
 
   const handleDownload = (doc: ProjectDocument) => {
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = `/api/projects/${encodeURIComponent(project.id)}/documents/${encodeURIComponent(doc.id)}`;
     a.download = doc.name;
     document.body.appendChild(a);
@@ -124,7 +116,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
     setPostingComment(true);
     const ok = await addProjectComment(project.id, commentText);
     setPostingComment(false);
-    if (ok) setCommentText('');
+    if (ok) setCommentText("");
   };
 
   return (
@@ -136,7 +128,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => navigate('/projects')}
+            onClick={() => navigate("/projects")}
             className="gap-1.5 bg-white text-xs"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -177,7 +169,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                   {project.departmentCode}
                 </span>
                 <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-medium text-slate-600">
-                  {teamMembers.length > 1 ? 'Team Project' : 'Individual Project'}
+                  {teamMembers.length > 1 ? "Team Project" : "Individual Project"}
                 </span>
               </div>
             </div>
@@ -204,10 +196,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
         <div className="space-y-5 lg:col-span-8">
           <Card className="overflow-hidden py-0">
             <div className="px-5 pt-2">
-              <Tabs
-                value={activeTab}
-                onValueChange={(v) => setActiveTab(v as DetailTab)}
-              >
+              <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as DetailTab)}>
                 <TabsList>
                   <TabsTrigger value="details">
                     <FileText className="h-3.5 w-3.5" />
@@ -245,7 +234,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
 
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
+                      <h3 className="font-display flex items-center gap-2 text-sm font-bold text-slate-900">
                         <MessageSquare className="h-4 w-4 text-[#1a73e8]" />
                         Reviewer Comments
                       </h3>
@@ -263,7 +252,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                           >
                             <div className="flex items-center justify-between gap-2 text-xs">
                               <span className="font-semibold text-slate-900">
-                                {c.author} ·{' '}
+                                {c.author} ·{" "}
                                 <span className="font-normal text-slate-500">{c.role}</span>
                               </span>
                               <span className="font-mono text-[11px] text-slate-400 tabular-nums">
@@ -299,7 +288,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                           disabled={!commentText.trim() || postingComment}
                           className="text-xs"
                         >
-                          {postingComment ? 'Posting…' : 'Post Comment'}
+                          {postingComment ? "Posting…" : "Post Comment"}
                         </Button>
                       </div>
                     </form>
@@ -419,8 +408,8 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                 <p className="font-display text-sm font-bold text-slate-900">Review Action</p>
                 <p className="text-xs text-slate-500">
                   {isStudent
-                    ? 'Submit a revised project document for admin review.'
-                    : 'Record an institutional verification decision or upload a revision.'}
+                    ? "Submit a revised project document for admin review."
+                    : "Record an institutional verification decision or upload a revision."}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -438,7 +427,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                     <Button
                       type="button"
                       variant="outline"
-                      onClick={() => setDecisionStatus('Under Review')}
+                      onClick={() => setDecisionStatus("Under Review")}
                       className="gap-1.5 bg-white text-xs"
                     >
                       <Clock className="h-3.5 w-3.5" />
@@ -446,7 +435,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                     </Button>
                     <Button
                       type="button"
-                      onClick={() => setDecisionStatus('Approved')}
+                      onClick={() => setDecisionStatus("Approved")}
                       className="gap-1.5 bg-emerald-600 text-xs text-white hover:bg-emerald-700"
                     >
                       <Check className="h-3.5 w-3.5" />
@@ -454,7 +443,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                     </Button>
                     <Button
                       type="button"
-                      onClick={() => setDecisionStatus('Revision Required')}
+                      onClick={() => setDecisionStatus("Revision Required")}
                       className="gap-1.5 bg-[#1a73e8] text-xs text-white hover:bg-[#1557b0]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
@@ -463,7 +452,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                     <Button
                       type="button"
                       variant="destructive"
-                      onClick={() => setDecisionStatus('Rejected')}
+                      onClick={() => setDecisionStatus("Rejected")}
                       className="gap-1.5 text-xs"
                     >
                       <X className="h-3.5 w-3.5" />
@@ -523,7 +512,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
 
           <Card className="border-blue-200/80 bg-[#eef5ff]/70">
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
+              <CardTitle className="font-display flex items-center gap-2 text-sm font-bold text-slate-900">
                 <TicketIcon className="h-4 w-4 text-[#1a73e8]" />
                 Linked Project Review Ticket
               </CardTitle>
@@ -538,10 +527,10 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                     <StatusTag status={linkedTicket.status} />
                   </div>
                   <p className="text-slate-600">
-                    Assignee:{' '}
+                    Assignee:{" "}
                     <strong className="text-slate-900">
-                      {linkedTicket.assignedAdminName ?? 'Unassigned'}
-                    </strong>{' '}
+                      {linkedTicket.assignedAdminName ?? "Unassigned"}
+                    </strong>{" "}
                     · Priority: <strong className="text-slate-900">{linkedTicket.priority}</strong>
                   </p>
                   <Button
@@ -563,7 +552,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
 
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
+              <CardTitle className="font-display flex items-center gap-2 text-sm font-bold text-slate-900">
                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
                 Verification Record
               </CardTitle>
@@ -610,9 +599,9 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
       <Dialog open={Boolean(previewDoc)} onOpenChange={(open) => !open && setPreviewDoc(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{previewDoc?.name ?? 'Document preview'}</DialogTitle>
+            <DialogTitle>{previewDoc?.name ?? "Document preview"}</DialogTitle>
             <DialogDescription>
-              {previewDoc ? `${previewDoc.sizeLabel} · ${previewDoc.pages} pages` : ''}
+              {previewDoc ? `${previewDoc.sizeLabel} · ${previewDoc.pages} pages` : ""}
             </DialogDescription>
           </DialogHeader>
           {previewDoc && (
@@ -622,7 +611,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                 <p className="mt-2">{previewDoc.summary}</p>
                 <p className="mt-4 text-xs font-semibold text-slate-900">Submission context</p>
                 <p className="mt-1 text-xs text-slate-600">
-                  Submitted by {project.studentName} ({project.studentId}) under supervision of{' '}
+                  Submitted by {project.studentName} ({project.studentId}) under supervision of{" "}
                   {project.supervisor}.
                 </p>
               </div>
@@ -651,7 +640,8 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
           <DialogHeader>
             <DialogTitle className="text-base">Upload Revised Project Document</DialogTitle>
             <DialogDescription className="text-xs">
-              Attaches a revised file to {project.code} and updates/reopens the existing linked Project Review ticket without creating duplicate tickets.
+              Attaches a revised file to {project.code} and updates/reopens the existing linked
+              Project Review ticket without creating duplicate tickets.
             </DialogDescription>
           </DialogHeader>
           <form
@@ -666,9 +656,9 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
               setSubmittingRev(false);
               if (res.ok) {
                 if (res.linkedTicket) setLinkedTicket(res.linkedTicket);
-                setRevDocName('');
-                setRevSummary('');
-                setRevNote('');
+                setRevDocName("");
+                setRevSummary("");
+                setRevNote("");
                 setRevisionOpen(false);
               }
             }}
@@ -724,7 +714,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                 disabled={submittingRev || !revDocName.trim() || !revNote.trim()}
                 className="text-xs"
               >
-                {submittingRev ? 'Uploading…' : 'Submit Revision'}
+                {submittingRev ? "Uploading…" : "Submit Revision"}
               </Button>
             </DialogFooter>
           </form>

@@ -124,7 +124,11 @@ export const INITIAL_PROJECTS: StudentProject[] = [
     ],
     links: [
       { id: "l-ca-1", label: "API Docs", url: "https://campusassist.buildxsvce.me/docs" },
-      { id: "l-ca-2", label: "Benchmark Report", url: "https://github.com/kuppireddynikhil/campusassist-ai#benchmarks" },
+      {
+        id: "l-ca-2",
+        label: "Benchmark Report",
+        url: "https://github.com/kuppireddynikhil/campusassist-ai#benchmarks",
+      },
     ],
     tags: [{ name: "AI/ML", slug: "ai-ml", kind: "category" }],
     techs: ["RAG", "LangChain", "React", "FastAPI", "VectorDB"],
@@ -170,9 +174,24 @@ export const INITIAL_PROJECTS: StudentProject[] = [
     createdAt: "2026-10-01T09:00:00.000Z",
     updatedAt: "2026-10-14T08:00:00.000Z",
     history: [
-      { id: "h-1", toStatus: "draft", note: "Initial draft created", createdAt: "2026-10-01T09:00:00.000Z" },
-      { id: "h-2", toStatus: "submitted", note: "Submitted for verification", createdAt: "2026-10-10T09:00:00.000Z" },
-      { id: "h-3", toStatus: "featured", note: "Promoted to featured campus spotlight", createdAt: "2026-10-14T08:00:00.000Z" },
+      {
+        id: "h-1",
+        toStatus: "draft",
+        note: "Initial draft created",
+        createdAt: "2026-10-01T09:00:00.000Z",
+      },
+      {
+        id: "h-2",
+        toStatus: "submitted",
+        note: "Submitted for verification",
+        createdAt: "2026-10-10T09:00:00.000Z",
+      },
+      {
+        id: "h-3",
+        toStatus: "featured",
+        note: "Promoted to featured campus spotlight",
+        createdAt: "2026-10-14T08:00:00.000Z",
+      },
     ],
     latestReview: {
       id: "rev-1",
@@ -188,7 +207,8 @@ export const INITIAL_PROJECTS: StudentProject[] = [
     slug: "greengrid-campus",
     title: "GreenGrid Campus",
     tagline: "Real-time hostel and lab energy telemetry with solar forecasting.",
-    problem: "Campus lab wings leave HVAC and bench rigs active overnight with zero sub-meter visibility.",
+    problem:
+      "Campus lab wings leave HVAC and bench rigs active overnight with zero sub-meter visibility.",
     solution:
       "ESP32 current transformer nodes publish 5-second power telemetry to an MQTT broker, paired with a Next.js anomaly alert console and solar yield forecaster.",
     impact: "Identified 18% idle phantom load in Block 3 electronics labs within two weeks.",
@@ -243,7 +263,12 @@ export const INITIAL_PROJECTS: StudentProject[] = [
     createdAt: "2026-10-08T08:00:00.000Z",
     updatedAt: "2026-10-20T14:00:00.000Z",
     history: [
-      { id: "h-gg-1", toStatus: "published", note: "Approved and published", createdAt: "2026-10-20T14:00:00.000Z" },
+      {
+        id: "h-gg-1",
+        toStatus: "published",
+        note: "Approved and published",
+        createdAt: "2026-10-20T14:00:00.000Z",
+      },
     ],
     latestReview: {
       id: "rev-gg-1",
@@ -260,7 +285,8 @@ export const INITIAL_PROJECTS: StudentProject[] = [
     title: "MedVault Health Sync",
     tagline: "Zero-knowledge clinic queue and wearable vitals triage dashboard.",
     problem: "Campus dispensary visits involve paper slips with no early abnormal-vitals flagging.",
-    solution: "HIPAA-inspired encrypted intake records with Flutter check-in and real-time SPO2/heart-rate sparklines.",
+    solution:
+      "HIPAA-inspired encrypted intake records with Flutter check-in and real-time SPO2/heart-rate sparklines.",
     impact: "Reduces student clinic wait time by 40% during seasonal screening drives.",
     kind: "team",
     status: "published",
@@ -305,7 +331,8 @@ export const INITIAL_PROJECTS: StudentProject[] = [
     title: "CipherNet ZeroTrust",
     tagline: "Automated campus lab firewall policy auditor and RBAC analyzer.",
     problem: "Misconfigured lab containers expose development databases across campus VLANs.",
-    solution: "Lightweight Go & Python eBPF probe that maps open ports and verifies mutual TLS policies.",
+    solution:
+      "Lightweight Go & Python eBPF probe that maps open ports and verifies mutual TLS policies.",
     impact: "Audited 18 student sandbox VMs with zero false-positive alerts.",
     kind: "solo",
     status: "published",
@@ -350,7 +377,8 @@ export const INITIAL_PROJECTS: StudentProject[] = [
     title: "DroneGuard Thermal Vision",
     tagline: "Autonomous quadcopter waypoint navigation for agricultural stress mapping.",
     problem: "Manual crop moisture inspection across large test plots is slow and error-prone.",
-    solution: "ArduPilot companion Jetson Nano running quantized PyTorch segmentation on multispectral imagery.",
+    solution:
+      "ArduPilot companion Jetson Nano running quantized PyTorch segmentation on multispectral imagery.",
     impact: "Covers 4 acres per 18-minute battery sortie with 91% stress-patch recall.",
     kind: "team",
     status: "published",
@@ -395,7 +423,8 @@ export const INITIAL_PROJECTS: StudentProject[] = [
     title: "SyllabusForge Studio",
     tagline: "Browser-based interactive coding sandbox aligned to R23 engineering labs.",
     problem: "Students struggle setting up local toolchains before timed lab evaluations.",
-    solution: "Isolated WebAssembly runner with automated rubric test-case feedback and exportable lab PDFs.",
+    solution:
+      "Isolated WebAssembly runner with automated rubric test-case feedback and exportable lab PDFs.",
     impact: "Supports C, Python, and SQL lab exercises offline in the browser.",
     kind: "solo",
     status: "under_review",
@@ -432,8 +461,18 @@ export const INITIAL_PROJECTS: StudentProject[] = [
     createdAt: "2026-11-28T10:00:00.000Z",
     updatedAt: "2026-12-03T10:00:00.000Z",
     history: [
-      { id: "h-sf-1", toStatus: "submitted", note: "Submitted for review", createdAt: "2026-12-03T10:00:00.000Z" },
-      { id: "h-sf-2", toStatus: "under_review", note: "Assigned to CSE review panel", createdAt: "2026-12-04T09:00:00.000Z" },
+      {
+        id: "h-sf-1",
+        toStatus: "submitted",
+        note: "Submitted for review",
+        createdAt: "2026-12-03T10:00:00.000Z",
+      },
+      {
+        id: "h-sf-2",
+        toStatus: "under_review",
+        note: "Assigned to CSE review panel",
+        createdAt: "2026-12-04T09:00:00.000Z",
+      },
     ],
     latestReview: null,
   },
@@ -489,7 +528,14 @@ export const INITIAL_PROJECTS: StudentProject[] = [
     featuredAt: null,
     createdAt: "2026-12-04T15:00:00.000Z",
     updatedAt: "2026-12-06T09:15:00.000Z",
-    history: [{ id: "h-dr-1", toStatus: "draft", note: "Saved as draft", createdAt: "2026-12-04T15:00:00.000Z" }],
+    history: [
+      {
+        id: "h-dr-1",
+        toStatus: "draft",
+        note: "Saved as draft",
+        createdAt: "2026-12-04T15:00:00.000Z",
+      },
+    ],
     latestReview: null,
   },
   {
@@ -535,13 +581,24 @@ export const INITIAL_PROJECTS: StudentProject[] = [
     createdAt: "2026-11-24T10:00:00.000Z",
     updatedAt: "2026-12-05T14:20:00.000Z",
     history: [
-      { id: "h-ef-1", toStatus: "submitted", note: "Submitted for review", createdAt: "2026-12-01T10:00:00.000Z" },
-      { id: "h-ef-2", toStatus: "revision_required", note: "Attach liveness ROC curve", createdAt: "2026-12-05T14:20:00.000Z" },
+      {
+        id: "h-ef-1",
+        toStatus: "submitted",
+        note: "Submitted for review",
+        createdAt: "2026-12-01T10:00:00.000Z",
+      },
+      {
+        id: "h-ef-2",
+        toStatus: "revision_required",
+        note: "Attach liveness ROC curve",
+        createdAt: "2026-12-05T14:20:00.000Z",
+      },
     ],
     latestReview: {
       id: "rev-ef-1",
       decision: "request_revision",
-      feedback: "Great edge latency! Please attach print-attack spoofing benchmark metrics and consent notice screenshot.",
+      feedback:
+        "Great edge latency! Please attach print-attack spoofing benchmark metrics and consent notice screenshot.",
       requiredChanges: ["Add spoofing accuracy table in README", "Include 15-second demo clip"],
       totalScore: 81,
       createdAt: "2026-12-05T14:20:00.000Z",
@@ -734,9 +791,27 @@ export const INITIAL_TEAMS: StudentTeam[] = [
     departmentCode: "CSE",
     myRole: "lead",
     members: [
-      { id: "student-nikhil", name: "K. Nikhil", rollNumber: "22B81A6601", role: "lead", roleLabel: "Team Lead" },
-      { id: "student-harsha", name: "P. Harsha", rollNumber: "22B81A6614", role: "member", roleLabel: "Backend & API" },
-      { id: "student-ananya", name: "Ananya Sharma", rollNumber: "22B81A0512", role: "member", roleLabel: "ML Engineer" },
+      {
+        id: "student-nikhil",
+        name: "K. Nikhil",
+        rollNumber: "22B81A6601",
+        role: "lead",
+        roleLabel: "Team Lead",
+      },
+      {
+        id: "student-harsha",
+        name: "P. Harsha",
+        rollNumber: "22B81A6614",
+        role: "member",
+        roleLabel: "Backend & API",
+      },
+      {
+        id: "student-ananya",
+        name: "Ananya Sharma",
+        rollNumber: "22B81A0512",
+        role: "member",
+        roleLabel: "ML Engineer",
+      },
     ],
   },
   {
@@ -747,8 +822,20 @@ export const INITIAL_TEAMS: StudentTeam[] = [
     departmentCode: "CSE",
     myRole: "lead",
     members: [
-      { id: "student-nikhil", name: "K. Nikhil", rollNumber: "22B81A6601", role: "lead", roleLabel: "Team Lead" },
-      { id: "student-arjun", name: "Arjun Ramesh", rollNumber: "22B81A0419", role: "member", roleLabel: "Firmware Lead" },
+      {
+        id: "student-nikhil",
+        name: "K. Nikhil",
+        rollNumber: "22B81A6601",
+        role: "lead",
+        roleLabel: "Team Lead",
+      },
+      {
+        id: "student-arjun",
+        name: "Arjun Ramesh",
+        rollNumber: "22B81A0419",
+        role: "member",
+        roleLabel: "Firmware Lead",
+      },
     ],
   },
 ];
@@ -905,7 +992,8 @@ export const INITIAL_EVENTS: CampusEvent[] = [
     slug: "svce-winter-demo-day",
     title: "SVCE Winter Build-X Demo Day 2026",
     type: "demo_day",
-    summary: "Live booth showcase for verified student builds in front of alumni & industry jurors.",
+    summary:
+      "Live booth showcase for verified student builds in front of alumni & industry jurors.",
     startsAt: "2026-12-18T09:30:00.000Z",
     endsAt: "2026-12-18T16:30:00.000Z",
     venue: "SVCE Auditorium & Innovation Center",

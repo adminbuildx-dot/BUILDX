@@ -1,5 +1,5 @@
-import { getDb } from '@/lib/db';
-import { formatNowTimestamp } from '@/lib/server-store';
+import { getDb } from "@/lib/db";
+import { formatNowTimestamp } from "@/lib/server-store";
 import type {
   ImportColumnMappingItem,
   ImportDestinationField,
@@ -7,7 +7,7 @@ import type {
   ImportPresetScope,
   ImportValidationSummary,
   UserAccount,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 function mapPresetRow(row: Record<string, unknown>): ImportMappingPreset {
   return {
@@ -27,11 +27,11 @@ function mapPresetRow(row: Record<string, unknown>): ImportMappingPreset {
 export function listImportMappingPresets(scope?: ImportPresetScope): ImportMappingPreset[] {
   const db = getDb();
   const rows = db
-    .prepare('SELECT * FROM import_mapping_presets ORDER BY updated_at DESC, name ASC')
+    .prepare("SELECT * FROM import_mapping_presets ORDER BY updated_at DESC, name ASC")
     .all() as Array<Record<string, unknown>>;
   const mapped = rows.map(mapPresetRow);
-  if (!scope || scope === 'shared') return mapped;
-  return mapped.filter((p) => p.scope === scope || p.scope === 'shared');
+  if (!scope || scope === "shared") return mapped;
+  return mapped.filter((p) => p.scope === scope || p.scope === "shared");
 }
 
 export function createImportMappingPreset(
@@ -48,12 +48,14 @@ export function createImportMappingPreset(
   const id = `imp-preset-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const stamp = formatNowTimestamp();
 
-  db.prepare(`
+  db.prepare(
+    `
     INSERT INTO import_mapping_presets (
       id, name, scope, description, mappings_json, custom_fields_json,
       created_by_id, created_by_name, created_at, updated_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
+  `,
+  ).run(
     id,
     input.name.trim(),
     input.scope,
@@ -91,9 +93,8 @@ export function updateImportMappingPreset(
   },
 ): ImportMappingPreset | null {
   const db = getDb();
-  const row = db
-    .prepare('SELECT * FROM import_mapping_presets WHERE id = ?')
-    .get(id) as Record<string, unknown> | undefined;
+  const row = db.prepare("SELECT * FROM import_mapping_presets WHERE id = ?").get(id) as
+    Record<string, unknown> | undefined;
   if (!row) return null;
 
   const current = mapPresetRow(row);
@@ -104,11 +105,13 @@ export function updateImportMappingPreset(
   const nextMappings = input.mappings ?? current.mappings;
   const nextCustomFields = input.customFields ?? current.customFields;
 
-  db.prepare(`
+  db.prepare(
+    `
     UPDATE import_mapping_presets
     SET name = ?, scope = ?, description = ?, mappings_json = ?, custom_fields_json = ?, updated_at = ?
     WHERE id = ?
-  `).run(
+  `,
+  ).run(
     nextName,
     nextScope,
     nextDesc ?? null,
@@ -131,7 +134,7 @@ export function updateImportMappingPreset(
 
 export function deleteImportMappingPreset(id: string): boolean {
   const db = getDb();
-  const result = db.prepare('DELETE FROM import_mapping_presets WHERE id = ?').run(id);
+  const result = db.prepare("DELETE FROM import_mapping_presets WHERE id = ?").run(id);
   return result.changes > 0;
 }
 
@@ -148,14 +151,16 @@ export function recordImportJobInDb(
   const jobId = `imp-job-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const stamp = formatNowTimestamp();
 
-  db.exec('BEGIN IMMEDIATE;');
+  db.exec("BEGIN IMMEDIATE;");
   try {
-    db.prepare(`
+    db.prepare(
+      `
       INSERT INTO import_jobs (
         id, scope, file_name, worksheet_name, total_rows, valid_rows,
         invalid_rows, duplicate_rows, created_by_id, created_by_name, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
+    `,
+    ).run(
       jobId,
       input.scope,
       input.fileName,
@@ -179,7 +184,7 @@ export function recordImportJobInDb(
         `${jobId}-v-${rec.rowNumber}`,
         jobId,
         rec.rowNumber,
-        'valid',
+        "valid",
         null,
         JSON.stringify(rec),
       );
@@ -195,9 +200,9 @@ export function recordImportJobInDb(
       );
     }
 
-    db.exec('COMMIT;');
+    db.exec("COMMIT;");
   } catch (err) {
-    db.exec('ROLLBACK;');
+    db.exec("ROLLBACK;");
     throw err;
   }
 

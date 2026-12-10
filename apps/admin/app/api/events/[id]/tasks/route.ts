@@ -1,19 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/api-guard';
-import {
-  createEventTask,
-  listEventTasksForUser,
-  updateEventTask,
-} from '@/lib/events';
-import type { EventTaskPriority, EventTaskStatus } from '@/types/buildx';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/api-guard";
+import { createEventTask, listEventTasksForUser, updateEventTask } from "@/lib/events";
+import type { EventTaskPriority, EventTaskStatus } from "@/types/buildx";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-export async function GET(
-  req: NextRequest,
-  context: { params: Promise<{ id: string }> },
-) {
-  const auth = requireAuth(req, { allowedRoles: ['super_admin', 'admin'] });
+export async function GET(req: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const auth = requireAuth(req, { allowedRoles: ["super_admin", "admin"] });
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id } = await context.params;
@@ -21,11 +14,8 @@ export async function GET(
   return NextResponse.json({ tasks });
 }
 
-export async function POST(
-  req: NextRequest,
-  context: { params: Promise<{ id: string }> },
-) {
-  const auth = requireAuth(req, { requireOrigin: true, allowedRoles: ['super_admin', 'admin'] });
+export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const auth = requireAuth(req, { requireOrigin: true, allowedRoles: ["super_admin", "admin"] });
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id } = await context.params;
@@ -41,28 +31,25 @@ export async function POST(
     const task = await createEventTask(
       id,
       {
-        title: body.title ?? '',
-        description: body.description ?? '',
+        title: body.title ?? "",
+        description: body.description ?? "",
         assignedAdminId: body.assignedAdminId,
-        priority: body.priority ?? 'Normal',
-        startDate: body.startDate ?? '',
-        dueDate: body.dueDate ?? '',
+        priority: body.priority ?? "Normal",
+        startDate: body.startDate ?? "",
+        dueDate: body.dueDate ?? "",
       },
       auth.user,
     );
     return NextResponse.json({ task }, { status: 201 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to create task.';
-    const status = message.toLowerCase().includes('authorized') ? 403 : 400;
+    const message = err instanceof Error ? err.message : "Failed to create task.";
+    const status = message.toLowerCase().includes("authorized") ? 403 : 400;
     return NextResponse.json({ error: message }, { status });
   }
 }
 
-export async function PATCH(
-  req: NextRequest,
-  context: { params: Promise<{ id: string }> },
-) {
-  const auth = requireAuth(req, { requireOrigin: true, allowedRoles: ['super_admin', 'admin'] });
+export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const auth = requireAuth(req, { requireOrigin: true, allowedRoles: ["super_admin", "admin"] });
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id } = await context.params;
@@ -76,7 +63,7 @@ export async function PATCH(
       completionNotes?: string;
     };
     if (!body.taskId) {
-      return NextResponse.json({ error: 'taskId is required.' }, { status: 400 });
+      return NextResponse.json({ error: "taskId is required." }, { status: 400 });
     }
     const task = await updateEventTask(
       id,
@@ -92,10 +79,11 @@ export async function PATCH(
     );
     return NextResponse.json({ task });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to update task.';
-    const status = message.toLowerCase().includes('authorized') || message.toLowerCase().includes('super admin')
-      ? 403
-      : 400;
+    const message = err instanceof Error ? err.message : "Failed to update task.";
+    const status =
+      message.toLowerCase().includes("authorized") || message.toLowerCase().includes("super admin")
+        ? 403
+        : 400;
     return NextResponse.json({ error: message }, { status });
   }
 }

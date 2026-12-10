@@ -1,4 +1,4 @@
-import { EventDetailPage } from '@/components/views/EventDetailPage';
+import { EventDetailPage } from "@/components/views/EventDetailPage";
 
 export default async function EventDetailRoutePage({
   params,

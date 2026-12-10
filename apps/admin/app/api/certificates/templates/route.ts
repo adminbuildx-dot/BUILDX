@@ -1,13 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/api-guard';
-import {
-  createCertificateTemplate,
-  listCertificateTemplates,
-} from '@/lib/certificates';
-import { canManageCertificateTemplates } from '@/lib/permissions';
-import type { CertificateTemplateElement } from '@/types/buildx';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/api-guard";
+import { createCertificateTemplate, listCertificateTemplates } from "@/lib/certificates";
+import { canManageCertificateTemplates } from "@/lib/permissions";
+import type { CertificateTemplateElement } from "@/types/buildx";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const auth = requireAuth(req);
@@ -20,7 +17,7 @@ export async function POST(req: NextRequest) {
   if (auth.errorResponse) return auth.errorResponse;
 
   if (!canManageCertificateTemplates(auth.user)) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   try {
@@ -38,8 +35,8 @@ export async function POST(req: NextRequest) {
 
     const template = await createCertificateTemplate(
       {
-        name: body.name ?? '',
-        description: body.description ?? '',
+        name: body.name ?? "",
+        description: body.description ?? "",
         backgroundAssetId: body.backgroundAssetId,
         backgroundFileName: body.backgroundFileName,
         backgroundMimeType: body.backgroundMimeType,
@@ -52,7 +49,7 @@ export async function POST(req: NextRequest) {
     );
     return NextResponse.json({ template }, { status: 201 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to create template.';
+    const message = err instanceof Error ? err.message : "Failed to create template.";
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }

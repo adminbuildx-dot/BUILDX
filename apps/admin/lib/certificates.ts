@@ -1,23 +1,16 @@
-import crypto from 'node:crypto';
-import {
-  allocateNextCertificateCode,
-  getDb,
-  seedInitialEventsAndCertificates,
-} from '@/lib/db';
-import { dispatchPersonalizedEmailItems } from '@/lib/email-transport';
-import { getEventById, listEventRegistrations } from '@/lib/events';
-import { generateCertificatePdfBuffer } from '@/lib/pdf-certificate';
-import {
-  canGenerateCertificatesForEvent,
-  canManageCertificateTemplates,
-} from '@/lib/permissions';
-import { INITIAL_BUILDX_STATE } from '@/lib/seedData';
+import crypto from "node:crypto";
+import { allocateNextCertificateCode, getDb, seedInitialEventsAndCertificates } from "@/lib/db";
+import { dispatchPersonalizedEmailItems } from "@/lib/email-transport";
+import { getEventById, listEventRegistrations } from "@/lib/events";
+import { generateCertificatePdfBuffer } from "@/lib/pdf-certificate";
+import { canGenerateCertificatesForEvent, canManageCertificateTemplates } from "@/lib/permissions";
+import { INITIAL_BUILDX_STATE } from "@/lib/seedData";
 import {
   appendBuildXNotificationAndAudit,
   formatNowTimestamp,
   readBuildXRawState,
-} from '@/lib/server-store';
-import { buildZipArchive } from '@/lib/zip-builder';
+} from "@/lib/server-store";
+import { buildZipArchive } from "@/lib/zip-builder";
 import type {
   CertificateCategory,
   CertificateDeliveryLog,
@@ -29,7 +22,7 @@ import type {
   ImportMappedRecord,
   PublicCertificateVerification,
   UserAccount,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 interface TemplateRow {
   id: string;
@@ -65,7 +58,7 @@ interface CertificateRow {
   department_code: string;
   issuing_organization: string;
   issue_date: string;
-  validity_status: 'Valid' | 'Revoked';
+  validity_status: "Valid" | "Revoked";
   revoked_at: string | null;
   revoked_by_name: string | null;
   revocation_reason: string | null;
@@ -83,7 +76,7 @@ interface DeliveryLogRow {
   certificate_id: string;
   certificate_code: string;
   recipient_email: string;
-  delivery_mode: 'smtp' | 'server_queue';
+  delivery_mode: "smtp" | "server_queue";
   status: CertificateDistributionStatus;
   message: string;
   attempt_count: number;
@@ -155,7 +148,7 @@ export function listCertificateTemplates(): CertificateTemplate[] {
   const db = getDb();
   seedInitialEventsAndCertificates(db, INITIAL_BUILDX_STATE);
   const rows = db
-    .prepare('SELECT * FROM certificate_templates ORDER BY updated_at DESC, created_at DESC')
+    .prepare("SELECT * FROM certificate_templates ORDER BY updated_at DESC, created_at DESC")
     .all() as unknown as TemplateRow[];
   return rows.map(mapTemplateRow);
 }
@@ -163,9 +156,8 @@ export function listCertificateTemplates(): CertificateTemplate[] {
 export function getCertificateTemplateById(id: string): CertificateTemplate | null {
   const db = getDb();
   seedInitialEventsAndCertificates(db, INITIAL_BUILDX_STATE);
-  const row = db
-    .prepare('SELECT * FROM certificate_templates WHERE id = ?')
-    .get(id) as unknown as TemplateRow | undefined;
+  const row = db.prepare("SELECT * FROM certificate_templates WHERE id = ?").get(id) as unknown as
+    TemplateRow | undefined;
   return row ? mapTemplateRow(row) : null;
 }
 
@@ -184,16 +176,16 @@ export async function createCertificateTemplate(
   actor: UserAccount,
 ): Promise<CertificateTemplate> {
   if (!canManageCertificateTemplates(actor)) {
-    throw new Error('Permission denied to create certificate templates.');
+    throw new Error("Permission denied to create certificate templates.");
   }
-  if (!input.name.trim()) throw new Error('Template name is required.');
+  if (!input.name.trim()) throw new Error("Template name is required.");
   if (!Array.isArray(input.elements) || input.elements.length === 0) {
-    throw new Error('Add at least one text, placeholder, or QR element to the template.');
+    throw new Error("Add at least one text, placeholder, or QR element to the template.");
   }
 
   const db = getDb();
   seedInitialEventsAndCertificates(db, INITIAL_BUILDX_STATE);
-  const id = `ctpl-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+  const id = `ctpl-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
   const stamp = formatNowTimestamp();
 
   db.prepare(
@@ -205,7 +197,7 @@ export async function createCertificateTemplate(
   ).run(
     id,
     input.name.trim(),
-    input.description.trim() || 'Reusable certificate template',
+    input.description.trim() || "Reusable certificate template",
     input.backgroundAssetId ?? null,
     input.backgroundFileName ?? null,
     input.backgroundMimeType ?? null,
@@ -222,7 +214,7 @@ export async function createCertificateTemplate(
   await appendBuildXNotificationAndAudit({
     actorUser: actor,
     audit: {
-      action: 'Settings Updated',
+      action: "Settings Updated",
       summary: `Created certificate template "${input.name.trim()}" (${input.elements.length} layout elements)`,
       affectedEntity: id,
     },
@@ -247,7 +239,7 @@ export async function updateCertificateTemplate(
   actor: UserAccount,
 ): Promise<CertificateTemplate | null> {
   if (!canManageCertificateTemplates(actor)) {
-    throw new Error('Permission denied to edit certificate templates.');
+    throw new Error("Permission denied to edit certificate templates.");
   }
   const existing = getCertificateTemplateById(id);
   if (!existing) return null;
@@ -264,10 +256,18 @@ export async function updateCertificateTemplate(
   ).run(
     patch.name?.trim() || existing.name,
     patch.description !== undefined ? patch.description.trim() : existing.description,
-    patch.backgroundAssetId !== undefined ? patch.backgroundAssetId : existing.backgroundAssetId ?? null,
-    patch.backgroundFileName !== undefined ? patch.backgroundFileName : existing.backgroundFileName ?? null,
-    patch.backgroundMimeType !== undefined ? patch.backgroundMimeType : existing.backgroundMimeType ?? null,
-    patch.backgroundPreviewUrl !== undefined ? patch.backgroundPreviewUrl : existing.backgroundPreviewUrl ?? null,
+    patch.backgroundAssetId !== undefined
+      ? patch.backgroundAssetId
+      : (existing.backgroundAssetId ?? null),
+    patch.backgroundFileName !== undefined
+      ? patch.backgroundFileName
+      : (existing.backgroundFileName ?? null),
+    patch.backgroundMimeType !== undefined
+      ? patch.backgroundMimeType
+      : (existing.backgroundMimeType ?? null),
+    patch.backgroundPreviewUrl !== undefined
+      ? patch.backgroundPreviewUrl
+      : (existing.backgroundPreviewUrl ?? null),
     patch.widthPt ?? existing.widthPt,
     patch.heightPt ?? existing.heightPt,
     JSON.stringify(patch.elements ?? existing.elements),
@@ -278,7 +278,7 @@ export async function updateCertificateTemplate(
   await appendBuildXNotificationAndAudit({
     actorUser: actor,
     audit: {
-      action: 'Settings Updated',
+      action: "Settings Updated",
       summary: `Updated certificate template "${patch.name?.trim() || existing.name}"`,
       affectedEntity: id,
     },
@@ -289,10 +289,10 @@ export async function updateCertificateTemplate(
 
 export function deleteCertificateTemplate(id: string, actor: UserAccount): boolean {
   if (!canManageCertificateTemplates(actor)) {
-    throw new Error('Permission denied to delete certificate templates.');
+    throw new Error("Permission denied to delete certificate templates.");
   }
   const db = getDb();
-  const res = db.prepare('DELETE FROM certificate_templates WHERE id = ?').run(id);
+  const res = db.prepare("DELETE FROM certificate_templates WHERE id = ?").run(id);
   return res.changes > 0;
 }
 
@@ -305,9 +305,9 @@ export function getEligibleEventParticipants(
   participants: Array<EventRegistration & { alreadyIssuedCode?: string }>;
 } {
   const event = getEventById(eventId);
-  if (!event) throw new Error('Event not found.');
+  if (!event) throw new Error("Event not found.");
   if (!canGenerateCertificatesForEvent(user, event)) {
-    throw new Error('You are not authorized to fetch certificate participants for this event.');
+    throw new Error("You are not authorized to fetch certificate participants for this event.");
   }
 
   const db = getDb();
@@ -323,15 +323,15 @@ export function getEligibleEventParticipants(
 
   const eligible = regs
     .filter((r) => {
-      if (r.status !== 'Confirmed') return false;
-      if (event.certificateEligibilityRule === 'present_only' && r.attendanceStatus !== 'Present') {
+      if (r.status !== "Confirmed") return false;
+      if (event.certificateEligibilityRule === "present_only" && r.attendanceStatus !== "Present") {
         return false;
       }
-      if (filters?.department && filters.department !== 'ALL') {
+      if (filters?.department && filters.department !== "ALL") {
         if (r.departmentCode.toUpperCase() !== filters.department.toUpperCase()) return false;
       }
-      if (filters?.certificateCategory && filters.certificateCategory !== 'ALL') {
-        const effCat = r.certificateCategory ?? 'Participation Certificate';
+      if (filters?.certificateCategory && filters.certificateCategory !== "ALL") {
+        const effCat = r.certificateCategory ?? "Participation Certificate";
         if (effCat !== filters.certificateCategory) return false;
       }
       if (filters?.onlyMissingCertificate && existingMap.has(r.studentEmail.toLowerCase())) {
@@ -347,14 +347,11 @@ export function getEligibleEventParticipants(
   return { event, participants: eligible };
 }
 
-export function listCertificatesForUser(
-  user: UserAccount,
-  eventId?: string,
-): CertificateRecord[] {
+export function listCertificatesForUser(user: UserAccount, eventId?: string): CertificateRecord[] {
   const db = getDb();
   seedInitialEventsAndCertificates(db, INITIAL_BUILDX_STATE);
 
-  if (user.role === 'student') {
+  if (user.role === "student") {
     const emailLower = user.email.trim().toLowerCase();
     const rows = eventId
       ? (db
@@ -372,32 +369,31 @@ export function listCertificatesForUser(
 
   const rows = eventId
     ? (db
-        .prepare('SELECT * FROM certificates WHERE event_id = ? ORDER BY created_at DESC')
+        .prepare("SELECT * FROM certificates WHERE event_id = ? ORDER BY created_at DESC")
         .all(eventId) as unknown as CertificateRow[])
     : (db
-        .prepare('SELECT * FROM certificates ORDER BY created_at DESC')
+        .prepare("SELECT * FROM certificates ORDER BY created_at DESC")
         .all() as unknown as CertificateRow[]);
 
   return rows.map(mapCertificateRow).filter((cert) => {
-    if (user.role === 'super_admin') return true;
-    if (user.role === 'admin') {
+    if (user.role === "super_admin") return true;
+    if (user.role === "admin") {
       if (!cert.eventId) return true;
       const evt = getEventById(cert.eventId);
       return canGenerateCertificatesForEvent(user, evt);
     }
-    if (user.role === 'hod' && user.departmentCode) {
+    if (user.role === "hod" && user.departmentCode) {
       return cert.departmentCode.toUpperCase() === user.departmentCode.toUpperCase();
     }
-    return user.role === 'principal';
+    return user.role === "principal";
   });
 }
 
 export function getCertificateById(id: string): CertificateRecord | null {
   const db = getDb();
   seedInitialEventsAndCertificates(db, INITIAL_BUILDX_STATE);
-  const row = db
-    .prepare('SELECT * FROM certificates WHERE id = ?')
-    .get(id) as unknown as CertificateRow | undefined;
+  const row = db.prepare("SELECT * FROM certificates WHERE id = ?").get(id) as unknown as
+    CertificateRow | undefined;
   return row ? mapCertificateRow(row) : null;
 }
 
@@ -422,7 +418,9 @@ export function listDeliveryLogsForCertificate(certificateId: string): Certifica
   }));
 }
 
-export function getPublicCertificateVerification(code: string): PublicCertificateVerification | null {
+export function getPublicCertificateVerification(
+  code: string,
+): PublicCertificateVerification | null {
   const db = getDb();
   seedInitialEventsAndCertificates(db, INITIAL_BUILDX_STATE);
   const cleanCode = code.trim().toUpperCase();
@@ -444,7 +442,7 @@ export function getPublicCertificateVerification(code: string): PublicCertificat
         custom_category_label: string | null;
         issuing_organization: string;
         issue_date: string;
-        validity_status: 'Valid' | 'Revoked';
+        validity_status: "Valid" | "Revoked";
         revoked_at: string | null;
         revocation_reason: string | null;
       }
@@ -474,7 +472,7 @@ export interface BulkGenerateCertificatesInput {
   templateId: string;
   category: CertificateCategory;
   customCategoryLabel?: string;
-  source: 'event_registrations' | 'spreadsheet_import';
+  source: "event_registrations" | "spreadsheet_import";
   registrationIds?: string[];
   importedRecords?: ImportMappedRecord[];
   regenerate?: boolean;
@@ -492,19 +490,21 @@ export async function bulkGenerateCertificates(
   deliveryNote?: string;
 }> {
   const template = getCertificateTemplateById(input.templateId);
-  if (!template) throw new Error('Selected certificate template not found.');
+  if (!template) throw new Error("Selected certificate template not found.");
 
   const event = input.eventId ? getEventById(input.eventId) : null;
-  if (input.eventId && !event) throw new Error('Selected event not found.');
+  if (input.eventId && !event) throw new Error("Selected event not found.");
   if (!canGenerateCertificatesForEvent(actor, event)) {
-    throw new Error('Permission denied to generate certificates for this event.');
+    throw new Error("Permission denied to generate certificates for this event.");
   }
 
   const rawState = await readBuildXRawState();
-  const orgName = rawState.settings.general.platformName || 'BuildX Institution';
-  const resolvedEventName = event?.name ?? (input.eventName?.trim() || 'BuildX Institutional Program');
-  const resolvedEventDate = event?.eventDate ?? (input.eventDate?.trim() || new Date().toISOString().slice(0, 10));
-  const baseOrigin = (input.originBaseUrl || '').replace(/\/$/, '');
+  const orgName = rawState.settings.general.platformName || "BuildX Institution";
+  const resolvedEventName =
+    event?.name ?? (input.eventName?.trim() || "BuildX Institutional Program");
+  const resolvedEventDate =
+    event?.eventDate ?? (input.eventDate?.trim() || new Date().toISOString().slice(0, 10));
+  const baseOrigin = (input.originBaseUrl || "").replace(/\/$/, "");
 
   interface CandidateParticipant {
     registrationId?: string;
@@ -517,8 +517,8 @@ export async function bulkGenerateCertificates(
   }
 
   const candidates: CandidateParticipant[] = [];
-  if (input.source === 'event_registrations') {
-    if (!event) throw new Error('Event is required when fetching registered participants.');
+  if (input.source === "event_registrations") {
+    if (!event) throw new Error("Event is required when fetching registered participants.");
     const eligible = getEligibleEventParticipants(event.id, actor);
     const idFilter =
       input.registrationIds && input.registrationIds.length > 0
@@ -543,8 +543,8 @@ export async function bulkGenerateCertificates(
       candidates.push({
         name: rec.name.trim(),
         email: rec.email.trim(),
-        rollNumber: rec.rollNumber?.trim() || 'N/A',
-        departmentCode: rec.department?.trim().toUpperCase() || 'GENERAL',
+        rollNumber: rec.rollNumber?.trim() || "N/A",
+        departmentCode: rec.department?.trim().toUpperCase() || "GENERAL",
         category: mappedCat || input.category,
         customFields: rec.customFields,
       });
@@ -552,7 +552,7 @@ export async function bulkGenerateCertificates(
   }
 
   if (candidates.length === 0) {
-    throw new Error('No eligible or valid participants available for certificate generation.');
+    throw new Error("No eligible or valid participants available for certificate generation.");
   }
 
   const db = getDb();
@@ -562,25 +562,24 @@ export async function bulkGenerateCertificates(
   const regenerated: CertificateRecord[] = [];
   const skippedDuplicates: Array<{ email: string; existingCode: string }> = [];
 
-  db.exec('BEGIN IMMEDIATE');
+  db.exec("BEGIN IMMEDIATE");
   try {
     for (const item of candidates) {
       const emailLower = item.email.toLowerCase();
-      const existingRow = (
-        event
-          ? db
-              .prepare(
-                `SELECT * FROM certificates
+      const existingRow = (event
+        ? db
+            .prepare(
+              `SELECT * FROM certificates
                  WHERE event_id = ? AND recipient_email_lower = ? AND category = ?`,
-              )
-              .get(event.id, emailLower, item.category)
-          : db
-              .prepare(
-                `SELECT * FROM certificates
+            )
+            .get(event.id, emailLower, item.category)
+        : db
+            .prepare(
+              `SELECT * FROM certificates
                  WHERE event_id IS NULL AND event_name = ? AND recipient_email_lower = ? AND category = ?`,
-              )
-              .get(resolvedEventName, emailLower, item.category)
-      ) as unknown as CertificateRow | undefined;
+            )
+            .get(resolvedEventName, emailLower, item.category)) as unknown as
+        CertificateRow | undefined;
 
       if (existingRow && !input.regenerate) {
         skippedDuplicates.push({
@@ -604,7 +603,7 @@ export async function bulkGenerateCertificates(
         ).run(
           template.id,
           template.name,
-          item.category === 'Custom Certificate' ? input.customCategoryLabel?.trim() || null : null,
+          item.category === "Custom Certificate" ? input.customCategoryLabel?.trim() || null : null,
           item.name,
           item.rollNumber,
           item.departmentCode,
@@ -616,11 +615,11 @@ export async function bulkGenerateCertificates(
           existingRow.id,
         );
         const reloaded = db
-          .prepare('SELECT * FROM certificates WHERE id = ?')
+          .prepare("SELECT * FROM certificates WHERE id = ?")
           .get(existingRow.id) as unknown as CertificateRow;
         regenerated.push(mapCertificateRow(reloaded));
       } else {
-        const certId = `cert-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+        const certId = `cert-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
         const code = allocateNextCertificateCode(db);
         const verificationUrl = `${baseOrigin}/verify/${encodeURIComponent(code)}`;
 
@@ -641,7 +640,7 @@ export async function bulkGenerateCertificates(
           template.id,
           template.name,
           item.category,
-          item.category === 'Custom Certificate' ? input.customCategoryLabel?.trim() || null : null,
+          item.category === "Custom Certificate" ? input.customCategoryLabel?.trim() || null : null,
           item.registrationId ?? null,
           item.name,
           item.email,
@@ -658,14 +657,14 @@ export async function bulkGenerateCertificates(
         );
 
         const created = db
-          .prepare('SELECT * FROM certificates WHERE id = ?')
+          .prepare("SELECT * FROM certificates WHERE id = ?")
           .get(certId) as unknown as CertificateRow;
         issued.push(mapCertificateRow(created));
       }
     }
-    db.exec('COMMIT');
+    db.exec("COMMIT");
   } catch (err) {
-    db.exec('ROLLBACK');
+    db.exec("ROLLBACK");
     throw err;
   }
 
@@ -682,20 +681,20 @@ export async function bulkGenerateCertificates(
   if (allTouched.length > 0) {
     await appendBuildXNotificationAndAudit({
       actorUser: actor,
-      activityAction: 'issued certificates for',
+      activityAction: "issued certificates for",
       activityTarget: `${resolvedEventName} (${allTouched.length} issued)`,
       audit: {
-        action: 'Certificate Issued',
+        action: "Certificate Issued",
         summary: `Generated ${issued.length} new and ${regenerated.length} regenerated certificate(s) for "${resolvedEventName}" (${input.category})`,
         affectedEntity: event?.eventCode ?? resolvedEventName,
         recipientsNotified: allTouched.length,
       },
       notifications: [
         {
-          id: `notif-cert-ready-${event?.id ?? 'custom'}-${Date.now()}`,
+          id: `notif-cert-ready-${event?.id ?? "custom"}-${Date.now()}`,
           title: `Certificates Available: ${resolvedEventName}`,
           description: `${allTouched.length} ${input.category} certificate(s) have been issued and are ready for download & verification.`,
-          targetRoute: event ? `/events/${event.id}` : '/events/certificates',
+          targetRoute: event ? `/events/${event.id}` : "/events/certificates",
         },
       ],
     });
@@ -714,12 +713,11 @@ export async function renderCertificatePdfById(
 ): Promise<{ cert: CertificateRecord; buffer: Buffer } | null> {
   const cert = getCertificateById(certificateId);
   if (!cert) return null;
-  const template =
-    getCertificateTemplateById(cert.templateId) ?? listCertificateTemplates()[0];
-  if (!template) throw new Error('Certificate template unavailable.');
+  const template = getCertificateTemplateById(cert.templateId) ?? listCertificateTemplates()[0];
+  if (!template) throw new Error("Certificate template unavailable.");
 
   const effectiveCategory =
-    cert.category === 'Custom Certificate' && cert.customCategoryLabel
+    cert.category === "Custom Certificate" && cert.customCategoryLabel
       ? cert.customCategoryLabel
       : cert.category;
 
@@ -750,7 +748,7 @@ export async function buildCertificatesZipBuffer(
     if (!allowed.has(id)) continue;
     const rendered = await renderCertificatePdfById(id);
     if (!rendered) continue;
-    const safeName = rendered.cert.recipientName.replace(/[^a-zA-Z0-9._-]+/g, '_');
+    const safeName = rendered.cert.recipientName.replace(/[^a-zA-Z0-9._-]+/g, "_");
     entries.push({
       fileName: `${rendered.cert.certificateCode}-${safeName}.pdf`,
       data: rendered.buffer,
@@ -758,7 +756,7 @@ export async function buildCertificatesZipBuffer(
   }
 
   if (entries.length === 0) {
-    throw new Error('No accessible certificates matched the ZIP download request.');
+    throw new Error("No accessible certificates matched the ZIP download request.");
   }
 
   return {
@@ -776,7 +774,7 @@ export async function sendCertificatesByIds(
     .filter((c): c is CertificateRecord => Boolean(c));
 
   if (certs.length === 0) {
-    throw new Error('No matching certificates found.');
+    throw new Error("No matching certificates found.");
   }
 
   for (const cert of certs) {
@@ -784,7 +782,7 @@ export async function sendCertificatesByIds(
     if (!canGenerateCertificatesForEvent(actor, evt)) {
       throw new Error(`Permission denied to distribute certificate ${cert.certificateCode}.`);
     }
-    if (cert.validityStatus === 'Revoked') {
+    if (cert.validityStatus === "Revoked") {
       throw new Error(`Cannot distribute revoked certificate ${cert.certificateCode}.`);
     }
   }
@@ -823,7 +821,7 @@ export async function sendCertificatesByIds(
         {
           filename: `${cert.certificateCode}.pdf`,
           content: pdfBuffer,
-          contentType: 'application/pdf',
+          contentType: "application/pdf",
         },
       ],
     })),
@@ -844,16 +842,16 @@ export async function sendCertificatesByIds(
   for (let i = 0; i < dispatchPayloads.length; i++) {
     const { cert } = dispatchPayloads[i];
     const outcome = relayRes.outcomes[i];
-    const nextStatus: CertificateDistributionStatus = outcome?.status ?? 'Failed';
+    const nextStatus: CertificateDistributionStatus = outcome?.status ?? "Failed";
     const msg =
       outcome?.error ??
-      (nextStatus === 'Sent'
+      (nextStatus === "Sent"
         ? `Submitted personalized PDF attachment via SMTP relay (${emailConfig.smtpHost}:${emailConfig.port}).`
-        : 'Queued for distribution in BuildX server queue (configure live SMTP credentials to transmit externally).');
+        : "Queued for distribution in BuildX server queue (configure live SMTP credentials to transmit externally).");
 
     updateCertStatus.run(nextStatus, attemptStamp, cert.id);
     insertLog.run(
-      `cdel-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      `cdel-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
       cert.id,
       cert.certificateCode,
       cert.recipientEmail,
@@ -867,12 +865,15 @@ export async function sendCertificatesByIds(
 
   await appendBuildXNotificationAndAudit({
     actorUser: actor,
-    activityAction: 'distributed certificates',
+    activityAction: "distributed certificates",
     activityTarget: `${dispatchPayloads.length} PDF certificate(s)`,
     audit: {
-      action: 'Email Sent',
+      action: "Email Sent",
       summary: `Distributed ${dispatchPayloads.length} personalized PDF certificate(s). ${relayRes.note}`,
-      affectedEntity: dispatchPayloads.map((p) => p.cert.certificateCode).slice(0, 3).join(', '),
+      affectedEntity: dispatchPayloads
+        .map((p) => p.cert.certificateCode)
+        .slice(0, 3)
+        .join(", "),
       recipientsNotified: dispatchPayloads.length,
     },
   });
@@ -889,12 +890,12 @@ export async function revokeCertificateById(
   actor: UserAccount,
 ): Promise<CertificateRecord> {
   const existing = getCertificateById(certificateId);
-  if (!existing) throw new Error('Certificate not found.');
+  if (!existing) throw new Error("Certificate not found.");
   const evt = existing.eventId ? getEventById(existing.eventId) : null;
   if (!canGenerateCertificatesForEvent(actor, evt)) {
-    throw new Error('Permission denied to revoke this certificate.');
+    throw new Error("Permission denied to revoke this certificate.");
   }
-  if (!reason.trim()) throw new Error('A revocation reason is required.');
+  if (!reason.trim()) throw new Error("A revocation reason is required.");
 
   const db = getDb();
   const stamp = formatNowTimestamp();
@@ -906,14 +907,14 @@ export async function revokeCertificateById(
 
   await appendBuildXNotificationAndAudit({
     actorUser: actor,
-    activityAction: 'revoked certificate',
+    activityAction: "revoked certificate",
     activityTarget: existing.certificateCode,
     audit: {
-      action: 'Certificate Revoked',
+      action: "Certificate Revoked",
       summary: `Revoked certificate ${existing.certificateCode} issued to ${existing.recipientName}`,
       affectedEntity: existing.certificateCode,
       previousStatus: existing.validityStatus,
-      newStatus: 'Revoked',
+      newStatus: "Revoked",
       reasonOrNote: reason.trim(),
     },
   });

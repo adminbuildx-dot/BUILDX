@@ -2,11 +2,11 @@
 -- Pattern per actor: reset role → set JWT claims → set local role.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(14);
 
 -- ---------------------------------------------------------------- student01
 reset role;
-select set_config('request.jwt.claims', json_build_object('sub', md5('user:student01@svce.ac.in')::uuid, 'email', 'student01@svce.ac.in', 'role', 'authenticated')::text, true);
+select set_config('request.jwt.claims', json_build_object('sub', md5('user:student01@svce.edu.in')::uuid, 'email', 'student01@svce.edu.in', 'role', 'authenticated')::text, true);
 set local role authenticated;
 
 -- project:1 is a solo DRAFT owned by student01 (see seed.sql)
@@ -22,7 +22,7 @@ select throws_ok(
 
 -- ---------------------------------------------------------------- student03
 reset role;
-select set_config('request.jwt.claims', json_build_object('sub', md5('user:student03@svce.ac.in')::uuid, 'email', 'student03@svce.ac.in', 'role', 'authenticated')::text, true);
+select set_config('request.jwt.claims', json_build_object('sub', md5('user:student03@svce.edu.in')::uuid, 'email', 'student03@svce.edu.in', 'role', 'authenticated')::text, true);
 set local role authenticated;
 
 select is((select count(*)::int from public.projects where id = md5('project:1')::uuid), 0, 'another student cannot see a draft');
@@ -39,7 +39,7 @@ select ok((select count(*) from public.public_profiles) > 0, 'anon can read the 
 
 -- ------------------------------------------------------------------ HOD CSE
 reset role;
-select set_config('request.jwt.claims', json_build_object('sub', md5('user:hod.cse@svce.ac.in')::uuid, 'email', 'hod.cse@svce.ac.in', 'role', 'authenticated')::text, true);
+select set_config('request.jwt.claims', json_build_object('sub', md5('user:hod.cse@svce.edu.in')::uuid, 'email', 'hod.cse@svce.edu.in', 'role', 'authenticated')::text, true);
 set local role authenticated;
 
 select ok(
@@ -53,10 +53,16 @@ select is(
 
 -- -------------------------------------------------------------------- admin
 reset role;
-select set_config('request.jwt.claims', json_build_object('sub', md5('user:admin@svce.ac.in')::uuid, 'email', 'admin@svce.ac.in', 'role', 'authenticated')::text, true);
+select set_config('request.jwt.claims', json_build_object('sub', md5('user:admin@svce.edu.in')::uuid, 'email', 'admin@svce.edu.in', 'role', 'authenticated')::text, true);
 set local role authenticated;
 
 select ok((select count(*) from public.inbox_threads) > 0, 'admin reads the shared inbox');
+select throws_ok(
+  $$ insert into public.external_invites (email, role) values ('new.admin@example.org', 'admin') $$,
+  '42501', null, 'admin without roles:write cannot invite another administrator');
+select throws_ok(
+  $$ insert into public.user_roles (user_id, role) values (auth.uid(), 'super_admin') $$,
+  '42501', null, 'admin without roles:write cannot grant a superadmin role');
 
 reset role;
 select * from finish();

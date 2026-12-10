@@ -16,4 +16,3 @@ export function Label({ className, ...props }: React.ComponentProps<typeof Label
     />
   );
 }
-

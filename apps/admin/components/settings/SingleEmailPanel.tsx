@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useMemo, useState } from 'react';
-import { Search, Send, UserCheck, UserPlus, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import React, { useMemo, useState } from "react";
+import { Search, Send, UserCheck, UserPlus, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -10,8 +10,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/controls';
+} from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/controls";
 import {
   Dialog,
   DialogContent,
@@ -19,8 +19,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label, Textarea } from '@/components/ui/input-primitives';
+} from "@/components/ui/dialog";
+import { Input, Label, Textarea } from "@/components/ui/input-primitives";
 import {
   Table,
   TableBody,
@@ -28,14 +28,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   EmailAttachmentList,
   EmailAttachmentsBar,
-} from '@/components/settings/EmailAttachmentsBar';
-import { ProjectSearchPicker } from '@/components/settings/ProjectSearchPicker';
+} from "@/components/settings/EmailAttachmentsBar";
+import { ProjectSearchPicker } from "@/components/settings/ProjectSearchPicker";
 import {
   buildRoleFormattedDispatches,
   filterDirectoryRecipients,
@@ -44,10 +44,10 @@ import {
   getProjectAssociatedRecipients,
   validateBulkEmailInput,
   type DirectoryRecipient,
-} from '@/lib/analytics';
-import type { EmailAttachmentMeta } from '@/types/buildx';
+} from "@/lib/analytics";
+import type { EmailAttachmentMeta } from "@/types/buildx";
 
-type RoleFilter = 'All' | 'HOD' | 'Principal' | 'Student';
+type RoleFilter = "All" | "HOD" | "Principal" | "Student";
 
 export function SingleEmailPanel({
   senderName,
@@ -77,20 +77,20 @@ export function SingleEmailPanel({
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerQuery, setPickerQuery] = useState('');
-  const [pickerRole, setPickerRole] = useState<RoleFilter>('All');
-  const [pickerProjectId, setPickerProjectId] = useState<string>('all');
-  const [localSubject, setLocalSubject] = useState('');
-  const [localBody, setLocalBody] = useState('');
+  const [pickerQuery, setPickerQuery] = useState("");
+  const [pickerRole, setPickerRole] = useState<RoleFilter>("All");
+  const [pickerProjectId, setPickerProjectId] = useState<string>("all");
+  const [localSubject, setLocalSubject] = useState("");
+  const [localBody, setLocalBody] = useState("");
   const subject = controlledSubject ?? localSubject;
   const body = controlledBody ?? localBody;
   const setSubject = onSubjectChange ?? setLocalSubject;
   const setBody = onBodyChange ?? setLocalBody;
   const [attachments, setAttachments] = useState<EmailAttachmentMeta[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [previewRoleTab, setPreviewRoleTab] = useState<string>('Student');
+  const [previewRoleTab, setPreviewRoleTab] = useState<string>("Student");
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [confirmPreviewRole, setConfirmPreviewRole] = useState<string>('Student');
+  const [confirmPreviewRole, setConfirmPreviewRole] = useState<string>("Student");
   const [sending, setSending] = useState(false);
 
   const selectedRecipients = useMemo(
@@ -100,7 +100,7 @@ export function SingleEmailPanel({
 
   const projectAssociatedDirectory = useMemo(
     () =>
-      pickerProjectId === 'all'
+      pickerProjectId === "all"
         ? directory
         : getProjectAssociatedRecipients(state, pickerProjectId),
     [directory, state, pickerProjectId],
@@ -118,7 +118,7 @@ export function SingleEmailPanel({
     !allVisibleSelected && filteredDirectory.some((person) => selectedIds.includes(person.id));
 
   const toggleSelectAllVisible = () => {
-    setErrors((prev) => ({ ...prev, recipients: '' }));
+    setErrors((prev) => ({ ...prev, recipients: "" }));
     const visibleIds = filteredDirectory.map((person) => person.id);
     if (visibleIds.length === 0) return;
     setSelectedIds((prev) => {
@@ -133,7 +133,7 @@ export function SingleEmailPanel({
   };
 
   const toggleRecipient = (id: string) => {
-    setErrors((prev) => ({ ...prev, recipients: '' }));
+    setErrors((prev) => ({ ...prev, recipients: "" }));
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
@@ -159,9 +159,9 @@ export function SingleEmailPanel({
     [selectedRecipients],
   );
 
-  const effectivePreviewRole = availableRoles.includes(previewRoleTab as DirectoryRecipient['role'])
+  const effectivePreviewRole = availableRoles.includes(previewRoleTab as DirectoryRecipient["role"])
     ? previewRoleTab
-    : (availableRoles[0] ?? 'Student');
+    : (availableRoles[0] ?? "Student");
 
   const sampleRecipientForPreview = useMemo(
     () =>
@@ -172,15 +172,17 @@ export function SingleEmailPanel({
   );
 
   const audienceSummary = useMemo(() => {
-    if (selectedRecipients.length === 0) return 'No individual recipients';
+    if (selectedRecipients.length === 0) return "No individual recipients";
     if (selectedRecipients.length === 1) {
       const r = selectedRecipients[0];
-      return `${r.name} (${r.role}${r.departmentCode ? ` · ${r.departmentCode}` : ''})`;
+      return `${r.name} (${r.role}${r.departmentCode ? ` · ${r.departmentCode}` : ""})`;
     }
     return `Selected individuals (${selectedRecipients.length}): ${selectedRecipients
       .slice(0, 3)
       .map((r) => r.name)
-      .join(', ')}${selectedRecipients.length > 3 ? ` +${selectedRecipients.length - 3} more` : ''}`;
+      .join(
+        ", ",
+      )}${selectedRecipients.length > 3 ? ` +${selectedRecipients.length - 3} more` : ""}`;
   }, [selectedRecipients]);
 
   const handleRequestSend = (e: React.FormEvent) => {
@@ -194,13 +196,13 @@ export function SingleEmailPanel({
       setErrors({
         ...validation.errors,
         recipients: validation.errors.recipients
-          ? 'Select at least one person to send an email.'
-          : '',
+          ? "Select at least one person to send an email."
+          : "",
       });
       return;
     }
     setErrors({});
-    setConfirmPreviewRole(plannedDispatch.rolePreviews[0]?.role ?? 'Student');
+    setConfirmPreviewRole(plannedDispatch.rolePreviews[0]?.role ?? "Student");
     setConfirmOpen(true);
   };
 
@@ -216,8 +218,8 @@ export function SingleEmailPanel({
     setSending(false);
     if (ok) {
       setConfirmOpen(false);
-      setSubject('');
-      setBody('');
+      setSubject("");
+      setBody("");
       setAttachments([]);
       onDismissTemplate?.();
       setSelectedIds([]);
@@ -287,7 +289,7 @@ export function SingleEmailPanel({
                         type="button"
                         aria-label={`Remove ${person.name}`}
                         onClick={() => removeRecipient(person.id)}
-                        className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                        className="cursor-pointer rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -296,14 +298,14 @@ export function SingleEmailPanel({
                 </div>
               ) : (
                 <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/40 px-4 py-3 text-xs text-slate-500">
-                  No recipients selected yet. Click{' '}
+                  No recipients selected yet. Click{" "}
                   <button
                     type="button"
                     onClick={() => setPickerOpen(true)}
-                    className="font-medium text-[var(--bx-accent-soft-text)] underline underline-offset-2 cursor-pointer"
+                    className="cursor-pointer font-medium text-[var(--bx-accent-soft-text)] underline underline-offset-2"
                   >
                     Select recipients
-                  </button>{' '}
+                  </button>{" "}
                   to choose specific Students, HODs, or Principals.
                 </div>
               )}
@@ -317,7 +319,7 @@ export function SingleEmailPanel({
               {appliedTemplateTitle && (
                 <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--bx-accent-border)] bg-[var(--bx-surface-tint)] px-3 py-2 text-xs">
                   <span className="text-slate-700">
-                    Loaded from template:{' '}
+                    Loaded from template:{" "}
                     <strong className="font-semibold text-[var(--bx-accent-soft-text)]">
                       {appliedTemplateTitle}
                     </strong>
@@ -327,7 +329,7 @@ export function SingleEmailPanel({
                       type="button"
                       aria-label="Dismiss loaded template notice"
                       onClick={onDismissTemplate}
-                      className="rounded p-0.5 text-slate-500 hover:bg-white hover:text-slate-800 cursor-pointer"
+                      className="cursor-pointer rounded p-0.5 text-slate-500 hover:bg-white hover:text-slate-800"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -346,7 +348,7 @@ export function SingleEmailPanel({
                   value={subject}
                   onChange={(e) => {
                     setSubject(e.target.value);
-                    setErrors((prev) => ({ ...prev, subject: '' }));
+                    setErrors((prev) => ({ ...prev, subject: "" }));
                   }}
                 />
                 {errors.subject && <p className="text-xs text-rose-600">{errors.subject}</p>}
@@ -363,7 +365,7 @@ export function SingleEmailPanel({
                   value={body}
                   onChange={(e) => {
                     setBody(e.target.value);
-                    setErrors((prev) => ({ ...prev, body: '' }));
+                    setErrors((prev) => ({ ...prev, body: "" }));
                   }}
                 />
                 {errors.body && <p className="text-xs text-rose-600">{errors.body}</p>}
@@ -384,10 +386,10 @@ export function SingleEmailPanel({
                         Formatted Email Preview
                       </p>
                       <p className="text-[11px] text-slate-500">
-                        To{' '}
+                        To{" "}
                         <span className="font-medium text-slate-700">
                           {sampleRecipientForPreview.name}
-                        </span>{' '}
+                        </span>{" "}
                         &lt;<span className="font-mono">{sampleRecipientForPreview.email}</span>&gt;
                       </p>
                     </div>
@@ -408,7 +410,7 @@ export function SingleEmailPanel({
                   </div>
                   <pre
                     aria-label="Single email formatted preview"
-                    className="mt-3 whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-3.5 font-sans text-xs leading-relaxed text-slate-800"
+                    className="mt-3 rounded-lg border border-slate-200 bg-white p-3.5 font-sans text-xs leading-relaxed whitespace-pre-wrap text-slate-800"
                   >
                     {formatFormalEmailForRecipient(sampleRecipientForPreview, {
                       subject,
@@ -425,7 +427,7 @@ export function SingleEmailPanel({
           <CardFooter className="flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <p className="text-[11px] text-slate-500">
               From <span className="font-medium text-slate-700">{senderName}</span> &lt;
-              <span className="font-mono">{senderEmail}</span>&gt; via{' '}
+              <span className="font-mono">{senderEmail}</span>&gt; via{" "}
               <span className="font-mono">{smtpHost}</span>
             </p>
             <div className="flex items-center gap-2">
@@ -433,8 +435,8 @@ export function SingleEmailPanel({
                 type="button"
                 variant="outline"
                 onClick={() => {
-                  setSubject('');
-                  setBody('');
+                  setSubject("");
+                  setBody("");
                   setAttachments([]);
                   onDismissTemplate?.();
                   setSelectedIds([]);
@@ -477,16 +479,16 @@ export function SingleEmailPanel({
                 />
               </div>
               <div role="group" aria-label="Filter by role" className="flex flex-wrap gap-1.5">
-                {(['All', 'HOD', 'Principal', 'Student'] as const).map((role) => (
+                {(["All", "HOD", "Principal", "Student"] as const).map((role) => (
                   <Button
                     key={role}
                     type="button"
                     size="sm"
-                    variant={pickerRole === role ? 'default' : 'outline'}
+                    variant={pickerRole === role ? "default" : "outline"}
                     onClick={() => setPickerRole(role)}
                     className="h-8 px-2.5 text-xs"
                   >
-                    {role === 'All' ? 'All' : `${role}s`}
+                    {role === "All" ? "All" : `${role}s`}
                   </Button>
                 ))}
               </div>
@@ -508,12 +510,12 @@ export function SingleEmailPanel({
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
-                {pickerProjectId !== 'all' && (
+                {pickerProjectId !== "all" && (
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => setPickerProjectId('all')}
+                    onClick={() => setPickerProjectId("all")}
                     className="h-8 px-2 text-xs text-slate-600"
                   >
                     Reset project
@@ -521,7 +523,7 @@ export function SingleEmailPanel({
                 )}
                 <Button
                   type="button"
-                  variant={allVisibleSelected ? 'secondary' : 'outline'}
+                  variant={allVisibleSelected ? "secondary" : "outline"}
                   size="sm"
                   disabled={filteredDirectory.length === 0}
                   onClick={toggleSelectAllVisible}
@@ -549,7 +551,7 @@ export function SingleEmailPanel({
                     </TableHead>
                     <TableHead className="text-xs">Person</TableHead>
                     <TableHead className="text-xs">
-                      {pickerProjectId !== 'all' ? 'Project Role' : 'Role'}
+                      {pickerProjectId !== "all" ? "Project Role" : "Role"}
                     </TableHead>
                     <TableHead className="text-xs">Department / College</TableHead>
                   </TableRow>
@@ -569,7 +571,7 @@ export function SingleEmailPanel({
                           key={person.id}
                           onClick={() => toggleRecipient(person.id)}
                           className={`cursor-pointer ${
-                            checked ? 'bg-[var(--bx-accent-soft)]' : 'hover:bg-slate-50'
+                            checked ? "bg-[var(--bx-accent-soft)]" : "hover:bg-slate-50"
                           }`}
                         >
                           <TableCell onClick={(e) => e.stopPropagation()}>
@@ -633,9 +635,9 @@ export function SingleEmailPanel({
           <DialogHeader>
             <DialogTitle>Confirm email dispatch</DialogTitle>
             <DialogDescription>
-              Sending a personalized formal email to{' '}
-              <strong className="text-slate-900">{selectedRecipients.length}</strong>{' '}
-              {selectedRecipients.length === 1 ? 'recipient' : 'recipients'} via{' '}
+              Sending a personalized formal email to{" "}
+              <strong className="text-slate-900">{selectedRecipients.length}</strong>{" "}
+              {selectedRecipients.length === 1 ? "recipient" : "recipients"} via{" "}
               <span className="font-mono">{smtpHost}</span>.
             </DialogDescription>
           </DialogHeader>
@@ -645,13 +647,13 @@ export function SingleEmailPanel({
               <div>
                 <span className="font-medium text-slate-500">Recipients: </span>
                 <span className="text-slate-900">
-                  {selectedRecipients.map((r) => `${r.name} (${r.email})`).join(', ')}
+                  {selectedRecipients.map((r) => `${r.name} (${r.email})`).join(", ")}
                 </span>
               </div>
               <div>
                 <span className="font-medium text-slate-500">Subject: </span>
                 <span className="font-medium text-slate-900">
-                  {subject.trim() || 'Enter subject'}
+                  {subject.trim() || "Enter subject"}
                 </span>
               </div>
               <div>
@@ -690,7 +692,7 @@ export function SingleEmailPanel({
                     plannedDispatch.rolePreviews.find((rp) => rp.role === confirmPreviewRole) ??
                     plannedDispatch.rolePreviews[0];
                   return (
-                    <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-3 font-sans text-xs leading-relaxed text-slate-800">
+                    <pre className="max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3 font-sans text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
                       {activeSample.formattedEmail}
                     </pre>
                   );
@@ -703,9 +705,14 @@ export function SingleEmailPanel({
             <Button type="button" variant="outline" onClick={() => setConfirmOpen(false)}>
               Cancel
             </Button>
-            <Button type="button" disabled={sending} onClick={handleConfirmSend} className="gap-1.5">
+            <Button
+              type="button"
+              disabled={sending}
+              onClick={handleConfirmSend}
+              className="gap-1.5"
+            >
               <Send className="h-3.5 w-3.5" />
-              {sending ? 'Sending…' : 'Confirm & send'}
+              {sending ? "Sending…" : "Confirm & send"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,11 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { validateEmailTemplateInput } from '@/lib/analytics';
-import { guardMutation, guardRead } from '@/lib/api-guard';
-import {
-  createEmailTemplateOnServer,
-  getPublicBuildXState,
-} from '@/lib/server-store';
-import type { EmailTemplateCategory } from '@/types/buildx';
+import { NextRequest, NextResponse } from "next/server";
+import { validateEmailTemplateInput } from "@/lib/analytics";
+import { guardMutation, guardRead } from "@/lib/api-guard";
+import { createEmailTemplateOnServer, getPublicBuildXState } from "@/lib/server-store";
+import type { EmailTemplateCategory } from "@/types/buildx";
 
 export async function GET(req: NextRequest) {
   const denied = guardRead(req);
@@ -28,11 +25,11 @@ export async function POST(req: NextRequest) {
       body?: string;
     };
 
-    const title = String(body.title ?? '').trim();
-    const category = String(body.category ?? 'General').trim();
-    const description = String(body.description ?? '').trim();
-    const subject = String(body.subject ?? '').trim();
-    const messageBody = String(body.body ?? '').trim();
+    const title = String(body.title ?? "").trim();
+    const category = String(body.category ?? "General").trim();
+    const description = String(body.description ?? "").trim();
+    const subject = String(body.subject ?? "").trim();
+    const messageBody = String(body.body ?? "").trim();
 
     const validation = validateEmailTemplateInput({
       title,
@@ -55,6 +52,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result, { status: 201 });
   } catch {
-    return NextResponse.json({ error: 'Invalid email template payload.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid email template payload." }, { status: 400 });
   }
 }

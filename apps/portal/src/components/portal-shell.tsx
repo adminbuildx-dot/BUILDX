@@ -176,7 +176,9 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                   className="rounded-full"
                 >
                   <Avatar className="size-8">
-                    {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={user.fullName} /> : null}
+                    {user.avatarUrl ? (
+                      <AvatarImage src={user.avatarUrl} alt={user.fullName} />
+                    ) : null}
                     <AvatarFallback>{initials(user.fullName)}</AvatarFallback>
                   </Avatar>
                 </Button>

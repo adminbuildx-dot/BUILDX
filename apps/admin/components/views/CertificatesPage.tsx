@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   Archive,
@@ -22,19 +22,15 @@ import {
   Sparkles,
   Trash2,
   Users,
-} from 'lucide-react';
-import { CertificateTemplateEditor } from '@/components/certificates/CertificateTemplateEditor';
-import {
-  PageHeroBanner,
-  StatusTag,
-  SummaryStatCard,
-} from '@/components/common/UiPrimitives';
+} from "lucide-react";
+import { CertificateTemplateEditor } from "@/components/certificates/CertificateTemplateEditor";
+import { PageHeroBanner, StatusTag, SummaryStatCard } from "@/components/common/UiPrimitives";
 import {
   DataImportMapper,
   type DataImportConfirmedPayload,
-} from '@/components/import/DataImportMapper';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+} from "@/components/import/DataImportMapper";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -42,8 +38,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input, Label, Textarea } from '@/components/ui/input-primitives';
+} from "@/components/ui/dialog";
+import { Input, Label, Textarea } from "@/components/ui/input-primitives";
 import {
   Table,
   TableBody,
@@ -51,10 +47,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useBuildX } from '@/context/BuildXContext';
-import { renderPersonalizedTemplate } from '@/lib/spreadsheet-helpers';
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBuildX } from "@/context/BuildXContext";
+import { renderPersonalizedTemplate } from "@/lib/spreadsheet-helpers";
 import type {
   CertificateCategory,
   CertificateDeliveryLog,
@@ -63,15 +59,15 @@ import type {
   CertificateTemplateElement,
   EventRecord,
   EventRegistration,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 const CERTIFICATE_CATEGORIES: CertificateCategory[] = [
-  'Participation Certificate',
-  'Winner Certificate',
-  'Runner-up Certificate',
-  'Volunteer Certificate',
-  'Organizer Certificate',
-  'Custom Certificate',
+  "Participation Certificate",
+  "Winner Certificate",
+  "Runner-up Certificate",
+  "Volunteer Certificate",
+  "Organizer Certificate",
+  "Custom Certificate",
 ];
 
 interface EligibleParticipant extends EventRegistration {
@@ -80,12 +76,12 @@ interface EligibleParticipant extends EventRegistration {
 
 export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
   const { state, showToast, refreshState } = useBuildX();
-  const isStudent = state.currentUser?.role === 'student';
+  const isStudent = state.currentUser?.role === "student";
   const canManage =
-    state.currentUser?.role === 'super_admin' || state.currentUser?.role === 'admin';
+    state.currentUser?.role === "super_admin" || state.currentUser?.role === "admin";
 
-  const [activeTab, setActiveTab] = useState<'generate' | 'issued' | 'templates'>(
-    isStudent ? 'issued' : 'generate',
+  const [activeTab, setActiveTab] = useState<"generate" | "issued" | "templates">(
+    isStudent ? "issued" : "generate",
   );
   const [loading, setLoading] = useState(true);
   const [certificates, setCertificates] = useState<CertificateRecord[]>([]);
@@ -93,33 +89,31 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
   const [events, setEvents] = useState<EventRecord[]>([]);
 
   // Bulk Generation State
-  const [selectedEventId, setSelectedEventId] = useState<string>(fixedEventId ?? '');
-  const [customEventName, setCustomEventName] = useState('BuildX Special Recognition Program');
-  const [customEventDate, setCustomEventDate] = useState(
-    new Date().toISOString().slice(0, 10),
-  );
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
+  const [selectedEventId, setSelectedEventId] = useState<string>(fixedEventId ?? "");
+  const [customEventName, setCustomEventName] = useState("BuildX Special Recognition Program");
+  const [customEventDate, setCustomEventDate] = useState(new Date().toISOString().slice(0, 10));
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<CertificateCategory>(
-    'Participation Certificate',
+    "Participation Certificate",
   );
-  const [customCategoryLabel, setCustomCategoryLabel] = useState('');
-  const [dataSource, setDataSource] = useState<'event_registrations' | 'spreadsheet_import'>(
-    fixedEventId ? 'event_registrations' : 'event_registrations',
+  const [customCategoryLabel, setCustomCategoryLabel] = useState("");
+  const [dataSource, setDataSource] = useState<"event_registrations" | "spreadsheet_import">(
+    fixedEventId ? "event_registrations" : "event_registrations",
   );
   const [participants, setParticipants] = useState<EligibleParticipant[]>([]);
   const [loadingParticipants, setLoadingParticipants] = useState(false);
   const [selectedRegIds, setSelectedRegIds] = useState<string[]>([]);
-  const [deptFilter, setDeptFilter] = useState('ALL');
-  const [catFilter, setCatFilter] = useState('ALL');
+  const [deptFilter, setDeptFilter] = useState("ALL");
+  const [catFilter, setCatFilter] = useState("ALL");
   const [onlyMissing, setOnlyMissing] = useState(false);
   const [importedPayload, setImportedPayload] = useState<DataImportConfirmedPayload | null>(null);
   const [regenerateExisting, setRegenerateExisting] = useState(false);
   const [generating, setGenerating] = useState(false);
 
   // Issued Certificates Filters & Selection
-  const [searchQuery, setSearchQuery] = useState('');
-  const [validityFilter, setValidityFilter] = useState<'ALL' | 'Valid' | 'Revoked'>('ALL');
-  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [validityFilter, setValidityFilter] = useState<"ALL" | "Valid" | "Revoked">("ALL");
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [selectedCertIds, setSelectedCertIds] = useState<string[]>([]);
   const [previewCert, setPreviewCert] = useState<CertificateRecord | null>(null);
   const [logsDialog, setLogsDialog] = useState<{
@@ -127,17 +121,17 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
     logs: CertificateDeliveryLog[];
   } | null>(null);
   const [revokeTarget, setRevokeTarget] = useState<CertificateRecord | null>(null);
-  const [revokeReason, setRevokeReason] = useState('');
+  const [revokeReason, setRevokeReason] = useState("");
   const [workingBatchAction, setWorkingBatchAction] = useState(false);
 
   // Template Editor State
-  const [editingTemplate, setEditingTemplate] = useState<CertificateTemplate | null | 'new'>(null);
+  const [editingTemplate, setEditingTemplate] = useState<CertificateTemplate | null | "new">(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const qs = fixedEventId ? `?eventId=${encodeURIComponent(fixedEventId)}` : '';
-      const res = await fetch(`/api/certificates${qs}`, { cache: 'no-store' });
+      const qs = fixedEventId ? `?eventId=${encodeURIComponent(fixedEventId)}` : "";
+      const res = await fetch(`/api/certificates${qs}`, { cache: "no-store" });
       if (!res.ok) return;
       const data = (await res.json()) as {
         certificates?: CertificateRecord[];
@@ -151,8 +145,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
         setSelectedTemplateId(data.templates![0].id);
       }
       if (!selectedEventId && !fixedEventId && (data.events?.length ?? 0) > 0) {
-        const preferred =
-          data.events!.find((e) => e.id === 'evt-3') ?? data.events![0];
+        const preferred = data.events!.find((e) => e.id === "evt-3") ?? data.events![0];
         setSelectedEventId(preferred.id);
       }
     } finally {
@@ -162,8 +155,8 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
 
   useEffect(() => {
     let active = true;
-    const qs = fixedEventId ? `?eventId=${encodeURIComponent(fixedEventId)}` : '';
-    fetch(`/api/certificates${qs}`, { cache: 'no-store' })
+    const qs = fixedEventId ? `?eventId=${encodeURIComponent(fixedEventId)}` : "";
+    fetch(`/api/certificates${qs}`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then(
         (
@@ -177,10 +170,9 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
           setCertificates(data.certificates ?? []);
           setTemplates(data.templates ?? []);
           setEvents(data.events ?? []);
-          setSelectedTemplateId((prev) => prev || data.templates?.[0]?.id || '');
+          setSelectedTemplateId((prev) => prev || data.templates?.[0]?.id || "");
           if (!fixedEventId && (data.events?.length ?? 0) > 0) {
-            const preferred =
-              data.events!.find((e) => e.id === 'evt-3') ?? data.events![0];
+            const preferred = data.events!.find((e) => e.id === "evt-3") ?? data.events![0];
             setSelectedEventId((prev) => prev || preferred.id);
           }
           setLoading(false);
@@ -204,13 +196,13 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
     try {
       const params = new URLSearchParams({
         eventId: evtId,
-        eligible: 'true',
+        eligible: "true",
         department: deptFilter,
         category: catFilter,
         onlyMissing: String(onlyMissing),
       });
       const res = await fetch(`/api/certificates?${params.toString()}`, {
-        cache: 'no-store',
+        cache: "no-store",
       });
       if (res.ok) {
         const data = (await res.json()) as { participants?: EligibleParticipant[] };
@@ -227,16 +219,16 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
 
   useEffect(() => {
     const evtId = fixedEventId || selectedEventId;
-    if (dataSource !== 'event_registrations' || !evtId || !canManage) return;
+    if (dataSource !== "event_registrations" || !evtId || !canManage) return;
     let active = true;
     const params = new URLSearchParams({
       eventId: evtId,
-      eligible: 'true',
+      eligible: "true",
       department: deptFilter,
       category: catFilter,
       onlyMissing: String(onlyMissing),
     });
-    fetch(`/api/certificates?${params.toString()}`, { cache: 'no-store' })
+    fetch(`/api/certificates?${params.toString()}`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { participants?: EligibleParticipant[] } | null) => {
         if (!active) return;
@@ -264,7 +256,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
   );
 
   const samplePreviewParticipant = useMemo(() => {
-    if (dataSource === 'event_registrations') {
+    if (dataSource === "event_registrations") {
       const chosen = participants.find((p) => selectedRegIds.includes(p.id)) ?? participants[0];
       if (!chosen) return null;
       return {
@@ -275,27 +267,27 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
         event_name: activeEvent?.name ?? customEventName,
         event_date: activeEvent?.eventDate ?? customEventDate,
         certificate_type:
-          selectedCategory === 'Custom Certificate' && customCategoryLabel.trim()
+          selectedCategory === "Custom Certificate" && customCategoryLabel.trim()
             ? customCategoryLabel.trim()
             : selectedCategory,
-        certificate_id: chosen.alreadyIssuedCode ?? 'BX-CERT-PREVIEW-001',
+        certificate_id: chosen.alreadyIssuedCode ?? "BX-CERT-PREVIEW-001",
       };
     }
     const rec = importedPayload?.records[0];
     if (!rec) return null;
     return {
       student_name: rec.name,
-      roll_number: rec.rollNumber || 'N/A',
+      roll_number: rec.rollNumber || "N/A",
       email: rec.email,
-      department: rec.department || 'GENERAL',
+      department: rec.department || "GENERAL",
       event_name: activeEvent?.name ?? customEventName,
       event_date: activeEvent?.eventDate ?? customEventDate,
       certificate_type:
         rec.certificateCategory ||
-        (selectedCategory === 'Custom Certificate' && customCategoryLabel.trim()
+        (selectedCategory === "Custom Certificate" && customCategoryLabel.trim()
           ? customCategoryLabel.trim()
           : selectedCategory),
-      certificate_id: 'BX-CERT-PREVIEW-001',
+      certificate_id: "BX-CERT-PREVIEW-001",
     };
   }, [
     dataSource,
@@ -311,26 +303,26 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
 
   const handleGenerateBulk = async (sendEmailNow: boolean) => {
     if (!selectedTemplateId) {
-      showToast('Select a certificate template first.', 'error');
+      showToast("Select a certificate template first.", "error");
       return;
     }
-    if (dataSource === 'event_registrations' && selectedRegIds.length === 0) {
-      showToast('Select at least one eligible participant.', 'error');
+    if (dataSource === "event_registrations" && selectedRegIds.length === 0) {
+      showToast("Select at least one eligible participant.", "error");
       return;
     }
     if (
-      dataSource === 'spreadsheet_import' &&
+      dataSource === "spreadsheet_import" &&
       (!importedPayload || importedPayload.records.length === 0)
     ) {
-      showToast('Confirm an Excel/CSV participant list before generating.', 'error');
+      showToast("Confirm an Excel/CSV participant list before generating.", "error");
       return;
     }
 
     setGenerating(true);
     try {
-      const res = await fetch('/api/certificates', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/certificates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           eventId: fixedEventId || selectedEventId || undefined,
           eventName: activeEvent?.name ?? customEventName,
@@ -338,12 +330,11 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
           templateId: selectedTemplateId,
           category: selectedCategory,
           customCategoryLabel:
-            selectedCategory === 'Custom Certificate' ? customCategoryLabel : undefined,
+            selectedCategory === "Custom Certificate" ? customCategoryLabel : undefined,
           source: dataSource,
-          registrationIds:
-            dataSource === 'event_registrations' ? selectedRegIds : undefined,
+          registrationIds: dataSource === "event_registrations" ? selectedRegIds : undefined,
           importedRecords:
-            dataSource === 'spreadsheet_import' ? importedPayload?.records : undefined,
+            dataSource === "spreadsheet_import" ? importedPayload?.records : undefined,
           regenerate: regenerateExisting,
           sendEmailNow,
         }),
@@ -357,7 +348,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
       };
 
       if (!res.ok) {
-        showToast(data.error ?? 'Failed to generate certificates.', 'error');
+        showToast(data.error ?? "Failed to generate certificates.", "error");
         return;
       }
 
@@ -365,15 +356,15 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
       const regenCount = data.regenerated?.length ?? 0;
       const skippedCount = data.skippedDuplicates?.length ?? 0;
       showToast(
-        `Issued: ${issuedCount}, Regenerated: ${regenCount}, Skipped duplicates: ${skippedCount}. ${data.deliveryNote ?? ''}`,
-        issuedCount + regenCount > 0 ? 'success' : 'info',
+        `Issued: ${issuedCount}, Regenerated: ${regenCount}, Skipped duplicates: ${skippedCount}. ${data.deliveryNote ?? ""}`,
+        issuedCount + regenCount > 0 ? "success" : "info",
       );
       await loadData();
-      if (dataSource === 'event_registrations') {
+      if (dataSource === "event_registrations") {
         await fetchEligibleParticipants();
       }
       await refreshState();
-      setActiveTab('issued');
+      setActiveTab("issued");
     } finally {
       setGenerating(false);
     }
@@ -382,8 +373,8 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
   const filteredCertificates = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return certificates.filter((c) => {
-      if (validityFilter !== 'ALL' && c.validityStatus !== validityFilter) return false;
-      if (statusFilter !== 'ALL' && c.distributionStatus !== statusFilter) return false;
+      if (validityFilter !== "ALL" && c.validityStatus !== validityFilter) return false;
+      if (statusFilter !== "ALL" && c.distributionStatus !== statusFilter) return false;
       if (!q) return true;
       return (
         c.certificateCode.toLowerCase().includes(q) ||
@@ -397,35 +388,33 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
 
   const handleBulkZipDownload = async () => {
     const ids =
-      selectedCertIds.length > 0
-        ? selectedCertIds
-        : filteredCertificates.map((c) => c.id);
+      selectedCertIds.length > 0 ? selectedCertIds : filteredCertificates.map((c) => c.id);
     if (ids.length === 0) {
-      showToast('No certificates selected for ZIP download.', 'error');
+      showToast("No certificates selected for ZIP download.", "error");
       return;
     }
     setWorkingBatchAction(true);
     try {
-      const res = await fetch('/api/certificates/zip', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/certificates/zip", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ certificateIds: ids }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
-        showToast(data.error ?? 'ZIP download failed.', 'error');
+        showToast(data.error ?? "ZIP download failed.", "error");
         return;
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
       a.download = `buildx-certificates-${ids.length}.zip`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast(`Downloaded ZIP archive with ${ids.length} PDF certificate(s).`, 'success');
+      showToast(`Downloaded ZIP archive with ${ids.length} PDF certificate(s).`, "success");
     } finally {
       setWorkingBatchAction(false);
     }
@@ -436,24 +425,24 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
       idsToSend ??
       (selectedCertIds.length > 0
         ? selectedCertIds
-        : filteredCertificates.filter((c) => c.validityStatus === 'Valid').map((c) => c.id));
+        : filteredCertificates.filter((c) => c.validityStatus === "Valid").map((c) => c.id));
     if (ids.length === 0) {
-      showToast('Select valid certificates to send.', 'error');
+      showToast("Select valid certificates to send.", "error");
       return;
     }
     setWorkingBatchAction(true);
     try {
-      const res = await fetch('/api/certificates/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/certificates/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ certificateIds: ids }),
       });
       const data = (await res.json()) as { error?: string; deliveryNote?: string };
       if (!res.ok) {
-        showToast(data.error ?? 'Failed to distribute certificates.', 'error');
+        showToast(data.error ?? "Failed to distribute certificates.", "error");
         return;
       }
-      showToast(data.deliveryNote ?? 'Certificate distribution processed.', 'success');
+      showToast(data.deliveryNote ?? "Certificate distribution processed.", "success");
       await loadData();
       await refreshState();
     } finally {
@@ -463,38 +452,35 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
 
   const handleViewDeliveryLogs = async (cert: CertificateRecord) => {
     const res = await fetch(`/api/certificates/${encodeURIComponent(cert.id)}/resend`, {
-      cache: 'no-store',
+      cache: "no-store",
     });
     if (res.ok) {
       const data = (await res.json()) as { logs: CertificateDeliveryLog[] };
       setLogsDialog({ cert, logs: data.logs ?? [] });
     } else {
-      showToast('Failed to load delivery history.', 'error');
+      showToast("Failed to load delivery history.", "error");
     }
   };
 
   const handleRevokeConfirm = async () => {
     if (!revokeTarget) return;
     if (!revokeReason.trim()) {
-      showToast('Please enter a revocation reason.', 'error');
+      showToast("Please enter a revocation reason.", "error");
       return;
     }
-    const res = await fetch(
-      `/api/certificates/${encodeURIComponent(revokeTarget.id)}/revoke`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: revokeReason }),
-      },
-    );
+    const res = await fetch(`/api/certificates/${encodeURIComponent(revokeTarget.id)}/revoke`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason: revokeReason }),
+    });
     const data = (await res.json()) as { error?: string };
     if (!res.ok) {
-      showToast(data.error ?? 'Failed to revoke certificate.', 'error');
+      showToast(data.error ?? "Failed to revoke certificate.", "error");
       return;
     }
-    showToast(`Certificate ${revokeTarget.certificateCode} revoked.`, 'success');
+    showToast(`Certificate ${revokeTarget.certificateCode} revoked.`, "success");
     setRevokeTarget(null);
-    setRevokeReason('');
+    setRevokeReason("");
     await loadData();
     await refreshState();
   };
@@ -512,21 +498,18 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
     const isEdit = Boolean(payload.id);
     const url = isEdit
       ? `/api/certificates/templates/${encodeURIComponent(payload.id!)}`
-      : '/api/certificates/templates';
+      : "/api/certificates/templates";
     const res = await fetch(url, {
-      method: isEdit ? 'PATCH' : 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: isEdit ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
     const data = (await res.json()) as { template?: CertificateTemplate; error?: string };
     if (!res.ok) {
-      showToast(data.error ?? 'Failed to save certificate template.', 'error');
+      showToast(data.error ?? "Failed to save certificate template.", "error");
       return;
     }
-    showToast(
-      `Certificate template "${data.template?.name}" saved cleanly.`,
-      'success',
-    );
+    showToast(`Certificate template "${data.template?.name}" saved cleanly.`, "success");
     setEditingTemplate(null);
     await loadData();
     if (data.template) setSelectedTemplateId(data.template.id);
@@ -534,28 +517,28 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
 
   const handleDeleteTemplate = async (id: string) => {
     const res = await fetch(`/api/certificates/templates/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
+      method: "DELETE",
     });
     if (!res.ok) {
-      showToast('Failed to delete certificate template.', 'error');
+      showToast("Failed to delete certificate template.", "error");
       return;
     }
-    showToast('Certificate template removed.', 'success');
+    showToast("Certificate template removed.", "success");
     await loadData();
   };
 
   const stats = useMemo(() => {
     const total = certificates.length;
     const sent = certificates.filter(
-      (c) => c.distributionStatus === 'Sent' || c.distributionStatus === 'Delivered',
+      (c) => c.distributionStatus === "Sent" || c.distributionStatus === "Delivered",
     ).length;
     const queuedOrGenerated = certificates.filter(
       (c) =>
-        c.distributionStatus === 'Generated' ||
-        c.distributionStatus === 'Queued' ||
-        c.distributionStatus === 'Resend Pending',
+        c.distributionStatus === "Generated" ||
+        c.distributionStatus === "Queued" ||
+        c.distributionStatus === "Resend Pending",
     ).length;
-    const revoked = certificates.filter((c) => c.validityStatus === 'Revoked').length;
+    const revoked = certificates.filter((c) => c.validityStatus === "Revoked").length;
     return { total, sent, queuedOrGenerated, revoked };
   }, [certificates]);
 
@@ -563,11 +546,11 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
     <div className="space-y-5">
       {!fixedEventId && (
         <PageHeroBanner
-          title={isStudent ? 'My Event Certificates' : 'Certificate Management & Bulk Distribution'}
+          title={isStudent ? "My Event Certificates" : "Certificate Management & Bulk Distribution"}
           description={
             isStudent
-              ? 'View, verify, and download official BuildX PDF certificates issued for your attended events.'
-              : 'Design visual certificate templates, pull eligible participants or map Excel/CSV sheets, generate personalized PDFs with QR verification, and track email distribution.'
+              ? "View, verify, and download official BuildX PDF certificates issued for your attended events."
+              : "Design visual certificate templates, pull eligible participants or map Excel/CSV sheets, generate personalized PDFs with QR verification, and track email distribution."
           }
           icon={Award}
           illustrationSrc="/assets/campus_building_wide.png"
@@ -576,12 +559,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryStatCard
-          label="Issued Certificates"
-          value={stats.total}
-          icon={Award}
-          tone="blue"
-        />
+        <SummaryStatCard label="Issued Certificates" value={stats.total} icon={Award} tone="blue" />
         <SummaryStatCard
           label="Sent / Distributed"
           value={stats.sent}
@@ -595,7 +573,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
           tone="amber"
         />
         <SummaryStatCard
-          label={isStudent ? 'Verified Valid' : 'Reusable Templates'}
+          label={isStudent ? "Verified Valid" : "Reusable Templates"}
           value={isStudent ? stats.total - stats.revoked : templates.length}
           icon={isStudent ? FileCheck2 : LayoutTemplate}
           tone="indigo"
@@ -603,10 +581,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
       </div>
 
       <Card className="overflow-hidden border-slate-200/80 shadow-xs">
-        <Tabs
-          value={activeTab}
-          onValueChange={(v) => setActiveTab(v as typeof activeTab)}
-        >
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
           <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-3">
             <TabsList>
               {canManage && (
@@ -617,7 +592,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
               )}
               <TabsTrigger value="issued" className="gap-1.5 text-xs">
                 <Award className="h-3.5 w-3.5" />
-                {isStudent ? 'My Certificates' : `Issued Registry (${certificates.length})`}
+                {isStudent ? "My Certificates" : `Issued Registry (${certificates.length})`}
               </TabsTrigger>
               {canManage && (
                 <TabsTrigger value="templates" className="gap-1.5 text-xs">
@@ -693,9 +668,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                     <Label className="text-xs font-medium">Default Category</Label>
                     <select
                       value={selectedCategory}
-                      onChange={(e) =>
-                        setSelectedCategory(e.target.value as CertificateCategory)
-                      }
+                      onChange={(e) => setSelectedCategory(e.target.value as CertificateCategory)}
                       className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-900"
                     >
                       {CERTIFICATE_CATEGORIES.map((cat) => (
@@ -706,7 +679,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                     </select>
                   </div>
 
-                  {selectedCategory === 'Custom Certificate' && (
+                  {selectedCategory === "Custom Certificate" && (
                     <div className="space-y-1.5">
                       <Label className="text-xs font-medium">Custom Category Title</Label>
                       <Input
@@ -727,17 +700,18 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                         Participant Data Source
                       </h3>
                       <p className="text-xs text-slate-500">
-                        Pull eligible BuildX attendees automatically or upload any custom Excel/CSV spreadsheet.
+                        Pull eligible BuildX attendees automatically or upload any custom Excel/CSV
+                        spreadsheet.
                       </p>
                     </div>
                     <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
                       <button
                         type="button"
-                        onClick={() => setDataSource('event_registrations')}
-                        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                          dataSource === 'event_registrations'
-                            ? 'bg-[var(--bx-accent)] text-white shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
+                        onClick={() => setDataSource("event_registrations")}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
+                          dataSource === "event_registrations"
+                            ? "bg-[var(--bx-accent)] text-white shadow-xs"
+                            : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
                         <Users className="h-3.5 w-3.5" />
@@ -745,11 +719,11 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setDataSource('spreadsheet_import')}
-                        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                          dataSource === 'spreadsheet_import'
-                            ? 'bg-[var(--bx-accent)] text-white shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
+                        onClick={() => setDataSource("spreadsheet_import")}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
+                          dataSource === "spreadsheet_import"
+                            ? "bg-[var(--bx-accent)] text-white shadow-xs"
+                            : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
                         <FileSpreadsheet className="h-3.5 w-3.5" />
@@ -758,21 +732,22 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                     </div>
                   </div>
 
-                  {dataSource === 'event_registrations' ? (
+                  {dataSource === "event_registrations" ? (
                     <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
                       {!fixedEventId && !selectedEventId ? (
                         <p className="text-xs text-slate-500">
-                          Select an event above to fetch registered &amp; attendance-verified participants, or switch to Excel/CSV Import.
+                          Select an event above to fetch registered &amp; attendance-verified
+                          participants, or switch to Excel/CSV Import.
                         </p>
                       ) : (
                         <>
                           <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="text-xs text-slate-600">
-                              Eligibility Rule:{' '}
+                              Eligibility Rule:{" "}
                               <span className="font-semibold text-slate-900">
-                                {activeEvent?.certificateEligibilityRule === 'present_only'
-                                  ? 'Confirmed & Marked Present Only'
-                                  : 'Confirmed Registrations & Present'}
+                                {activeEvent?.certificateEligibilityRule === "present_only"
+                                  ? "Confirmed & Marked Present Only"
+                                  : "Confirmed Registrations & Present"}
                               </span>
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
@@ -800,7 +775,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                                   </option>
                                 ))}
                               </select>
-                              <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-700">
                                 <input
                                   type="checkbox"
                                   checked={onlyMissing}
@@ -824,9 +799,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                                       }
                                       onChange={(e) =>
                                         setSelectedRegIds(
-                                          e.target.checked
-                                            ? participants.map((p) => p.id)
-                                            : [],
+                                          e.target.checked ? participants.map((p) => p.id) : [],
                                         )
                                       }
                                     />
@@ -840,14 +813,21 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                               <TableBody>
                                 {loadingParticipants ? (
                                   <TableRow>
-                                    <TableCell colSpan={5} className="py-6 text-center text-slate-500">
+                                    <TableCell
+                                      colSpan={5}
+                                      className="py-6 text-center text-slate-500"
+                                    >
                                       Loading eligible participants…
                                     </TableCell>
                                   </TableRow>
                                 ) : participants.length === 0 ? (
                                   <TableRow>
-                                    <TableCell colSpan={5} className="py-6 text-center text-slate-500">
-                                      No eligible participants found. Mark attendance as Present first or adjust filters.
+                                    <TableCell
+                                      colSpan={5}
+                                      className="py-6 text-center text-slate-500"
+                                    >
+                                      No eligible participants found. Mark attendance as Present
+                                      first or adjust filters.
                                     </TableCell>
                                   </TableRow>
                                 ) : (
@@ -867,8 +847,12 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                                         />
                                       </TableCell>
                                       <TableCell className="px-3">
-                                        <p className="font-medium text-slate-900">{p.studentName}</p>
-                                        <p className="font-mono text-[11px] text-slate-500">{p.studentEmail}</p>
+                                        <p className="font-medium text-slate-900">
+                                          {p.studentName}
+                                        </p>
+                                        <p className="font-mono text-[11px] text-slate-500">
+                                          {p.studentEmail}
+                                        </p>
                                       </TableCell>
                                       <TableCell className="px-3">
                                         {p.studentRollNumber} · {p.departmentCode}
@@ -878,7 +862,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                                       </TableCell>
                                       <TableCell className="px-3 font-mono text-[11px] text-slate-600">
                                         {p.alreadyIssuedCode ? (
-                                          <span className="text-emerald-700 font-semibold">
+                                          <span className="font-semibold text-emerald-700">
                                             {p.alreadyIssuedCode}
                                           </span>
                                         ) : (
@@ -897,14 +881,14 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                   ) : (
                     <DataImportMapper
                       scope="certificates"
-                      requiredFields={['email', 'name']}
+                      requiredFields={["email", "name"]}
                       checkDuplicateRollNumbers={false}
                       confirmButtonLabel="Confirm Spreadsheet Certificate Rows"
                       onConfirm={(payload) => {
                         setImportedPayload(payload);
                         showToast(
                           `Loaded ${payload.records.length} validated participant row(s) from ${payload.fileName}.`,
-                          'success',
+                          "success",
                         );
                       }}
                     />
@@ -913,14 +897,14 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
 
                 {/* Step 3: Sample Preview & Duplicate Protection & Issue Actions */}
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                  <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                  <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 lg:col-span-7">
                     <div className="flex items-center justify-between">
                       <h4 className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
                         <Eye className="h-3.5 w-3.5 text-[var(--bx-accent)]" />
                         Live Sample Certificate Render Preview
                       </h4>
                       <span className="text-[11px] text-slate-500">
-                        Template: {activeTemplate?.name ?? 'None'}
+                        Template: {activeTemplate?.name ?? "None"}
                       </span>
                     </div>
 
@@ -930,15 +914,15 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                         style={{
                           backgroundImage:
                             activeTemplate.backgroundPreviewUrl &&
-                            !activeTemplate.backgroundMimeType?.includes('pdf')
+                            !activeTemplate.backgroundMimeType?.includes("pdf")
                               ? `url(${activeTemplate.backgroundPreviewUrl})`
                               : undefined,
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center',
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
                         }}
                       >
                         {(!activeTemplate.backgroundPreviewUrl ||
-                          activeTemplate.backgroundMimeType?.includes('pdf')) && (
+                          activeTemplate.backgroundMimeType?.includes("pdf")) && (
                           <>
                             <div className="pointer-events-none absolute inset-2 rounded border-2 border-[#1a73e8]" />
                             <div className="pointer-events-none absolute top-3.5 right-3.5 left-3.5 h-2 bg-[#1a73e8]" />
@@ -959,29 +943,30 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                               textAlign: el.align,
                             }}
                           >
-                            {el.type === 'qr'
-                              ? '[QR]'
+                            {el.type === "qr"
+                              ? "[QR]"
                               : renderPersonalizedTemplate(el.content, samplePreviewParticipant)}
                           </div>
                         ))}
                       </div>
                     ) : (
                       <div className="rounded-lg border border-dashed border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
-                        Select participants or confirm an Excel/CSV sheet to preview populated placeholders.
+                        Select participants or confirm an Excel/CSV sheet to preview populated
+                        placeholders.
                       </div>
                     )}
                   </div>
 
-                  <div className="lg:col-span-5 flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 space-y-4">
+                  <div className="flex flex-col justify-between space-y-4 rounded-xl border border-slate-200 bg-white p-4 lg:col-span-5">
                     <div className="space-y-3 text-xs">
                       <h4 className="text-sm font-semibold text-slate-900">
                         Generation &amp; Distribution Summary
                       </h4>
-                      <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+                      <div className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
                         <div className="flex justify-between">
                           <span className="text-slate-500">Selected Source:</span>
                           <span className="font-semibold text-slate-900">
-                            {dataSource === 'event_registrations'
+                            {dataSource === "event_registrations"
                               ? `Event Participants (${selectedRegIds.length})`
                               : `Spreadsheet (${importedPayload?.records.length ?? 0} rows)`}
                           </span>
@@ -993,12 +978,12 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                         <div className="flex justify-between">
                           <span className="text-slate-500">Template:</span>
                           <span className="font-medium text-slate-900">
-                            {activeTemplate?.name ?? '—'}
+                            {activeTemplate?.name ?? "—"}
                           </span>
                         </div>
                       </div>
 
-                      <label className="flex items-start gap-2 rounded-lg border border-slate-200 p-3 cursor-pointer">
+                      <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 p-3">
                         <input
                           type="checkbox"
                           checked={regenerateExisting}
@@ -1010,7 +995,8 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                             Allow regeneration of existing certificates
                           </strong>
                           <span className="text-[11px] text-slate-500">
-                            By default, BuildX skips recipients who already hold a valid certificate for this event &amp; category.
+                            By default, BuildX skips recipients who already hold a valid certificate
+                            for this event &amp; category.
                           </span>
                         </span>
                       </label>
@@ -1025,7 +1011,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                         className="w-full gap-1.5 text-xs"
                       >
                         <Award className="h-3.5 w-3.5" />
-                        {generating ? 'Generating…' : 'Generate PDF Certificates Only'}
+                        {generating ? "Generating…" : "Generate PDF Certificates Only"}
                       </Button>
                       <Button
                         type="button"
@@ -1034,9 +1020,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                         className="w-full gap-1.5 text-xs"
                       >
                         <Send className="h-3.5 w-3.5" />
-                        {generating
-                          ? 'Generating & Sending…'
-                          : 'Generate & Email Certificates Now'}
+                        {generating ? "Generating & Sending…" : "Generate & Email Certificates Now"}
                       </Button>
                     </div>
                   </div>
@@ -1047,8 +1031,8 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
             {/* TAB 2: ISSUED CERTIFICATES REGISTRY & DOWNLOAD / EMAIL TRACKING */}
             <TabsContent value="issued" className="mt-0 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-                  <div className="relative flex-1 max-w-xs">
+                <div className="flex min-w-[260px] flex-1 flex-wrap items-center gap-2">
+                  <div className="relative max-w-xs flex-1">
                     <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                     <Input
                       value={searchQuery}
@@ -1059,9 +1043,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                   </div>
                   <select
                     value={validityFilter}
-                    onChange={(e) =>
-                      setValidityFilter(e.target.value as typeof validityFilter)
-                    }
+                    onChange={(e) => setValidityFilter(e.target.value as typeof validityFilter)}
                     className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
                   >
                     <option value="ALL">All Validity</option>
@@ -1089,7 +1071,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                     variant="outline"
                     disabled={workingBatchAction || filteredCertificates.length === 0}
                     onClick={() => void handleBulkZipDownload()}
-                    className="h-9 gap-1.5 text-xs bg-white"
+                    className="h-9 gap-1.5 bg-white text-xs"
                   >
                     <Archive className="h-3.5 w-3.5" />
                     Download ZIP ({selectedCertIds.length || filteredCertificates.length})
@@ -1223,7 +1205,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                               >
                                 <ExternalLink className="h-3.5 w-3.5" />
                               </a>
-                              {canManage && cert.validityStatus === 'Valid' && (
+                              {canManage && cert.validityStatus === "Valid" && (
                                 <>
                                   <Button
                                     type="button"
@@ -1241,7 +1223,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                                     variant="ghost"
                                     onClick={() => {
                                       setRevokeTarget(cert);
-                                      setRevokeReason('');
+                                      setRevokeReason("");
                                     }}
                                     title="Revoke certificate"
                                     className="h-7 px-2 text-xs text-rose-600"
@@ -1267,8 +1249,8 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-semibold text-slate-900">
-                        {editingTemplate === 'new'
-                          ? 'Create Certificate Template'
+                        {editingTemplate === "new"
+                          ? "Create Certificate Template"
                           : `Editing: ${editingTemplate.name}`}
                       </h3>
                       <Button
@@ -1282,7 +1264,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                       </Button>
                     </div>
                     <CertificateTemplateEditor
-                      initialTemplate={editingTemplate === 'new' ? null : editingTemplate}
+                      initialTemplate={editingTemplate === "new" ? null : editingTemplate}
                       onSave={handleSaveTemplate}
                       onCancel={() => setEditingTemplate(null)}
                     />
@@ -1295,13 +1277,14 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                           Reusable Certificate Templates
                         </h3>
                         <p className="text-xs text-slate-500">
-                          Create or customize visual templates with PNG/JPG/PDF backgrounds, dynamic placeholders, signatures, and QR verification blocks.
+                          Create or customize visual templates with PNG/JPG/PDF backgrounds, dynamic
+                          placeholders, signatures, and QR verification blocks.
                         </p>
                       </div>
                       <Button
                         type="button"
                         size="sm"
-                        onClick={() => setEditingTemplate('new')}
+                        onClick={() => setEditingTemplate("new")}
                         className="gap-1.5 text-xs"
                       >
                         <Plus className="h-3.5 w-3.5" />
@@ -1312,7 +1295,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                       {templates.map((tpl) => (
                         <Card key={tpl.id} className="overflow-hidden border-slate-200 shadow-none">
-                          <div className="border-b border-slate-100 bg-slate-50/80 px-4 py-3 flex items-start justify-between gap-2">
+                          <div className="flex items-start justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-4 py-3">
                             <div>
                               <CardTitle className="text-sm font-semibold text-slate-900">
                                 {tpl.name}
@@ -1322,8 +1305,8 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                               </p>
                             </div>
                           </div>
-                          <CardContent className="p-4 space-y-3 text-xs">
-                            <p className="text-slate-600 line-clamp-2">{tpl.description}</p>
+                          <CardContent className="space-y-3 p-4 text-xs">
+                            <p className="line-clamp-2 text-slate-600">{tpl.description}</p>
                             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                               <div className="flex items-center gap-1.5">
                                 <Button
@@ -1341,7 +1324,7 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                                   variant="ghost"
                                   onClick={() => {
                                     setSelectedTemplateId(tpl.id);
-                                    setActiveTab('generate');
+                                    setActiveTab("generate");
                                   }}
                                   className="h-8 text-xs text-[#1a73e8]"
                                 >
@@ -1375,16 +1358,14 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
       <Dialog open={Boolean(previewCert)} onOpenChange={(o) => !o && setPreviewCert(null)}>
         <DialogContent className="sm:max-w-4xl">
           <DialogHeader>
-            <DialogTitle>
-              Certificate Preview · {previewCert?.certificateCode}
-            </DialogTitle>
+            <DialogTitle>Certificate Preview · {previewCert?.certificateCode}</DialogTitle>
             <DialogDescription>
-              Issued to {previewCert?.recipientName} ({previewCert?.rollNumber}) for{' '}
+              Issued to {previewCert?.recipientName} ({previewCert?.rollNumber}) for{" "}
               {previewCert?.eventName}
             </DialogDescription>
           </DialogHeader>
           {previewCert && (
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100 h-[62vh]">
+            <div className="h-[62vh] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
               <iframe
                 src={`/api/certificates/${encodeURIComponent(previewCert.id)}/pdf?inline=1`}
                 title={previewCert.certificateCode}
@@ -1413,11 +1394,9 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
       <Dialog open={Boolean(logsDialog)} onOpenChange={(o) => !o && setLogsDialog(null)}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>
-              Delivery History · {logsDialog?.cert.certificateCode}
-            </DialogTitle>
+            <DialogTitle>Delivery History · {logsDialog?.cert.certificateCode}</DialogTitle>
             <DialogDescription>
-              Recipient: {logsDialog?.cert.recipientEmail} · Current Status:{' '}
+              Recipient: {logsDialog?.cert.recipientEmail} · Current Status:{" "}
               {logsDialog?.cert.distributionStatus}
             </DialogDescription>
           </DialogHeader>
@@ -1441,7 +1420,9 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
                 ) : (
                   logsDialog?.logs.map((l) => (
                     <TableRow key={l.id}>
-                      <TableCell className="px-3 font-mono text-[11px]">{l.lastAttemptAt}</TableCell>
+                      <TableCell className="px-3 font-mono text-[11px]">
+                        {l.lastAttemptAt}
+                      </TableCell>
                       <TableCell className="px-3">{l.deliveryMode}</TableCell>
                       <TableCell className="px-3">
                         <StatusTag status={l.status} />
@@ -1470,8 +1451,8 @@ export function CertificatesPage({ fixedEventId }: { fixedEventId?: string }) {
               Revoke Certificate
             </DialogTitle>
             <DialogDescription>
-              Public verification links for{' '}
-              <strong>{revokeTarget?.certificateCode}</strong> will immediately show Revoked status.
+              Public verification links for <strong>{revokeTarget?.certificateCode}</strong> will
+              immediately show Revoked status.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">

@@ -1,13 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/api-guard';
-import { getPublicBuildXState } from '@/lib/server-store';
-import { closeTicketOnServer, getTicketDetailBundleForUser } from '@/lib/tickets';
-import type { TicketResolutionType } from '@/types/buildx';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/api-guard";
+import { getPublicBuildXState } from "@/lib/server-store";
+import { closeTicketOnServer, getTicketDetailBundleForUser } from "@/lib/tickets";
+import type { TicketResolutionType } from "@/types/buildx";
 
-export async function POST(
-  req: NextRequest,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   const auth = requireAuth(req, { requireOrigin: true });
   if (auth.errorResponse) return auth.errorResponse;
   const { id } = await context.params;
@@ -22,7 +19,7 @@ export async function POST(
       id,
       {
         resolutionType: body.resolutionType,
-        resolutionReason: String(body.resolutionReason ?? ''),
+        resolutionReason: String(body.resolutionReason ?? ""),
       },
       auth.user,
     );
@@ -38,7 +35,6 @@ export async function POST(
       state,
     });
   } catch {
-    return NextResponse.json({ error: 'Invalid close payload.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid close payload." }, { status: 400 });
   }
 }
-

@@ -33,13 +33,7 @@ export function ExploreFilters({
   onChange: (patch: Partial<ExploreFilterState>) => void;
   showKindAndSort?: boolean;
 }) {
-  const hasFilters = !!(
-    value.q ||
-    value.department ||
-    value.category ||
-    value.tech ||
-    value.kind
-  );
+  const hasFilters = !!(value.q || value.department || value.category || value.tech || value.kind);
 
   return (
     <div className="bg-card shadow-card grid min-w-0 gap-3 rounded-xl border p-4">

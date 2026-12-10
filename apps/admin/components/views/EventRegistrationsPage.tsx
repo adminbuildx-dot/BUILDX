@@ -1,23 +1,12 @@
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import {
-  CheckCircle2,
-  ClipboardList,
-  Download,
-  ExternalLink,
-  Search,
-  Users,
-} from 'lucide-react';
-import {
-  PageHeroBanner,
-  StatusTag,
-  SummaryStatCard,
-} from '@/components/common/UiPrimitives';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input-primitives';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CheckCircle2, ClipboardList, Download, ExternalLink, Search, Users } from "lucide-react";
+import { PageHeroBanner, StatusTag, SummaryStatCard } from "@/components/common/UiPrimitives";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input-primitives";
 import {
   Table,
   TableBody,
@@ -25,38 +14,33 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { useBuildX } from '@/context/BuildXContext';
-import type {
-  EventRecord,
-  EventRegistration,
-  EventRegistrationStatus,
-} from '@/types/buildx';
+} from "@/components/ui/table";
+import { useBuildX } from "@/context/BuildXContext";
+import type { EventRecord, EventRegistration, EventRegistrationStatus } from "@/types/buildx";
 
 export function EventRegistrationsPage() {
   const router = useRouter();
   const { state, showToast } = useBuildX();
   const user = state.currentUser;
-  const isStudent = user?.role === 'student';
-  const isStaff = user?.role === 'super_admin' || user?.role === 'admin';
+  const isStudent = user?.role === "student";
+  const isStaff = user?.role === "super_admin" || user?.role === "admin";
 
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [registrations, setRegistrations] = useState<EventRegistration[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [eventFilter, setEventFilter] = useState('ALL');
-  const [deptFilter, setDeptFilter] = useState('ALL');
-  const [yearFilter, setYearFilter] = useState('ALL');
-  const [statusFilter, setStatusFilter] = useState('ALL');
-  const [search, setSearch] = useState('');
+  const [eventFilter, setEventFilter] = useState("ALL");
+  const [deptFilter, setDeptFilter] = useState("ALL");
+  const [yearFilter, setYearFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [search, setSearch] = useState("");
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const qs =
-        eventFilter !== 'ALL' ? `?eventId=${encodeURIComponent(eventFilter)}` : '';
+      const qs = eventFilter !== "ALL" ? `?eventId=${encodeURIComponent(eventFilter)}` : "";
       const res = await fetch(`/api/events/registrations${qs}`, {
-        cache: 'no-store',
+        cache: "no-store",
       });
       if (res.ok) {
         const data = (await res.json()) as {
@@ -73,9 +57,8 @@ export function EventRegistrationsPage() {
 
   useEffect(() => {
     let active = true;
-    const qs =
-      eventFilter !== 'ALL' ? `?eventId=${encodeURIComponent(eventFilter)}` : '';
-    fetch(`/api/events/registrations${qs}`, { cache: 'no-store' })
+    const qs = eventFilter !== "ALL" ? `?eventId=${encodeURIComponent(eventFilter)}` : "";
+    fetch(`/api/events/registrations${qs}`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { events?: EventRecord[]; registrations?: EventRegistration[] } | null) => {
         if (!active) return;
@@ -102,9 +85,9 @@ export function EventRegistrationsPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return registrations.filter((r) => {
-      if (deptFilter !== 'ALL' && r.departmentCode !== deptFilter) return false;
-      if (yearFilter !== 'ALL' && String(r.academicYear) !== yearFilter) return false;
-      if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+      if (deptFilter !== "ALL" && r.departmentCode !== deptFilter) return false;
+      if (yearFilter !== "ALL" && String(r.academicYear) !== yearFilter) return false;
+      if (statusFilter !== "ALL" && r.status !== statusFilter) return false;
       if (!q) return true;
       return (
         r.studentName.toLowerCase().includes(q) ||
@@ -115,39 +98,36 @@ export function EventRegistrationsPage() {
     });
   }, [registrations, deptFilter, yearFilter, statusFilter, search]);
 
-  const handleUpdateStatus = async (
-    reg: EventRegistration,
-    status: EventRegistrationStatus,
-  ) => {
+  const handleUpdateStatus = async (reg: EventRegistration, status: EventRegistrationStatus) => {
     const res = await fetch(`/api/events/${encodeURIComponent(reg.eventId)}/register`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ registrationId: reg.id, status }),
     });
     const data = (await res.json()) as { error?: string };
     if (!res.ok) {
-      showToast(data.error ?? 'Failed to update registration.', 'error');
+      showToast(data.error ?? "Failed to update registration.", "error");
       return;
     }
-    showToast(`Updated ${reg.registrationRef} to ${status}.`, 'success');
+    showToast(`Updated ${reg.registrationRef} to ${status}.`, "success");
     await loadData();
   };
 
   return (
     <div className="space-y-5">
       <PageHeroBanner
-        title={isStudent ? 'My Event Registrations' : 'Event Registrations Directory'}
+        title={isStudent ? "My Event Registrations" : "Event Registrations Directory"}
         description={
           isStudent
-            ? 'Track your event seat confirmations, QR check-in tokens, and attendance status across BuildX events.'
-            : 'Search, filter, approve, cancel, and export student registrations across all published BuildX events.'
+            ? "Track your event seat confirmations, QR check-in tokens, and attendance status across BuildX events."
+            : "Search, filter, approve, cancel, and export student registrations across all published BuildX events."
         }
         icon={ClipboardList}
         backLabel="Back to All Events"
-        onBack={() => router.push('/events')}
+        onBack={() => router.push("/events")}
         illustrationSrc="/assets/campus_building_wide.png"
         actions={
-          isStaff && eventFilter !== 'ALL' ? (
+          isStaff && eventFilter !== "ALL" ? (
             <a
               href={`/api/events/${encodeURIComponent(eventFilter)}/register?format=csv`}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
@@ -168,21 +148,21 @@ export function EventRegistrationsPage() {
         />
         <SummaryStatCard
           label="Confirmed Seats"
-          value={registrations.filter((r) => r.status === 'Confirmed').length}
+          value={registrations.filter((r) => r.status === "Confirmed").length}
           icon={CheckCircle2}
           tone="emerald"
         />
         <SummaryStatCard
           label="Marked Present"
-          value={registrations.filter((r) => r.attendanceStatus === 'Present').length}
+          value={registrations.filter((r) => r.attendanceStatus === "Present").length}
           icon={ClipboardList}
           tone="indigo"
         />
       </div>
 
       <Card className="border-slate-200/80 shadow-xs">
-        <CardContent className="p-4 flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[220px] flex-1 max-w-xs">
+        <CardContent className="flex flex-wrap items-center gap-2 p-4">
+          <div className="relative max-w-xs min-w-[220px] flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <Input
               value={search}
@@ -285,9 +265,7 @@ export function EventRegistrationsPage() {
                       </p>
                     </TableCell>
                     <TableCell className="px-4 py-3">
-                      <p className="font-medium text-slate-900">
-                        {ev?.name ?? r.eventId}
-                      </p>
+                      <p className="font-medium text-slate-900">{ev?.name ?? r.eventId}</p>
                       <p className="text-[11px] text-slate-500">{ev?.eventDate}</p>
                     </TableCell>
                     <TableCell className="px-4 py-3">
@@ -299,7 +277,7 @@ export function EventRegistrationsPage() {
                     <TableCell className="px-4 py-3">
                       <StatusTag status={r.attendanceStatus} />
                     </TableCell>
-                    <TableCell className="px-4 py-3 text-right space-x-1">
+                    <TableCell className="space-x-1 px-4 py-3 text-right">
                       <Button
                         type="button"
                         size="sm"
@@ -309,23 +287,23 @@ export function EventRegistrationsPage() {
                       >
                         <ExternalLink className="mr-1 h-3 w-3" /> Event
                       </Button>
-                      {isStaff && r.status === 'Pending Approval' && (
+                      {isStaff && r.status === "Pending Approval" && (
                         <Button
                           type="button"
                           size="sm"
                           variant="outline"
-                          onClick={() => void handleUpdateStatus(r, 'Confirmed')}
+                          onClick={() => void handleUpdateStatus(r, "Confirmed")}
                           className="h-7 text-xs text-emerald-700"
                         >
                           Approve
                         </Button>
                       )}
-                      {r.status !== 'Cancelled' && (
+                      {r.status !== "Cancelled" && (
                         <Button
                           type="button"
                           size="sm"
                           variant="ghost"
-                          onClick={() => void handleUpdateStatus(r, 'Cancelled')}
+                          onClick={() => void handleUpdateStatus(r, "Cancelled")}
                           className="h-7 text-xs text-slate-500 hover:text-rose-600"
                         >
                           Cancel

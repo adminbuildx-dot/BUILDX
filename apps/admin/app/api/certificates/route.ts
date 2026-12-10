@@ -1,29 +1,29 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/api-guard';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/api-guard";
 import {
   bulkGenerateCertificates,
   getEligibleEventParticipants,
   listCertificateTemplates,
   listCertificatesForUser,
   type BulkGenerateCertificatesInput,
-} from '@/lib/certificates';
-import { listEventsForUser } from '@/lib/events';
-import type { CertificateCategory, ImportMappedRecord } from '@/types/buildx';
+} from "@/lib/certificates";
+import { listEventsForUser } from "@/lib/events";
+import type { CertificateCategory, ImportMappedRecord } from "@/types/buildx";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const auth = requireAuth(req);
   if (auth.errorResponse) return auth.errorResponse;
 
-  const eventId = req.nextUrl.searchParams.get('eventId')?.trim() || undefined;
-  const fetchEligible = req.nextUrl.searchParams.get('eligible') === 'true';
+  const eventId = req.nextUrl.searchParams.get("eventId")?.trim() || undefined;
+  const fetchEligible = req.nextUrl.searchParams.get("eligible") === "true";
 
   if (fetchEligible && eventId) {
     try {
-      const dept = req.nextUrl.searchParams.get('department')?.trim() || 'ALL';
-      const category = req.nextUrl.searchParams.get('category')?.trim() || 'ALL';
-      const onlyMissing = req.nextUrl.searchParams.get('onlyMissing') === 'true';
+      const dept = req.nextUrl.searchParams.get("department")?.trim() || "ALL";
+      const category = req.nextUrl.searchParams.get("category")?.trim() || "ALL";
+      const onlyMissing = req.nextUrl.searchParams.get("onlyMissing") === "true";
       const data = getEligibleEventParticipants(eventId, auth.user, {
         department: dept,
         certificateCategory: category,
@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
       });
       return NextResponse.json(data);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to fetch participants.';
+      const msg = err instanceof Error ? err.message : "Failed to fetch participants.";
       return NextResponse.json({ error: msg }, { status: 403 });
     }
   }
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
       templateId?: string;
       category?: CertificateCategory;
       customCategoryLabel?: string;
-      source?: 'event_registrations' | 'spreadsheet_import';
+      source?: "event_registrations" | "spreadsheet_import";
       registrationIds?: string[];
       importedRecords?: ImportMappedRecord[];
       regenerate?: boolean;
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     };
 
     if (!body.templateId) {
-      return NextResponse.json({ error: 'Select a certificate template.' }, { status: 400 });
+      return NextResponse.json({ error: "Select a certificate template." }, { status: 400 });
     }
 
     const input: BulkGenerateCertificatesInput = {
@@ -75,9 +75,9 @@ export async function POST(req: NextRequest) {
       eventName: body.eventName,
       eventDate: body.eventDate,
       templateId: body.templateId,
-      category: body.category ?? 'Participation Certificate',
+      category: body.category ?? "Participation Certificate",
       customCategoryLabel: body.customCategoryLabel,
-      source: body.source ?? 'event_registrations',
+      source: body.source ?? "event_registrations",
       registrationIds: body.registrationIds,
       importedRecords: body.importedRecords,
       regenerate: Boolean(body.regenerate),
@@ -88,8 +88,8 @@ export async function POST(req: NextRequest) {
     const result = await bulkGenerateCertificates(input, auth.user);
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Certificate generation failed.';
-    const status = message.toLowerCase().includes('permission') ? 403 : 400;
+    const message = err instanceof Error ? err.message : "Certificate generation failed.";
+    const status = message.toLowerCase().includes("permission") ? 403 : 400;
     return NextResponse.json({ error: message }, { status });
   }
 }

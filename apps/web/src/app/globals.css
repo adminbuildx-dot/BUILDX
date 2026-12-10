@@ -1,5 +1,0 @@
-@import "tailwindcss";
-@import "@buildx/ui/globals.css";
-
-/* Scan shared UI package for class names. */
-@source "../../../../packages/ui/src";

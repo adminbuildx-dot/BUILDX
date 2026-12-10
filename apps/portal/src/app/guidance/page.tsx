@@ -4,13 +4,7 @@ import { PageHeader } from "@/components/blocks/page-header";
 import { StatusBadge } from "@/components/blocks/status-badge";
 import { GuidanceForm } from "@/components/guidance-form";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useStudentStore } from "@/lib/student-store";
 import { formatDateTime } from "@/lib/utils";
 import { ExternalLink, MessageSquare } from "lucide-react";

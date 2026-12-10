@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { validateSmtpSettingsInput } from '@/lib/analytics';
-import { guardMutation } from '@/lib/api-guard';
-import { testSmtpConnection } from '@/lib/email-transport';
-import { getPublicBuildXState } from '@/lib/server-store';
+import { NextRequest, NextResponse } from "next/server";
+import { validateSmtpSettingsInput } from "@/lib/analytics";
+import { guardMutation } from "@/lib/api-guard";
+import { testSmtpConnection } from "@/lib/email-transport";
+import { getPublicBuildXState } from "@/lib/server-store";
 
 export async function POST(req: NextRequest) {
   const denied = guardMutation(req);
@@ -17,10 +17,10 @@ export async function POST(req: NextRequest) {
     };
 
     const config = {
-      smtpHost: String(body.smtpHost ?? '').trim(),
+      smtpHost: String(body.smtpHost ?? "").trim(),
       port: Number(body.port ?? 0),
-      senderName: String(body.senderName ?? '').trim(),
-      senderEmail: String(body.senderEmail ?? '').trim(),
+      senderName: String(body.senderName ?? "").trim(),
+      senderEmail: String(body.senderEmail ?? "").trim(),
     };
 
     const validation = validateSmtpSettingsInput(config);
@@ -32,6 +32,6 @@ export async function POST(req: NextRequest) {
     const res = await testSmtpConnection(config, state.settings.general.supportEmail);
     return NextResponse.json(res);
   } catch {
-    return NextResponse.json({ error: 'Invalid SMTP test payload.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid SMTP test payload." }, { status: 400 });
   }
 }

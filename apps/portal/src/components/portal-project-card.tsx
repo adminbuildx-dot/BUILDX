@@ -164,9 +164,7 @@ export function PortalProjectCard({ project }: { project: StudentProject }) {
                 {initials(lead?.name ?? "BX")}
               </AvatarFallback>
             </Avatar>
-            <span className="text-muted-foreground truncate">
-              {lead?.name ?? "BuildX maker"}
-            </span>
+            <span className="text-muted-foreground truncate">{lead?.name ?? "BuildX maker"}</span>
           </div>
           <span className="text-muted-foreground inline-flex shrink-0 items-center gap-1 font-medium tabular-nums">
             <ArrowUp className="size-3.5" aria-hidden />

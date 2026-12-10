@@ -1,13 +1,13 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
-import { resolveSessionFromToken } from './auth';
+import assert from "node:assert/strict";
+import test from "node:test";
+import { resolveSessionFromToken } from "./auth";
 
-test('requires explicit sign-in for production admin sessions', () => {
+test("requires explicit sign-in for production admin sessions", () => {
   const env = process.env as Record<string, string | undefined>;
   const previousNodeEnv = env.NODE_ENV;
   const previousRequireLogin = env.BUILDX_REQUIRE_LOGIN;
 
-  env.NODE_ENV = 'production';
+  env.NODE_ENV = "production";
   delete env.BUILDX_REQUIRE_LOGIN;
 
   try {

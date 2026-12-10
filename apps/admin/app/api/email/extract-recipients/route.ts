@@ -1,9 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { guardMutation } from '@/lib/api-guard';
-import {
-  type ExtractedEmailEntry,
-  extractEmailsFromBuffer,
-} from '@/lib/file-email-extractor';
+import { NextRequest, NextResponse } from "next/server";
+import { guardMutation } from "@/lib/api-guard";
+import { type ExtractedEmailEntry, extractEmailsFromBuffer } from "@/lib/file-email-extractor";
 
 const MAX_FILES = 10;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -15,15 +12,12 @@ export async function POST(req: NextRequest) {
 
   try {
     const formData = await req.formData();
-    const rawEntries = [
-      ...formData.getAll('files'),
-      ...formData.getAll('file'),
-    ];
+    const rawEntries = [...formData.getAll("files"), ...formData.getAll("file")];
     const files = rawEntries.filter((item): item is File => item instanceof File);
 
     if (files.length === 0) {
       return NextResponse.json(
-        { error: 'Please upload at least one file to retrieve email addresses.' },
+        { error: "Please upload at least one file to retrieve email addresses." },
         { status: 400 },
       );
     }
@@ -54,7 +48,7 @@ export async function POST(req: NextRequest) {
       totalBytes += file.size;
       if (totalBytes > MAX_TOTAL_BYTES) {
         return NextResponse.json(
-          { error: 'Total uploaded payload exceeds 35 MB limit.' },
+          { error: "Total uploaded payload exceeds 35 MB limit." },
           { status: 400 },
         );
       }
@@ -90,7 +84,7 @@ export async function POST(req: NextRequest) {
     });
   } catch {
     return NextResponse.json(
-      { error: 'Unable to parse the uploaded file for email addresses.' },
+      { error: "Unable to parse the uploaded file for email addresses." },
       { status: 400 },
     );
   }

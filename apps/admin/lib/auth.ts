@@ -1,18 +1,18 @@
-import type { NextRequest, NextResponse } from 'next/server';
+import type { NextRequest, NextResponse } from "next/server";
 import {
   hashPassword,
   type SessionPayload,
   signSessionToken,
   verifyPassword,
   verifySessionToken,
-} from '@/lib/auth-crypto';
-import { getDb, type StoredUserRow } from '@/lib/db';
-import type { RoleId, UserAccount } from '@/types/buildx';
+} from "@/lib/auth-crypto";
+import { getDb, type StoredUserRow } from "@/lib/db";
+import type { RoleId, UserAccount } from "@/types/buildx";
 
 export { hashPassword, signSessionToken, verifyPassword, verifySessionToken };
 export type { SessionPayload };
 
-export const SESSION_COOKIE_NAME = 'buildx_session';
+export const SESSION_COOKIE_NAME = "buildx_session";
 
 function mapUserRow(row: Record<string, unknown>): StoredUserRow {
   return {
@@ -52,10 +52,9 @@ export function stripUserSecrets(row: StoredUserRow): UserAccount {
 
 export function getUserRecordById(id: string): StoredUserRow | null {
   const db = getDb();
-  const normalized = id === 'surya' ? 'usr-super-1' : id;
-  const row = db
-    .prepare('SELECT * FROM users WHERE id = ?')
-    .get(normalized) as Record<string, unknown> | undefined;
+  const normalized = id === "surya" ? "usr-super-1" : id;
+  const row = db.prepare("SELECT * FROM users WHERE id = ?").get(normalized) as
+    Record<string, unknown> | undefined;
   return row ? mapUserRow(row) : null;
 }
 
@@ -64,9 +63,7 @@ export function getUserRecordByIdentifier(identifier: string): StoredUserRow | n
   const clean = identifier.trim().toLowerCase();
   if (!clean) return null;
   const row = db
-    .prepare(
-      'SELECT * FROM users WHERE lower(email) = ? OR lower(id) = ? OR lower(student_id) = ?',
-    )
+    .prepare("SELECT * FROM users WHERE lower(email) = ? OR lower(id) = ? OR lower(student_id) = ?")
     .get(clean, clean, clean) as Record<string, unknown> | undefined;
   return row ? mapUserRow(row) : null;
 }
@@ -108,14 +105,11 @@ export function resolveSessionFromToken(token: string | undefined): {
   }
 
   // No session cookie present
-  if (
-    process.env.NODE_ENV === 'production' ||
-    process.env.BUILDX_REQUIRE_LOGIN === 'true'
-  ) {
+  if (process.env.NODE_ENV === "production" || process.env.BUILDX_REQUIRE_LOGIN === "true") {
     return { signedOut: true, user: null };
   }
 
-  const defaultSuperAdmin = getUserRecordById('usr-super-1');
+  const defaultSuperAdmin = getUserRecordById("usr-super-1");
   if (!defaultSuperAdmin || !defaultSuperAdmin.active) {
     return { signedOut: true, user: null };
   }
@@ -143,30 +137,30 @@ export function attachSessionCookie(
   user?: { id: string; role: RoleId },
 ): void {
   const token = signSessionToken({
-    sub: user?.id ?? 'usr-super-1',
-    role: user?.role ?? 'super_admin',
+    sub: user?.id ?? "usr-super-1",
+    role: user?.role ?? "super_admin",
     signedOut,
     iat: Date.now(),
   });
   const isHttps = req
-    ? req.headers.get('x-forwarded-proto') === 'https' || req.nextUrl.protocol === 'https:'
-    : process.env.NODE_ENV === 'production';
+    ? req.headers.get("x-forwarded-proto") === "https" || req.nextUrl.protocol === "https:"
+    : process.env.NODE_ENV === "production";
 
   const cookieParts = [
     `${SESSION_COOKIE_NAME}=${token}`,
-    'Path=/',
-    'HttpOnly',
-    ...(isHttps ? ['Secure', 'SameSite=None', 'Partitioned'] : ['SameSite=Lax']),
+    "Path=/",
+    "HttpOnly",
+    ...(isHttps ? ["Secure", "SameSite=None", "Partitioned"] : ["SameSite=Lax"]),
     `Max-Age=${60 * 60 * 24 * 7}`,
   ];
-  res.headers.append('Set-Cookie', cookieParts.join('; '));
+  res.headers.append("Set-Cookie", cookieParts.join("; "));
 }
 
 export function verifyRequestOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get('origin');
+  const origin = req.headers.get("origin");
   if (!origin) return true;
-  const forwardedHost = req.headers.get('x-forwarded-host');
-  const host = forwardedHost || req.headers.get('host');
+  const forwardedHost = req.headers.get("x-forwarded-host");
+  const host = forwardedHost || req.headers.get("host");
   if (!host) return true;
   try {
     const originHost = new URL(origin).host;

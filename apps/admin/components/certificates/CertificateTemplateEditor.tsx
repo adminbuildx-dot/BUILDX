@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from "react";
 import {
   AlignCenter,
   AlignLeft,
@@ -17,173 +17,173 @@ import {
   Trash2,
   Type,
   Upload,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input, Label, Textarea } from '@/components/ui/input-primitives';
-import { renderPersonalizedTemplate } from '@/lib/spreadsheet-helpers';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input, Label, Textarea } from "@/components/ui/input-primitives";
+import { renderPersonalizedTemplate } from "@/lib/spreadsheet-helpers";
 import type {
   CertificateTemplate,
   CertificateTemplateElement,
   CertificateTemplateElementType,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 const SAMPLE_PREVIEW_VALUES: Record<string, string> = {
-  student_name: 'Aarav Sharma',
-  roll_number: '24CSE014',
-  email: 'aarav.sharma@buildx.edu',
-  department: 'CSE',
-  event_name: 'BuildX Winter Innovation Hackathon 2026',
-  event_date: '2026-12-18',
-  certificate_type: 'Winner Certificate',
-  certificate_id: 'BX-CERT-2026-000105',
+  student_name: "Aarav Sharma",
+  roll_number: "24CSE014",
+  email: "aarav.sharma@buildx.edu",
+  department: "CSE",
+  event_name: "BuildX Winter Innovation Hackathon 2026",
+  event_date: "2026-12-18",
+  certificate_type: "Winner Certificate",
+  certificate_id: "BX-CERT-2026-000105",
 };
 
 const DYNAMIC_PLACEHOLDERS = [
-  '{{student_name}}',
-  '{{roll_number}}',
-  '{{email}}',
-  '{{department}}',
-  '{{event_name}}',
-  '{{event_date}}',
-  '{{certificate_type}}',
-  '{{certificate_id}}',
+  "{{student_name}}",
+  "{{roll_number}}",
+  "{{email}}",
+  "{{department}}",
+  "{{event_name}}",
+  "{{event_date}}",
+  "{{certificate_type}}",
+  "{{certificate_id}}",
 ];
 
 const DEFAULT_ELEMENTS: CertificateTemplateElement[] = [
   {
-    id: 'el-logo',
-    type: 'logo',
-    label: 'Institution Logo',
-    content: 'BuildX Innovation Console',
+    id: "el-logo",
+    type: "logo",
+    label: "Institution Logo",
+    content: "BuildX Innovation Console",
     xPercent: 34,
     yPercent: 9,
     widthPercent: 32,
     heightPercent: 8,
-    fontFamily: 'Helvetica',
+    fontFamily: "Helvetica",
     fontSize: 13,
-    fontWeight: 'bold',
-    color: '#1a73e8',
-    align: 'center',
+    fontWeight: "bold",
+    color: "#1a73e8",
+    align: "center",
   },
   {
-    id: 'el-heading',
-    type: 'placeholder',
-    label: 'Certificate Title',
-    content: '{{certificate_type}}',
+    id: "el-heading",
+    type: "placeholder",
+    label: "Certificate Title",
+    content: "{{certificate_type}}",
     xPercent: 12,
     yPercent: 20,
     widthPercent: 76,
     heightPercent: 9,
-    fontFamily: 'Times',
+    fontFamily: "Times",
     fontSize: 28,
-    fontWeight: 'bold',
-    color: '#0f172a',
-    align: 'center',
+    fontWeight: "bold",
+    color: "#0f172a",
+    align: "center",
   },
   {
-    id: 'el-subtitle',
-    type: 'text',
-    label: 'Subtitle',
-    content: 'This certificate is proudly presented to',
+    id: "el-subtitle",
+    type: "text",
+    label: "Subtitle",
+    content: "This certificate is proudly presented to",
     xPercent: 15,
     yPercent: 33,
     widthPercent: 70,
     heightPercent: 6,
-    fontFamily: 'Helvetica',
+    fontFamily: "Helvetica",
     fontSize: 13,
-    fontWeight: 'normal',
-    color: '#475569',
-    align: 'center',
+    fontWeight: "normal",
+    color: "#475569",
+    align: "center",
   },
   {
-    id: 'el-name',
-    type: 'placeholder',
-    label: 'Student Name',
-    content: '{{student_name}}',
+    id: "el-name",
+    type: "placeholder",
+    label: "Student Name",
+    content: "{{student_name}}",
     xPercent: 10,
     yPercent: 41,
     widthPercent: 80,
     heightPercent: 11,
-    fontFamily: 'Times',
+    fontFamily: "Times",
     fontSize: 32,
-    fontWeight: 'bold',
-    color: '#1d4ed8',
-    align: 'center',
+    fontWeight: "bold",
+    color: "#1d4ed8",
+    align: "center",
   },
   {
-    id: 'el-meta',
-    type: 'placeholder',
-    label: 'Roll & Department',
-    content: 'Roll No: {{roll_number}}  |  Department of {{department}}',
+    id: "el-meta",
+    type: "placeholder",
+    label: "Roll & Department",
+    content: "Roll No: {{roll_number}}  |  Department of {{department}}",
     xPercent: 15,
     yPercent: 53,
     widthPercent: 70,
     heightPercent: 6,
-    fontFamily: 'Helvetica',
+    fontFamily: "Helvetica",
     fontSize: 12,
-    fontWeight: 'bold',
-    color: '#334155',
-    align: 'center',
+    fontWeight: "bold",
+    color: "#334155",
+    align: "center",
   },
   {
-    id: 'el-body',
-    type: 'placeholder',
-    label: 'Achievement Body',
-    content: 'for outstanding participation in {{event_name}} held on {{event_date}}.',
+    id: "el-body",
+    type: "placeholder",
+    label: "Achievement Body",
+    content: "for outstanding participation in {{event_name}} held on {{event_date}}.",
     xPercent: 12,
     yPercent: 61,
     widthPercent: 76,
     heightPercent: 9,
-    fontFamily: 'Helvetica',
+    fontFamily: "Helvetica",
     fontSize: 13,
-    fontWeight: 'normal',
-    color: '#1e293b',
-    align: 'center',
+    fontWeight: "normal",
+    color: "#1e293b",
+    align: "center",
   },
   {
-    id: 'el-sig',
-    type: 'signature',
-    label: 'Authorized Signatory',
-    content: 'Principal & Head of Innovation',
+    id: "el-sig",
+    type: "signature",
+    label: "Authorized Signatory",
+    content: "Principal & Head of Innovation",
     xPercent: 10,
     yPercent: 77,
     widthPercent: 28,
     heightPercent: 10,
-    fontFamily: 'Helvetica',
+    fontFamily: "Helvetica",
     fontSize: 11,
-    fontWeight: 'bold',
-    color: '#0f172a',
-    align: 'center',
+    fontWeight: "bold",
+    color: "#0f172a",
+    align: "center",
   },
   {
-    id: 'el-id',
-    type: 'placeholder',
-    label: 'Certificate ID',
-    content: 'Certificate ID: {{certificate_id}}',
+    id: "el-id",
+    type: "placeholder",
+    label: "Certificate ID",
+    content: "Certificate ID: {{certificate_id}}",
     xPercent: 39,
     yPercent: 83,
     widthPercent: 32,
     heightPercent: 6,
-    fontFamily: 'Courier',
+    fontFamily: "Courier",
     fontSize: 10,
-    fontWeight: 'bold',
-    color: '#475569',
-    align: 'center',
+    fontWeight: "bold",
+    color: "#475569",
+    align: "center",
   },
   {
-    id: 'el-qr',
-    type: 'qr',
-    label: 'Verification QR Code',
-    content: '{{certificate_id}}',
+    id: "el-qr",
+    type: "qr",
+    label: "Verification QR Code",
+    content: "{{certificate_id}}",
     xPercent: 79,
     yPercent: 72,
     widthPercent: 13,
     heightPercent: 18,
-    fontFamily: 'Helvetica',
+    fontFamily: "Helvetica",
     fontSize: 9,
-    fontWeight: 'normal',
-    color: '#0f172a',
-    align: 'center',
+    fontWeight: "normal",
+    color: "#0f172a",
+    align: "center",
   },
 ];
 
@@ -207,9 +207,9 @@ export function CertificateTemplateEditor({
   onSave,
   onCancel,
 }: CertificateTemplateEditorProps) {
-  const [name, setName] = useState(initialTemplate?.name ?? 'BuildX Executive Landscape Template');
+  const [name, setName] = useState(initialTemplate?.name ?? "BuildX Executive Landscape Template");
   const [description, setDescription] = useState(
-    initialTemplate?.description ?? 'Reusable institutional A4 landscape certificate layout.',
+    initialTemplate?.description ?? "Reusable institutional A4 landscape certificate layout.",
   );
   const [bgAssetId, setBgAssetId] = useState<string | null>(
     initialTemplate?.backgroundAssetId ?? null,
@@ -228,11 +228,11 @@ export function CertificateTemplateEditor({
       ? initialTemplate.elements
       : DEFAULT_ELEMENTS,
   );
-  const [selectedId, setSelectedId] = useState<string>(elements[0]?.id ?? '');
+  const [selectedId, setSelectedId] = useState<string>(elements[0]?.id ?? "");
   const [previewSampleData, setPreviewSampleData] = useState(true);
   const [uploadingAsset, setUploadingAsset] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [uploadError, setUploadError] = useState('');
+  const [uploadError, setUploadError] = useState("");
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const bgInputRef = useRef<HTMLInputElement | null>(null);
@@ -251,40 +251,40 @@ export function CertificateTemplateEditor({
     const id = `el-${Date.now()}`;
     const defaults: Record<CertificateTemplateElementType, Partial<CertificateTemplateElement>> = {
       text: {
-        label: 'Custom Text',
-        content: 'BuildX Innovation Council',
+        label: "Custom Text",
+        content: "BuildX Innovation Council",
         fontSize: 14,
         yPercent: 48,
       },
       placeholder: {
-        label: 'Dynamic Field',
-        content: '{{student_name}}',
+        label: "Dynamic Field",
+        content: "{{student_name}}",
         fontSize: 20,
-        fontWeight: 'bold',
-        color: '#1d4ed8',
+        fontWeight: "bold",
+        color: "#1d4ed8",
         yPercent: 44,
       },
       logo: {
-        label: 'Logo / Emblem',
-        content: 'BuildX Academy',
+        label: "Logo / Emblem",
+        content: "BuildX Academy",
         fontSize: 12,
-        fontWeight: 'bold',
+        fontWeight: "bold",
         widthPercent: 24,
         heightPercent: 10,
         yPercent: 10,
       },
       signature: {
-        label: 'Signature Block',
-        content: 'Event Convener',
+        label: "Signature Block",
+        content: "Event Convener",
         fontSize: 11,
-        fontWeight: 'bold',
+        fontWeight: "bold",
         widthPercent: 25,
         heightPercent: 10,
         yPercent: 78,
       },
       qr: {
-        label: 'QR Verification',
-        content: '{{certificate_id}}',
+        label: "QR Verification",
+        content: "{{certificate_id}}",
         widthPercent: 12,
         heightPercent: 17,
         xPercent: 80,
@@ -295,17 +295,17 @@ export function CertificateTemplateEditor({
     const next: CertificateTemplateElement = {
       id,
       type,
-      label: spec.label ?? 'Element',
-      content: spec.content ?? '',
+      label: spec.label ?? "Element",
+      content: spec.content ?? "",
       xPercent: spec.xPercent ?? 25,
       yPercent: spec.yPercent ?? 50,
       widthPercent: spec.widthPercent ?? 50,
       heightPercent: spec.heightPercent ?? 8,
-      fontFamily: 'Helvetica',
+      fontFamily: "Helvetica",
       fontSize: spec.fontSize ?? 14,
-      fontWeight: spec.fontWeight ?? 'normal',
-      color: spec.color ?? '#0f172a',
-      align: 'center',
+      fontWeight: spec.fontWeight ?? "normal",
+      color: spec.color ?? "#0f172a",
+      align: "center",
     };
     setElements((prev) => [...prev, next]);
     setSelectedId(id);
@@ -315,25 +315,27 @@ export function CertificateTemplateEditor({
     setElements((prev) => {
       const filtered = prev.filter((e) => e.id !== id);
       if (selectedId === id) {
-        setSelectedId(filtered[0]?.id ?? '');
+        setSelectedId(filtered[0]?.id ?? "");
       }
       return filtered;
     });
   };
 
-  const uploadAssetFile = async (file: File): Promise<{
+  const uploadAssetFile = async (
+    file: File,
+  ): Promise<{
     id: string;
     fileName: string;
     mimeType: string;
     previewUrl: string;
   } | null> => {
     setUploadingAsset(true);
-    setUploadError('');
+    setUploadError("");
     try {
       const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/api/certificates/templates/assets', {
-        method: 'POST',
+      formData.append("file", file);
+      const res = await fetch("/api/certificates/templates/assets", {
+        method: "POST",
         body: formData,
       });
       const data = (await res.json()) as {
@@ -344,17 +346,17 @@ export function CertificateTemplateEditor({
         error?: string;
       };
       if (!res.ok || !data.id) {
-        setUploadError(data.error ?? 'Upload failed.');
+        setUploadError(data.error ?? "Upload failed.");
         return null;
       }
       return {
         id: data.id,
         fileName: data.fileName ?? file.name,
         mimeType: data.mimeType ?? file.type,
-        previewUrl: data.previewUrl ?? '',
+        previewUrl: data.previewUrl ?? "",
       };
     } catch {
-      setUploadError('Network error uploading asset.');
+      setUploadError("Network error uploading asset.");
       return null;
     } finally {
       setUploadingAsset(false);
@@ -400,12 +402,12 @@ export function CertificateTemplateEditor({
     };
 
     const onUp = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
     };
 
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
   };
 
   const handleSubmit = async () => {
@@ -457,19 +459,49 @@ export function CertificateTemplateEditor({
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-xs font-semibold text-slate-600">Add element:</span>
-          <Button type="button" size="sm" variant="outline" onClick={() => addElement('text')} className="h-8 gap-1 text-xs">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => addElement("text")}
+            className="h-8 gap-1 text-xs"
+          >
             <Type className="h-3.5 w-3.5" /> Text
           </Button>
-          <Button type="button" size="sm" variant="outline" onClick={() => addElement('placeholder')} className="h-8 gap-1 text-xs">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => addElement("placeholder")}
+            className="h-8 gap-1 text-xs"
+          >
             <Sparkles className="h-3.5 w-3.5" /> Placeholder
           </Button>
-          <Button type="button" size="sm" variant="outline" onClick={() => addElement('logo')} className="h-8 gap-1 text-xs">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => addElement("logo")}
+            className="h-8 gap-1 text-xs"
+          >
             <Award className="h-3.5 w-3.5" /> Logo
           </Button>
-          <Button type="button" size="sm" variant="outline" onClick={() => addElement('signature')} className="h-8 gap-1 text-xs">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => addElement("signature")}
+            className="h-8 gap-1 text-xs"
+          >
             <Signature className="h-3.5 w-3.5" /> Signature
           </Button>
-          <Button type="button" size="sm" variant="outline" onClick={() => addElement('qr')} className="h-8 gap-1 text-xs">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => addElement("qr")}
+            className="h-8 gap-1 text-xs"
+          >
             <QrCode className="h-3.5 w-3.5" /> QR Code
           </Button>
         </div>
@@ -483,7 +515,7 @@ export function CertificateTemplateEditor({
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) void handleBackgroundUpload(file);
-              e.target.value = '';
+              e.target.value = "";
             }}
           />
           <Button
@@ -495,7 +527,7 @@ export function CertificateTemplateEditor({
             className="h-8 gap-1.5 text-xs"
           >
             <Upload className="h-3.5 w-3.5" />
-            {bgFileName ? `BG: ${bgFileName.slice(0, 18)}` : 'Upload Background (PNG/JPG/PDF)'}
+            {bgFileName ? `BG: ${bgFileName.slice(0, 18)}` : "Upload Background (PNG/JPG/PDF)"}
           </Button>
           {bgAssetId && (
             <Button
@@ -516,12 +548,12 @@ export function CertificateTemplateEditor({
           <Button
             type="button"
             size="sm"
-            variant={previewSampleData ? 'default' : 'outline'}
+            variant={previewSampleData ? "default" : "outline"}
             onClick={() => setPreviewSampleData((v) => !v)}
             className="h-8 gap-1.5 text-xs"
           >
             <Eye className="h-3.5 w-3.5" />
-            {previewSampleData ? 'Sample Preview On' : 'Showing Placeholders'}
+            {previewSampleData ? "Sample Preview On" : "Showing Placeholders"}
           </Button>
         </div>
       </div>
@@ -542,21 +574,19 @@ export function CertificateTemplateEditor({
               className="relative mx-auto aspect-[842/595] w-full overflow-hidden rounded-lg bg-[#fbfdff] shadow-md select-none"
               style={{
                 backgroundImage:
-                  bgPreviewUrl && !bgMimeType?.includes('pdf')
-                    ? `url(${bgPreviewUrl})`
-                    : undefined,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
+                  bgPreviewUrl && !bgMimeType?.includes("pdf") ? `url(${bgPreviewUrl})` : undefined,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
               }}
             >
               {/* Default Institutional Vector Border if no background image */}
-              {(!bgPreviewUrl || bgMimeType?.includes('pdf')) && (
+              {(!bgPreviewUrl || bgMimeType?.includes("pdf")) && (
                 <>
                   <div className="pointer-events-none absolute inset-3 rounded border-[3px] border-[#1a73e8]" />
                   <div className="pointer-events-none absolute inset-5 rounded border border-blue-300" />
                   <div className="pointer-events-none absolute top-5 right-5 left-5 h-3 bg-[#1a73e8]" />
-                  {bgMimeType?.includes('pdf') && (
-                    <span className="pointer-events-none absolute top-9 right-7 rounded bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700 border border-blue-200">
+                  {bgMimeType?.includes("pdf") && (
+                    <span className="pointer-events-none absolute top-9 right-7 rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700">
                       PDF Backdrop: {bgFileName}
                     </span>
                   )}
@@ -575,8 +605,8 @@ export function CertificateTemplateEditor({
                     onPointerDown={(e) => handleDragStartElement(e, el)}
                     className={`absolute cursor-move rounded transition-shadow ${
                       isSelected
-                        ? 'ring-2 ring-[#1a73e8] bg-blue-50/20 z-20'
-                        : 'hover:ring-1 hover:ring-blue-400/70 z-10'
+                        ? "z-20 bg-blue-50/20 ring-2 ring-[#1a73e8]"
+                        : "z-10 hover:ring-1 hover:ring-blue-400/70"
                     }`}
                     style={{
                       left: `${el.xPercent}%`,
@@ -585,13 +615,13 @@ export function CertificateTemplateEditor({
                       height: `${el.heightPercent}%`,
                     }}
                   >
-                    {el.type === 'qr' ? (
+                    {el.type === "qr" ? (
                       <div className="flex h-full w-full flex-col items-center justify-center rounded border border-slate-300 bg-white p-1">
-                        <QrCode className="h-full w-full max-h-14 text-slate-900" />
+                        <QrCode className="h-full max-h-14 w-full text-slate-900" />
                       </div>
-                    ) : el.type === 'signature' ? (
+                    ) : el.type === "signature" ? (
                       <div className="flex h-full flex-col justify-end pb-1">
-                        {el.content.startsWith('med-') ? (
+                        {el.content.startsWith("med-") ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={`/api/certificates/templates/assets?id=${encodeURIComponent(el.content)}`}
@@ -605,11 +635,11 @@ export function CertificateTemplateEditor({
                               className="truncate px-1"
                               style={{
                                 fontFamily:
-                                  el.fontFamily === 'Times'
-                                    ? 'Georgia, serif'
-                                    : el.fontFamily === 'Courier'
-                                      ? 'monospace'
-                                      : 'inherit',
+                                  el.fontFamily === "Times"
+                                    ? "Georgia, serif"
+                                    : el.fontFamily === "Courier"
+                                      ? "monospace"
+                                      : "inherit",
                                 fontSize: `${Math.max(8, el.fontSize * 0.85)}px`,
                                 fontWeight: el.fontWeight,
                                 color: el.color,
@@ -621,7 +651,7 @@ export function CertificateTemplateEditor({
                           </>
                         )}
                       </div>
-                    ) : el.type === 'logo' && el.content.startsWith('med-') ? (
+                    ) : el.type === "logo" && el.content.startsWith("med-") ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={`/api/certificates/templates/assets?id=${encodeURIComponent(el.content)}`}
@@ -633,24 +663,24 @@ export function CertificateTemplateEditor({
                         className="flex h-full w-full items-center px-1 leading-tight break-words"
                         style={{
                           fontFamily:
-                            el.fontFamily === 'Times'
-                              ? 'Georgia, serif'
-                              : el.fontFamily === 'Courier'
-                                ? 'monospace'
-                                : 'inherit',
+                            el.fontFamily === "Times"
+                              ? "Georgia, serif"
+                              : el.fontFamily === "Courier"
+                                ? "monospace"
+                                : "inherit",
                           fontSize: `${Math.max(8, el.fontSize * 0.78)}px`,
                           fontWeight: el.fontWeight,
                           color: el.color,
                           textAlign: el.align,
                           justifyContent:
-                            el.align === 'center'
-                              ? 'center'
-                              : el.align === 'right'
-                                ? 'flex-end'
-                                : 'flex-start',
+                            el.align === "center"
+                              ? "center"
+                              : el.align === "right"
+                                ? "flex-end"
+                                : "flex-start",
                         }}
                       >
-                        {el.type === 'logo' ? (
+                        {el.type === "logo" ? (
                           <span className="inline-flex items-center gap-1.5">
                             <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#1a73e8] text-[9px] font-bold text-white">
                               BX
@@ -667,14 +697,15 @@ export function CertificateTemplateEditor({
               })}
             </div>
             <p className="mt-2.5 text-center text-[11px] text-slate-500">
-              Drag any element directly on the certificate canvas to reposition, or fine-tune using controls on the right.
+              Drag any element directly on the certificate canvas to reposition, or fine-tune using
+              controls on the right.
             </p>
           </div>
         </div>
 
         {/* Right Element Inspector */}
-        <div className="xl:col-span-4 space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3.5">
+        <div className="space-y-4 xl:col-span-4">
+          <div className="space-y-3.5 rounded-xl border border-slate-200 bg-white p-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <h3 className="text-xs font-semibold text-slate-900">
                 Element Properties ({elements.length} total)
@@ -698,18 +729,14 @@ export function CertificateTemplateEditor({
                   <Label className="text-[11px] text-slate-500">Element Label</Label>
                   <Input
                     value={selectedElement.label}
-                    onChange={(e) =>
-                      updateElement(selectedElement.id, { label: e.target.value })
-                    }
+                    onChange={(e) => updateElement(selectedElement.id, { label: e.target.value })}
                     className="h-8 text-xs"
                   />
                 </div>
 
-                {selectedElement.type !== 'qr' && (
+                {selectedElement.type !== "qr" && (
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-slate-500">
-                      Content / Placeholder
-                    </Label>
+                    <Label className="text-[11px] text-slate-500">Content / Placeholder</Label>
                     <Textarea
                       rows={2}
                       value={selectedElement.content}
@@ -725,10 +752,10 @@ export function CertificateTemplateEditor({
                           type="button"
                           onClick={() =>
                             updateElement(selectedElement.id, {
-                              content: `${selectedElement.content}${selectedElement.content ? ' ' : ''}${ph}`,
+                              content: `${selectedElement.content}${selectedElement.content ? " " : ""}${ph}`,
                             })
                           }
-                          className="rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] text-blue-700 hover:bg-blue-100 cursor-pointer"
+                          className="cursor-pointer rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] text-blue-700 hover:bg-blue-100"
                         >
                           {ph}
                         </button>
@@ -737,7 +764,7 @@ export function CertificateTemplateEditor({
                   </div>
                 )}
 
-                {(selectedElement.type === 'logo' || selectedElement.type === 'signature') && (
+                {(selectedElement.type === "logo" || selectedElement.type === "signature") && (
                   <div>
                     <input
                       ref={elMediaInputRef}
@@ -747,7 +774,7 @@ export function CertificateTemplateEditor({
                       onChange={(e) => {
                         const f = e.target.files?.[0];
                         if (f) void handleElementMediaUpload(f);
-                        e.target.value = '';
+                        e.target.value = "";
                       }}
                     />
                     <Button
@@ -759,7 +786,7 @@ export function CertificateTemplateEditor({
                       className="h-8 w-full gap-1.5 text-xs"
                     >
                       <ImagePlus className="h-3.5 w-3.5" />
-                      Upload {selectedElement.type === 'logo' ? 'Logo' : 'Signature'} PNG/JPG
+                      Upload {selectedElement.type === "logo" ? "Logo" : "Signature"} PNG/JPG
                     </Button>
                   </div>
                 )}
@@ -771,7 +798,7 @@ export function CertificateTemplateEditor({
                       value={selectedElement.fontFamily}
                       onChange={(e) =>
                         updateElement(selectedElement.id, {
-                          fontFamily: e.target.value as CertificateTemplateElement['fontFamily'],
+                          fontFamily: e.target.value as CertificateTemplateElement["fontFamily"],
                         })
                       }
                       className="mt-1 h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"
@@ -805,7 +832,7 @@ export function CertificateTemplateEditor({
                       value={selectedElement.fontWeight}
                       onChange={(e) =>
                         updateElement(selectedElement.id, {
-                          fontWeight: e.target.value as 'normal' | 'bold',
+                          fontWeight: e.target.value as "normal" | "bold",
                         })
                       }
                       className="mt-1 h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"
@@ -819,9 +846,7 @@ export function CertificateTemplateEditor({
                     <Input
                       type="color"
                       value={selectedElement.color}
-                      onChange={(e) =>
-                        updateElement(selectedElement.id, { color: e.target.value })
-                      }
+                      onChange={(e) => updateElement(selectedElement.id, { color: e.target.value })}
                       className="mt-1 h-8 p-1"
                     />
                   </div>
@@ -830,19 +855,19 @@ export function CertificateTemplateEditor({
                     <div className="mt-1 flex h-8 rounded-md border border-slate-200 bg-white">
                       {(
                         [
-                          ['left', AlignLeft],
-                          ['center', AlignCenter],
-                          ['right', AlignRight],
+                          ["left", AlignLeft],
+                          ["center", AlignCenter],
+                          ["right", AlignRight],
                         ] as const
                       ).map(([al, Icon]) => (
                         <button
                           key={al}
                           type="button"
                           onClick={() => updateElement(selectedElement.id, { align: al })}
-                          className={`flex flex-1 items-center justify-center cursor-pointer ${
+                          className={`flex flex-1 cursor-pointer items-center justify-center ${
                             selectedElement.align === al
-                              ? 'bg-[#e6f0ff] text-[#1a73e8]'
-                              : 'text-slate-500'
+                              ? "bg-[#e6f0ff] text-[#1a73e8]"
+                              : "text-slate-500"
                           }`}
                         >
                           <Icon className="h-3.5 w-3.5" />

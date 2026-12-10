@@ -10,106 +10,97 @@ import type {
   TicketSummaryStats,
   TicketType,
   UserAccount,
-} from '@/types/buildx';
-import { canViewTicket } from '@/lib/permissions';
-import type { ProjectSubmission } from '@/types/buildx';
+} from "@/types/buildx";
+import { canViewTicket } from "@/lib/permissions";
+import type { ProjectSubmission } from "@/types/buildx";
 
-export const TICKET_TYPES: TicketType[] = [
-  'Project Review',
-  'Student Support',
-  'Team Request',
-];
+export const TICKET_TYPES: TicketType[] = ["Project Review", "Student Support", "Team Request"];
 
 export const TICKET_SOURCES: TicketSource[] = [
-  'Student Portal',
-  'Project Upload',
-  'Phone',
-  'Admin Created',
-  'System Generated',
-  'Team Request',
-  'Other',
+  "Student Portal",
+  "Project Upload",
+  "Phone",
+  "Admin Created",
+  "System Generated",
+  "Team Request",
+  "Other",
 ];
 
-export const TICKET_PRIORITIES: TicketPriority[] = [
-  'Low',
-  'Normal',
-  'High',
-  'Urgent',
-];
+export const TICKET_PRIORITIES: TicketPriority[] = ["Low", "Normal", "High", "Urgent"];
 
 export const TICKET_STATUSES: TicketStatus[] = [
-  'New',
-  'Assigned',
-  'In Progress',
-  'Waiting for Student',
-  'Resolved',
-  'Closed',
-  'Reopened',
+  "New",
+  "Assigned",
+  "In Progress",
+  "Waiting for Student",
+  "Resolved",
+  "Closed",
+  "Reopened",
 ];
 
 export const STUDENT_SUPPORT_CATEGORIES: TicketCategory[] = [
-  'Login Problems',
-  'Registration Problems',
-  'Project Upload Failures',
-  'File Upload Errors',
-  'Website Errors',
-  'Technical Problems',
-  'Profile Problems',
-  'Incorrect Project Information',
-  'Approval Questions',
-  'Other',
+  "Login Problems",
+  "Registration Problems",
+  "Project Upload Failures",
+  "File Upload Errors",
+  "Website Errors",
+  "Technical Problems",
+  "Profile Problems",
+  "Incorrect Project Information",
+  "Approval Questions",
+  "Other",
 ];
 
 export const TEAM_REQUEST_TYPES: TeamRequestType[] = [
-  'Add Member',
-  'Remove Member',
-  'Update Team Info',
-  'Team Correction',
-  'Team Assistance',
-  'Other',
+  "Add Member",
+  "Remove Member",
+  "Update Team Info",
+  "Team Correction",
+  "Team Assistance",
+  "Other",
 ];
 
 export const TICKET_RESOLUTION_TYPES: TicketResolutionType[] = [
-  'Fixed',
-  'Answered',
-  'Approved',
-  'Rejected',
-  'Team Updated',
-  'Duplicate',
-  'No Action Needed',
-  'Other',
+  "Fixed",
+  "Answered",
+  "Approved",
+  "Rejected",
+  "Team Updated",
+  "Duplicate",
+  "No Action Needed",
+  "Other",
 ];
 
 export const ALL_TICKET_CATEGORIES: TicketCategory[] = [
-  'Project Submission',
-  'Project Revision',
+  "Project Submission",
+  "Project Revision",
   ...STUDENT_SUPPORT_CATEGORIES,
-  'Team Member Addition',
-  'Team Member Removal',
-  'Team Information Change',
-  'Team Corrections',
-  'Team Assistance',
+  "Team Member Addition",
+  "Team Member Removal",
+  "Team Information Change",
+  "Team Corrections",
+  "Team Assistance",
 ];
 
 export function formatTicketNumber(seq: number): string {
   const safeSeq = Math.max(1, Math.floor(seq));
-  return `BX-TKT-${String(safeSeq).padStart(6, '0')}`;
+  return `BX-TKT-${String(safeSeq).padStart(6, "0")}`;
 }
 
 export function mapTeamRequestTypeToCategory(type: TeamRequestType): TicketCategory {
   switch (type) {
-    case 'Add Member':
-      return 'Team Member Addition';
-    case 'Remove Member':
-      return 'Team Member Removal';
-    case 'Update Team Info':
-      return 'Team Information Change';
-    case 'Team Correction':
-      return 'Team Corrections';
-    case 'Team Assistance':
-      return 'Team Assistance';
+    case "Add Member":
+      return "Team Member Addition";
+    case "Remove Member":
+      return "Team Member Removal";
+    case "Update Team Info":
+      return "Team Information Change";
+    case "Team Correction":
+      return "Team Corrections";
+    case "Team Assistance":
+      return "Team Assistance";
     default:
-      return 'Other';
+      return "Other";
   }
 }
 
@@ -127,34 +118,34 @@ export function validateCreateTicketInput(input: {
 }): { valid: boolean; errors: Record<string, string> } {
   const errors: Record<string, string> = {};
   if (!input.title.trim() || input.title.trim().length < 4) {
-    errors.title = 'Ticket subject must be at least 4 characters.';
+    errors.title = "Ticket subject must be at least 4 characters.";
   }
   if (!input.description.trim() || input.description.trim().length < 10) {
-    errors.description = 'Provide a clear issue description (at least 10 characters).';
+    errors.description = "Provide a clear issue description (at least 10 characters).";
   }
   if (!TICKET_TYPES.includes(input.ticketType as TicketType)) {
-    errors.ticketType = 'Select a valid ticket type.';
+    errors.ticketType = "Select a valid ticket type.";
   }
   if (!ALL_TICKET_CATEGORIES.includes(input.category as TicketCategory)) {
-    errors.category = 'Select a valid ticket category.';
+    errors.category = "Select a valid ticket category.";
   }
   if (!TICKET_PRIORITIES.includes(input.priority as TicketPriority)) {
-    errors.priority = 'Select a valid priority level.';
+    errors.priority = "Select a valid priority level.";
   }
   if (!TICKET_SOURCES.includes(input.source as TicketSource)) {
-    errors.source = 'Select a valid ticket source.';
+    errors.source = "Select a valid ticket source.";
   }
   if (!input.requesterName.trim()) {
-    errors.requesterName = 'Requester name is required.';
+    errors.requesterName = "Requester name is required.";
   }
   if (
     !input.requesterEmail.trim() ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.requesterEmail.trim())
   ) {
-    errors.requesterEmail = 'Valid requester email address is required.';
+    errors.requesterEmail = "Valid requester email address is required.";
   }
-  if (input.ticketType === 'Team Request' && !input.teamRequestType) {
-    errors.teamRequestType = 'Select a team request action type.';
+  if (input.ticketType === "Team Request" && !input.teamRequestType) {
+    errors.teamRequestType = "Select a team request action type.";
   }
   return { valid: Object.keys(errors).length === 0, errors };
 }
@@ -162,16 +153,16 @@ export function validateCreateTicketInput(input: {
 export interface TicketFilterCriteria {
   queue?: TicketQueueTab;
   query?: string;
-  ticketType?: 'all' | TicketType;
-  category?: 'all' | TicketCategory;
-  priority?: 'all' | TicketPriority;
-  status?: 'all' | TicketStatus;
+  ticketType?: "all" | TicketType;
+  category?: "all" | TicketCategory;
+  priority?: "all" | TicketPriority;
+  status?: "all" | TicketStatus;
   departmentCode?: string;
   assignedAdminId?: string;
-  source?: 'all' | TicketSource;
+  source?: "all" | TicketSource;
   fromDate?: string;
   toDate?: string;
-  closedRevivedSubTab?: 'all' | 'Closed' | 'Reopened';
+  closedRevivedSubTab?: "all" | "Closed" | "Reopened";
 }
 
 export function isTicketUnassigned(ticket: TicketRecord): boolean {
@@ -181,22 +172,22 @@ export function isTicketUnassigned(ticket: TicketRecord): boolean {
 export function matchesTicketQueue(
   ticket: TicketRecord,
   queue: TicketQueueTab,
-  closedRevivedSubTab: 'all' | 'Closed' | 'Reopened' = 'all',
+  closedRevivedSubTab: "all" | "Closed" | "Reopened" = "all",
 ): boolean {
   switch (queue) {
-    case 'unassigned':
-      return isTicketUnassigned(ticket) && ticket.status !== 'Closed';
-    case 'project-reviews':
-      return ticket.ticketType === 'Project Review';
-    case 'student-support':
-      return ticket.ticketType === 'Student Support';
-    case 'team-requests':
-      return ticket.ticketType === 'Team Request';
-    case 'closed-revived':
-      if (closedRevivedSubTab === 'Closed') return ticket.status === 'Closed';
-      if (closedRevivedSubTab === 'Reopened') return ticket.status === 'Reopened';
-      return ticket.status === 'Closed' || ticket.status === 'Reopened' || Boolean(ticket.closedAt);
-    case 'all':
+    case "unassigned":
+      return isTicketUnassigned(ticket) && ticket.status !== "Closed";
+    case "project-reviews":
+      return ticket.ticketType === "Project Review";
+    case "student-support":
+      return ticket.ticketType === "Student Support";
+    case "team-requests":
+      return ticket.ticketType === "Team Request";
+    case "closed-revived":
+      if (closedRevivedSubTab === "Closed") return ticket.status === "Closed";
+      if (closedRevivedSubTab === "Reopened") return ticket.status === "Reopened";
+      return ticket.status === "Closed" || ticket.status === "Reopened" || Boolean(ticket.closedAt);
+    case "all":
     default:
       return true;
   }
@@ -206,40 +197,44 @@ export function filterTickets(
   tickets: TicketRecord[],
   criteria: TicketFilterCriteria,
 ): TicketRecord[] {
-  const queue = criteria.queue ?? 'all';
-  const q = (criteria.query ?? '').trim().toLowerCase();
+  const queue = criteria.queue ?? "all";
+  const q = (criteria.query ?? "").trim().toLowerCase();
 
   return tickets.filter((t) => {
-    if (!matchesTicketQueue(t, queue, criteria.closedRevivedSubTab ?? 'all')) {
+    if (!matchesTicketQueue(t, queue, criteria.closedRevivedSubTab ?? "all")) {
       return false;
     }
-    if (criteria.ticketType && criteria.ticketType !== 'all' && t.ticketType !== criteria.ticketType) {
+    if (
+      criteria.ticketType &&
+      criteria.ticketType !== "all" &&
+      t.ticketType !== criteria.ticketType
+    ) {
       return false;
     }
-    if (criteria.category && criteria.category !== 'all' && t.category !== criteria.category) {
+    if (criteria.category && criteria.category !== "all" && t.category !== criteria.category) {
       return false;
     }
-    if (criteria.priority && criteria.priority !== 'all' && t.priority !== criteria.priority) {
+    if (criteria.priority && criteria.priority !== "all" && t.priority !== criteria.priority) {
       return false;
     }
-    if (criteria.status && criteria.status !== 'all' && t.status !== criteria.status) {
+    if (criteria.status && criteria.status !== "all" && t.status !== criteria.status) {
       return false;
     }
     if (
       criteria.departmentCode &&
-      criteria.departmentCode !== 'all' &&
+      criteria.departmentCode !== "all" &&
       t.departmentCode !== criteria.departmentCode
     ) {
       return false;
     }
-    if (criteria.assignedAdminId && criteria.assignedAdminId !== 'all') {
-      if (criteria.assignedAdminId === 'unassigned') {
+    if (criteria.assignedAdminId && criteria.assignedAdminId !== "all") {
+      if (criteria.assignedAdminId === "unassigned") {
         if (!isTicketUnassigned(t)) return false;
       } else if (t.assignedAdminId !== criteria.assignedAdminId) {
         return false;
       }
     }
-    if (criteria.source && criteria.source !== 'all' && t.source !== criteria.source) {
+    if (criteria.source && criteria.source !== "all" && t.source !== criteria.source) {
       return false;
     }
     if (criteria.fromDate) {
@@ -259,13 +254,13 @@ export function filterTickets(
         t.ticketType,
         t.requesterName,
         t.requesterEmail,
-        t.studentId ?? '',
-        t.departmentCode ?? '',
-        t.projectCode ?? '',
-        t.projectTitle ?? '',
-        t.assignedAdminName ?? '',
+        t.studentId ?? "",
+        t.departmentCode ?? "",
+        t.projectCode ?? "",
+        t.projectTitle ?? "",
+        t.assignedAdminName ?? "",
       ]
-        .join(' ')
+        .join(" ")
         .toLowerCase();
       if (!haystack.includes(q)) return false;
     }
@@ -290,17 +285,17 @@ export function computeTicketSummaryStats(tickets: TicketRecord[]): TicketSummar
   };
 
   for (const t of tickets) {
-    if (t.status === 'New') stats.newCount += 1;
-    if (t.status === 'Assigned') stats.assigned += 1;
-    if (t.status === 'In Progress') stats.inProgress += 1;
-    if (t.status === 'Waiting for Student') stats.waitingForStudent += 1;
-    if (t.status === 'Resolved') stats.resolved += 1;
-    if (t.status === 'Closed') stats.closed += 1;
-    if (t.status === 'Reopened') stats.reopened += 1;
-    if (isTicketUnassigned(t) && t.status !== 'Closed') stats.unassigned += 1;
-    if (t.ticketType === 'Project Review') stats.projectReviews += 1;
-    if (t.ticketType === 'Student Support') stats.studentSupport += 1;
-    if (t.ticketType === 'Team Request') stats.teamRequests += 1;
+    if (t.status === "New") stats.newCount += 1;
+    if (t.status === "Assigned") stats.assigned += 1;
+    if (t.status === "In Progress") stats.inProgress += 1;
+    if (t.status === "Waiting for Student") stats.waitingForStudent += 1;
+    if (t.status === "Resolved") stats.resolved += 1;
+    if (t.status === "Closed") stats.closed += 1;
+    if (t.status === "Reopened") stats.reopened += 1;
+    if (isTicketUnassigned(t) && t.status !== "Closed") stats.unassigned += 1;
+    if (t.ticketType === "Project Review") stats.projectReviews += 1;
+    if (t.ticketType === "Student Support") stats.studentSupport += 1;
+    if (t.ticketType === "Team Request") stats.teamRequests += 1;
   }
 
   return stats;
@@ -313,4 +308,3 @@ export function filterVisibleTicketsForUser(
 ): TicketRecord[] {
   return tickets.filter((t) => canViewTicket(user, t, projects));
 }
-

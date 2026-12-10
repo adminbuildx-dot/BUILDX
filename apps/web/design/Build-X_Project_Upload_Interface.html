@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Build-X - Upload Project</title>
+<!-- Google Fonts: Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#F0F6FF',
+              100: '#E0EEFF',
+              500: '#0062FF',
+              600: '#0052EA',
+              700: '#0041C4',
+              dark: '#0B1026',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: Style Configurations -->
+<style data-purpose="base-typography">
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+<style data-purpose="custom-scrollbars-and-inputs">
+    /* Subtle focus and input tweaks to match pixel-perfect design */
+    input::placeholder, textarea::placeholder {
+      color: #94A3B8;
+      font-size: 0.875rem;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #0055F5 !important;
+      box-shadow: 0 0 0 2px rgba(0, 85, 245, 0.15) !important;
+    }
+  </style>
+<!-- END: Style Configurations -->
+</head>
+<body class="min-h-screen flex flex-col bg-[#F3F6FD]">
+<!-- BEGIN: MainHeader -->
+<header class="w-full bg-white border-b border-slate-200 sticky top-0 z-50">
+<div class="max-w-[1440px] mx-auto px-6 h-[72px] flex items-center justify-between">
+<!-- Brand Logo & Navigation -->
+<div class="flex items-center space-x-12">
+<a aria-label="Build-X Home" class="flex items-center space-x-2.5" href="#">
+<!-- Build-X Logo Icon -->
+<div class="flex items-center">
+<svg class="w-8 h-8" fill="none" viewbox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
+<path d="M7 6L14 18L7 30H13L20 18L13 6H7Z" fill="#0055F5"></path>
+<path d="M29 6L22 18L29 30H23L16 18L23 6H29Z" fill="#00C5FF"></path>
+</svg>
+<span class="text-2xl font-extrabold tracking-tight text-slate-900 ml-1.5">Build-X</span>
+</div>
+</a>
+<!-- Top Navigation Links -->
+<nav class="hidden md:flex items-center space-x-8 text-[15px] font-semibold">
+<a class="text-slate-600 hover:text-slate-900 transition-colors" href="#">Home</a>
+<a class="text-slate-600 hover:text-slate-900 transition-colors" href="#">Projects</a>
+<a class="relative flex items-center text-[#0055F5] font-bold py-6 border-b-2 border-[#0055F5]" href="#">
+<!-- Cloud Upload Icon -->
+<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+            Upload Project
+          </a>
+<a class="text-slate-600 hover:text-slate-900 transition-colors" href="#">Explore</a>
+<a class="text-slate-600 hover:text-slate-900 transition-colors" href="#">Contact</a>
+</nav>
+</div>
+<!-- Right Header Profile & Notifications -->
+<div class="flex items-center space-x-5">
+<!-- Notification Button -->
+<button aria-label="Notifications" class="relative p-2 text-slate-600 hover:text-slate-900 rounded-full hover:bg-slate-100 transition">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="absolute top-2 right-2 w-2.5 h-2.5 bg-[#0055F5] rounded-full border-2 border-white"></span>
+</button>
+<!-- User Profile Pill -->
+<div class="flex items-center space-x-3 cursor-pointer group pl-2">
+<div class="w-10 h-10 rounded-full border border-slate-200 overflow-hidden bg-amber-100 flex-shrink-0">
+<svg class="w-full h-full text-slate-800" fill="none" viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#E2E8F0" height="100" width="100"></rect>
+<!-- Simple Avatar Representation -->
+<circle cx="50" cy="40" fill="#F87171" r="22"></circle>
+<path d="M22 88C22 72 34 65 50 65C66 65 78 72 78 88" fill="#0055F5"></path>
+</svg>
+</div>
+<span class="text-sm font-bold text-slate-800">K. Nikhil</span>
+<svg class="w-4 h-4 text-slate-500 group-hover:text-slate-800 transition-colors" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: MainContent -->
+<main class="flex-grow max-w-[1440px] w-full mx-auto px-6 py-6 space-y-6">
+<!-- BEGIN: HeroBanner -->
+<section class="relative overflow-hidden rounded-2xl bg-[#E8F1FC] border border-[#D5E4F9] px-8 py-9 flex flex-col md:flex-row items-center justify-between min-h-[170px]">
+<div class="relative z-10 max-w-2xl">
+<h1 class="text-3xl font-extrabold text-[#0B1026] tracking-tight mb-2">Upload Project</h1>
+<p class="text-slate-600 text-sm md:text-[15px] font-medium leading-relaxed">
+          Share your innovation with the campus community. Upload your project, get it verified, and showcase your work on Build-X.
+        </p>
+</div>
+<!-- Hero Campus Graphic Background / Student with Laptop -->
+<div class="absolute right-0 bottom-0 top-0 w-1/2 pointer-events-none hidden md:flex items-end justify-end overflow-hidden">
+<!-- Campus buildings + Trees backdrop -->
+<svg class="h-full w-auto opacity-75 mr-32" fill="none" viewbox="0 0 450 180" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#BED8F7" height="140" width="80" x="50" y="40"></rect>
+<rect fill="#FFFFFF" height="14" opacity="0.8" width="12" x="65" y="55"></rect>
+<rect fill="#FFFFFF" height="14" opacity="0.8" width="12" x="95" y="55"></rect>
+<rect fill="#FFFFFF" height="14" opacity="0.8" width="12" x="65" y="80"></rect>
+<rect fill="#FFFFFF" height="14" opacity="0.8" width="12" x="95" y="80"></rect>
+<rect fill="#ADCFF4" height="160" width="130" x="140" y="20"></rect>
+<circle cx="205" cy="50" fill="#FFFFFF" opacity="0.7" r="16"></circle>
+<rect fill="#FFFFFF" height="22" opacity="0.8" width="16" x="160" y="85"></rect>
+<rect fill="#FFFFFF" height="22" opacity="0.8" width="16" x="195" y="85"></rect>
+<rect fill="#FFFFFF" height="22" opacity="0.8" width="16" x="230" y="85"></rect>
+<circle cx="40" cy="140" fill="#48BB78" opacity="0.8" r="30"></circle>
+<circle cx="340" cy="130" fill="#38A169" opacity="0.9" r="45"></circle>
+<circle cx="380" cy="145" fill="#2F855A" opacity="0.8" r="35"></circle>
+</svg>
+<!-- Illustration of Student with Laptop in Build-X Hoodie -->
+<div class="relative z-10 w-52 h-44 mb-0 mr-8 flex items-end">
+<svg class="w-full h-full drop-shadow-md" fill="none" viewbox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+<!-- Hoodie body -->
+<path d="M40 190 C40 140 60 115 100 115 C140 115 160 140 160 190 Z" fill="#0055F5"></path>
+<!-- Drawstrings & Build-X "X" -->
+<path d="M92 145 L108 165 M108 145 L92 165" stroke="white" stroke-linecap="round" stroke-width="4.5"></path>
+<!-- Head & Neck -->
+<rect fill="#FBBF24" height="25" opacity="0.9" rx="4" width="20" x="90" y="100"></rect>
+<circle cx="100" cy="75" fill="#FBBF24" r="26"></circle>
+<!-- Hair -->
+<path d="M72 70 C72 45 88 40 102 40 C118 40 128 48 128 65 C128 72 124 75 124 75 C120 62 108 55 96 60 C84 65 80 75 72 70 Z" fill="#1E293B"></path>
+<!-- Face features -->
+<circle cx="94" cy="74" fill="#0F172A" r="2.5"></circle>
+<circle cx="106" cy="74" fill="#0F172A" r="2.5"></circle>
+<path d="M96 86 C98 88 102 88 104 86" stroke="#0F172A" stroke-linecap="round" stroke-width="2"></path>
+<!-- Laptop held -->
+<polygon fill="#334155" points="50,175 150,175 140,140 60,140"></polygon>
+<text fill="#38BDF8" font-family="sans-serif" font-size="14" font-weight="bold" x="96" y="162">X</text>
+</svg>
+</div>
+</div>
+</section>
+<!-- END: HeroBanner -->
+<!-- BEGIN: TwoColumnWorkspace -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- BEGIN: LeftSidebar -->
+<aside class="lg:col-span-3 space-y-6">
+<!-- Upload Navigation Options Card -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+<h2 class="text-base font-bold text-slate-900 tracking-tight">Upload Options</h2>
+<div class="space-y-2">
+<!-- Complete Project Option (Active) -->
+<a class="flex items-center space-x-3 px-3.5 py-3 rounded-xl bg-[#E8F1FC] border border-[#0055F5]/20 text-[#0055F5] font-semibold text-sm transition shadow-sm" href="#">
+<svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Complete Project Upload</span>
+</a>
+<!-- Request Guidance Option -->
+<a class="flex items-center space-x-3 px-3.5 py-3 rounded-xl hover:bg-slate-50 text-slate-700 font-medium text-sm transition" href="#">
+<svg class="w-5 h-5 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<div>
+<p class="leading-none text-slate-800 font-semibold">Request Guidance</p>
+<p class="text-[12px] text-slate-500 font-normal mt-1">(Ask Admins for Help)</p>
+</div>
+</a>
+</div>
+<hr class="border-slate-100 my-4"/>
+<!-- Steps to Upload Timeline -->
+<div>
+<h3 class="text-base font-bold text-slate-900 tracking-tight mb-4">Steps to Upload</h3>
+<div class="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-[11px] before:top-2 before:bottom-3 before:w-[2px] before:bg-slate-200">
+<!-- Step 1 (Active) -->
+<div class="relative flex items-start space-x-3">
+<div class="absolute -left-6 top-0 w-6 h-6 rounded-full bg-[#0055F5] text-white flex items-center justify-center text-xs font-bold ring-4 ring-white">
+                  1
+                </div>
+<div>
+<h4 class="text-xs font-bold text-slate-900 leading-tight">Project Details</h4>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-normal">Add basic information about your project.</p>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="relative flex items-start space-x-3">
+<div class="absolute -left-6 top-0 w-6 h-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold ring-4 ring-white">
+                  2
+                </div>
+<div>
+<h4 class="text-xs font-bold text-slate-800 leading-tight">Your Information</h4>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-normal">Provide your details (individual or team).</p>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="relative flex items-start space-x-3">
+<div class="absolute -left-6 top-0 w-6 h-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold ring-4 ring-white">
+                  3
+                </div>
+<div>
+<h4 class="text-xs font-bold text-slate-800 leading-tight">Project Resources</h4>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-normal">Add tech stack, demo, GitHub and deployment link.</p>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="relative flex items-start space-x-3">
+<div class="absolute -left-6 top-0 w-6 h-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold ring-4 ring-white">
+                  4
+                </div>
+<div>
+<h4 class="text-xs font-bold text-slate-800 leading-tight">Submit</h4>
+<p class="text-[11px] text-slate-500 mt-0.5 leading-normal">Save as draft or submit for verification.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Helpful Tip Card -->
+<div class="bg-[#EFF6FF] border border-[#DBEAFE] rounded-2xl p-4 flex items-start space-x-3 shadow-xs">
+<div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0 text-amber-500 mt-0.5">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24">
+<path d="M12 2C7.589 2 4 5.589 4 10C4 12.637 5.28 14.981 7.26 16.425C7.72 16.762 8 17.309 8 17.89V19C8 19.552 8.448 20 9 20H15C15.552 20 16 19.552 16 19V17.89C16 17.309 16.28 16.762 16.74 16.425C18.72 14.981 20 12.637 20 10C20 5.589 16.411 2 12 2ZM9 22C9 22.552 9.448 23 10 23H14C14.552 23 15 22.552 15 22H9Z"></path>
+</svg>
+</div>
+<div class="text-xs text-slate-600 leading-relaxed">
+<span class="font-bold text-slate-900 block mb-0.5">Tip</span>
+            You can save your project as a draft and complete it later from Your Projects.
+          </div>
+</div>
+</aside>
+<!-- END: LeftSidebar -->
+<!-- BEGIN: RightMainForm -->
+<section class="lg:col-span-9 space-y-6">
+<!-- Top Dual Switch Tabs -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-2 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-2">
+<button class="flex items-center justify-center space-x-2 py-3 px-4 rounded-xl bg-[#0055F5] text-white font-semibold text-sm shadow-sm transition" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Complete Project Upload</span>
+</button>
+<button class="flex items-center justify-center space-x-2 py-3 px-4 rounded-xl hover:bg-slate-50 text-slate-700 font-semibold text-sm transition" type="button">
+<svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Request Guidance</span>
+</button>
+</div>
+<!-- Main Form Container -->
+<form class="bg-white rounded-2xl border border-slate-200/80 p-6 md:p-8 shadow-xs space-y-8" onsubmit="event.preventDefault();">
+<!-- Section: Project Type -->
+<div class="space-y-3" data-purpose="project-type-selection">
+<label class="block text-sm font-bold text-slate-900">
+              Project Type <span class="text-rose-500">*</span>
+</label>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Option 1: Individual Project (Unselected) -->
+<label class="relative flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition">
+<div class="flex items-center space-x-3.5">
+<div class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center">
+<input class="sr-only" name="project_type" type="radio" value="individual"/>
+<span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
+</div>
+<div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h5 class="text-sm font-bold text-slate-900 leading-tight">Individual Project</h5>
+<p class="text-xs text-slate-500 mt-0.5">A project developed by a single student.</p>
+</div>
+</div>
+</label>
+<!-- Option 2: Team Project (Selected with Blue Outline) -->
+<label class="relative flex items-center justify-between p-4 rounded-xl border-2 border-[#0055F5] bg-[#F8FAFF] cursor-pointer shadow-xs">
+<div class="flex items-center space-x-3.5">
+<div class="w-5 h-5 rounded-full border-2 border-[#0055F5] flex items-center justify-center">
+<input checked="" class="sr-only" name="project_type" type="radio" value="team"/>
+<span class="w-2.5 h-2.5 rounded-full bg-[#0055F5]"></span>
+</div>
+<div class="w-9 h-9 rounded-lg bg-[#EBF2FF] text-[#0055F5] flex items-center justify-center flex-shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h5 class="text-sm font-bold text-slate-900 leading-tight">Team Project</h5>
+<p class="text-xs text-slate-500 mt-0.5">A project developed by a team (2 – 5 members).</p>
+</div>
+</div>
+<div class="w-4 h-4 rounded-full border-2 border-[#0055F5] flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-[#0055F5]"></div>
+</div>
+</label>
+</div>
+</div>
+<!-- Section: Project Details -->
+<div class="space-y-5" data-purpose="project-details">
+<div class="flex items-center space-x-2 text-slate-900 border-b border-slate-100 pb-3">
+<svg class="w-5 h-5 text-[#0055F5]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="9"></circle>
+<path d="M12 3v3m0 12v3M3 12h3m12 0h3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<h3 class="text-base font-bold tracking-tight">Project Details</h3>
+</div>
+<!-- Project Name Field -->
+<div class="space-y-1.5">
+<label class="block text-xs font-bold text-slate-800">
+                Project Name <span class="text-rose-500">*</span>
+</label>
+<input class="w-full h-11 px-3.5 text-sm rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:border-[#0055F5] transition" placeholder="Enter your project name" type="text"/>
+</div>
+<!-- Problem Statement & Abstract (Side by Side) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Problem Statement -->
+<div class="space-y-1.5">
+<div class="flex justify-between items-center">
+<label class="block text-xs font-bold text-slate-800">
+                    Problem Statement <span class="text-rose-500">*</span>
+</label>
+</div>
+<textarea class="w-full p-3.5 text-sm rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:border-[#0055F5] transition resize-none" placeholder="Clearly describe the problem your project addresses." rows="4"></textarea>
+<div class="text-right text-[11px] text-slate-400 font-medium">0 / 500</div>
+</div>
+<!-- Abstract -->
+<div class="space-y-1.5">
+<div class="flex justify-between items-center">
+<label class="block text-xs font-bold text-slate-800">
+                    Abstract <span class="text-rose-500">*</span>
+</label>
+</div>
+<textarea class="w-full p-3.5 text-sm rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:border-[#0055F5] transition resize-none" placeholder="Give a brief abstract of your project, its approach and outcome." rows="4"></textarea>
+<div class="text-right text-[11px] text-slate-400 font-medium">0 / 1000</div>
+</div>
+</div>
+</div>
+<!-- Section: Team Information -->
+<div class="space-y-5" data-purpose="team-information">
+<div class="flex items-center space-x-2 text-slate-900 border-b border-slate-100 pb-3">
+<svg class="w-5 h-5 text-[#0055F5]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<h3 class="text-base font-bold tracking-tight">Team Information</h3>
+</div>
+<!-- Team Size & Lead Info -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+<!-- Team Size Dropdown -->
+<div class="md:col-span-3 space-y-1.5">
+<label class="block text-xs font-bold text-slate-800">
+                  Team Size <span class="text-rose-500">*</span>
+</label>
+<div class="relative">
+<select class="w-full h-11 px-3.5 pr-8 text-sm rounded-xl border border-slate-200 bg-white font-medium text-slate-800 appearance-none focus:border-[#0055F5] transition">
+<option>2 Members</option>
+<option selected="">3 Members</option>
+<option>4 Members</option>
+<option>5 Members</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- Team Lead (Primary Contact) Card Container -->
+<div class="md:col-span-9 bg-[#F8FAFF] border border-[#D9E6FC] rounded-xl p-3.5">
+<div class="flex items-center space-x-1.5 mb-2.5">
+<span class="text-amber-500 text-sm">👑</span>
+<span class="text-xs font-bold text-[#0055F5]">Team Lead (Primary Contact)</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+<!-- Team Lead Name -->
+<div class="sm:col-span-7 space-y-1">
+<label class="block text-[11px] font-bold text-slate-800">
+                      Team Lead Name <span class="text-rose-500">*</span>
+</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<input class="w-full h-10 pl-9 pr-3 text-xs md:text-sm font-semibold text-slate-800 rounded-lg border border-slate-200 bg-white" readonly="" type="text" value="K. Nikhil"/>
+</div>
+</div>
+<!-- Branch Dropdown -->
+<div class="sm:col-span-5 space-y-1">
+<label class="block text-[11px] font-bold text-slate-800">
+                      Branch <span class="text-rose-500">*</span>
+</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<select class="w-full h-10 pl-9 pr-8 text-xs md:text-sm font-semibold text-slate-800 rounded-lg border border-slate-200 bg-white appearance-none focus:border-[#0055F5]">
+<option selected="">CSE</option>
+<option>ECE</option>
+<option>IT</option>
+<option>MECH</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Team Members Rows Header -->
+<div class="pt-2">
+<span class="text-xs font-bold text-slate-800 block mb-3">Team Members (2)</span>
+<div class="space-y-3">
+<!-- Member Row 2 -->
+<div class="flex items-center space-x-3">
+<div class="w-24 flex-shrink-0">
+<span class="inline-flex items-center justify-center w-full py-2 px-2.5 rounded-lg bg-[#F0F5FD] text-[#0055F5] text-xs font-bold border border-blue-100">
+                      Member 2
+                    </span>
+</div>
+<div class="flex-grow grid grid-cols-1 sm:grid-cols-12 gap-3">
+<!-- Member Name -->
+<div class="sm:col-span-7">
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<input class="w-full h-10 pl-9 pr-3 text-xs md:text-sm font-semibold text-slate-800 rounded-lg border border-slate-200 bg-white" placeholder="Member Name" type="text" value="P. Harsha"/>
+</div>
+</div>
+<!-- Branch -->
+<div class="sm:col-span-5">
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<select class="w-full h-10 pl-9 pr-8 text-xs md:text-sm font-semibold text-slate-800 rounded-lg border border-slate-200 bg-white appearance-none focus:border-[#0055F5]">
+<option>CSE</option>
+<option selected="">ECE</option>
+<option>IT</option>
+<option>MECH</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<!-- Trash / Delete Action -->
+<button aria-label="Delete member" class="w-10 h-10 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 flex items-center justify-center transition flex-shrink-0" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<!-- Member Row 3 -->
+<div class="flex items-center space-x-3">
+<div class="w-24 flex-shrink-0">
+<span class="inline-flex items-center justify-center w-full py-2 px-2.5 rounded-lg bg-[#F0F5FD] text-[#0055F5] text-xs font-bold border border-blue-100">
+                      Member 3
+                    </span>
+</div>
+<div class="flex-grow grid grid-cols-1 sm:grid-cols-12 gap-3">
+<!-- Member Name -->
+<div class="sm:col-span-7">
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<input class="w-full h-10 pl-9 pr-3 text-xs md:text-sm font-semibold text-slate-800 rounded-lg border border-slate-200 bg-white" placeholder="Member Name" type="text" value="S. Divya"/>
+</div>
+</div>
+<!-- Branch -->
+<div class="sm:col-span-5">
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<select class="w-full h-10 pl-9 pr-8 text-xs md:text-sm font-semibold text-slate-800 rounded-lg border border-slate-200 bg-white appearance-none focus:border-[#0055F5]">
+<option selected="">CSE</option>
+<option>ECE</option>
+<option>IT</option>
+<option>MECH</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<!-- Trash / Delete Action -->
+<button aria-label="Delete member" class="w-10 h-10 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 flex items-center justify-center transition flex-shrink-0" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section: Project Resources -->
+<div class="space-y-5" data-purpose="project-resources">
+<div class="flex items-center space-x-2 text-slate-900 border-b border-slate-100 pb-3">
+<svg class="w-5 h-5 text-[#0055F5]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<h3 class="text-base font-bold tracking-tight">Project Resources</h3>
+</div>
+<!-- Technologies Used -->
+<div class="space-y-1.5">
+<label class="block text-xs font-bold text-slate-800">
+                Technologies Used <span class="text-rose-500">*</span>
+</label>
+<div class="relative">
+<input class="w-full h-11 px-3.5 pr-8 text-sm rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:border-[#0055F5] transition" placeholder="Add technologies (e.g., Python, React, Node.js)" type="text"/>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- Demo Video, GitHub Repository, Deployed Link (3 Columns) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Demo Video -->
+<div class="space-y-1.5">
+<label class="block text-xs font-bold text-slate-800">
+                  Demo Video <span class="text-rose-500">*</span>
+</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<polygon fill="currentColor" points="10 8 16 12 10 16 10 8" stroke="none"></polygon>
+</svg>
+</div>
+<input class="w-full h-11 pl-9 pr-3 text-xs md:text-sm rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:border-[#0055F5] transition" placeholder="Enter YouTube or drive video link" type="text"/>
+</div>
+</div>
+<!-- GitHub Repository -->
+<div class="space-y-1.5">
+<label class="block text-xs font-bold text-slate-800">
+                  GitHub Repository <span class="text-rose-500">*</span>
+</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-700">
+<!-- GitHub Simple SVG Mark -->
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" fill-rule="evenodd"></path>
+</svg>
+</div>
+<input class="w-full h-11 pl-9 pr-3 text-xs md:text-sm rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:border-[#0055F5] transition" placeholder="Enter GitHub repository link" type="text"/>
+</div>
+</div>
+<!-- Deployed Link (Optional) -->
+<div class="space-y-1.5">
+<label class="block text-xs font-bold text-slate-800">
+                  Deployed Link <span class="text-slate-400 font-normal">(Optional)</span>
+</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="2" x2="22" y1="12" y2="12"></line>
+<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+</svg>
+</div>
+<input class="w-full h-11 pl-9 pr-3 text-xs md:text-sm rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:border-[#0055F5] transition" placeholder="Enter live project link (if deployed)" type="text"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Action Buttons -->
+<div class="pt-4 flex flex-col sm:flex-row items-center justify-end space-y-3 sm:space-y-0 sm:space-x-3">
+<!-- Save as Draft Button -->
+<button class="w-full sm:w-auto px-6 h-11 rounded-xl border border-[#0055F5] text-[#0055F5] hover:bg-blue-50/50 font-bold text-sm inline-flex items-center justify-center space-x-2 transition" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Save as Draft</span>
+</button>
+<!-- Submit for Verification Button -->
+<button class="w-full sm:w-auto px-7 h-11 rounded-xl bg-[#0055F5] hover:bg-[#0047D4] text-white font-bold text-sm shadow-sm inline-flex items-center justify-center space-x-2 transition" type="submit">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>Submit for Verification</span>
+</button>
+</div>
+</form>
+</section>
+<!-- END: RightMainForm -->
+</div>
+<!-- END: TwoColumnWorkspace -->
+</main>
+<!-- END: MainContent -->
+</body></html>

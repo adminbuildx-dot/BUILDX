@@ -1,12 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/api-guard';
-import { getPublicBuildXState } from '@/lib/server-store';
-import { bulkAssignTicketsOnServer } from '@/lib/tickets';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/api-guard";
+import { getPublicBuildXState } from "@/lib/server-store";
+import { bulkAssignTicketsOnServer } from "@/lib/tickets";
 
 export async function POST(req: NextRequest) {
   const auth = requireAuth(req, {
     requireOrigin: true,
-    allowedRoles: ['super_admin'],
+    allowedRoles: ["super_admin"],
   });
   if (auth.errorResponse) return auth.errorResponse;
 
@@ -18,9 +18,9 @@ export async function POST(req: NextRequest) {
     };
 
     const ticketIds = Array.isArray(body.ticketIds) ? body.ticketIds.map(String) : [];
-    const assigneeId = String(body.assigneeId ?? '').trim();
+    const assigneeId = String(body.assigneeId ?? "").trim();
     if (!assigneeId) {
-      return NextResponse.json({ error: 'Select an Admin to assign.' }, { status: 400 });
+      return NextResponse.json({ error: "Select an Admin to assign." }, { status: 400 });
     }
 
     const res = await bulkAssignTicketsOnServer(
@@ -36,7 +36,6 @@ export async function POST(req: NextRequest) {
     const state = await getPublicBuildXState(auth.user);
     return NextResponse.json({ updatedCount: res.updatedCount, state });
   } catch {
-    return NextResponse.json({ error: 'Invalid bulk assignment request.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid bulk assignment request." }, { status: 400 });
   }
 }
-

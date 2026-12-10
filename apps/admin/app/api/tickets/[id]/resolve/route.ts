@@ -1,14 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/api-guard';
-import { getPublicBuildXState } from '@/lib/server-store';
-import { getTicketDetailBundleForUser, resolveTicketOnServer } from '@/lib/tickets';
-import { TICKET_RESOLUTION_TYPES } from '@/lib/tickets-helpers';
-import type { TicketResolutionType } from '@/types/buildx';
+import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "@/lib/api-guard";
+import { getPublicBuildXState } from "@/lib/server-store";
+import { getTicketDetailBundleForUser, resolveTicketOnServer } from "@/lib/tickets";
+import { TICKET_RESOLUTION_TYPES } from "@/lib/tickets-helpers";
+import type { TicketResolutionType } from "@/types/buildx";
 
-export async function POST(
-  req: NextRequest,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function POST(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   const auth = requireAuth(req, { requireOrigin: true });
   if (auth.errorResponse) return auth.errorResponse;
   const { id } = await context.params;
@@ -18,16 +15,16 @@ export async function POST(
       resolutionType?: TicketResolutionType;
       resolutionReason?: string;
     };
-    const resolutionType = body.resolutionType ?? 'Fixed';
+    const resolutionType = body.resolutionType ?? "Fixed";
     if (!TICKET_RESOLUTION_TYPES.includes(resolutionType)) {
-      return NextResponse.json({ error: 'Invalid resolution type.' }, { status: 400 });
+      return NextResponse.json({ error: "Invalid resolution type." }, { status: 400 });
     }
 
     const res = await resolveTicketOnServer(
       id,
       {
         resolutionType,
-        resolutionReason: String(body.resolutionReason ?? ''),
+        resolutionReason: String(body.resolutionReason ?? ""),
       },
       auth.user,
     );
@@ -43,7 +40,6 @@ export async function POST(
       state,
     });
   } catch {
-    return NextResponse.json({ error: 'Invalid resolution payload.' }, { status: 400 });
+    return NextResponse.json({ error: "Invalid resolution payload." }, { status: 400 });
   }
 }
-

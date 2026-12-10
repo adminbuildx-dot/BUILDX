@@ -3,21 +3,21 @@ import {
   buildProjectDecisionEmail,
   buildRoleFormattedDispatches,
   getProjectAssociatedRecipients,
-} from '@/lib/analytics';
-import { getUserRecordById, getUserRecordByIdentifier, stripUserSecrets } from '@/lib/auth';
-import { hashPassword, verifyPassword } from '@/lib/auth-crypto';
-import { getDb, resolveDatabaseLocation, seedInitialTickets, syncSeedUsersIntoDb } from '@/lib/db';
-import { loadAttachmentPayloadsForRelay } from '@/lib/email-attachments';
-import { dispatchEmailsThroughRelay } from '@/lib/email-transport';
-import { isStudentAssociatedWithProject, roleIdToAuditRole } from '@/lib/permissions';
-import { INITIAL_BUILDX_STATE } from '@/lib/seedData';
+} from "@/lib/analytics";
+import { getUserRecordById, getUserRecordByIdentifier, stripUserSecrets } from "@/lib/auth";
+import { hashPassword, verifyPassword } from "@/lib/auth-crypto";
+import { getDb, resolveDatabaseLocation, seedInitialTickets, syncSeedUsersIntoDb } from "@/lib/db";
+import { loadAttachmentPayloadsForRelay } from "@/lib/email-attachments";
+import { dispatchEmailsThroughRelay } from "@/lib/email-transport";
+import { isStudentAssociatedWithProject, roleIdToAuditRole } from "@/lib/permissions";
+import { INITIAL_BUILDX_STATE } from "@/lib/seedData";
 import {
   ensureLinkedProjectReviewTicketSync,
   getTicketSummaryStatsForUser,
   recordProjectRevisionOnLinkedTicket,
   syncProjectCommentToLinkedTicket,
   syncProjectDecisionToLinkedTicket,
-} from '@/lib/tickets';
+} from "@/lib/tickets";
 import type {
   AccountStatus,
   AuditActionType,
@@ -43,7 +43,7 @@ import type {
   Student,
   TicketRecord,
   UserAccount,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 interface StoredAuthRecord {
   passwordHash: string;
@@ -67,10 +67,10 @@ function cloneInitialState(): BuildXState {
 export function formatNowTimestamp(): string {
   const now = new Date();
   const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
   return `${y}-${m}-${d} ${hh}:${mm}`;
 }
 
@@ -82,39 +82,34 @@ export function resolveActorContext(
   if (actorUser) {
     const actorRole = roleIdToAuditRole(actorUser.role);
     const scope: AuditLogScope =
-      actorUser.role === 'student'
-        ? 'student'
-        : actorUser.role === 'principal' || actorUser.role === 'hod'
-          ? 'principal_hod'
-          : 'admin';
+      actorUser.role === "student"
+        ? "student"
+        : actorUser.role === "principal" || actorUser.role === "hod"
+          ? "principal_hod"
+          : "admin";
     return {
       actor: actorUser.name,
       actorRole,
       scope,
     };
   }
-  const fallbackSuper = getUserRecordById('usr-super-1');
+  const fallbackSuper = getUserRecordById("usr-super-1");
   if (fallbackSuper) {
-    return { actor: fallbackSuper.name, actorRole: 'Super Admin', scope: 'admin' };
+    return { actor: fallbackSuper.name, actorRole: "Super Admin", scope: "admin" };
   }
   void context;
   void state;
-  return { actor: 'Surya', actorRole: 'Super Admin', scope: 'admin' };
+  return { actor: "Surya", actorRole: "Super Admin", scope: "admin" };
 }
 
-function pushActivity(
-  state: BuildXState,
-  actor: string,
-  action: string,
-  target: string,
-) {
+function pushActivity(state: BuildXState, actor: string, action: string, target: string) {
   return [
     {
       id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       actor,
       action,
       target,
-      timeLabel: 'Just now',
+      timeLabel: "Just now",
     },
     ...state.activities.slice(0, 14),
   ];
@@ -122,7 +117,7 @@ function pushActivity(
 
 function pushAuditLog(
   state: BuildXState,
-  entry: Omit<AuditLogEntry, 'id' | 'timestamp'>,
+  entry: Omit<AuditLogEntry, "id" | "timestamp">,
   timestamp: string = formatNowTimestamp(),
 ): AuditLogEntry[] {
   const nextNum = 1001 + state.auditLogs.length;
@@ -139,10 +134,10 @@ function pushAuditLog(
 async function readDbFromDisk(): Promise<PersistedDatabase> {
   const db = getDb();
   const row = db
-    .prepare('SELECT value_json FROM app_state_kv WHERE key = ?')
-    .get('buildx_state') as { value_json: string } | undefined;
+    .prepare("SELECT value_json FROM app_state_kv WHERE key = ?")
+    .get("buildx_state") as { value_json: string } | undefined;
 
-  const superAdminRow = getUserRecordById('usr-super-1');
+  const superAdminRow = getUserRecordById("usr-super-1");
   const auth: StoredAuthRecord | undefined =
     superAdminRow?.passwordHash && superAdminRow?.passwordSalt
       ? {
@@ -175,25 +170,23 @@ async function readDbFromDisk(): Promise<PersistedDatabase> {
   }
 
   const seededState = cloneInitialState();
-  db.prepare('INSERT OR REPLACE INTO app_state_kv (key, value_json, updated_at) VALUES (?, ?, ?)').run(
-    'buildx_state',
-    JSON.stringify(seededState),
-    formatNowTimestamp(),
-  );
+  db.prepare(
+    "INSERT OR REPLACE INTO app_state_kv (key, value_json, updated_at) VALUES (?, ?, ?)",
+  ).run("buildx_state", JSON.stringify(seededState), formatNowTimestamp());
   return { state: seededState, auth };
 }
 
 async function persistDbToDisk(persisted: PersistedDatabase): Promise<void> {
   const db = getDb();
-  db.prepare('INSERT OR REPLACE INTO app_state_kv (key, value_json, updated_at) VALUES (?, ?, ?)').run(
-    'buildx_state',
-    JSON.stringify(persisted.state),
-    formatNowTimestamp(),
-  );
+  db.prepare(
+    "INSERT OR REPLACE INTO app_state_kv (key, value_json, updated_at) VALUES (?, ?, ?)",
+  ).run("buildx_state", JSON.stringify(persisted.state), formatNowTimestamp());
 }
 
 async function withDbMutation<T>(
-  mutator: (db: PersistedDatabase) => Promise<{ db: PersistedDatabase; result: T }> | { db: PersistedDatabase; result: T },
+  mutator: (
+    db: PersistedDatabase,
+  ) => Promise<{ db: PersistedDatabase; result: T }> | { db: PersistedDatabase; result: T },
 ): Promise<T> {
   const prevQueue = globalForStore.__buildxWriteQueue ?? Promise.resolve();
   let release!: () => void;
@@ -231,12 +224,12 @@ function getQuickEventStatsSnapshot(): EventSummaryStats {
        FROM events`,
     )
     .get(today) as {
-      total: number | null;
-      upcoming: number | null;
-      published: number | null;
-      completed: number | null;
-      cancelled: number | null;
-    };
+    total: number | null;
+    upcoming: number | null;
+    published: number | null;
+    completed: number | null;
+    cancelled: number | null;
+  };
   const regRow = sqlite
     .prepare(
       `SELECT COUNT(*) AS cnt FROM event_registrations WHERE status IN ('Confirmed', 'Pending Approval')`,
@@ -274,7 +267,7 @@ function buildPublicStateEnvelope(
   const resolvedUser =
     currentUser ??
     (() => {
-      const row = getUserRecordById('usr-super-1');
+      const row = getUserRecordById("usr-super-1");
       return row ? stripUserSecrets(row) : undefined;
     })();
 
@@ -282,7 +275,7 @@ function buildPublicStateEnvelope(
   const ticketStats = resolvedUser ? getTicketSummaryStatsForUser(resolvedUser) : undefined;
   const eventStats = getQuickEventStatsSnapshot();
 
-  if (resolvedUser?.role === 'student') {
+  if (resolvedUser?.role === "student") {
     const ownStudents = rawState.students.filter(
       (s) =>
         s.email.toLowerCase() === resolvedUser.email.toLowerCase() ||
@@ -294,9 +287,9 @@ function buildPublicStateEnvelope(
     );
     const ownNotifications = rawState.notifications.filter(
       (n) =>
-        n.targetRoute.startsWith('/tickets') ||
-        n.targetRoute.startsWith('/projects') ||
-        n.targetRoute.startsWith('/events'),
+        n.targetRoute.startsWith("/tickets") ||
+        n.targetRoute.startsWith("/projects") ||
+        n.targetRoute.startsWith("/events"),
     );
     return {
       ...rawState,
@@ -369,7 +362,7 @@ export async function resetServerDatabase(): Promise<BuildXState> {
 }
 
 export async function createStudentRecord(
-  input: Omit<Student, 'id' | 'joinedDate' | 'projectsCount'>,
+  input: Omit<Student, "id" | "joinedDate" | "projectsCount">,
 ): Promise<{ state: BuildXState; student: Student }> {
   return withDbMutation((db) => {
     const today = new Date().toISOString().slice(0, 10);
@@ -386,14 +379,12 @@ export async function createStudentRecord(
       ...prev,
       students: [newStudent, ...prev.students],
       departments: prev.departments.map((d) =>
-        d.code === newStudent.departmentCode
-          ? { ...d, studentCount: d.studentCount + 1 }
-          : d,
+        d.code === newStudent.departmentCode ? { ...d, studentCount: d.studentCount + 1 } : d,
       ),
-      activities: pushActivity(prev, actorCtx.actor, 'added student', newStudent.name),
+      activities: pushActivity(prev, actorCtx.actor, "added student", newStudent.name),
       auditLogs: pushAuditLog(prev, {
         ...actorCtx,
-        action: 'Account Updated',
+        action: "Account Updated",
         summary: `Created student account for ${newStudent.name} (${newStudent.studentId})`,
         departmentCode: newStudent.departmentCode,
         affectedEntity: `${newStudent.name} (${newStudent.studentId})`,
@@ -415,13 +406,9 @@ export async function updateStudentRecord(
     }
     const actorCtx = resolveActorContext(prev, { departmentCode: target.departmentCode });
     const statusOnly =
-      patch.status &&
-      Object.keys(patch).length === 1 &&
-      patch.status !== target.status;
+      patch.status && Object.keys(patch).length === 1 && patch.status !== target.status;
 
-    const actionText = statusOnly
-      ? `marked ${patch.status!.toLowerCase()}`
-      : 'updated profile for';
+    const actionText = statusOnly ? `marked ${patch.status!.toLowerCase()}` : "updated profile for";
 
     const auditSummary = statusOnly
       ? `Changed student account ${target.name} (${target.studentId}) status to ${patch.status}`
@@ -433,7 +420,7 @@ export async function updateStudentRecord(
       activities: pushActivity(prev, actorCtx.actor, actionText, target.name),
       auditLogs: pushAuditLog(prev, {
         ...actorCtx,
-        action: 'Account Updated',
+        action: "Account Updated",
         summary: auditSummary,
         departmentCode: patch.departmentCode ?? target.departmentCode,
         affectedEntity: `${target.name} (${target.studentId})`,
@@ -445,14 +432,14 @@ export async function updateStudentRecord(
 
 export async function bulkMutateStudents(
   ids: string[],
-  operation: { type: 'status'; status: AccountStatus } | { type: 'delete' },
+  operation: { type: "status"; status: AccountStatus } | { type: "delete" },
 ): Promise<BuildXState> {
   return withDbMutation((db) => {
     const prev = db.state;
     const idSet = new Set(ids);
     const actorCtx = resolveActorContext(prev);
 
-    if (operation.type === 'status') {
+    if (operation.type === "status") {
       const nextState: BuildXState = {
         ...prev,
         students: prev.students.map((s) =>
@@ -462,11 +449,11 @@ export async function bulkMutateStudents(
           prev,
           actorCtx.actor,
           `set ${ids.length} student(s) to ${operation.status}`,
-          'Bulk action',
+          "Bulk action",
         ),
         auditLogs: pushAuditLog(prev, {
           ...actorCtx,
-          action: 'Account Updated',
+          action: "Account Updated",
           summary: `Updated ${ids.length} student account(s) status to ${operation.status}`,
           affectedEntity: `${ids.length} Student Accounts`,
         }),
@@ -488,15 +475,10 @@ export async function bulkMutateStudents(
           ? { ...d, studentCount: Math.max(0, d.studentCount - removedByDept[d.code]) }
           : d,
       ),
-      activities: pushActivity(
-        prev,
-        actorCtx.actor,
-        'removed',
-        `${ids.length} student record(s)`,
-      ),
+      activities: pushActivity(prev, actorCtx.actor, "removed", `${ids.length} student record(s)`),
       auditLogs: pushAuditLog(prev, {
         ...actorCtx,
-        action: 'Account Updated',
+        action: "Account Updated",
         summary: `Removed ${ids.length} student account(s) from directory`,
         affectedEntity: `${ids.length} Student Accounts`,
       }),
@@ -505,9 +487,7 @@ export async function bulkMutateStudents(
   });
 }
 
-export async function createDepartmentRecord(
-  input: Omit<Department, 'id'>,
-): Promise<BuildXState> {
+export async function createDepartmentRecord(input: Omit<Department, "id">): Promise<BuildXState> {
   return withDbMutation((db) => {
     const prev = db.state;
     const actorCtx = resolveActorContext(prev, { departmentCode: input.code.toUpperCase() });
@@ -519,10 +499,10 @@ export async function createDepartmentRecord(
     const nextState: BuildXState = {
       ...prev,
       departments: [dept, ...prev.departments],
-      activities: pushActivity(prev, actorCtx.actor, 'created department', dept.name),
+      activities: pushActivity(prev, actorCtx.actor, "created department", dept.name),
       auditLogs: pushAuditLog(prev, {
         ...actorCtx,
-        action: 'Account Updated',
+        action: "Account Updated",
         summary: `Created department ${dept.name} (${dept.code})`,
         departmentCode: dept.code,
         affectedEntity: dept.name,
@@ -535,9 +515,9 @@ export async function createDepartmentRecord(
 export async function updateDepartmentRecord(
   id: string,
   input:
-    | { mode: 'assign_hod'; hodName: string; hodEmail: string }
-    | { mode: 'toggle_status' }
-    | { mode: 'patch'; patch: Partial<Department> },
+    | { mode: "assign_hod"; hodName: string; hodEmail: string }
+    | { mode: "toggle_status" }
+    | { mode: "patch"; patch: Partial<Department> },
 ): Promise<BuildXState | null> {
   return withDbMutation((db) => {
     const prev = db.state;
@@ -545,7 +525,7 @@ export async function updateDepartmentRecord(
     if (!dept) return { db, result: null };
     const actorCtx = resolveActorContext(prev, { departmentCode: dept.code });
 
-    if (input.mode === 'assign_hod') {
+    if (input.mode === "assign_hod") {
       const nextState: BuildXState = {
         ...prev,
         departments: prev.departments.map((d) =>
@@ -559,7 +539,7 @@ export async function updateDepartmentRecord(
         ),
         auditLogs: pushAuditLog(prev, {
           ...actorCtx,
-          action: 'Account Updated',
+          action: "Account Updated",
           summary: `Assigned ${input.hodName} as Head of Department for ${dept.name} (${dept.code})`,
           departmentCode: dept.code,
           affectedEntity: `${dept.name} (${input.hodName})`,
@@ -568,13 +548,11 @@ export async function updateDepartmentRecord(
       return { db: { ...db, state: nextState }, result: nextState };
     }
 
-    if (input.mode === 'toggle_status') {
-      const nextStatus = dept.status === 'Active' ? 'Inactive' : 'Active';
+    if (input.mode === "toggle_status") {
+      const nextStatus = dept.status === "Active" ? "Inactive" : "Active";
       const nextState: BuildXState = {
         ...prev,
-        departments: prev.departments.map((d) =>
-          d.id === id ? { ...d, status: nextStatus } : d,
-        ),
+        departments: prev.departments.map((d) => (d.id === id ? { ...d, status: nextStatus } : d)),
         activities: pushActivity(
           prev,
           actorCtx.actor,
@@ -583,7 +561,7 @@ export async function updateDepartmentRecord(
         ),
         auditLogs: pushAuditLog(prev, {
           ...actorCtx,
-          action: 'Account Updated',
+          action: "Account Updated",
           summary: `Changed department ${dept.name} (${dept.code}) status to ${nextStatus}`,
           departmentCode: dept.code,
           affectedEntity: dept.name,
@@ -594,16 +572,14 @@ export async function updateDepartmentRecord(
 
     const nextState: BuildXState = {
       ...prev,
-      departments: prev.departments.map((d) =>
-        d.id === id ? { ...d, ...input.patch } : d,
-      ),
+      departments: prev.departments.map((d) => (d.id === id ? { ...d, ...input.patch } : d)),
     };
     return { db: { ...db, state: nextState }, result: nextState };
   });
 }
 
 export async function createPrincipalRecord(
-  input: Omit<Principal, 'id' | 'joinedDate'>,
+  input: Omit<Principal, "id" | "joinedDate">,
 ): Promise<BuildXState> {
   return withDbMutation((db) => {
     const prev = db.state;
@@ -620,12 +596,12 @@ export async function createPrincipalRecord(
       activities: pushActivity(
         prev,
         actorCtx.actor,
-        'provisioned principal account for',
+        "provisioned principal account for",
         principal.institution,
       ),
       auditLogs: pushAuditLog(prev, {
         ...actorCtx,
-        action: 'Account Updated',
+        action: "Account Updated",
         summary: `Provisioned Principal account for ${principal.name} (${principal.institution})`,
         affectedEntity: `${principal.name} · ${principal.institution}`,
       }),
@@ -637,9 +613,9 @@ export async function createPrincipalRecord(
 export async function updatePrincipalRecord(
   id: string,
   input:
-    | { mode: 'toggle_active' }
-    | { mode: 'password_reset' }
-    | { mode: 'patch'; patch: Partial<Principal> },
+    | { mode: "toggle_active" }
+    | { mode: "password_reset" }
+    | { mode: "patch"; patch: Partial<Principal> },
 ): Promise<BuildXState | null> {
   return withDbMutation((db) => {
     const prev = db.state;
@@ -647,41 +623,34 @@ export async function updatePrincipalRecord(
     if (!target) return { db, result: null };
     const actorCtx = resolveActorContext(prev);
 
-    if (input.mode === 'toggle_active') {
+    if (input.mode === "toggle_active") {
       const nextActive = !target.active;
       const nextState: BuildXState = {
         ...prev,
-        principals: prev.principals.map((p) =>
-          p.id === id ? { ...p, active: nextActive } : p,
-        ),
+        principals: prev.principals.map((p) => (p.id === id ? { ...p, active: nextActive } : p)),
         activities: pushActivity(
           prev,
           actorCtx.actor,
-          nextActive ? 'enabled principal access for' : 'paused principal access for',
+          nextActive ? "enabled principal access for" : "paused principal access for",
           target.name,
         ),
         auditLogs: pushAuditLog(prev, {
           ...actorCtx,
-          action: 'Access & Roles',
-          summary: `${nextActive ? 'Enabled' : 'Paused'} Principal login access for ${target.name}`,
+          action: "Access & Roles",
+          summary: `${nextActive ? "Enabled" : "Paused"} Principal login access for ${target.name}`,
           affectedEntity: target.institution,
         }),
       };
       return { db: { ...db, state: nextState }, result: nextState };
     }
 
-    if (input.mode === 'password_reset') {
+    if (input.mode === "password_reset") {
       const nextState: BuildXState = {
         ...prev,
-        activities: pushActivity(
-          prev,
-          actorCtx.actor,
-          'sent password reset to',
-          target.email,
-        ),
+        activities: pushActivity(prev, actorCtx.actor, "sent password reset to", target.email),
         auditLogs: pushAuditLog(prev, {
           ...actorCtx,
-          action: 'Email Sent',
+          action: "Email Sent",
           summary: `Sent password reset link to ${target.name} (${target.email})`,
           affectedEntity: target.email,
           recipientsNotified: 1,
@@ -692,12 +661,10 @@ export async function updatePrincipalRecord(
 
     const nextState: BuildXState = {
       ...prev,
-      principals: prev.principals.map((p) =>
-        p.id === id ? { ...p, ...input.patch } : p,
-      ),
+      principals: prev.principals.map((p) => (p.id === id ? { ...p, ...input.patch } : p)),
       auditLogs: pushAuditLog(prev, {
         ...actorCtx,
-        action: 'Account Updated',
+        action: "Account Updated",
         summary: `Updated Principal account for ${target.name}`,
         affectedEntity: target.institution,
       }),
@@ -715,15 +682,10 @@ export async function deletePrincipalRecord(id: string): Promise<BuildXState | n
     const nextState: BuildXState = {
       ...prev,
       principals: prev.principals.filter((p) => p.id !== id),
-      activities: pushActivity(
-        prev,
-        actorCtx.actor,
-        'removed principal account',
-        target.name,
-      ),
+      activities: pushActivity(prev, actorCtx.actor, "removed principal account", target.name),
       auditLogs: pushAuditLog(prev, {
         ...actorCtx,
-        action: 'Account Updated',
+        action: "Account Updated",
         summary: `Removed Principal account for ${target.name} (${target.institution})`,
         affectedEntity: target.name,
       }),
@@ -780,18 +742,18 @@ export async function applyProjectDecision(
             decisionEmail.subject,
             prev.settings.email,
           )
-        : { deliveryMode: 'server_queue' as const };
+        : { deliveryMode: "server_queue" as const };
 
     const campaignEntry: EmailCampaignLog | null =
       recipients.length > 0
         ? {
             id: `mail-${Date.now()}`,
             subject: decisionEmail.subject,
-            audienceSummary: `${proj.code} Team (${recipients.map((r) => r.name).join(', ')})`,
+            audienceSummary: `${proj.code} Team (${recipients.map((r) => r.name).join(", ")})`,
             recipientCount: recipients.length,
             sentAt: stamp,
             senderEmail: prev.settings.email.senderEmail,
-            status: 'Sent',
+            status: "Sent",
             deliveryMode: relayResult.deliveryMode,
             sampleRecipients: recipients.slice(0, 3).map((r) => r.email),
             rolePreviews: planned.rolePreviews,
@@ -799,18 +761,18 @@ export async function applyProjectDecision(
         : null;
 
     const actionMap: Record<ProjectStatus, AuditActionType> = {
-      Approved: 'Approved',
-      Rejected: 'Rejected',
-      'Revision Required': 'Revision Required',
-      'Under Review': 'Under Review',
-      Pending: 'Project Updated',
+      Approved: "Approved",
+      Rejected: "Rejected",
+      "Revision Required": "Revision Required",
+      "Under Review": "Under Review",
+      Pending: "Project Updated",
     };
 
     const sentMailRecord: MailMessage | null =
       recipients.length > 0
         ? {
             id: `msg-sent-${Date.now()}`,
-            folder: 'sent',
+            folder: "sent",
             fromName: prev.settings.email.senderName,
             fromEmail: prev.settings.email.senderEmail,
             fromRole: actorCtx.actorRole,
@@ -826,7 +788,7 @@ export async function applyProjectDecision(
             timestamp: stamp,
             read: true,
             starred: false,
-            category: 'Project Review',
+            category: "Project Review",
             projectCode: proj.code,
             recipientCount: recipients.length,
             deliveryMode: relayResult.deliveryMode,
@@ -834,14 +796,12 @@ export async function applyProjectDecision(
         : null;
 
     const verifierRole: AuditActorRole =
-      actorCtx.actorRole === 'Super Admin' ? 'Super Admin' : 'Admin';
+      actorCtx.actorRole === "Super Admin" ? "Super Admin" : "Admin";
     const verifierActor =
-      actorCtx.actorRole === 'HOD' || actorCtx.actorRole === 'Student'
-        ? 'Surya'
-        : actorCtx.actor;
+      actorCtx.actorRole === "HOD" || actorCtx.actorRole === "Student" ? "Surya" : actorCtx.actor;
 
     const verificationFields =
-      status === 'Pending'
+      status === "Pending"
         ? {
             verifiedBy: undefined,
             verifiedByRole: undefined,
@@ -859,11 +819,11 @@ export async function applyProjectDecision(
     const resolvedUser: UserAccount =
       actorUser ??
       stripUserSecrets(
-        getUserRecordById('usr-super-1') ?? {
-          id: 'usr-super-1',
-          name: 'Surya',
-          email: 'surya@buildx.edu',
-          role: 'super_admin',
+        getUserRecordById("usr-super-1") ?? {
+          id: "usr-super-1",
+          name: "Surya",
+          email: "surya@buildx.edu",
+          role: "super_admin",
           active: true,
           createdAt: stamp,
         },
@@ -899,12 +859,7 @@ export async function applyProjectDecision(
       ),
       emailLogs: campaignEntry ? [campaignEntry, ...prev.emailLogs] : prev.emailLogs,
       mailbox: sentMailRecord ? [sentMailRecord, ...(prev.mailbox ?? [])] : (prev.mailbox ?? []),
-      activities: pushActivity(
-        prev,
-        actorCtx.actor,
-        `marked ${status.toLowerCase()}`,
-        proj.title,
-      ),
+      activities: pushActivity(prev, actorCtx.actor, `marked ${status.toLowerCase()}`, proj.title),
       auditLogs: pushAuditLog(
         prev,
         {
@@ -962,11 +917,11 @@ export async function appendProjectComment(
     const resolvedUser: UserAccount =
       actorUser ??
       stripUserSecrets(
-        getUserRecordById('usr-super-1') ?? {
-          id: 'usr-super-1',
-          name: 'Surya',
-          email: 'surya@buildx.edu',
-          role: 'super_admin',
+        getUserRecordById("usr-super-1") ?? {
+          id: "usr-super-1",
+          name: "Surya",
+          email: "surya@buildx.edu",
+          role: "super_admin",
           active: true,
           createdAt: stamp,
         },
@@ -996,7 +951,7 @@ export async function appendProjectComment(
         prev,
         {
           ...actorCtx,
-          action: 'Comment Added',
+          action: "Comment Added",
           summary: `Added review comment on ${proj.title}`,
           projectId: proj.id,
           projectCode: proj.code,
@@ -1037,13 +992,14 @@ export async function createProjectSubmissionOnServer(
     const nextNum = prev.projects.length + 1;
     const code = `PR${nextNum}`;
     const dept = prev.departments.find((d) => d.code === input.departmentCode);
-    const studentName = actorUser.role === 'student' ? actorUser.name : actorUser.name;
-    const studentId = actorUser.studentId ?? `BX2026${input.departmentCode.slice(0, 2)}${String(100 + nextNum)}`;
+    const studentName = actorUser.role === "student" ? actorUser.name : actorUser.name;
+    const studentId =
+      actorUser.studentId ?? `BX2026${input.departmentCode.slice(0, 2)}${String(100 + nextNum)}`;
 
     const doc: ProjectDocument = {
       id: `doc-${Date.now()}`,
       name: input.documentName?.trim() || `${code}_Project_Report.pdf`,
-      sizeLabel: '2.4 MB',
+      sizeLabel: "2.4 MB",
       pages: 24,
       summary: input.documentSummary?.trim() || input.abstract.trim().slice(0, 220),
     };
@@ -1052,21 +1008,21 @@ export async function createProjectSubmissionOnServer(
       id: `pr${Date.now()}`,
       code,
       title: input.title.trim(),
-      category: input.category.trim() || 'Engineering',
+      category: input.category.trim() || "Engineering",
       studentName,
       studentId,
       departmentCode: input.departmentCode,
       departmentName: dept?.name ?? input.departmentCode,
-      supervisor: input.supervisor?.trim() || dept?.hodName || 'Department Supervisor',
+      supervisor: input.supervisor?.trim() || dept?.hodName || "Department Supervisor",
       submittedDate: today,
-      status: 'Pending',
+      status: "Pending",
       abstract: input.abstract.trim(),
       documents: [doc],
       comments: [],
       history: [
         {
           id: `h-${Date.now()}`,
-          action: 'Submitted',
+          action: "Submitted",
           actor: studentName,
           timestamp: stamp,
         },
@@ -1091,33 +1047,31 @@ export async function createProjectSubmissionOnServer(
       ...prev,
       projects: [project, ...prev.projects],
       departments: prev.departments.map((d) =>
-        d.code === project.departmentCode
-          ? { ...d, projectCount: d.projectCount + 1 }
-          : d,
+        d.code === project.departmentCode ? { ...d, projectCount: d.projectCount + 1 } : d,
       ),
       notifications: [
         {
           id: `not-${Date.now()}`,
           title: `New Project & Review Ticket ${linkedTicket.ticketNumber}`,
           description: `${project.title} (${project.code}) submitted in ${project.departmentCode}.`,
-          timeLabel: 'Just now',
+          timeLabel: "Just now",
           read: false,
           targetRoute: `/tickets/${linkedTicket.id}`,
         },
         ...prev.notifications.slice(0, 29),
       ],
-      activities: pushActivity(prev, actorCtx.actor, 'submitted project', project.title),
+      activities: pushActivity(prev, actorCtx.actor, "submitted project", project.title),
       auditLogs: pushAuditLog(
         prev,
         {
           ...actorCtx,
-          action: 'Submitted',
+          action: "Submitted",
           summary: `Submitted project ${project.title} (${project.code}) and created ${linkedTicket.ticketNumber}`,
           projectId: project.id,
           projectCode: project.code,
           projectTitle: project.title,
           departmentCode: project.departmentCode,
-          newStatus: 'Pending',
+          newStatus: "Pending",
         },
         stamp,
       ),
@@ -1156,20 +1110,20 @@ export async function submitProjectRevisionOnServer(
     const newDoc: ProjectDocument = {
       id: `doc-rev-${Date.now()}`,
       name: input.documentName.trim(),
-      sizeLabel: '2.8 MB',
+      sizeLabel: "2.8 MB",
       pages: 28,
       summary: input.documentSummary.trim(),
     };
 
     const updatedProj: ProjectSubmission = {
       ...proj,
-      status: proj.status === 'Revision Required' ? 'Under Review' : proj.status,
+      status: proj.status === "Revision Required" ? "Under Review" : proj.status,
       documents: [...proj.documents, newDoc],
       history: [
         ...proj.history,
         {
           id: `h-rev-${Date.now()}`,
-          action: 'Revision Submitted',
+          action: "Revision Submitted",
           actor: actorUser.name,
           timestamp: stamp,
           note: input.revisionNote.trim(),
@@ -1200,18 +1154,18 @@ export async function submitProjectRevisionOnServer(
           id: `not-rev-${Date.now()}`,
           title: `Revision Uploaded on ${linkedTicket.ticketNumber}`,
           description: `${actorUser.name} uploaded ${newDoc.name} for ${proj.code}.`,
-          timeLabel: 'Just now',
+          timeLabel: "Just now",
           read: false,
           targetRoute: `/tickets/${linkedTicket.id}`,
         },
         ...prev.notifications.slice(0, 29),
       ],
-      activities: pushActivity(prev, actorCtx.actor, 'uploaded revision for', proj.title),
+      activities: pushActivity(prev, actorCtx.actor, "uploaded revision for", proj.title),
       auditLogs: pushAuditLog(
         prev,
         {
           ...actorCtx,
-          action: 'Project Updated',
+          action: "Project Updated",
           summary: `Submitted revised document ${newDoc.name} on ${proj.code} (linked ${linkedTicket.ticketNumber})`,
           projectId: proj.id,
           projectCode: proj.code,
@@ -1250,10 +1204,10 @@ export async function updatePlatformSettingsSection<K extends keyof PlatformSett
         ...prev.settings,
         [section]: data,
       },
-      activities: pushActivity(prev, actorCtx.actor, 'updated settings for', label),
+      activities: pushActivity(prev, actorCtx.actor, "updated settings for", label),
       auditLogs: pushAuditLog(prev, {
         ...actorCtx,
-        action: 'Settings Updated',
+        action: "Settings Updated",
         summary: `Saved ${label} configuration`,
         affectedEntity: label,
       }),
@@ -1269,7 +1223,7 @@ export async function sendAndLogEmailCampaign(input: {
   recipients: {
     name: string;
     email: string;
-    role: 'Student' | 'HOD' | 'Principal' | 'Custom';
+    role: "Student" | "HOD" | "Principal" | "Custom";
     departmentCode?: string;
     departmentName?: string;
     institution?: string;
@@ -1303,7 +1257,7 @@ export async function sendAndLogEmailCampaign(input: {
       recipientCount: input.recipients.length,
       sentAt: stamp,
       senderEmail: prev.settings.email.senderEmail,
-      status: 'Sent',
+      status: "Sent",
       deliveryMode: relayResult.deliveryMode,
       sampleRecipients: input.recipients.slice(0, 3).map((r) => r.email),
       attachments: verifiedAttachments.length > 0 ? verifiedAttachments : undefined,
@@ -1312,7 +1266,7 @@ export async function sendAndLogEmailCampaign(input: {
 
     const sentMailRecord: MailMessage = {
       id: `msg-sent-${Date.now()}`,
-      folder: 'sent',
+      folder: "sent",
       fromName: prev.settings.email.senderName,
       fromEmail: prev.settings.email.senderEmail,
       fromRole: actorCtx.actorRole,
@@ -1328,16 +1282,14 @@ export async function sendAndLogEmailCampaign(input: {
       timestamp: stamp,
       read: true,
       starred: false,
-      category: input.recipients.length > 5 ? 'Bulk Broadcast' : 'Direct Email',
+      category: input.recipients.length > 5 ? "Bulk Broadcast" : "Direct Email",
       recipientCount: input.recipients.length,
       deliveryMode: relayResult.deliveryMode,
       attachments: verifiedAttachments.length > 0 ? verifiedAttachments : undefined,
     };
 
     const attachmentNote =
-      verifiedAttachments.length > 0
-        ? ` · ${verifiedAttachments.length} attachment(s)`
-        : '';
+      verifiedAttachments.length > 0 ? ` · ${verifiedAttachments.length} attachment(s)` : "";
 
     const nextState: BuildXState = {
       ...prev,
@@ -1353,7 +1305,7 @@ export async function sendAndLogEmailCampaign(input: {
         prev,
         {
           ...actorCtx,
-          action: 'Email Sent',
+          action: "Email Sent",
           summary: `Sent formal email "${entry.subject}" (${input.audienceSummary}${attachmentNote})`,
           recipientsNotified: input.recipients.length,
           affectedEntity: entry.subject,
@@ -1373,9 +1325,7 @@ export async function markNotificationsReadOnServer(id?: string): Promise<BuildX
     const prev = db.state;
     const nextState: BuildXState = {
       ...prev,
-      notifications: prev.notifications.map((n) =>
-        !id || n.id === id ? { ...n, read: true } : n,
-      ),
+      notifications: prev.notifications.map((n) => (!id || n.id === id ? { ...n, read: true } : n)),
     };
     return { db: { ...db, state: nextState }, result: nextState };
   });
@@ -1398,12 +1348,12 @@ export async function recordSignOutEvent(): Promise<BuildXState> {
     const actorCtx = resolveActorContext(prev);
     const nextState: BuildXState = {
       ...prev,
-      activities: pushActivity(prev, actorCtx.actor, 'signed out of', 'Admin Console'),
+      activities: pushActivity(prev, actorCtx.actor, "signed out of", "Admin Console"),
       auditLogs: pushAuditLog(prev, {
         ...actorCtx,
-        action: 'Access & Roles',
+        action: "Access & Roles",
         summary: `Signed out of ${prev.settings.general.platformName} console session`,
-        affectedEntity: 'Console Session',
+        affectedEntity: "Console Session",
       }),
     };
     return { db: { ...db, state: nextState }, result: nextState };
@@ -1412,7 +1362,7 @@ export async function recordSignOutEvent(): Promise<BuildXState> {
 
 export async function updateAdminPasswordOnServer(
   newPassword: string,
-  userId: string = 'usr-super-1',
+  userId: string = "usr-super-1",
 ): Promise<BuildXState> {
   return withDbMutation((db) => {
     const prev = db.state;
@@ -1424,8 +1374,8 @@ export async function updateAdminPasswordOnServer(
 
     const sqlite = getDb();
     sqlite
-      .prepare('UPDATE users SET password_hash = ?, password_salt = ?, updated_at = ? WHERE id = ?')
-      .run(hash, salt, stamp, targetUser?.id ?? 'usr-super-1');
+      .prepare("UPDATE users SET password_hash = ?, password_salt = ?, updated_at = ? WHERE id = ?")
+      .run(hash, salt, stamp, targetUser?.id ?? "usr-super-1");
 
     const nextState: BuildXState = {
       ...prev,
@@ -1434,16 +1384,16 @@ export async function updateAdminPasswordOnServer(
       activities: pushActivity(
         prev,
         actorCtx.actor,
-        'updated password for',
-        targetUser?.name ?? 'Admin account',
+        "updated password for",
+        targetUser?.name ?? "Admin account",
       ),
       auditLogs: pushAuditLog(
         prev,
         {
           ...actorCtx,
-          action: 'Access & Roles',
+          action: "Access & Roles",
           summary: `Changed account password for ${actorCtx.actor}`,
-          affectedEntity: 'Account Credentials',
+          affectedEntity: "Account Credentials",
         },
         stamp,
       ),
@@ -1475,32 +1425,32 @@ export async function verifySignInPassword(
   void db;
   const userRow = identifier
     ? getUserRecordByIdentifier(identifier)
-    : getUserRecordById('usr-super-1');
+    : getUserRecordById("usr-super-1");
 
   if (!userRow) {
     return {
       ok: false,
       requiresPassword: false,
-      error: 'Account not found. Check your email or student ID.',
+      error: "Account not found. Check your email or student ID.",
     };
   }
   if (!userRow.active) {
     return {
       ok: false,
       requiresPassword: false,
-      error: 'This account is inactive or suspended.',
+      error: "This account is inactive or suspended.",
     };
   }
 
   const requiresPassword =
-    Boolean(userRow.passwordHash) || process.env.BUILDX_REQUIRE_PASSWORD === 'true';
+    Boolean(userRow.passwordHash) || process.env.BUILDX_REQUIRE_PASSWORD === "true";
 
   if (!userRow.passwordHash) {
-    if (process.env.BUILDX_REQUIRE_PASSWORD === 'true') {
+    if (process.env.BUILDX_REQUIRE_PASSWORD === "true") {
       return {
         ok: false,
         requiresPassword: true,
-        error: 'Password sign-in is enforced and this account has no password configured.',
+        error: "Password sign-in is enforced and this account has no password configured.",
       };
     }
     return {
@@ -1518,16 +1468,12 @@ export async function verifySignInPassword(
     };
   }
 
-  const valid = verifyPassword(
-    password,
-    userRow.passwordSalt ?? '',
-    userRow.passwordHash,
-  );
+  const valid = verifyPassword(password, userRow.passwordSalt ?? "", userRow.passwordHash);
   if (!valid) {
     return {
       ok: false,
       requiresPassword: true,
-      error: 'Incorrect password. Please try again.',
+      error: "Incorrect password. Please try again.",
     };
   }
   return {
@@ -1550,24 +1496,24 @@ export async function saveOrUpdateDraftOnServer(input: {
     const stamp = formatNowTimestamp();
     const actorCtx = resolveActorContext(prev);
     const existing = input.draftId
-      ? (prev.mailbox ?? []).find((m) => m.id === input.draftId && m.folder === 'drafts')
+      ? (prev.mailbox ?? []).find((m) => m.id === input.draftId && m.folder === "drafts")
       : undefined;
     const verifiedAttachments = input.attachments ?? [];
 
     const draft: MailMessage = {
       id: existing ? existing.id : `msg-draft-${Date.now()}`,
-      folder: 'drafts',
+      folder: "drafts",
       fromName: prev.settings.email.senderName,
       fromEmail: prev.settings.email.senderEmail,
       fromRole: actorCtx.actorRole,
       to: input.to,
-      subject: input.subject.trim() || '(no subject)',
+      subject: input.subject.trim() || "(no subject)",
       body: input.body,
       snippet: buildMailSnippet(input.body),
       timestamp: stamp,
       read: true,
       starred: existing?.starred ?? false,
-      category: 'Draft',
+      category: "Draft",
       projectCode: input.projectCode ?? existing?.projectCode,
       attachments: verifiedAttachments.length > 0 ? verifiedAttachments : undefined,
     };
@@ -1601,7 +1547,7 @@ export async function sendMailComposeOnServer(input: {
     const recipientsForDispatch = input.to.map((r) => ({
       name: r.name,
       email: r.email,
-      role: (r.role ?? 'Custom') as 'Student' | 'HOD' | 'Principal' | 'Custom',
+      role: (r.role ?? "Custom") as "Student" | "HOD" | "Principal" | "Custom",
       departmentCode: r.departmentCode,
     }));
 
@@ -1621,7 +1567,7 @@ export async function sendMailComposeOnServer(input: {
 
     const message: MailMessage = {
       id: `msg-sent-${Date.now()}`,
-      folder: 'sent',
+      folder: "sent",
       fromName: prev.settings.email.senderName,
       fromEmail: prev.settings.email.senderEmail,
       fromRole: actorCtx.actorRole,
@@ -1632,7 +1578,7 @@ export async function sendMailComposeOnServer(input: {
       timestamp: stamp,
       read: true,
       starred: false,
-      category: input.category ?? (input.inReplyToId ? 'Reply' : 'Direct Email'),
+      category: input.category ?? (input.inReplyToId ? "Reply" : "Direct Email"),
       projectCode: input.projectCode,
       inReplyToId: input.inReplyToId,
       recipientCount: input.to.length,
@@ -1646,7 +1592,7 @@ export async function sendMailComposeOnServer(input: {
         : `${input.to.length} recipients (${input.to
             .slice(0, 2)
             .map((r) => r.name)
-            .join(', ')}${input.to.length > 2 ? ` +${input.to.length - 2}` : ''})`;
+            .join(", ")}${input.to.length > 2 ? ` +${input.to.length - 2}` : ""})`;
 
     const logEntry: EmailCampaignLog = {
       id: `mail-${Date.now()}`,
@@ -1655,7 +1601,7 @@ export async function sendMailComposeOnServer(input: {
       recipientCount: input.to.length,
       sentAt: stamp,
       senderEmail: prev.settings.email.senderEmail,
-      status: 'Sent',
+      status: "Sent",
       deliveryMode: relayResult.deliveryMode,
       sampleRecipients: input.to.slice(0, 3).map((r) => r.email),
       attachments: verifiedAttachments.length > 0 ? verifiedAttachments : undefined,
@@ -1663,9 +1609,7 @@ export async function sendMailComposeOnServer(input: {
     };
 
     const attachmentNote =
-      verifiedAttachments.length > 0
-        ? ` · ${verifiedAttachments.length} attachment(s)`
-        : '';
+      verifiedAttachments.length > 0 ? ` · ${verifiedAttachments.length} attachment(s)` : "";
 
     const withoutSourceDraft = (prev.mailbox ?? []).filter((m) => m.id !== input.draftId);
     const nextState: BuildXState = {
@@ -1682,7 +1626,7 @@ export async function sendMailComposeOnServer(input: {
         prev,
         {
           ...actorCtx,
-          action: 'Email Sent',
+          action: "Email Sent",
           summary: `Sent email "${message.subject}" to ${audienceSummary}${attachmentNote}`,
           recipientsNotified: input.to.length,
           affectedEntity: message.subject,
@@ -1699,12 +1643,7 @@ export async function sendMailComposeOnServer(input: {
 }
 
 export type SingleMailAction =
-  | 'mark_read'
-  | 'mark_unread'
-  | 'toggle_star'
-  | 'move_to_trash'
-  | 'restore'
-  | 'delete_forever';
+  "mark_read" | "mark_unread" | "toggle_star" | "move_to_trash" | "restore" | "delete_forever";
 
 export async function mutateSingleMailOnServer(
   id: string,
@@ -1720,33 +1659,33 @@ export async function mutateSingleMailOnServer(
     let nextMailbox: MailMessage[];
     let nextAudit = prev.auditLogs;
 
-    if (action === 'delete_forever') {
+    if (action === "delete_forever") {
       nextMailbox = mailbox.filter((m) => m.id !== id);
       nextAudit = pushAuditLog(prev, {
         ...actorCtx,
-        action: 'Account Updated',
+        action: "Account Updated",
         summary: `Permanently deleted email "${target.subject}"`,
         affectedEntity: target.subject,
       });
     } else {
       nextMailbox = mailbox.map((m) => {
         if (m.id !== id) return m;
-        if (action === 'mark_read') return { ...m, read: true };
-        if (action === 'mark_unread') return { ...m, read: false };
-        if (action === 'toggle_star') return { ...m, starred: !m.starred };
-        if (action === 'move_to_trash') {
-          if (m.folder === 'trash') return m;
+        if (action === "mark_read") return { ...m, read: true };
+        if (action === "mark_unread") return { ...m, read: false };
+        if (action === "toggle_star") return { ...m, starred: !m.starred };
+        if (action === "move_to_trash") {
+          if (m.folder === "trash") return m;
           return {
             ...m,
             originalFolder: m.folder,
-            folder: 'trash',
+            folder: "trash",
           };
         }
         // restore
-        if (m.folder !== 'trash') return m;
+        if (m.folder !== "trash") return m;
         return {
           ...m,
-          folder: m.originalFolder ?? 'inbox',
+          folder: m.originalFolder ?? "inbox",
           originalFolder: undefined,
         };
       });
@@ -1762,14 +1701,14 @@ export async function mutateSingleMailOnServer(
 }
 
 export type BulkMailAction =
-  | 'mark_read'
-  | 'mark_unread'
-  | 'star'
-  | 'unstar'
-  | 'move_to_trash'
-  | 'restore'
-  | 'delete_forever'
-  | 'empty_trash';
+  | "mark_read"
+  | "mark_unread"
+  | "star"
+  | "unstar"
+  | "move_to_trash"
+  | "restore"
+  | "delete_forever"
+  | "empty_trash";
 
 export async function bulkMutateMailOnServer(
   ids: string[],
@@ -1784,39 +1723,39 @@ export async function bulkMutateMailOnServer(
     let nextMailbox: MailMessage[];
     let nextAudit = prev.auditLogs;
 
-    if (action === 'empty_trash') {
-      const removedCount = mailbox.filter((m) => m.folder === 'trash').length;
-      nextMailbox = mailbox.filter((m) => m.folder !== 'trash');
+    if (action === "empty_trash") {
+      const removedCount = mailbox.filter((m) => m.folder === "trash").length;
+      nextMailbox = mailbox.filter((m) => m.folder !== "trash");
       if (removedCount > 0) {
         nextAudit = pushAuditLog(prev, {
           ...actorCtx,
-          action: 'Account Updated',
+          action: "Account Updated",
           summary: `Emptied Trash folder (${removedCount} email(s) permanently deleted)`,
-          affectedEntity: 'Email Trash',
+          affectedEntity: "Email Trash",
         });
       }
-    } else if (action === 'delete_forever') {
+    } else if (action === "delete_forever") {
       nextMailbox = mailbox.filter((m) => !idSet.has(m.id));
       nextAudit = pushAuditLog(prev, {
         ...actorCtx,
-        action: 'Account Updated',
+        action: "Account Updated",
         summary: `Permanently deleted ${ids.length} email(s) from mailbox`,
-        affectedEntity: 'Email Trash',
+        affectedEntity: "Email Trash",
       });
     } else {
       nextMailbox = mailbox.map((m) => {
         if (!idSet.has(m.id)) return m;
-        if (action === 'mark_read') return { ...m, read: true };
-        if (action === 'mark_unread') return { ...m, read: false };
-        if (action === 'star') return { ...m, starred: true };
-        if (action === 'unstar') return { ...m, starred: false };
-        if (action === 'move_to_trash') {
-          if (m.folder === 'trash') return m;
-          return { ...m, originalFolder: m.folder, folder: 'trash' };
+        if (action === "mark_read") return { ...m, read: true };
+        if (action === "mark_unread") return { ...m, read: false };
+        if (action === "star") return { ...m, starred: true };
+        if (action === "unstar") return { ...m, starred: false };
+        if (action === "move_to_trash") {
+          if (m.folder === "trash") return m;
+          return { ...m, originalFolder: m.folder, folder: "trash" };
         }
         // restore
-        if (m.folder !== 'trash') return m;
-        return { ...m, folder: m.originalFolder ?? 'inbox', originalFolder: undefined };
+        if (m.folder !== "trash") return m;
+        return { ...m, folder: m.originalFolder ?? "inbox", originalFolder: undefined };
       });
     }
 
@@ -1855,17 +1794,12 @@ export async function createEmailTemplateOnServer(input: {
     const nextState: BuildXState = {
       ...prev,
       emailTemplates: [template, ...(prev.emailTemplates ?? [])],
-      activities: pushActivity(
-        prev,
-        actorCtx.actor,
-        'created email template',
-        template.title,
-      ),
+      activities: pushActivity(prev, actorCtx.actor, "created email template", template.title),
       auditLogs: pushAuditLog(
         prev,
         {
           ...actorCtx,
-          action: 'Email Sent',
+          action: "Email Sent",
           summary: `Created email template "${template.title}" (${template.category})`,
           affectedEntity: template.title,
         },
@@ -1893,7 +1827,7 @@ export async function deleteEmailTemplateOnServer(id: string): Promise<BuildXSta
         prev,
         {
           ...actorCtx,
-          action: 'Settings Updated',
+          action: "Settings Updated",
           summary: `Deleted email template "${target.title}"`,
           affectedEntity: target.title,
         },
@@ -1952,7 +1886,7 @@ export async function appendBuildXNotificationAndAudit(input: {
             id: candidateId,
             title: item.title,
             description: item.description,
-            timeLabel: 'Just now',
+            timeLabel: "Just now",
             read: false,
             targetRoute: item.targetRoute,
           });
@@ -2003,11 +1937,11 @@ export async function recordPersonalizedEmailBatchLogInStore(input: {
     email: string;
     departmentCode?: string;
   }>;
-  deliveryMode: 'smtp' | 'server_queue';
+  deliveryMode: "smtp" | "server_queue";
   auditSummary: string;
   attachments?: EmailAttachmentMeta[];
   rolePreviews?: Array<{
-    role: 'Student' | 'HOD' | 'Principal' | 'Custom';
+    role: "Student" | "HOD" | "Principal" | "Custom";
     recipientEmail: string;
     formattedEmail: string;
   }>;
@@ -2025,7 +1959,7 @@ export async function recordPersonalizedEmailBatchLogInStore(input: {
       recipientCount: input.recipients.length,
       sentAt: stamp,
       senderEmail: prev.settings.email.senderEmail,
-      status: 'Sent',
+      status: "Sent",
       deliveryMode: input.deliveryMode,
       sampleRecipients: input.recipients.slice(0, 3).map((r) => r.email),
       attachments: verifiedAttachments.length > 0 ? verifiedAttachments : undefined,
@@ -2034,14 +1968,14 @@ export async function recordPersonalizedEmailBatchLogInStore(input: {
 
     const sentMailRecord: MailMessage = {
       id: `msg-batch-${Date.now()}`,
-      folder: 'sent',
+      folder: "sent",
       fromName: prev.settings.email.senderName,
       fromEmail: prev.settings.email.senderEmail,
       fromRole: actorCtx.actorRole,
       to: input.recipients.slice(0, 100).map((r) => ({
         name: r.name || r.email,
         email: r.email,
-        role: 'Custom',
+        role: "Custom",
         departmentCode: r.departmentCode,
       })),
       subject: input.subject.trim(),
@@ -2050,7 +1984,7 @@ export async function recordPersonalizedEmailBatchLogInStore(input: {
       timestamp: stamp,
       read: true,
       starred: false,
-      category: 'Bulk Broadcast',
+      category: "Bulk Broadcast",
       recipientCount: input.recipients.length,
       deliveryMode: input.deliveryMode,
       attachments: verifiedAttachments.length > 0 ? verifiedAttachments : undefined,
@@ -2070,7 +2004,7 @@ export async function recordPersonalizedEmailBatchLogInStore(input: {
         prev,
         {
           ...actorCtx,
-          action: 'Email Sent',
+          action: "Email Sent",
           summary: input.auditSummary,
           recipientsNotified: input.recipients.length,
           affectedEntity: entry.subject,

@@ -1,4 +1,4 @@
-import zlib from 'node:zlib';
+import zlib from "node:zlib";
 
 export interface ExtractedEmailEntry {
   email: string;
@@ -21,86 +21,92 @@ const MAX_PDF_STREAMS = 400;
 const EMAIL_SEARCH_REGEX = /[a-zA-Z0-9][a-zA-Z0-9._%+-]{0,63}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,24}/g;
 
 const NON_EMAIL_TLDS = new Set([
-  'png',
-  'jpg',
-  'jpeg',
-  'gif',
-  'svg',
-  'webp',
-  'bmp',
-  'ico',
-  'tif',
-  'tiff',
-  'css',
-  'js',
-  'mjs',
-  'ts',
-  'tsx',
-  'jsx',
-  'map',
-  'woff',
-  'woff2',
-  'ttf',
-  'eot',
-  'mp3',
-  'mp4',
-  'wav',
-  'webm',
-  'avi',
-  'mov',
-  'exe',
-  'dll',
-  'so',
-  'bin',
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "svg",
+  "webp",
+  "bmp",
+  "ico",
+  "tif",
+  "tiff",
+  "css",
+  "js",
+  "mjs",
+  "ts",
+  "tsx",
+  "jsx",
+  "map",
+  "woff",
+  "woff2",
+  "ttf",
+  "eot",
+  "mp3",
+  "mp4",
+  "wav",
+  "webm",
+  "avi",
+  "mov",
+  "exe",
+  "dll",
+  "so",
+  "bin",
 ]);
 
 export function sanitizeUploadedFileName(rawName: string): string {
-  const base = rawName.split(/[\\/]/).pop() ?? 'uploaded-file';
-  return base.replace(/[\x00-\x1f\x7f]/g, '').slice(0, 180) || 'uploaded-file';
+  const base = rawName.split(/[\\/]/).pop() ?? "uploaded-file";
+  return base.replace(/[\x00-\x1f\x7f]/g, "").slice(0, 180) || "uploaded-file";
 }
 
 function isLikelyValidEmail(candidate: string): boolean {
   if (!candidate || candidate.length > 254) return false;
-  const atIndex = candidate.indexOf('@');
+  const atIndex = candidate.indexOf("@");
   if (atIndex <= 0) return false;
   const local = candidate.slice(0, atIndex);
   const domain = candidate.slice(atIndex + 1);
-  if (!local || !domain || domain.startsWith('.') || domain.endsWith('.') || domain.includes('..')) {
+  if (
+    !local ||
+    !domain ||
+    domain.startsWith(".") ||
+    domain.endsWith(".") ||
+    domain.includes("..")
+  ) {
     return false;
   }
-  const labels = domain.split('.');
+  const labels = domain.split(".");
   if (labels.length < 2) return false;
   const tld = labels[labels.length - 1].toLowerCase();
   if (NON_EMAIL_TLDS.has(tld)) return false;
-  if (labels.some((label) => !label || label.startsWith('-') || label.endsWith('-'))) {
+  if (labels.some((label) => !label || label.startsWith("-") || label.endsWith("-"))) {
     return false;
   }
   return true;
 }
 
 export function deriveDisplayNameFromEmail(email: string): string {
-  const local = email.split('@')[0] ?? email;
+  const local = email.split("@")[0] ?? email;
   const cleaned = local
-    .replace(/[._-]+/g, ' ')
-    .replace(/\d+$/g, '')
+    .replace(/[._-]+/g, " ")
+    .replace(/\d+$/g, "")
     .trim();
   if (!cleaned) return email;
   return cleaned
     .split(/\s+/)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+    .join(" ");
 }
 
 function decodeHtmlAndUrlEntities(text: string): string {
   return text
-    .replace(/&#64;|&#x40;/gi, '@')
-    .replace(/&#46;|&#x2e;/gi, '.')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&amp;/gi, '&')
+    .replace(/&#64;|&#x40;/gi, "@")
+    .replace(/&#46;|&#x2e;/gi, ".")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
-    .replace(/%40/gi, '@')
-    .replace(/mailto:/gi, ' ');
+    .replace(/%40/gi, "@")
+    .replace(/mailto:/gi, " ");
 }
 
 function extractXmlTextPreservingParagraphs(xml: string): string {
@@ -111,10 +117,10 @@ function extractXmlTextPreservingParagraphs(xml: string): string {
     (tag) => {
       const lower = tag.toLowerCase();
       // For OOXML <w:t>, <a:t>, or <t> keep inline runs joined so split email runs stay intact
-      if (lower === '<w:t>' || lower.startsWith('<w:t ') || lower === '</w:t>') return '';
-      if (lower === '<a:t>' || lower.startsWith('<a:t ') || lower === '</a:t>') return '';
-      if (lower === '<t>' || lower.startsWith('<t ') || lower === '</t>') return '';
-      return '\n';
+      if (lower === "<w:t>" || lower.startsWith("<w:t ") || lower === "</w:t>") return "";
+      if (lower === "<a:t>" || lower.startsWith("<a:t ") || lower === "</a:t>") return "";
+      if (lower === "<t>" || lower.startsWith("<t ") || lower === "</t>") return "";
+      return "\n";
     },
   );
   // Keep attributes (like Target="mailto:...") readable by extracting them before stripping tags
@@ -124,8 +130,8 @@ function extractXmlTextPreservingParagraphs(xml: string): string {
   while ((attrMatch = attrRegex.exec(xml)) !== null) {
     attrValues.push(attrMatch[1]);
   }
-  const stripped = withBlockBreaks.replace(/<[^>]+>/g, '');
-  return `${stripped}\n${attrValues.join('\n')}`;
+  const stripped = withBlockBreaks.replace(/<[^>]+>/g, "");
+  return `${stripped}\n${attrValues.join("\n")}`;
 }
 
 function addEmailsFromText(
@@ -136,15 +142,15 @@ function addEmailsFromText(
   if (!rawText) return;
   const decoded = decodeHtmlAndUrlEntities(rawText);
   // Also strip RTF control words if the snippet looks like RTF
-  const normalized = decoded.includes('{\\rtf')
-    ? decoded.replace(/\\[a-z]+-?\d*\s?/gi, ' ').replace(/[{}]/g, ' ')
+  const normalized = decoded.includes("{\\rtf")
+    ? decoded.replace(/\\[a-z]+-?\d*\s?/gi, " ").replace(/[{}]/g, " ")
     : decoded;
 
   const matches = normalized.match(EMAIL_SEARCH_REGEX);
   if (!matches) return;
 
   for (const rawMatch of matches) {
-    const cleaned = rawMatch.replace(/^\.+|\.+$/g, '');
+    const cleaned = rawMatch.replace(/^\.+|\.+$/g, "");
     if (!isLikelyValidEmail(cleaned)) continue;
     const key = cleaned.toLowerCase();
     if (!seen.has(key)) {
@@ -196,13 +202,11 @@ function extractZipEntries(buffer: Buffer): ZipEntryBuffer[] {
       const extraLen = buffer.readUInt16LE(ptr + 30);
       const commentLen = buffer.readUInt16LE(ptr + 32);
       const localHeaderOffset = buffer.readUInt32LE(ptr + 42);
-      const entryName = buffer
-        .subarray(ptr + 46, ptr + 46 + fileNameLen)
-        .toString('utf8');
+      const entryName = buffer.subarray(ptr + 46, ptr + 46 + fileNameLen).toString("utf8");
 
       ptr += 46 + fileNameLen + extraLen + commentLen;
 
-      if (entryName.endsWith('/') || uncompressedSize > MAX_ENTRY_DECOMPRESSED_BYTES) {
+      if (entryName.endsWith("/") || uncompressedSize > MAX_ENTRY_DECOMPRESSED_BYTES) {
         continue;
       }
 
@@ -250,9 +254,7 @@ function extractZipEntries(buffer: Buffer): ZipEntryBuffer[] {
     const compressedSize = buffer.readUInt32LE(offset + 18);
     const fileNameLen = buffer.readUInt16LE(offset + 26);
     const extraLen = buffer.readUInt16LE(offset + 28);
-    const entryName = buffer
-      .subarray(offset + 30, offset + 30 + fileNameLen)
-      .toString('utf8');
+    const entryName = buffer.subarray(offset + 30, offset + 30 + fileNameLen).toString("utf8");
     const dataStart = offset + 30 + fileNameLen + extraLen;
     if (compressedSize > 0 && dataStart + compressedSize <= buffer.length) {
       const slice = buffer.subarray(dataStart, dataStart + compressedSize);
@@ -281,15 +283,15 @@ function extractZipEntries(buffer: Buffer): ZipEntryBuffer[] {
 function unescapePdfStringLiterals(raw: string): string {
   // Normalize PDF escaped parentheses and join adjacent TJ text fragments like (alice)(@)(test.com)
   const unescaped = raw
-    .replace(/\\([()\\])/g, '$1')
-    .replace(/\\n/g, '\n')
-    .replace(/\\r/g, '\r')
-    .replace(/\\t/g, ' ');
-  return unescaped.replace(/\)\s*(?:-?\d+(?:\.\d+)?\s*)*\(/g, '');
+    .replace(/\\([()\\])/g, "$1")
+    .replace(/\\n/g, "\n")
+    .replace(/\\r/g, "\r")
+    .replace(/\\t/g, " ");
+  return unescaped.replace(/\)\s*(?:-?\d+(?:\.\d+)?\s*)*\(/g, "");
 }
 
 function extractTextFromPdfBuffer(buffer: Buffer): string[] {
-  const latin1 = buffer.toString('latin1');
+  const latin1 = buffer.toString("latin1");
   const collected: string[] = [unescapePdfStringLiterals(latin1)];
 
   const streamRegex = /stream\r?\n([\s\S]*?)endstream/g;
@@ -298,7 +300,7 @@ function extractTextFromPdfBuffer(buffer: Buffer): string[] {
 
   while ((match = streamRegex.exec(latin1)) !== null && count < MAX_PDF_STREAMS) {
     count += 1;
-    const rawStream = Buffer.from(match[1], 'latin1');
+    const rawStream = Buffer.from(match[1], "latin1");
     if (rawStream.length === 0) continue;
 
     let decoded: Buffer | null = null;
@@ -313,8 +315,8 @@ function extractTextFromPdfBuffer(buffer: Buffer): string[] {
     }
 
     if (decoded) {
-      const utf8Chunk = decoded.toString('utf8');
-      const latinChunk = decoded.toString('latin1');
+      const utf8Chunk = decoded.toString("utf8");
+      const latinChunk = decoded.toString("latin1");
       collected.push(unescapePdfStringLiterals(utf8Chunk));
       collected.push(unescapePdfStringLiterals(latinChunk));
     }
@@ -324,9 +326,9 @@ function extractTextFromPdfBuffer(buffer: Buffer): string[] {
 }
 
 function detectFileFormat(fileName: string, buffer: Buffer): string {
-  const ext = fileName.includes('.') ? fileName.split('.').pop()?.toLowerCase() ?? '' : '';
-  if (buffer.length >= 4 && buffer.subarray(0, 4).toString('latin1') === '%PDF') {
-    return 'PDF Document';
+  const ext = fileName.includes(".") ? (fileName.split(".").pop()?.toLowerCase() ?? "") : "";
+  if (buffer.length >= 4 && buffer.subarray(0, 4).toString("latin1") === "%PDF") {
+    return "PDF Document";
   }
   if (
     buffer.length >= 4 &&
@@ -334,11 +336,11 @@ function detectFileFormat(fileName: string, buffer: Buffer): string {
     buffer[1] === 0x4b &&
     (buffer[2] === 0x03 || buffer[2] === 0x05)
   ) {
-    if (ext === 'docx') return 'Word Document (.docx)';
-    if (ext === 'pptx') return 'PowerPoint Presentation (.pptx)';
-    if (ext === 'xlsx') return 'Excel Workbook (.xlsx)';
-    if (ext === 'odt' || ext === 'ods' || ext === 'odp') return `OpenDocument (.${ext})`;
-    return ext ? `Compressed Archive (.${ext})` : 'ZIP Archive';
+    if (ext === "docx") return "Word Document (.docx)";
+    if (ext === "pptx") return "PowerPoint Presentation (.pptx)";
+    if (ext === "xlsx") return "Excel Workbook (.xlsx)";
+    if (ext === "odt" || ext === "ods" || ext === "odp") return `OpenDocument (.${ext})`;
+    return ext ? `Compressed Archive (.${ext})` : "ZIP Archive";
   }
   if (
     buffer.length >= 8 &&
@@ -347,16 +349,16 @@ function detectFileFormat(fileName: string, buffer: Buffer): string {
     buffer[2] === 0x11 &&
     buffer[3] === 0xe0
   ) {
-    if (ext === 'doc') return 'Legacy Word (.doc)';
-    if (ext === 'ppt') return 'Legacy PowerPoint (.ppt)';
-    if (ext === 'xls') return 'Legacy Excel (.xls)';
-    return 'Legacy Office Document';
+    if (ext === "doc") return "Legacy Word (.doc)";
+    if (ext === "ppt") return "Legacy PowerPoint (.ppt)";
+    if (ext === "xls") return "Legacy Excel (.xls)";
+    return "Legacy Office Document";
   }
   if (buffer.length >= 2 && buffer[0] === 0x1f && buffer[1] === 0x8b) {
-    return 'Gzip File';
+    return "Gzip File";
   }
   if (ext) return `.${ext.toUpperCase()} File`;
-  return 'Uploaded File';
+  return "Uploaded File";
 }
 
 export function extractEmailsFromBuffer(
@@ -373,7 +375,7 @@ export function extractEmailsFromBuffer(
       const gunzipped = zlib.gunzipSync(buffer, {
         maxOutputLength: MAX_TOTAL_DECOMPRESSED_BYTES,
       });
-      const nested = extractEmailsFromBuffer(gunzipped, fileName.replace(/\.gz$/i, ''));
+      const nested = extractEmailsFromBuffer(gunzipped, fileName.replace(/\.gz$/i, ""));
       for (const entry of nested.emails) {
         const key = entry.email.toLowerCase();
         if (!seen.has(key)) seen.set(key, entry);
@@ -397,8 +399,13 @@ export function extractEmailsFromBuffer(
       if (/\.(png|jpe?g|gif|webp|bmp|emf|wmf|ico|woff2?|ttf|mp3|mp4)$/i.test(lower)) {
         continue;
       }
-      const utf8Text = entry.data.toString('utf8');
-      if (lower.endsWith('.xml') || lower.endsWith('.rels') || lower.endsWith('.html') || lower.endsWith('.xhtml')) {
+      const utf8Text = entry.data.toString("utf8");
+      if (
+        lower.endsWith(".xml") ||
+        lower.endsWith(".rels") ||
+        lower.endsWith(".html") ||
+        lower.endsWith(".xhtml")
+      ) {
         addEmailsFromText(extractXmlTextPreservingParagraphs(utf8Text), entry.name, seen);
       } else {
         addEmailsFromText(utf8Text, entry.name, seen);
@@ -408,8 +415,8 @@ export function extractEmailsFromBuffer(
 
   // 3. Handle PDF streams and literal text
   if (
-    buffer.subarray(0, 8).toString('latin1').includes('%PDF') ||
-    fileName.toLowerCase().endsWith('.pdf')
+    buffer.subarray(0, 8).toString("latin1").includes("%PDF") ||
+    fileName.toLowerCase().endsWith(".pdf")
   ) {
     const pdfChunks = extractTextFromPdfBuffer(buffer);
     for (const chunk of pdfChunks) {
@@ -418,16 +425,16 @@ export function extractEmailsFromBuffer(
   }
 
   // 4. Universal text & binary multi-encoding scan (UTF-8, Latin1, UTF-16LE, UTF-16BE)
-  const utf8Raw = buffer.toString('utf8');
+  const utf8Raw = buffer.toString("utf8");
   if (/<[a-zA-Z][^>]*>/.test(utf8Raw)) {
     addEmailsFromText(extractXmlTextPreservingParagraphs(utf8Raw), fileName, seen);
   }
   addEmailsFromText(utf8Raw, fileName, seen);
-  addEmailsFromText(buffer.toString('latin1'), fileName, seen);
+  addEmailsFromText(buffer.toString("latin1"), fileName, seen);
 
   // Scan UTF-16LE (common in legacy .doc/.xls/.ppt and Windows exports with null bytes)
   if (buffer.length >= 4 && buffer.includes(0x00)) {
-    const utf16LeText = buffer.toString('utf16le').replace(/\x00/g, '');
+    const utf16LeText = buffer.toString("utf16le").replace(/\x00/g, "");
     addEmailsFromText(utf16LeText, fileName, seen);
 
     // Swap bytes for UTF-16BE check when file contains null bytes / BOM
@@ -437,7 +444,7 @@ export function extractEmailsFromBuffer(
         swapped[i] = buffer[i + 1];
         swapped[i + 1] = buffer[i];
       }
-      addEmailsFromText(swapped.toString('utf16le').replace(/\x00/g, ''), fileName, seen);
+      addEmailsFromText(swapped.toString("utf16le").replace(/\x00/g, ""), fileName, seen);
     }
   }
 

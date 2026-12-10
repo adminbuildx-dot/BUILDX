@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useMemo, useState } from 'react';
-import Image from 'next/image';
+import React, { useMemo, useState } from "react";
+import Image from "next/image";
 import {
   AlertCircle,
   Box,
@@ -16,9 +16,9 @@ import {
   ShieldCheck,
   X,
   XCircle,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -26,21 +26,21 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Input, Label, Textarea } from '@/components/ui/input-primitives';
+} from "@/components/ui/dropdown-menu";
+import { Input, Label, Textarea } from "@/components/ui/input-primitives";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -48,15 +48,15 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useBuildX } from '@/context/BuildXContext';
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBuildX } from "@/context/BuildXContext";
 import {
   filterProjects,
   filterVerifiedProjects,
   formatDisplayDate,
   getProjectVerificationRecords,
-} from '@/lib/analytics';
+} from "@/lib/analytics";
 import {
   AvatarMonogram,
   EmptyState,
@@ -65,52 +65,52 @@ import {
   resolveProjectThumbnail,
   StatusTag,
   SummaryStatCard,
-} from '@/components/common/UiPrimitives';
-import { ProjectDecisionEmailModal } from '@/components/modals/ProjectDecisionEmailModal';
-import type { ProjectStatus, ProjectSubmission } from '@/types/buildx';
+} from "@/components/common/UiPrimitives";
+import { ProjectDecisionEmailModal } from "@/components/modals/ProjectDecisionEmailModal";
+import type { ProjectStatus, ProjectSubmission } from "@/types/buildx";
 
 const PAGE_SIZE = 8;
 const SECTION_PAGE_SIZE = 6;
 
-const TABS: ('All' | ProjectStatus)[] = [
-  'All',
-  'Pending',
-  'Under Review',
-  'Revision Required',
-  'Approved',
-  'Rejected',
+const TABS: ("All" | ProjectStatus)[] = [
+  "All",
+  "Pending",
+  "Under Review",
+  "Revision Required",
+  "Approved",
+  "Rejected",
 ];
 
-const VERIFIED_TABS: ('All' | Exclude<ProjectStatus, 'Pending'>)[] = [
-  'All',
-  'Approved',
-  'Rejected',
-  'Revision Required',
-  'Under Review',
+const VERIFIED_TABS: ("All" | Exclude<ProjectStatus, "Pending">)[] = [
+  "All",
+  "Approved",
+  "Rejected",
+  "Revision Required",
+  "Under Review",
 ];
 
-type SortOrder = 'latest' | 'oldest' | 'title';
+type SortOrder = "latest" | "oldest" | "title";
 
 export function ProjectsPage() {
   const { state, navigate, createProjectSubmission } = useBuildX();
-  const isStudent = state.currentUser?.role === 'student';
+  const isStudent = state.currentUser?.role === "student";
 
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-  const [newCategory, setNewCategory] = useState('IoT');
+  const [newTitle, setNewTitle] = useState("");
+  const [newCategory, setNewCategory] = useState("IoT");
   const [newDept, setNewDept] = useState(
-    state.currentUser?.departmentCode || state.departments[0]?.code || 'EEE',
+    state.currentUser?.departmentCode || state.departments[0]?.code || "EEE",
   );
-  const [newSupervisor, setNewSupervisor] = useState('');
-  const [newAbstract, setNewAbstract] = useState('');
-  const [newDocName, setNewDocName] = useState('');
+  const [newSupervisor, setNewSupervisor] = useState("");
+  const [newAbstract, setNewAbstract] = useState("");
+  const [newDocName, setNewDocName] = useState("");
   const [submittingProject, setSubmittingProject] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'All' | ProjectStatus>('All');
-  const [query, setQuery] = useState('');
-  const [deptFilter, setDeptFilter] = useState('all');
-  const [catFilter, setCatFilter] = useState('all');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('latest');
+  const [activeTab, setActiveTab] = useState<"All" | ProjectStatus>("All");
+  const [query, setQuery] = useState("");
+  const [deptFilter, setDeptFilter] = useState("all");
+  const [catFilter, setCatFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("latest");
   const [page, setPage] = useState(1);
 
   const [decisionState, setDecisionState] = useState<{
@@ -118,9 +118,8 @@ export function ProjectsPage() {
     status: ProjectStatus;
   } | null>(null);
 
-  const [verifiedTab, setVerifiedTab] =
-    useState<'All' | Exclude<ProjectStatus, 'Pending'>>('All');
-  const [verifiedQuery, setVerifiedQuery] = useState('');
+  const [verifiedTab, setVerifiedTab] = useState<"All" | Exclude<ProjectStatus, "Pending">>("All");
+  const [verifiedQuery, setVerifiedQuery] = useState("");
   const [verifiedPage, setVerifiedPage] = useState(1);
 
   const categories = useMemo(
@@ -131,7 +130,7 @@ export function ProjectsPage() {
   const counts = useMemo(() => {
     const map: Record<string, number> = { All: state.projects.length };
     for (const status of TABS) {
-      if (status !== 'All') map[status] = 0;
+      if (status !== "All") map[status] = 0;
     }
     for (const project of state.projects) {
       map[project.status] = (map[project.status] ?? 0) + 1;
@@ -142,8 +141,8 @@ export function ProjectsPage() {
   const filtered = useMemo(() => {
     const list = filterProjects(state.projects, activeTab, query, deptFilter, catFilter);
     return [...list].sort((a, b) => {
-      if (sortOrder === 'title') return a.title.localeCompare(b.title);
-      if (sortOrder === 'oldest') return a.submittedDate.localeCompare(b.submittedDate);
+      if (sortOrder === "title") return a.title.localeCompare(b.title);
+      if (sortOrder === "oldest") return a.submittedDate.localeCompare(b.submittedDate);
       return b.submittedDate.localeCompare(a.submittedDate);
     });
   }, [state.projects, activeTab, query, deptFilter, catFilter, sortOrder]);
@@ -160,7 +159,7 @@ export function ProjectsPage() {
   const verifiedCounts = useMemo(() => {
     const map: Record<string, number> = { All: allVerificationRecords.length };
     for (const tab of VERIFIED_TABS) {
-      if (tab !== 'All') map[tab] = 0;
+      if (tab !== "All") map[tab] = 0;
     }
     for (const record of allVerificationRecords) {
       map[record.decision] = (map[record.decision] ?? 0) + 1;
@@ -173,10 +172,7 @@ export function ProjectsPage() {
     [allVerificationRecords, verifiedTab, verifiedQuery],
   );
 
-  const verifiedTotalPages = Math.max(
-    1,
-    Math.ceil(filteredVerified.length / SECTION_PAGE_SIZE),
-  );
+  const verifiedTotalPages = Math.max(1, Math.ceil(filteredVerified.length / SECTION_PAGE_SIZE));
   const safeVerifiedPage = Math.min(verifiedPage, verifiedTotalPages);
   const paginatedVerified = filteredVerified.slice(
     (safeVerifiedPage - 1) * SECTION_PAGE_SIZE,
@@ -184,11 +180,11 @@ export function ProjectsPage() {
   );
 
   const resetFilters = () => {
-    setActiveTab('All');
-    setQuery('');
-    setDeptFilter('all');
-    setCatFilter('all');
-    setSortOrder('latest');
+    setActiveTab("All");
+    setQuery("");
+    setDeptFilter("all");
+    setCatFilter("all");
+    setSortOrder("latest");
     setPage(1);
   };
 
@@ -229,9 +225,9 @@ export function ProjectsPage() {
             value={counts.All ?? 0}
             icon={Box}
             tone="blue"
-            active={activeTab === 'All'}
+            active={activeTab === "All"}
             onClick={() => {
-              setActiveTab('All');
+              setActiveTab("All");
               setPage(1);
             }}
           />
@@ -240,9 +236,9 @@ export function ProjectsPage() {
             value={counts.Approved ?? 0}
             icon={CheckCircle2}
             tone="emerald"
-            active={activeTab === 'Approved'}
+            active={activeTab === "Approved"}
             onClick={() => {
-              setActiveTab('Approved');
+              setActiveTab("Approved");
               setPage(1);
             }}
           />
@@ -251,31 +247,31 @@ export function ProjectsPage() {
             value={counts.Pending ?? 0}
             icon={Clock}
             tone="amber"
-            active={activeTab === 'Pending'}
+            active={activeTab === "Pending"}
             onClick={() => {
-              setActiveTab('Pending');
+              setActiveTab("Pending");
               setPage(1);
             }}
           />
           <SummaryStatCard
             label="Under Review"
-            value={counts['Under Review'] ?? 0}
+            value={counts["Under Review"] ?? 0}
             icon={FileSearch}
             tone="indigo"
-            active={activeTab === 'Under Review'}
+            active={activeTab === "Under Review"}
             onClick={() => {
-              setActiveTab('Under Review');
+              setActiveTab("Under Review");
               setPage(1);
             }}
           />
           <SummaryStatCard
             label="Revision Required"
-            value={counts['Revision Required'] ?? 0}
+            value={counts["Revision Required"] ?? 0}
             icon={AlertCircle}
             tone="amber"
-            active={activeTab === 'Revision Required'}
+            active={activeTab === "Revision Required"}
             onClick={() => {
-              setActiveTab('Revision Required');
+              setActiveTab("Revision Required");
               setPage(1);
             }}
           />
@@ -284,9 +280,9 @@ export function ProjectsPage() {
             value={counts.Rejected ?? 0}
             icon={XCircle}
             tone="rose"
-            active={activeTab === 'Rejected'}
+            active={activeTab === "Rejected"}
             onClick={() => {
-              setActiveTab('Rejected');
+              setActiveTab("Rejected");
               setPage(1);
             }}
           />
@@ -299,7 +295,7 @@ export function ProjectsPage() {
               value={activeTab}
               onValueChange={(v) => {
                 if (v) {
-                  setActiveTab(v as 'All' | ProjectStatus);
+                  setActiveTab(v as "All" | ProjectStatus);
                   setPage(1);
                 }
               }}
@@ -307,7 +303,7 @@ export function ProjectsPage() {
               <TabsList>
                 {TABS.map((tab) => (
                   <TabsTrigger key={tab} value={tab}>
-                    <span>{tab === 'Approved' ? 'Verified' : tab}</span>
+                    <span>{tab === "Approved" ? "Verified" : tab}</span>
                     <span className="rounded-full bg-[#e6f0ff] px-2 py-0.5 text-[11px] font-semibold text-[#1d4ed8] tabular-nums">
                       {counts[tab] ?? 0}
                     </span>
@@ -344,8 +340,11 @@ export function ProjectsPage() {
                   }
                 }}
               >
-                <SelectTrigger aria-label="Filter by department" className="h-9 w-36 rounded-xl bg-white text-xs">
-                  <SelectValue>{deptFilter === 'all' ? 'All Departments' : deptFilter}</SelectValue>
+                <SelectTrigger
+                  aria-label="Filter by department"
+                  className="h-9 w-36 rounded-xl bg-white text-xs"
+                >
+                  <SelectValue>{deptFilter === "all" ? "All Departments" : deptFilter}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Departments</SelectItem>
@@ -366,8 +365,11 @@ export function ProjectsPage() {
                   }
                 }}
               >
-                <SelectTrigger aria-label="Filter by category" className="h-9 w-36 rounded-xl bg-white text-xs">
-                  <SelectValue>{catFilter === 'all' ? 'All Categories' : catFilter}</SelectValue>
+                <SelectTrigger
+                  aria-label="Filter by category"
+                  className="h-9 w-36 rounded-xl bg-white text-xs"
+                >
+                  <SelectValue>{catFilter === "all" ? "All Categories" : catFilter}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Categories</SelectItem>
@@ -379,17 +381,17 @@ export function ProjectsPage() {
                 </SelectContent>
               </Select>
 
-              <Select
-                value={sortOrder}
-                onValueChange={(v) => v && setSortOrder(v as SortOrder)}
-              >
-                <SelectTrigger aria-label="Sort projects" className="h-9 w-32 rounded-xl bg-white text-xs">
+              <Select value={sortOrder} onValueChange={(v) => v && setSortOrder(v as SortOrder)}>
+                <SelectTrigger
+                  aria-label="Sort projects"
+                  className="h-9 w-32 rounded-xl bg-white text-xs"
+                >
                   <SelectValue>
-                    {sortOrder === 'latest'
-                      ? 'Sort: Latest'
-                      : sortOrder === 'oldest'
-                        ? 'Sort: Oldest'
-                        : 'Sort: Title'}
+                    {sortOrder === "latest"
+                      ? "Sort: Latest"
+                      : sortOrder === "oldest"
+                        ? "Sort: Oldest"
+                        : "Sort: Title"}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -399,7 +401,7 @@ export function ProjectsPage() {
                 </SelectContent>
               </Select>
 
-              {(activeTab !== 'All' || query || deptFilter !== 'all' || catFilter !== 'all') && (
+              {(activeTab !== "All" || query || deptFilter !== "all" || catFilter !== "all") && (
                 <Button
                   type="button"
                   variant="outline"
@@ -436,7 +438,7 @@ export function ProjectsPage() {
               </TableHeader>
               <TableBody>
                 {paginated.map((p) => {
-                  const canQuickDecide = p.status === 'Pending' || p.status === 'Under Review';
+                  const canQuickDecide = p.status === "Pending" || p.status === "Under Review";
                   const thumb = resolveProjectThumbnail(p.category, p.title);
                   return (
                     <TableRow key={p.id}>
@@ -461,8 +463,8 @@ export function ProjectsPage() {
                               {p.title}
                             </a>
                             <p className="mt-0.5 font-mono text-[11px] text-slate-500">
-                              {p.code} · {p.documents.length}{' '}
-                              {p.documents.length === 1 ? 'file' : 'files'}
+                              {p.code} · {p.documents.length}{" "}
+                              {p.documents.length === 1 ? "file" : "files"}
                             </p>
                           </div>
                         </div>
@@ -476,7 +478,7 @@ export function ProjectsPage() {
                               {p.studentId}
                               {p.contributors && p.contributors.length > 0
                                 ? ` +${p.contributors.length}`
-                                : ''}
+                                : ""}
                             </p>
                           </div>
                         </div>
@@ -502,9 +504,7 @@ export function ProjectsPage() {
                                 variant="outline"
                                 size="icon-sm"
                                 aria-label={`Approve ${p.title}`}
-                                onClick={() =>
-                                  setDecisionState({ project: p, status: 'Approved' })
-                                }
+                                onClick={() => setDecisionState({ project: p, status: "Approved" })}
                                 className="border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                               >
                                 <Check className="h-3.5 w-3.5" />
@@ -514,9 +514,7 @@ export function ProjectsPage() {
                                 variant="outline"
                                 size="icon-sm"
                                 aria-label={`Reject ${p.title}`}
-                                onClick={() =>
-                                  setDecisionState({ project: p, status: 'Rejected' })
-                                }
+                                onClick={() => setDecisionState({ project: p, status: "Rejected" })}
                                 className="border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
                               >
                                 <X className="h-3.5 w-3.5" />
@@ -550,7 +548,7 @@ export function ProjectsPage() {
                                     onClick={() =>
                                       setDecisionState({
                                         project: p,
-                                        status: 'Under Review',
+                                        status: "Under Review",
                                       })
                                     }
                                     className="text-xs"
@@ -561,7 +559,7 @@ export function ProjectsPage() {
                                     onClick={() =>
                                       setDecisionState({
                                         project: p,
-                                        status: 'Revision Required',
+                                        status: "Revision Required",
                                       })
                                     }
                                     className="text-xs text-amber-800"
@@ -611,7 +609,8 @@ export function ProjectsPage() {
                 Project Verified Log
               </h2>
               <p className="text-xs text-slate-500">
-                Verification trail of approved, rejected, revision-requested, and under-review projects.
+                Verification trail of approved, rejected, revision-requested, and under-review
+                projects.
               </p>
             </div>
           </div>
@@ -624,8 +623,7 @@ export function ProjectsPage() {
               {verifiedCounts.Rejected ?? 0} Rejected
             </span>
             <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-semibold text-amber-800 tabular-nums">
-              {(verifiedCounts['Revision Required'] ?? 0) +
-                (verifiedCounts['Under Review'] ?? 0)}{' '}
+              {(verifiedCounts["Revision Required"] ?? 0) + (verifiedCounts["Under Review"] ?? 0)}{" "}
               In Review / Revision
             </span>
           </div>
@@ -637,7 +635,7 @@ export function ProjectsPage() {
               value={verifiedTab}
               onValueChange={(v) => {
                 if (v) {
-                  setVerifiedTab(v as 'All' | Exclude<ProjectStatus, 'Pending'>);
+                  setVerifiedTab(v as "All" | Exclude<ProjectStatus, "Pending">);
                   setVerifiedPage(1);
                 }
               }}
@@ -645,7 +643,7 @@ export function ProjectsPage() {
               <TabsList>
                 {VERIFIED_TABS.map((tab) => (
                   <TabsTrigger key={tab} value={tab}>
-                    <span>{tab === 'All' ? 'All Verified & Reviewed' : tab}</span>
+                    <span>{tab === "All" ? "All Verified & Reviewed" : tab}</span>
                     <span className="rounded-full bg-[#e6f0ff] px-2 py-0.5 text-[11px] font-semibold text-[#1d4ed8] tabular-nums">
                       {verifiedCounts[tab] ?? 0}
                     </span>
@@ -681,8 +679,8 @@ export function ProjectsPage() {
               description="Approved, rejected, revision-required, and under-review projects will appear here with the verifier admin's name."
               actionLabel="Reset filter"
               onAction={() => {
-                setVerifiedTab('All');
-                setVerifiedQuery('');
+                setVerifiedTab("All");
+                setVerifiedQuery("");
               }}
             />
           ) : (
@@ -739,7 +737,7 @@ export function ProjectsPage() {
                       {rec.verifiedAt}
                     </TableCell>
                     <TableCell className="max-w-xs px-5 py-3 text-slate-600">
-                      <p className="line-clamp-2">{rec.note || 'Decision recorded.'}</p>
+                      <p className="line-clamp-2">{rec.note || "Decision recorded."}</p>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -769,7 +767,8 @@ export function ProjectsPage() {
           <DialogHeader>
             <DialogTitle className="text-base">Submit New Project</DialogTitle>
             <DialogDescription className="text-xs">
-              Creates a new project submission and automatically generates one linked Project Review ticket (BX-TKT).
+              Creates a new project submission and automatically generates one linked Project Review
+              ticket (BX-TKT).
             </DialogDescription>
           </DialogHeader>
           <form
@@ -786,9 +785,9 @@ export function ProjectsPage() {
               });
               setSubmittingProject(false);
               if (res.ok) {
-                setNewTitle('');
-                setNewAbstract('');
-                setNewDocName('');
+                setNewTitle("");
+                setNewAbstract("");
+                setNewDocName("");
                 setSubmitModalOpen(false);
               }
             }}
@@ -887,7 +886,7 @@ export function ProjectsPage() {
                 disabled={submittingProject || !newTitle.trim() || !newAbstract.trim()}
                 className="text-xs"
               >
-                {submittingProject ? 'Submitting…' : 'Submit Project'}
+                {submittingProject ? "Submitting…" : "Submit Project"}
               </Button>
             </DialogFooter>
           </form>

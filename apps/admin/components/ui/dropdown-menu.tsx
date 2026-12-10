@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { cn } from '@/lib/utils';
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
 interface DropdownContextValue {
   open: boolean;
@@ -25,13 +25,13 @@ export function DropdownMenu({ children }: { children: React.ReactNode }) {
       }
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === "Escape") setOpen(false);
     };
-    document.addEventListener('mousedown', handlePointer);
-    document.addEventListener('keydown', handleKey);
+    document.addEventListener("mousedown", handlePointer);
+    document.addEventListener("keydown", handleKey);
     return () => {
-      document.removeEventListener('mousedown', handlePointer);
-      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener("mousedown", handlePointer);
+      document.removeEventListener("keydown", handleKey);
     };
   }, [open]);
 
@@ -55,8 +55,8 @@ export function DropdownMenuTrigger({
   if (render && React.isValidElement(render)) {
     const existingOnClick = render.props.onClick as ((e: React.MouseEvent) => void) | undefined;
     return React.cloneElement(render, {
-      'aria-expanded': open,
-      'aria-haspopup': 'menu',
+      "aria-expanded": open,
+      "aria-haspopup": "menu",
       onClick: (e: React.MouseEvent) => {
         existingOnClick?.(e);
         setOpen((prev) => !prev);
@@ -78,11 +78,11 @@ export function DropdownMenuTrigger({
 }
 
 export function DropdownMenuContent({
-  align = 'end',
+  align = "end",
   className,
   children,
 }: {
-  align?: 'start' | 'end';
+  align?: "start" | "end";
   className?: string;
   children: React.ReactNode;
 }) {
@@ -92,8 +92,8 @@ export function DropdownMenuContent({
     <div
       role="menu"
       className={cn(
-        'absolute top-full z-50 mt-1.5 min-w-[11rem] rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg',
-        align === 'end' ? 'right-0' : 'left-0',
+        "absolute top-full z-50 mt-1.5 min-w-[11rem] rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg",
+        align === "end" ? "right-0" : "left-0",
         className,
       )}
     >
@@ -103,12 +103,12 @@ export function DropdownMenuContent({
 }
 
 export function DropdownMenuItem({
-  variant = 'default',
+  variant = "default",
   onClick,
   className,
   children,
 }: {
-  variant?: 'default' | 'destructive';
+  variant?: "default" | "destructive";
   onClick?: () => void;
   className?: string;
   children: React.ReactNode;
@@ -123,10 +123,10 @@ export function DropdownMenuItem({
         setOpen(false);
       }}
       className={cn(
-        'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer',
-        variant === 'destructive'
-          ? 'text-rose-700 hover:bg-rose-50'
-          : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900',
+        "flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors",
+        variant === "destructive"
+          ? "text-rose-700 hover:bg-rose-50"
+          : "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
         className,
       )}
     >
@@ -143,7 +143,7 @@ export function DropdownMenuLabel({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn('px-2.5 py-1 text-[11px] font-semibold text-slate-400', className)}>
+    <div className={cn("px-2.5 py-1 text-[11px] font-semibold text-slate-400", className)}>
       {children}
     </div>
   );

@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from "react";
 import {
   Building2,
   CheckCircle2,
@@ -13,9 +13,9 @@ import {
   Search,
   UserCheck,
   Users,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -23,28 +23,28 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Input, Label, Progress } from '@/components/ui/input-primitives';
+} from "@/components/ui/dropdown-menu";
+import { Input, Label, Progress } from "@/components/ui/input-primitives";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
+} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from '@/components/ui/sheet';
+} from "@/components/ui/sheet";
 import {
   Table,
   TableBody,
@@ -52,24 +52,24 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { useBuildX } from '@/context/BuildXContext';
-import { validateDepartmentInput } from '@/lib/analytics';
+} from "@/components/ui/table";
+import { useBuildX } from "@/context/BuildXContext";
+import { validateDepartmentInput } from "@/lib/analytics";
 import {
   AvatarMonogram,
   EmptyState,
   PageHeroBanner,
   StatusTag,
   SummaryStatCard,
-} from '@/components/common/UiPrimitives';
-import type { Department, DepartmentStatus } from '@/types/buildx';
+} from "@/components/common/UiPrimitives";
+import type { Department, DepartmentStatus } from "@/types/buildx";
 
 export function DepartmentsPage() {
   const { state, addDepartment, assignHod, toggleDepartmentStatus } = useBuildX();
 
-  const [query, setQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | DepartmentStatus>('all');
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | DepartmentStatus>("all");
+  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
 
   const [addOpen, setAddOpen] = useState(false);
   const [hodTarget, setHodTarget] = useState<Department | null>(null);
@@ -79,27 +79,27 @@ export function DepartmentsPage() {
   const [savingHod, setSavingHod] = useState(false);
 
   const [deptForm, setDeptForm] = useState({
-    code: '',
-    name: '',
+    code: "",
+    name: "",
     establishedYear: 2024,
-    building: '',
-    hodName: '',
-    hodEmail: '',
+    building: "",
+    hodName: "",
+    hodEmail: "",
   });
   const [deptErrors, setDeptErrors] = useState<Record<string, string>>({});
-  const [hodForm, setHodForm] = useState({ hodName: '', hodEmail: '' });
-  const [hodError, setHodError] = useState('');
+  const [hodForm, setHodForm] = useState({ hodName: "", hodEmail: "" });
+  const [hodError, setHodError] = useState("");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return state.departments.filter((d) => {
-      if (statusFilter !== 'all' && d.status !== statusFilter) return false;
+      if (statusFilter !== "all" && d.status !== statusFilter) return false;
       if (
         q &&
         !d.name.toLowerCase().includes(q) &&
         !d.code.toLowerCase().includes(q) &&
-        !(d.hodName ?? '').toLowerCase().includes(q) &&
-        !(d.hodEmail ?? '').toLowerCase().includes(q)
+        !(d.hodName ?? "").toLowerCase().includes(q) &&
+        !(d.hodEmail ?? "").toLowerCase().includes(q)
       ) {
         return false;
       }
@@ -108,7 +108,7 @@ export function DepartmentsPage() {
   }, [state.departments, query, statusFilter]);
 
   const totalDepartments = state.departments.length;
-  const activeDepartments = state.departments.filter((d) => d.status === 'Active').length;
+  const activeDepartments = state.departments.filter((d) => d.status === "Active").length;
   const inactiveDepartments = totalDepartments - activeDepartments;
   const assignedHods = state.departments.filter((d) => Boolean(d.hodName)).length;
   const maxStudents = Math.max(1, ...state.departments.map((d) => d.studentCount));
@@ -129,23 +129,23 @@ export function DepartmentsPage() {
       code: deptForm.code.trim().toUpperCase(),
       name: deptForm.name.trim(),
       establishedYear: Number(deptForm.establishedYear),
-      building: deptForm.building.trim() || 'Academic Block A',
+      building: deptForm.building.trim() || "Academic Block A",
       hodName: deptForm.hodName.trim() || null,
       hodEmail: deptForm.hodEmail.trim() || null,
       studentCount: 0,
       projectCount: 0,
-      status: 'Active',
+      status: "Active",
     });
     setSavingDept(false);
     if (ok) {
       setAddOpen(false);
       setDeptForm({
-        code: '',
-        name: '',
+        code: "",
+        name: "",
         establishedYear: 2024,
-        building: '',
-        hodName: '',
-        hodEmail: '',
+        building: "",
+        hodName: "",
+        hodEmail: "",
       });
     }
   };
@@ -153,11 +153,8 @@ export function DepartmentsPage() {
   const handleAssignHod = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!hodTarget) return;
-    if (
-      !hodForm.hodName.trim() ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hodForm.hodEmail.trim())
-    ) {
-      setHodError('Enter both HOD name and a valid institutional email address.');
+    if (!hodForm.hodName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hodForm.hodEmail.trim())) {
+      setHodError("Enter both HOD name and a valid institutional email address.");
       return;
     }
     setSavingHod(true);
@@ -165,14 +162,14 @@ export function DepartmentsPage() {
     setSavingHod(false);
     if (ok) {
       setHodTarget(null);
-      setHodError('');
+      setHodError("");
     }
   };
 
   const openHodAssignment = (dept: Department) => {
     setHodTarget(dept);
-    setHodForm({ hodName: dept.hodName ?? '', hodEmail: dept.hodEmail ?? '' });
-    setHodError('');
+    setHodForm({ hodName: dept.hodName ?? "", hodEmail: dept.hodEmail ?? "" });
+    setHodError("");
   };
 
   return (
@@ -194,8 +191,8 @@ export function DepartmentsPage() {
           sublabel="Academic departments"
           icon={Building2}
           tone="blue"
-          active={statusFilter === 'all'}
-          onClick={() => setStatusFilter('all')}
+          active={statusFilter === "all"}
+          onClick={() => setStatusFilter("all")}
         />
         <SummaryStatCard
           label="Assigned HODs"
@@ -210,8 +207,8 @@ export function DepartmentsPage() {
           sublabel="Currently operational"
           icon={CheckCircle2}
           tone="emerald"
-          active={statusFilter === 'Active'}
-          onClick={() => setStatusFilter('Active')}
+          active={statusFilter === "Active"}
+          onClick={() => setStatusFilter("Active")}
         />
         <SummaryStatCard
           label="Inactive Departments"
@@ -219,8 +216,8 @@ export function DepartmentsPage() {
           sublabel="Currently disabled"
           icon={MinusCircle}
           tone="rose"
-          active={statusFilter === 'Inactive'}
-          onClick={() => setStatusFilter('Inactive')}
+          active={statusFilter === "Inactive"}
+          onClick={() => setStatusFilter("Inactive")}
         />
       </section>
 
@@ -242,10 +239,13 @@ export function DepartmentsPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Select
               value={statusFilter}
-              onValueChange={(v) => v && setStatusFilter(v as 'all' | DepartmentStatus)}
+              onValueChange={(v) => v && setStatusFilter(v as "all" | DepartmentStatus)}
             >
-              <SelectTrigger aria-label="Filter status" className="h-9 w-36 rounded-xl bg-white text-xs">
-                <SelectValue>{statusFilter === 'all' ? 'All Status' : statusFilter}</SelectValue>
+              <SelectTrigger
+                aria-label="Filter status"
+                className="h-9 w-36 rounded-xl bg-white text-xs"
+              >
+                <SelectValue>{statusFilter === "all" ? "All Status" : statusFilter}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Status</SelectItem>
@@ -257,14 +257,14 @@ export function DepartmentsPage() {
             <div className="inline-flex rounded-xl border border-slate-200 bg-[#f4f7fc] p-1">
               <Button
                 type="button"
-                variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
+                variant={viewMode === "grid" ? "secondary" : "ghost"}
                 size="sm"
                 aria-label="Grid View"
-                onClick={() => setViewMode('grid')}
+                onClick={() => setViewMode("grid")}
                 className={`h-7 gap-1.5 rounded-lg px-2.5 text-xs ${
-                  viewMode === 'grid'
-                    ? 'bg-white text-[#1d4ed8] shadow-xs font-semibold'
-                    : 'text-slate-600'
+                  viewMode === "grid"
+                    ? "bg-white font-semibold text-[#1d4ed8] shadow-xs"
+                    : "text-slate-600"
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
@@ -272,14 +272,14 @@ export function DepartmentsPage() {
               </Button>
               <Button
                 type="button"
-                variant={viewMode === 'table' ? 'secondary' : 'ghost'}
+                variant={viewMode === "table" ? "secondary" : "ghost"}
                 size="sm"
                 aria-label="Table View"
-                onClick={() => setViewMode('table')}
+                onClick={() => setViewMode("table")}
                 className={`h-7 gap-1.5 rounded-lg px-2.5 text-xs ${
-                  viewMode === 'table'
-                    ? 'bg-white text-[#1d4ed8] shadow-xs font-semibold'
-                    : 'text-slate-600'
+                  viewMode === "table"
+                    ? "bg-white font-semibold text-[#1d4ed8] shadow-xs"
+                    : "text-slate-600"
                 }`}
               >
                 <List className="h-3.5 w-3.5" />
@@ -310,12 +310,12 @@ export function DepartmentsPage() {
             description="No academic departments matched your search or status filter."
             actionLabel="Reset filters"
             onAction={() => {
-              setQuery('');
-              setStatusFilter('all');
+              setQuery("");
+              setStatusFilter("all");
             }}
           />
         </Card>
-      ) : viewMode === 'grid' ? (
+      ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((dept) => {
             const pct = Math.max(8, Math.round((dept.studentCount / maxStudents) * 100));
@@ -331,7 +331,7 @@ export function DepartmentsPage() {
                         <span className="inline-flex rounded-lg border border-blue-200/80 bg-[#eef5ff] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1d4ed8]">
                           {dept.code}
                         </span>
-                        <h2 className="mt-2.5 font-display text-base font-bold text-slate-900">
+                        <h2 className="font-display mt-2.5 text-base font-bold text-slate-900">
                           {dept.name}
                         </h2>
                         <p className="mt-1 text-xs text-slate-500">
@@ -357,13 +357,13 @@ export function DepartmentsPage() {
                             onClick={() => openHodAssignment(dept)}
                             className="text-xs"
                           >
-                            {dept.hodName ? 'Change HOD' : 'Assign HOD'}
+                            {dept.hodName ? "Change HOD" : "Assign HOD"}
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => void toggleDepartmentStatus(dept.id)}
                             className="text-xs"
                           >
-                            {dept.status === 'Active' ? 'Set Inactive' : 'Set Active'}
+                            {dept.status === "Active" ? "Set Inactive" : "Set Active"}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -410,7 +410,7 @@ export function DepartmentsPage() {
                           <Users className="h-3.5 w-3.5 text-[#1a73e8]" />
                           <p className="text-[11px] font-medium text-slate-500">Students</p>
                         </div>
-                        <p className="mt-1.5 font-display text-lg font-bold text-slate-900 tabular-nums">
+                        <p className="font-display mt-1.5 text-lg font-bold text-slate-900 tabular-nums">
                           {dept.studentCount}
                         </p>
                       </div>
@@ -419,7 +419,7 @@ export function DepartmentsPage() {
                           <LayoutGrid className="h-3.5 w-3.5 text-[#1a73e8]" />
                           <p className="text-[11px] font-medium text-slate-500">Projects</p>
                         </div>
-                        <p className="mt-1.5 font-display text-lg font-bold text-slate-900 tabular-nums">
+                        <p className="font-display mt-1.5 text-lg font-bold text-slate-900 tabular-nums">
                           {dept.projectCount}
                         </p>
                       </div>
@@ -440,14 +440,14 @@ export function DepartmentsPage() {
                       <button
                         type="button"
                         onClick={() => openHodAssignment(dept)}
-                        className="text-xs font-medium text-slate-600 hover:text-[#1a73e8] cursor-pointer"
+                        className="cursor-pointer text-xs font-medium text-slate-600 hover:text-[#1a73e8]"
                       >
-                        {dept.hodName ? 'Update HOD' : 'Assign HOD'}
+                        {dept.hodName ? "Update HOD" : "Assign HOD"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setDetailDept(dept)}
-                        className="text-xs font-semibold text-[#1a73e8] hover:underline cursor-pointer"
+                        className="cursor-pointer text-xs font-semibold text-[#1a73e8] hover:underline"
                       >
                         View Details
                       </button>
@@ -499,7 +499,7 @@ export function DepartmentsPage() {
                       <button
                         type="button"
                         onClick={() => openHodAssignment(d)}
-                        className="text-xs font-semibold text-amber-700 underline cursor-pointer"
+                        className="cursor-pointer text-xs font-semibold text-amber-700 underline"
                       >
                         Assign HOD
                       </button>
@@ -523,7 +523,7 @@ export function DepartmentsPage() {
                         onClick={() => openHodAssignment(d)}
                         className="h-7 px-2.5 text-[11px]"
                       >
-                        {d.hodName ? 'Edit HOD' : 'Assign HOD'}
+                        {d.hodName ? "Edit HOD" : "Assign HOD"}
                       </Button>
                       <Button
                         type="button"
@@ -542,7 +542,8 @@ export function DepartmentsPage() {
           </Table>
           <div className="border-t border-slate-100 px-5 py-3">
             <p className="text-xs text-slate-500">
-              Showing <span className="font-semibold text-slate-900">{filtered.length}</span> departments
+              Showing <span className="font-semibold text-slate-900">{filtered.length}</span>{" "}
+              departments
             </p>
           </div>
         </Card>
@@ -652,7 +653,7 @@ export function DepartmentsPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={savingDept}>
-                {savingDept ? 'Creating…' : 'Create Department'}
+                {savingDept ? "Creating…" : "Create Department"}
               </Button>
             </DialogFooter>
           </form>
@@ -660,15 +661,12 @@ export function DepartmentsPage() {
       </Dialog>
 
       {/* Assign HOD Dialog */}
-      <Dialog
-        open={Boolean(hodTarget)}
-        onOpenChange={(open) => !open && setHodTarget(null)}
-      >
+      <Dialog open={Boolean(hodTarget)} onOpenChange={(open) => !open && setHodTarget(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Assign Head of Department</DialogTitle>
             <DialogDescription className="text-xs">
-              {hodTarget?.code ?? ''} · {hodTarget?.name ?? ''}
+              {hodTarget?.code ?? ""} · {hodTarget?.name ?? ""}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAssignHod} className="space-y-4">
@@ -702,7 +700,7 @@ export function DepartmentsPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={savingHod}>
-                {savingHod ? 'Saving…' : 'Save Assignment'}
+                {savingHod ? "Saving…" : "Save Assignment"}
               </Button>
             </DialogFooter>
           </form>
@@ -710,15 +708,12 @@ export function DepartmentsPage() {
       </Dialog>
 
       {/* Department Details Sheet */}
-      <Sheet
-        open={Boolean(detailDept)}
-        onOpenChange={(open) => !open && setDetailDept(null)}
-      >
+      <Sheet open={Boolean(detailDept)} onOpenChange={(open) => !open && setDetailDept(null)}>
         <SheetContent side="right" className="sm:max-w-md">
           <SheetHeader className="border-b border-slate-100 pb-4">
-            <SheetTitle>{detailDept?.name ?? 'Department'}</SheetTitle>
+            <SheetTitle>{detailDept?.name ?? "Department"}</SheetTitle>
             <SheetDescription className="text-xs">
-              {detailDept ? `${detailDept.code} · Established ${detailDept.establishedYear}` : ''}
+              {detailDept ? `${detailDept.code} · Established ${detailDept.establishedYear}` : ""}
             </SheetDescription>
           </SheetHeader>
           {detailDept && (
@@ -731,14 +726,14 @@ export function DepartmentsPage() {
                 <div className="rounded-xl border border-blue-100 bg-[#f4f7fc] p-4">
                   <Users className="h-5 w-5 text-[#1a73e8]" />
                   <p className="mt-2.5 text-xs text-slate-500">Students</p>
-                  <p className="mt-1 font-display text-2xl font-bold text-slate-900 tabular-nums">
+                  <p className="font-display mt-1 text-2xl font-bold text-slate-900 tabular-nums">
                     {detailDept.studentCount}
                   </p>
                 </div>
                 <div className="rounded-xl border border-blue-100 bg-[#f4f7fc] p-4">
                   <LayoutGrid className="h-5 w-5 text-[#1a73e8]" />
                   <p className="mt-2.5 text-xs text-slate-500">Projects</p>
-                  <p className="mt-1 font-display text-2xl font-bold text-slate-900 tabular-nums">
+                  <p className="font-display mt-1 text-2xl font-bold text-slate-900 tabular-nums">
                     {detailDept.projectCount}
                   </p>
                 </div>
@@ -751,13 +746,13 @@ export function DepartmentsPage() {
                 <div className="border-t border-slate-100 pt-3">
                   <p className="text-[11px] text-slate-500">Head of Department</p>
                   <p className="mt-1 text-sm font-semibold text-slate-900">
-                    {detailDept.hodName ?? 'Unassigned'}
+                    {detailDept.hodName ?? "Unassigned"}
                   </p>
                 </div>
                 <div>
                   <p className="text-[11px] text-slate-500">HOD Email</p>
-                  <p className="mt-1 break-all text-xs font-medium text-slate-800">
-                    {detailDept.hodEmail ?? '—'}
+                  <p className="mt-1 text-xs font-medium break-all text-slate-800">
+                    {detailDept.hodEmail ?? "—"}
                   </p>
                 </div>
               </div>
@@ -770,7 +765,7 @@ export function DepartmentsPage() {
                 }}
                 className="h-10 w-full text-xs font-semibold"
               >
-                {detailDept.hodName ? 'Reassign HOD' : 'Assign HOD'}
+                {detailDept.hodName ? "Reassign HOD" : "Assign HOD"}
               </Button>
             </div>
           )}

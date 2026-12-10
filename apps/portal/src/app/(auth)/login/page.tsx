@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Sign in" };
 
 const ERRORS: Record<string, string> = {
   auth: "That sign-in link is invalid or has expired. Request a new code.",
-  domain: "Only college email addresses can join BuildX.",
+  domain: "Only verified @svce.edu.in accounts can join BuildX.",
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {

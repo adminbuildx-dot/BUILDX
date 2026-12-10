@@ -1,16 +1,16 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 import {
   EMAIL_ATTACHMENT_MAX_COUNT,
   EMAIL_ATTACHMENT_MAX_FILE_BYTES,
   EMAIL_ATTACHMENT_MAX_TOTAL_BYTES,
   validateAttachmentMetadata,
-} from '@/lib/analytics';
-import { guardMutation } from '@/lib/api-guard';
+} from "@/lib/analytics";
+import { guardMutation } from "@/lib/api-guard";
 import {
   deleteStoredAttachmentIfUnused,
   saveUploadedAttachmentOnServer,
-} from '@/lib/email-attachments';
-import type { EmailAttachmentMeta } from '@/types/buildx';
+} from "@/lib/email-attachments";
+import type { EmailAttachmentMeta } from "@/types/buildx";
 
 export async function POST(req: NextRequest) {
   const denied = guardMutation(req);
@@ -20,14 +20,11 @@ export async function POST(req: NextRequest) {
 
   try {
     const formData = await req.formData();
-    const entries = formData.getAll('files');
+    const entries = formData.getAll("files");
     const files = entries.filter((entry): entry is File => entry instanceof File);
 
     if (files.length === 0) {
-      return NextResponse.json(
-        { error: 'Choose one or more files to attach.' },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Choose one or more files to attach." }, { status: 400 });
     }
 
     if (files.length > EMAIL_ATTACHMENT_MAX_COUNT) {
@@ -40,14 +37,11 @@ export async function POST(req: NextRequest) {
     let totalBytes = 0;
     for (const file of files) {
       const check = validateAttachmentMetadata({
-        fileName: file.name || 'attachment',
+        fileName: file.name || "attachment",
         sizeBytes: file.size,
       });
       if (!check.valid) {
-        return NextResponse.json(
-          { error: check.error ?? 'Invalid attachment.' },
-          { status: 400 },
-        );
+        return NextResponse.json({ error: check.error ?? "Invalid attachment." }, { status: 400 });
       }
       if (file.size > EMAIL_ATTACHMENT_MAX_FILE_BYTES) {
         return NextResponse.json(
@@ -58,7 +52,7 @@ export async function POST(req: NextRequest) {
       totalBytes += file.size;
       if (totalBytes > EMAIL_ATTACHMENT_MAX_TOTAL_BYTES) {
         return NextResponse.json(
-          { error: 'Total attachments exceed the 25 MB limit.' },
+          { error: "Total attachments exceed the 25 MB limit." },
           { status: 400 },
         );
       }
@@ -68,8 +62,8 @@ export async function POST(req: NextRequest) {
     for (const file of files) {
       const buffer = Buffer.from(await file.arrayBuffer());
       const meta = await saveUploadedAttachmentOnServer({
-        fileName: file.name || 'attachment',
-        mimeType: file.type || 'application/octet-stream',
+        fileName: file.name || "attachment",
+        mimeType: file.type || "application/octet-stream",
         buffer,
       });
       savedIds.push(meta.id);
@@ -80,7 +74,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     await Promise.all(savedIds.map((id) => deleteStoredAttachmentIfUnused(id)));
     const message =
-      err instanceof Error ? err.message : 'Unable to process uploaded attachment(s).';
+      err instanceof Error ? err.message : "Unable to process uploaded attachment(s).";
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }

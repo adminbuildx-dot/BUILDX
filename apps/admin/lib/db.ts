@@ -1,11 +1,11 @@
-import fs from 'node:fs';
-import { createRequire } from 'node:module';
-import os from 'node:os';
-import path from 'node:path';
-import type { DatabaseSync } from 'node:sqlite';
-import { hashPassword } from '@/lib/auth-crypto';
-import { INITIAL_BUILDX_STATE } from '@/lib/seedData';
-import { formatTicketNumber } from '@/lib/tickets-helpers';
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import os from "node:os";
+import path from "node:path";
+import type { DatabaseSync } from "node:sqlite";
+import { hashPassword } from "@/lib/auth-crypto";
+import { INITIAL_BUILDX_STATE } from "@/lib/seedData";
+import { formatTicketNumber } from "@/lib/tickets-helpers";
 import type {
   AuditActorRole,
   BuildXState,
@@ -15,28 +15,24 @@ import type {
   TicketPriority,
   TicketStatus,
   UserAccount,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 const require = createRequire(import.meta.url);
 
-function loadSqliteModule(): typeof import('node:sqlite') {
+function loadSqliteModule(): typeof import("node:sqlite") {
   // Suppress Node's built-in ExperimentalWarning for node:sqlite so Next.js dev server
   // does not surface it as an RSC Console Error overlay during RootLayout SSR.
   const originalEmitWarning = process.emitWarning;
   process.emitWarning = ((warning: string | Error, ...args: unknown[]) => {
-    const message = typeof warning === 'string' ? warning : warning?.message;
-    if (message && message.includes('SQLite is an experimental feature')) {
+    const message = typeof warning === "string" ? warning : warning?.message;
+    if (message && message.includes("SQLite is an experimental feature")) {
       return;
     }
-    return (originalEmitWarning as (...params: unknown[]) => void).call(
-      process,
-      warning,
-      ...args,
-    );
+    return (originalEmitWarning as (...params: unknown[]) => void).call(process, warning, ...args);
   }) as typeof process.emitWarning;
 
   try {
-    return require('node:sqlite') as typeof import('node:sqlite');
+    return require("node:sqlite") as typeof import("node:sqlite");
   } finally {
     process.emitWarning = originalEmitWarning;
   }
@@ -60,7 +56,7 @@ export function resolveDatabaseLocation(): StorageHealthInfo {
 
   if (explicitDb) {
     return {
-      engine: 'sqlite',
+      engine: "sqlite",
       dbPath: path.resolve(explicitDb),
       isDurable: true,
     };
@@ -68,26 +64,26 @@ export function resolveDatabaseLocation(): StorageHealthInfo {
 
   if (explicitDir) {
     return {
-      engine: 'sqlite',
-      dbPath: path.join(path.resolve(explicitDir), 'buildx.sqlite'),
+      engine: "sqlite",
+      dbPath: path.join(path.resolve(explicitDir), "buildx.sqlite"),
       isDurable: true,
     };
   }
 
-  if (process.env.NODE_ENV === 'production') {
+  if (process.env.NODE_ENV === "production") {
     return {
-      engine: 'sqlite',
-      dbPath: path.join(os.tmpdir(), 'buildx-admin-console', 'buildx.sqlite'),
+      engine: "sqlite",
+      dbPath: path.join(os.tmpdir(), "buildx-admin-console", "buildx.sqlite"),
       isDurable: false,
       warning: hasExternalDbUrl
-        ? 'DATABASE_URL is set, but SQLite fallback is currently pointing at os.tmpdir(). Set BUILDX_DB_PATH to a persistent volume or wire a Postgres driver for multi-instance production.'
-        : 'Production is running without BUILDX_DB_PATH or BUILDX_DATA_DIR; temporary OS directory storage is ephemeral across restarts/instances.',
+        ? "DATABASE_URL is set, but SQLite fallback is currently pointing at os.tmpdir(). Set BUILDX_DB_PATH to a persistent volume or wire a Postgres driver for multi-instance production."
+        : "Production is running without BUILDX_DB_PATH or BUILDX_DATA_DIR; temporary OS directory storage is ephemeral across restarts/instances.",
     };
   }
 
   return {
-    engine: 'sqlite',
-    dbPath: path.resolve(process.cwd(), 'data', 'buildx.sqlite'),
+    engine: "sqlite",
+    dbPath: path.resolve(process.cwd(), "data", "buildx.sqlite"),
     isDurable: true,
   };
 }
@@ -95,19 +91,19 @@ export function resolveDatabaseLocation(): StorageHealthInfo {
 function getLegacyJsonPath(): string {
   const baseDir = process.env.BUILDX_DATA_DIR
     ? path.resolve(process.env.BUILDX_DATA_DIR)
-    : process.env.NODE_ENV === 'production'
-      ? path.join(os.tmpdir(), 'buildx-admin-console')
-      : path.resolve(process.cwd(), 'data');
-  return path.join(baseDir, 'buildx-db.json');
+    : process.env.NODE_ENV === "production"
+      ? path.join(os.tmpdir(), "buildx-admin-console")
+      : path.resolve(process.cwd(), "data");
+  return path.join(baseDir, "buildx-db.json");
 }
 
 function nowStamp(): string {
   const now = new Date();
   const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
   return `${y}-${m}-${d} ${hh}:${mm}`;
 }
 
@@ -125,10 +121,10 @@ export function getDb(): DatabaseSync {
   const { DatabaseSync } = loadSqliteModule();
   const db = new DatabaseSync(loc.dbPath);
 
-  db.exec('PRAGMA journal_mode = WAL;');
-  db.exec('PRAGMA synchronous = NORMAL;');
-  db.exec('PRAGMA foreign_keys = ON;');
-  db.exec('PRAGMA busy_timeout = 5000;');
+  db.exec("PRAGMA journal_mode = WAL;");
+  db.exec("PRAGMA synchronous = NORMAL;");
+  db.exec("PRAGMA foreign_keys = ON;");
+  db.exec("PRAGMA busy_timeout = 5000;");
 
   runMigrations(db);
   seedInitialDataIfNeeded(db);
@@ -162,7 +158,9 @@ function runMigrations(db: DatabaseSync): void {
   `);
 
   const applied = new Set<number>();
-  const rows = db.prepare('SELECT version FROM schema_migrations').all() as Array<{ version: number }>;
+  const rows = db.prepare("SELECT version FROM schema_migrations").all() as Array<{
+    version: number;
+  }>;
   for (const r of rows) {
     applied.add(r.version);
   }
@@ -628,60 +626,68 @@ function runMigrations(db: DatabaseSync): void {
 
 export function allocateNextTicketNumber(db: DatabaseSync): string {
   const existing = db
-    .prepare('SELECT last_seq FROM ticket_counters WHERE prefix = ?')
-    .get('BX-TKT') as { last_seq: number } | undefined;
+    .prepare("SELECT last_seq FROM ticket_counters WHERE prefix = ?")
+    .get("BX-TKT") as { last_seq: number } | undefined;
 
   const nextSeq = existing ? existing.last_seq + 1 : 1;
   if (existing) {
-    db.prepare('UPDATE ticket_counters SET last_seq = ? WHERE prefix = ?').run(nextSeq, 'BX-TKT');
+    db.prepare("UPDATE ticket_counters SET last_seq = ? WHERE prefix = ?").run(nextSeq, "BX-TKT");
   } else {
-    db.prepare('INSERT INTO ticket_counters (prefix, last_seq) VALUES (?, ?)').run('BX-TKT', nextSeq);
+    db.prepare("INSERT INTO ticket_counters (prefix, last_seq) VALUES (?, ?)").run(
+      "BX-TKT",
+      nextSeq,
+    );
   }
   return formatTicketNumber(nextSeq);
 }
 
 export function allocateNextEventCode(db: DatabaseSync): string {
   const existing = db
-    .prepare('SELECT last_seq FROM event_counters WHERE prefix = ?')
-    .get('BX-EVT') as { last_seq: number } | undefined;
+    .prepare("SELECT last_seq FROM event_counters WHERE prefix = ?")
+    .get("BX-EVT") as { last_seq: number } | undefined;
 
   const nextSeq = existing ? existing.last_seq + 1 : 101;
   if (existing) {
-    db.prepare('UPDATE event_counters SET last_seq = ? WHERE prefix = ?').run(nextSeq, 'BX-EVT');
+    db.prepare("UPDATE event_counters SET last_seq = ? WHERE prefix = ?").run(nextSeq, "BX-EVT");
   } else {
-    db.prepare('INSERT INTO event_counters (prefix, last_seq) VALUES (?, ?)').run('BX-EVT', nextSeq);
+    db.prepare("INSERT INTO event_counters (prefix, last_seq) VALUES (?, ?)").run(
+      "BX-EVT",
+      nextSeq,
+    );
   }
-  return `BX-EVT-${String(nextSeq).padStart(4, '0')}`;
+  return `BX-EVT-${String(nextSeq).padStart(4, "0")}`;
 }
 
 export function allocateNextRegistrationRef(db: DatabaseSync): string {
   const existing = db
-    .prepare('SELECT last_seq FROM event_counters WHERE prefix = ?')
-    .get('BX-REG') as { last_seq: number } | undefined;
+    .prepare("SELECT last_seq FROM event_counters WHERE prefix = ?")
+    .get("BX-REG") as { last_seq: number } | undefined;
 
   const nextSeq = existing ? existing.last_seq + 1 : 1001;
   if (existing) {
-    db.prepare('UPDATE event_counters SET last_seq = ? WHERE prefix = ?').run(nextSeq, 'BX-REG');
+    db.prepare("UPDATE event_counters SET last_seq = ? WHERE prefix = ?").run(nextSeq, "BX-REG");
   } else {
-    db.prepare('INSERT INTO event_counters (prefix, last_seq) VALUES (?, ?)').run('BX-REG', nextSeq);
+    db.prepare("INSERT INTO event_counters (prefix, last_seq) VALUES (?, ?)").run(
+      "BX-REG",
+      nextSeq,
+    );
   }
-  return `BX-REG-${String(nextSeq).padStart(5, '0')}`;
+  return `BX-REG-${String(nextSeq).padStart(5, "0")}`;
 }
 
 export function allocateNextCertificateCode(db: DatabaseSync): string {
   const year = new Date().getFullYear();
   const prefix = `BX-CERT-${year}`;
-  const existing = db
-    .prepare('SELECT last_seq FROM cert_counters WHERE prefix = ?')
-    .get(prefix) as { last_seq: number } | undefined;
+  const existing = db.prepare("SELECT last_seq FROM cert_counters WHERE prefix = ?").get(prefix) as
+    { last_seq: number } | undefined;
 
   const nextSeq = existing ? existing.last_seq + 1 : 1001;
   if (existing) {
-    db.prepare('UPDATE cert_counters SET last_seq = ? WHERE prefix = ?').run(nextSeq, prefix);
+    db.prepare("UPDATE cert_counters SET last_seq = ? WHERE prefix = ?").run(nextSeq, prefix);
   } else {
-    db.prepare('INSERT INTO cert_counters (prefix, last_seq) VALUES (?, ?)').run(prefix, nextSeq);
+    db.prepare("INSERT INTO cert_counters (prefix, last_seq) VALUES (?, ?)").run(prefix, nextSeq);
   }
-  return `${prefix}-${String(nextSeq).padStart(5, '0')}`;
+  return `${prefix}-${String(nextSeq).padStart(5, "0")}`;
 }
 
 function cloneInitialState(): BuildXState {
@@ -699,62 +705,62 @@ function buildSeedUsersFromState(state: BuildXState): StoredUserRow[] {
 
   const users: StoredUserRow[] = [
     {
-      id: 'usr-super-1',
-      name: 'Surya',
-      email: 'surya@buildx.edu',
-      role: 'super_admin',
-      title: 'Chief Platform Administrator',
+      id: "usr-super-1",
+      name: "Surya",
+      email: "surya@buildx.edu",
+      role: "super_admin",
+      title: "Chief Platform Administrator",
       departmentScopes: state.departments.map((d) => d.code),
       active: true,
-      createdAt: '2026-08-01',
+      createdAt: "2026-08-01",
       ...makeDefaultAuth(),
     },
     {
-      id: 'usr-adm-1',
-      name: 'Ananya',
-      email: 'ananya@buildx.edu',
-      role: 'admin',
-      title: 'Senior Review Admin · AI & CS',
-      departmentCode: 'CSM',
-      departmentScopes: ['CSM', 'CSE', 'CSD'],
+      id: "usr-adm-1",
+      name: "Ananya",
+      email: "ananya@buildx.edu",
+      role: "admin",
+      title: "Senior Review Admin · AI & CS",
+      departmentCode: "CSM",
+      departmentScopes: ["CSM", "CSE", "CSD"],
       active: true,
-      createdAt: '2026-08-10',
+      createdAt: "2026-08-10",
       ...makeDefaultAuth(),
     },
     {
-      id: 'usr-adm-2',
-      name: 'Meera',
-      email: 'meera@buildx.edu',
-      role: 'admin',
-      title: 'Operations Admin · Civil & Mech',
-      departmentCode: 'CIVIL',
-      departmentScopes: ['CIVIL', 'MECH'],
+      id: "usr-adm-2",
+      name: "Meera",
+      email: "meera@buildx.edu",
+      role: "admin",
+      title: "Operations Admin · Civil & Mech",
+      departmentCode: "CIVIL",
+      departmentScopes: ["CIVIL", "MECH"],
       active: true,
-      createdAt: '2026-08-12',
+      createdAt: "2026-08-12",
       ...makeDefaultAuth(),
     },
     {
-      id: 'usr-adm-3',
-      name: 'Rakesh',
-      email: 'rakesh@buildx.edu',
-      role: 'admin',
-      title: 'Technical Admin · Core Engineering',
-      departmentCode: 'EEE',
-      departmentScopes: ['EEE', 'ECE', 'MECH'],
+      id: "usr-adm-3",
+      name: "Rakesh",
+      email: "rakesh@buildx.edu",
+      role: "admin",
+      title: "Technical Admin · Core Engineering",
+      departmentCode: "EEE",
+      departmentScopes: ["EEE", "ECE", "MECH"],
       active: true,
-      createdAt: '2026-08-14',
+      createdAt: "2026-08-14",
       ...makeDefaultAuth(),
     },
     {
-      id: 'usr-adm-4',
-      name: 'Kavya',
-      email: 'kavya@buildx.edu',
-      role: 'admin',
-      title: 'Security & Support Admin · IT & Cyber',
-      departmentCode: 'IT',
-      departmentScopes: ['IT', 'CSC'],
+      id: "usr-adm-4",
+      name: "Kavya",
+      email: "kavya@buildx.edu",
+      role: "admin",
+      title: "Security & Support Admin · IT & Cyber",
+      departmentCode: "IT",
+      departmentScopes: ["IT", "CSC"],
       active: true,
-      createdAt: '2026-08-16',
+      createdAt: "2026-08-16",
       ...makeDefaultAuth(),
     },
   ];
@@ -769,7 +775,7 @@ function buildSeedUsersFromState(state: BuildXState): StoredUserRow[] {
       id: `usr-${pri.id}`,
       name: pri.name,
       email: pri.email.trim(),
-      role: 'principal',
+      role: "principal",
       title: `Principal · ${pri.institution}`,
       active: pri.active,
       createdAt: pri.joinedDate || stamp,
@@ -786,12 +792,12 @@ function buildSeedUsersFromState(state: BuildXState): StoredUserRow[] {
       id: `usr-hod-${dept.code.toLowerCase()}`,
       name: dept.hodName,
       email: dept.hodEmail.trim(),
-      role: 'hod',
+      role: "hod",
       title: `HOD · ${dept.code}`,
       departmentCode: dept.code,
       departmentScopes: [dept.code],
-      active: dept.status === 'Active',
-      createdAt: '2026-08-05',
+      active: dept.status === "Active",
+      createdAt: "2026-08-05",
       ...makeDefaultAuth(),
     });
   }
@@ -804,11 +810,11 @@ function buildSeedUsersFromState(state: BuildXState): StoredUserRow[] {
       id: `usr-${stu.id}`,
       name: stu.name,
       email: stu.email.trim(),
-      role: 'student',
+      role: "student",
       title: `Student · ${stu.departmentCode}`,
       departmentCode: stu.departmentCode,
       studentId: stu.studentId,
-      active: stu.status !== 'Suspended',
+      active: stu.status !== "Suspended",
       createdAt: stu.joinedDate || stamp,
       ...makeDefaultAuth(),
     });
@@ -860,57 +866,58 @@ function mapProjectToInitialTicketMeta(
 } {
   const verifier = proj.verifiedBy ? adminByName.get(proj.verifiedBy.toLowerCase()) : undefined;
 
-  if (proj.status === 'Approved') {
+  if (proj.status === "Approved") {
     return {
-      status: 'Closed',
-      priority: 'Normal',
-      assignee: verifier ?? adminByName.get('meera'),
-      resolutionType: 'Approved',
-      resolutionReason: proj.verificationNote || 'Project approved through BuildX Project Approvals.',
+      status: "Closed",
+      priority: "Normal",
+      assignee: verifier ?? adminByName.get("meera"),
+      resolutionType: "Approved",
+      resolutionReason:
+        proj.verificationNote || "Project approved through BuildX Project Approvals.",
       resolvedAt: proj.verifiedAt || `${proj.submittedDate} 16:00`,
       closedAt: proj.verifiedAt || `${proj.submittedDate} 16:00`,
     };
   }
-  if (proj.status === 'Rejected') {
+  if (proj.status === "Rejected") {
     return {
-      status: 'Closed',
-      priority: 'High',
-      assignee: verifier ?? adminByName.get('surya'),
-      resolutionType: 'Rejected',
-      resolutionReason: proj.verificationNote || 'Project rejected during technical review.',
+      status: "Closed",
+      priority: "High",
+      assignee: verifier ?? adminByName.get("surya"),
+      resolutionType: "Rejected",
+      resolutionReason: proj.verificationNote || "Project rejected during technical review.",
       resolvedAt: proj.verifiedAt || `${proj.submittedDate} 17:00`,
       closedAt: proj.verifiedAt || `${proj.submittedDate} 17:00`,
     };
   }
-  if (proj.status === 'Revision Required') {
+  if (proj.status === "Revision Required") {
     return {
-      status: 'Waiting for Student',
-      priority: 'High',
-      assignee: verifier ?? adminByName.get('rakesh'),
+      status: "Waiting for Student",
+      priority: "High",
+      assignee: verifier ?? adminByName.get("rakesh"),
     };
   }
-  if (proj.status === 'Under Review') {
+  if (proj.status === "Under Review") {
     return {
-      status: 'In Progress',
-      priority: 'Normal',
-      assignee: verifier ?? adminByName.get('ananya'),
+      status: "In Progress",
+      priority: "Normal",
+      assignee: verifier ?? adminByName.get("ananya"),
     };
   }
   // Pending projects: keep some unassigned (like pr6) and some newly submitted
-  if (proj.id === 'pr6' || proj.id === 'pr11' || proj.id === 'pr14') {
-    return { status: 'New', priority: 'Normal', assignee: undefined };
+  if (proj.id === "pr6" || proj.id === "pr11" || proj.id === "pr14") {
+    return { status: "New", priority: "Normal", assignee: undefined };
   }
   return {
-    status: proj.id === 'pr1' ? 'New' : 'Assigned',
-    priority: 'Normal',
-    assignee: proj.id === 'pr1' ? undefined : adminByName.get('ananya'),
+    status: proj.id === "pr1" ? "New" : "Assigned",
+    priority: "Normal",
+    assignee: proj.id === "pr1" ? undefined : adminByName.get("ananya"),
   };
 }
 
 function seedInitialDataIfNeeded(db: DatabaseSync): void {
   const existingKv = db
-    .prepare('SELECT value_json FROM app_state_kv WHERE key = ?')
-    .get('buildx_state') as { value_json: string } | undefined;
+    .prepare("SELECT value_json FROM app_state_kv WHERE key = ?")
+    .get("buildx_state") as { value_json: string } | undefined;
 
   let state: BuildXState;
   let legacyAuth: { passwordHash: string; passwordSalt: string; updatedAt: string } | undefined;
@@ -920,12 +927,16 @@ function seedInitialDataIfNeeded(db: DatabaseSync): void {
     const legacyPath = getLegacyJsonPath();
     if (fs.existsSync(legacyPath)) {
       try {
-        const raw = fs.readFileSync(legacyPath, 'utf8');
+        const raw = fs.readFileSync(legacyPath, "utf8");
         const parsed = JSON.parse(raw) as {
           state?: Partial<BuildXState>;
           auth?: { passwordHash: string; passwordSalt: string; updatedAt: string };
         };
-        if (parsed?.state && Array.isArray(parsed.state.students) && Array.isArray(parsed.state.projects)) {
+        if (
+          parsed?.state &&
+          Array.isArray(parsed.state.students) &&
+          Array.isArray(parsed.state.projects)
+        ) {
           state = {
             ...state,
             ...parsed.state,
@@ -942,9 +953,11 @@ function seedInitialDataIfNeeded(db: DatabaseSync): void {
       }
     }
 
-    db.prepare(
-      'INSERT INTO app_state_kv (key, value_json, updated_at) VALUES (?, ?, ?)',
-    ).run('buildx_state', JSON.stringify(state), nowStamp());
+    db.prepare("INSERT INTO app_state_kv (key, value_json, updated_at) VALUES (?, ?, ?)").run(
+      "buildx_state",
+      JSON.stringify(state),
+      nowStamp(),
+    );
   } else {
     const parsed = JSON.parse(existingKv.value_json) as BuildXState;
     state = {
@@ -952,9 +965,9 @@ function seedInitialDataIfNeeded(db: DatabaseSync): void {
       ...parsed,
       roles: INITIAL_BUILDX_STATE.roles,
     };
-    db.prepare('UPDATE app_state_kv SET value_json = ? WHERE key = ?').run(
+    db.prepare("UPDATE app_state_kv SET value_json = ? WHERE key = ?").run(
       JSON.stringify(state),
-      'buildx_state',
+      "buildx_state",
     );
   }
 
@@ -962,31 +975,31 @@ function seedInitialDataIfNeeded(db: DatabaseSync): void {
 
   if (legacyAuth?.passwordHash && legacyAuth?.passwordSalt) {
     db.prepare(
-      'UPDATE users SET password_hash = ?, password_salt = ?, updated_at = ? WHERE id = ?',
-    ).run(legacyAuth.passwordHash, legacyAuth.passwordSalt, legacyAuth.updatedAt, 'usr-super-1');
+      "UPDATE users SET password_hash = ?, password_salt = ?, updated_at = ? WHERE id = ?",
+    ).run(legacyAuth.passwordHash, legacyAuth.passwordSalt, legacyAuth.updatedAt, "usr-super-1");
   }
 
   const ticketsSeeded = db
-    .prepare('SELECT value_json FROM app_state_kv WHERE key = ?')
-    .get('tickets_seeded_v1') as { value_json: string } | undefined;
+    .prepare("SELECT value_json FROM app_state_kv WHERE key = ?")
+    .get("tickets_seeded_v1") as { value_json: string } | undefined;
 
   if (!ticketsSeeded) {
     seedInitialTickets(db, state);
-    db.prepare('INSERT INTO app_state_kv (key, value_json, updated_at) VALUES (?, ?, ?)').run(
-      'tickets_seeded_v1',
+    db.prepare("INSERT INTO app_state_kv (key, value_json, updated_at) VALUES (?, ?, ?)").run(
+      "tickets_seeded_v1",
       JSON.stringify({ seededAt: nowStamp() }),
       nowStamp(),
     );
   }
 
   const eventsSeeded = db
-    .prepare('SELECT value_json FROM app_state_kv WHERE key = ?')
-    .get('events_seeded_v2') as { value_json: string } | undefined;
+    .prepare("SELECT value_json FROM app_state_kv WHERE key = ?")
+    .get("events_seeded_v2") as { value_json: string } | undefined;
 
   if (!eventsSeeded) {
     seedInitialEventsAndCertificates(db, state);
-    db.prepare('INSERT INTO app_state_kv (key, value_json, updated_at) VALUES (?, ?, ?)').run(
-      'events_seeded_v2',
+    db.prepare("INSERT INTO app_state_kv (key, value_json, updated_at) VALUES (?, ?, ?)").run(
+      "events_seeded_v2",
       JSON.stringify({ seededAt: nowStamp() }),
       nowStamp(),
     );
@@ -994,7 +1007,7 @@ function seedInitialDataIfNeeded(db: DatabaseSync): void {
 }
 
 export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
-  const allUsers = db.prepare('SELECT * FROM users').all() as Array<Record<string, unknown>>;
+  const allUsers = db.prepare("SELECT * FROM users").all() as Array<Record<string, unknown>>;
   const adminByName = new Map<string, StoredUserRow>();
   const studentByStudentId = new Map<string, StoredUserRow>();
   const studentByName = new Map<string, StoredUserRow>();
@@ -1011,10 +1024,10 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
       active: Boolean(row.active),
       createdAt: String(row.created_at),
     };
-    if (u.role === 'admin' || u.role === 'super_admin') {
+    if (u.role === "admin" || u.role === "super_admin") {
       adminByName.set(u.name.toLowerCase(), u);
     }
-    if (u.role === 'student') {
+    if (u.role === "student") {
       if (u.studentId) studentByStudentId.set(u.studentId.toLowerCase(), u);
       studentByName.set(u.name.toLowerCase(), u);
     }
@@ -1074,7 +1087,8 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
       studentByStudentId.get(proj.studentId.toLowerCase()) ??
       studentByName.get(proj.studentName.toLowerCase());
     const reqEmail =
-      studentMatch?.email ?? `${proj.studentName.toLowerCase().replace(/[^a-z]+/g, '.')}@student.buildx.edu`;
+      studentMatch?.email ??
+      `${proj.studentName.toLowerCase().replace(/[^a-z]+/g, ".")}@student.buildx.edu`;
     const meta = mapProjectToInitialTicketMeta(proj, adminByName);
     const createdAt = `${proj.submittedDate} 10:30`;
     const updatedAt = meta.closedAt ?? proj.verifiedAt ?? createdAt;
@@ -1084,39 +1098,39 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
       ticketNumber,
       `Project Review: ${proj.title}`,
       `Linked review ticket for project submission ${proj.code} ("${proj.title}") in ${proj.departmentCode}. Abstract: ${proj.abstract}`,
-      'Project Submission',
-      'Project Review',
-      'Project Upload',
+      "Project Submission",
+      "Project Review",
+      "Project Upload",
       meta.status,
       meta.priority,
       studentMatch?.id ?? null,
       proj.studentName,
       reqEmail,
-      'Student',
+      "Student",
       proj.studentId,
       proj.departmentCode,
       null,
       proj.id,
       proj.code,
       proj.title,
-      proj.status === 'Revision Required' ? 1 : 0,
+      proj.status === "Revision Required" ? 1 : 0,
       null,
       meta.assignee?.id ?? null,
       meta.assignee?.name ?? null,
       meta.assignee?.email ?? null,
-      meta.assignee ? 'usr-super-1' : null,
-      meta.assignee ? 'Surya' : null,
+      meta.assignee ? "usr-super-1" : null,
+      meta.assignee ? "Surya" : null,
       meta.assignee ? createdAt : null,
       proj.departmentCode,
       null,
-      '72h Review SLA',
+      "72h Review SLA",
       meta.resolutionType ?? null,
       meta.resolutionReason ?? null,
-      meta.resolvedAt ? (meta.assignee?.id ?? 'usr-super-1') : null,
-      meta.resolvedAt ? (meta.assignee?.name ?? 'Surya') : null,
+      meta.resolvedAt ? (meta.assignee?.id ?? "usr-super-1") : null,
+      meta.resolvedAt ? (meta.assignee?.name ?? "Surya") : null,
       meta.resolvedAt ?? null,
-      meta.closedAt ? (meta.assignee?.id ?? 'usr-super-1') : null,
-      meta.closedAt ? (meta.assignee?.name ?? 'Surya') : null,
+      meta.closedAt ? (meta.assignee?.id ?? "usr-super-1") : null,
+      meta.closedAt ? (meta.assignee?.name ?? "Surya") : null,
       meta.closedAt ?? null,
       null,
       null,
@@ -1135,10 +1149,10 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
       ticketId,
       studentMatch?.id ?? null,
       proj.studentName,
-      'Student',
-      'Ticket Created',
+      "Student",
+      "Ticket Created",
       null,
-      'New',
+      "New",
       `Automatically created linked Project Review ticket for ${proj.code}.`,
       createdAt,
     );
@@ -1151,8 +1165,8 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
         null,
         meta.assignee.id,
         meta.assignee.name,
-        'usr-super-1',
-        'Surya',
+        "usr-super-1",
+        "Surya",
         `Assigned ${proj.departmentCode} project review ticket to ${meta.assignee.name}.`,
         createdAt,
       );
@@ -1163,10 +1177,10 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
         `tmsg-${proj.id}-1`,
         ticketId,
         meta.assignee?.id ?? null,
-        meta.assignee?.name ?? 'Surya',
-        'Admin',
-        'public',
-        'reply',
+        meta.assignee?.name ?? "Surya",
+        "Admin",
+        "public",
+        "reply",
         proj.verificationNote,
         updatedAt,
       );
@@ -1174,10 +1188,10 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
   }
 
   // 2. Seed representative Student Support, Team Request, Phone, Closed, and Reopened tickets
-  const rakesh = adminByName.get('rakesh')!;
-  const kavya = adminByName.get('kavya')!;
-  const meera = adminByName.get('meera')!;
-  const ananya = adminByName.get('ananya')!;
+  const rakesh = adminByName.get("rakesh")!;
+  const kavya = adminByName.get("kavya")!;
+  const meera = adminByName.get("meera")!;
+  const ananya = adminByName.get("ananya")!;
 
   const customTickets: Array<{
     id: string;
@@ -1217,313 +1231,315 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
       authorId?: string;
       authorName: string;
       authorRole: AuditActorRole;
-      visibility: 'public' | 'internal';
+      visibility: "public" | "internal";
       messageType: string;
       body: string;
       createdAt: string;
     }>;
   }> = [
     {
-      id: 'tkt-sup-1',
-      title: 'Unable to upload HFSS antenna schematic (>8 MB PDF)',
+      id: "tkt-sup-1",
+      title: "Unable to upload HFSS antenna schematic (>8 MB PDF)",
       description:
-        'When attaching our updated 5G antenna simulation annexure in the submission portal, the upload spinner resets with an HTTP 413 message.',
-      category: 'File Upload Errors',
-      ticketType: 'Student Support',
-      source: 'Student Portal',
-      status: 'New',
-      priority: 'High',
-      requesterId: 'usr-stu-16',
-      requesterName: 'Samarth',
-      requesterEmail: 'samarth15@student.buildx.edu',
-      requesterRole: 'Student',
-      studentId: 'BX2023EC019',
-      departmentCode: 'ECE',
-      projectId: 'pr6',
-      projectCode: 'PR6',
-      projectTitle: '5G Antenna Design for Rural Connectivity',
-      createdById: 'usr-stu-16',
-      createdByName: 'Samarth',
-      createdAt: '2026-12-04 10:15',
-      updatedAt: '2026-12-04 10:15',
+        "When attaching our updated 5G antenna simulation annexure in the submission portal, the upload spinner resets with an HTTP 413 message.",
+      category: "File Upload Errors",
+      ticketType: "Student Support",
+      source: "Student Portal",
+      status: "New",
+      priority: "High",
+      requesterId: "usr-stu-16",
+      requesterName: "Samarth",
+      requesterEmail: "samarth15@student.buildx.edu",
+      requesterRole: "Student",
+      studentId: "BX2023EC019",
+      departmentCode: "ECE",
+      projectId: "pr6",
+      projectCode: "PR6",
+      projectTitle: "5G Antenna Design for Rural Connectivity",
+      createdById: "usr-stu-16",
+      createdByName: "Samarth",
+      createdAt: "2026-12-04 10:15",
+      updatedAt: "2026-12-04 10:15",
       messages: [],
     },
     {
-      id: 'tkt-sup-2',
-      title: 'Student portal 2FA recovery after phone change',
+      id: "tkt-sup-2",
+      title: "Student portal 2FA recovery after phone change",
       description:
-        'Student cannot sign in to verify IT capstone submission status because their registered campus authenticator device was replaced.',
-      category: 'Login Problems',
-      ticketType: 'Student Support',
-      source: 'Student Portal',
-      status: 'In Progress',
-      priority: 'Urgent',
-      requesterId: 'usr-stu-1',
-      requesterName: 'Karthikeya',
-      requesterEmail: 'karthikeya0@student.buildx.edu',
-      requesterRole: 'Student',
-      studentId: 'BX2025IT000',
-      departmentCode: 'IT',
+        "Student cannot sign in to verify IT capstone submission status because their registered campus authenticator device was replaced.",
+      category: "Login Problems",
+      ticketType: "Student Support",
+      source: "Student Portal",
+      status: "In Progress",
+      priority: "Urgent",
+      requesterId: "usr-stu-1",
+      requesterName: "Karthikeya",
+      requesterEmail: "karthikeya0@student.buildx.edu",
+      requesterRole: "Student",
+      studentId: "BX2025IT000",
+      departmentCode: "IT",
       assignee: kavya,
-      createdById: 'usr-stu-1',
-      createdByName: 'Karthikeya',
-      createdAt: '2026-12-04 14:20',
-      updatedAt: '2026-12-05 09:45',
+      createdById: "usr-stu-1",
+      createdByName: "Karthikeya",
+      createdAt: "2026-12-04 14:20",
+      updatedAt: "2026-12-05 09:45",
       messages: [
         {
           authorId: kavya.id,
           authorName: kavya.name,
-          authorRole: 'Admin',
-          visibility: 'public',
-          messageType: 'reply',
-          body: 'We have verified your student ID BX2025IT000. Please confirm your alternate institutional recovery email so we can issue a reset token.',
-          createdAt: '2026-12-05 09:30',
+          authorRole: "Admin",
+          visibility: "public",
+          messageType: "reply",
+          body: "We have verified your student ID BX2025IT000. Please confirm your alternate institutional recovery email so we can issue a reset token.",
+          createdAt: "2026-12-05 09:30",
         },
         {
           authorId: kavya.id,
           authorName: kavya.name,
-          authorRole: 'Admin',
-          visibility: 'internal',
-          messageType: 'internal_note',
-          body: 'Internal check: verified enrollment status in IT dept roster; awaiting student confirmation before resetting MFA secret.',
-          createdAt: '2026-12-05 09:45',
+          authorRole: "Admin",
+          visibility: "internal",
+          messageType: "internal_note",
+          body: "Internal check: verified enrollment status in IT dept roster; awaiting student confirmation before resetting MFA secret.",
+          createdAt: "2026-12-05 09:45",
         },
       ],
     },
     {
-      id: 'tkt-sup-3',
-      title: 'Clarification on CT isolation test documentation for PR1',
+      id: "tkt-sup-3",
+      title: "Clarification on CT isolation test documentation for PR1",
       description:
-        'Our EEE team uploaded the revised burden resistor tolerance report. Should we also attach the oscilloscope waveform CSV before panel review?',
-      category: 'Approval Questions',
-      ticketType: 'Student Support',
-      source: 'Student Portal',
-      status: 'Waiting for Student',
-      priority: 'Normal',
-      requesterId: 'usr-stu-11',
-      requesterName: 'Charan',
-      requesterEmail: 'charan10@student.buildx.edu',
-      requesterRole: 'Student',
-      studentId: 'BX2023EE014',
-      departmentCode: 'EEE',
-      projectId: 'pr1',
-      projectCode: 'PR1',
-      projectTitle: 'Smart Campus Energy Monitoring with IoT',
+        "Our EEE team uploaded the revised burden resistor tolerance report. Should we also attach the oscilloscope waveform CSV before panel review?",
+      category: "Approval Questions",
+      ticketType: "Student Support",
+      source: "Student Portal",
+      status: "Waiting for Student",
+      priority: "Normal",
+      requesterId: "usr-stu-11",
+      requesterName: "Charan",
+      requesterEmail: "charan10@student.buildx.edu",
+      requesterRole: "Student",
+      studentId: "BX2023EE014",
+      departmentCode: "EEE",
+      projectId: "pr1",
+      projectCode: "PR1",
+      projectTitle: "Smart Campus Energy Monitoring with IoT",
       assignee: rakesh,
-      createdById: 'usr-stu-11',
-      createdByName: 'Charan',
-      createdAt: '2026-12-03 16:00',
-      updatedAt: '2026-12-04 11:10',
+      createdById: "usr-stu-11",
+      createdByName: "Charan",
+      createdAt: "2026-12-03 16:00",
+      updatedAt: "2026-12-04 11:10",
       messages: [
         {
           authorId: rakesh.id,
           authorName: rakesh.name,
-          authorRole: 'Admin',
-          visibility: 'public',
-          messageType: 'info_request',
-          body: 'Yes, please attach the 230V AC three-phase calibration CSV and Dr. Balasubramanian’s signed safety sign-off sheet.',
-          createdAt: '2026-12-04 11:10',
+          authorRole: "Admin",
+          visibility: "public",
+          messageType: "info_request",
+          body: "Yes, please attach the 230V AC three-phase calibration CSV and Dr. Balasubramanian’s signed safety sign-off sheet.",
+          createdAt: "2026-12-04 11:10",
         },
       ],
     },
     {
-      id: 'tkt-sup-4',
-      title: 'Profile department code mismatch corrected for Civil cohort',
+      id: "tkt-sup-4",
+      title: "Profile department code mismatch corrected for Civil cohort",
       description:
-        'Student profile displayed outdated section tag during project registration export.',
-      category: 'Profile Problems',
-      ticketType: 'Student Support',
-      source: 'Student Portal',
-      status: 'Closed',
-      priority: 'Normal',
-      requesterId: 'usr-stu-2',
-      requesterName: 'Vishnu',
-      requesterEmail: 'vishnu1@student.buildx.edu',
-      requesterRole: 'Student',
-      studentId: 'BX2025CI007',
-      departmentCode: 'CIVIL',
+        "Student profile displayed outdated section tag during project registration export.",
+      category: "Profile Problems",
+      ticketType: "Student Support",
+      source: "Student Portal",
+      status: "Closed",
+      priority: "Normal",
+      requesterId: "usr-stu-2",
+      requesterName: "Vishnu",
+      requesterEmail: "vishnu1@student.buildx.edu",
+      requesterRole: "Student",
+      studentId: "BX2025CI007",
+      departmentCode: "CIVIL",
       assignee: meera,
-      resolutionType: 'Fixed',
-      resolutionReason: 'Synchronized student profile department code to CIVIL and regenerated project roster mapping.',
+      resolutionType: "Fixed",
+      resolutionReason:
+        "Synchronized student profile department code to CIVIL and regenerated project roster mapping.",
       resolvedBy: meera,
-      resolvedAt: '2026-12-02 15:20',
+      resolvedAt: "2026-12-02 15:20",
       closedBy: meera,
-      closedAt: '2026-12-02 15:30',
-      createdById: 'usr-stu-2',
-      createdByName: 'Vishnu',
-      createdAt: '2026-12-01 09:50',
-      updatedAt: '2026-12-02 15:30',
+      closedAt: "2026-12-02 15:30",
+      createdById: "usr-stu-2",
+      createdByName: "Vishnu",
+      createdAt: "2026-12-01 09:50",
+      updatedAt: "2026-12-02 15:30",
       messages: [
         {
           authorId: meera.id,
           authorName: meera.name,
-          authorRole: 'Admin',
-          visibility: 'public',
-          messageType: 'reply',
-          body: 'Your department mapping has been updated to CIVIL and verified in the roster.',
-          createdAt: '2026-12-02 15:20',
+          authorRole: "Admin",
+          visibility: "public",
+          messageType: "reply",
+          body: "Your department mapping has been updated to CIVIL and verified in the roster.",
+          createdAt: "2026-12-02 15:20",
         },
         {
           authorId: meera.id,
           authorName: meera.name,
-          authorRole: 'Admin',
-          visibility: 'internal',
-          messageType: 'internal_note',
-          body: 'Staff audit note: fixed legacy import mapping from CI -> CIVIL.',
-          createdAt: '2026-12-02 15:25',
+          authorRole: "Admin",
+          visibility: "internal",
+          messageType: "internal_note",
+          body: "Staff audit note: fixed legacy import mapping from CI -> CIVIL.",
+          createdAt: "2026-12-02 15:25",
         },
       ],
     },
     {
-      id: 'tkt-sup-5',
-      title: 'Project registration sync error on contributor roll number',
+      id: "tkt-sup-5",
+      title: "Project registration sync error on contributor roll number",
       description:
-        'Initially closed after roster refresh, but contributor roll number still failed validation during final submission export.',
-      category: 'Registration Problems',
-      ticketType: 'Student Support',
-      source: 'Student Portal',
-      status: 'Reopened',
-      priority: 'High',
-      requesterId: 'usr-stu-3',
-      requesterName: 'Pranav',
-      requesterEmail: 'pranav2@student.buildx.edu',
-      requesterRole: 'Student',
-      studentId: 'BX2026EC014',
-      departmentCode: 'ECE',
+        "Initially closed after roster refresh, but contributor roll number still failed validation during final submission export.",
+      category: "Registration Problems",
+      ticketType: "Student Support",
+      source: "Student Portal",
+      status: "Reopened",
+      priority: "High",
+      requesterId: "usr-stu-3",
+      requesterName: "Pranav",
+      requesterEmail: "pranav2@student.buildx.edu",
+      requesterRole: "Student",
+      studentId: "BX2026EC014",
+      departmentCode: "ECE",
       assignee: ananya,
-      resolutionType: 'Fixed',
-      resolutionReason: 'Refreshed registration cache for ECE first-year batch.',
+      resolutionType: "Fixed",
+      resolutionReason: "Refreshed registration cache for ECE first-year batch.",
       resolvedBy: ananya,
-      resolvedAt: '2026-11-30 14:00',
+      resolvedAt: "2026-11-30 14:00",
       closedBy: ananya,
-      closedAt: '2026-11-30 14:15',
-      reopeningReason: 'Student reported the contributor roll number validation still fails on PDF export.',
-      reopenedByName: 'Pranav',
-      reopenedAt: '2026-12-04 08:50',
-      createdById: 'usr-stu-3',
-      createdByName: 'Pranav',
-      createdAt: '2026-11-29 11:00',
-      updatedAt: '2026-12-04 08:50',
+      closedAt: "2026-11-30 14:15",
+      reopeningReason:
+        "Student reported the contributor roll number validation still fails on PDF export.",
+      reopenedByName: "Pranav",
+      reopenedAt: "2026-12-04 08:50",
+      createdById: "usr-stu-3",
+      createdByName: "Pranav",
+      createdAt: "2026-11-29 11:00",
+      updatedAt: "2026-12-04 08:50",
       messages: [
         {
           authorId: ananya.id,
           authorName: ananya.name,
-          authorRole: 'Admin',
-          visibility: 'public',
-          messageType: 'reply',
-          body: 'We cleared the registration cache. Let us know if the contributor check passes now.',
-          createdAt: '2026-11-30 14:00',
+          authorRole: "Admin",
+          visibility: "public",
+          messageType: "reply",
+          body: "We cleared the registration cache. Let us know if the contributor check passes now.",
+          createdAt: "2026-11-30 14:00",
         },
         {
-          authorId: 'usr-stu-3',
-          authorName: 'Pranav',
-          authorRole: 'Student',
-          visibility: 'public',
-          messageType: 'reply',
-          body: 'Reopening because the final PDF export still rejects BX2026EC014 when listed as co-contributor.',
-          createdAt: '2026-12-04 08:50',
+          authorId: "usr-stu-3",
+          authorName: "Pranav",
+          authorRole: "Student",
+          visibility: "public",
+          messageType: "reply",
+          body: "Reopening because the final PDF export still rejects BX2026EC014 when listed as co-contributor.",
+          createdAt: "2026-12-04 08:50",
         },
       ],
     },
     {
-      id: 'tkt-team-1',
-      title: 'Add 4th contributor (Deepak) to PR6 5G Antenna team',
+      id: "tkt-team-1",
+      title: "Add 4th contributor (Deepak) to PR6 5G Antenna team",
       description:
-        'Requesting approval to add Deepak (ECE) as PCB Fabrication & VNA Measurement contributor for PR6.',
-      category: 'Team Member Addition',
-      ticketType: 'Team Request',
-      source: 'Team Request',
-      status: 'New',
-      priority: 'Normal',
-      requesterId: 'usr-stu-16',
-      requesterName: 'Samarth',
-      requesterEmail: 'samarth15@student.buildx.edu',
-      requesterRole: 'Student',
-      studentId: 'BX2023EC019',
-      departmentCode: 'ECE',
-      projectId: 'pr6',
-      projectCode: 'PR6',
-      projectTitle: '5G Antenna Design for Rural Connectivity',
+        "Requesting approval to add Deepak (ECE) as PCB Fabrication & VNA Measurement contributor for PR6.",
+      category: "Team Member Addition",
+      ticketType: "Team Request",
+      source: "Team Request",
+      status: "New",
+      priority: "Normal",
+      requesterId: "usr-stu-16",
+      requesterName: "Samarth",
+      requesterEmail: "samarth15@student.buildx.edu",
+      requesterRole: "Student",
+      studentId: "BX2023EC019",
+      departmentCode: "ECE",
+      projectId: "pr6",
+      projectCode: "PR6",
+      projectTitle: "5G Antenna Design for Rural Connectivity",
       teamDetails: {
-        requestType: 'Add Member',
-        targetMemberName: 'Deepak',
-        targetMemberStudentId: 'BX2024EC091',
-        targetMemberEmail: 'deepak24@student.buildx.edu',
-        targetMemberRole: 'VNA Measurement',
-        requestedChanges: 'Add Deepak to PR6 team roster prior to RF bay booking.',
+        requestType: "Add Member",
+        targetMemberName: "Deepak",
+        targetMemberStudentId: "BX2024EC091",
+        targetMemberEmail: "deepak24@student.buildx.edu",
+        targetMemberRole: "VNA Measurement",
+        requestedChanges: "Add Deepak to PR6 team roster prior to RF bay booking.",
       },
-      createdById: 'usr-stu-16',
-      createdByName: 'Samarth',
-      createdAt: '2026-12-05 11:05',
-      updatedAt: '2026-12-05 11:05',
+      createdById: "usr-stu-16",
+      createdByName: "Samarth",
+      createdAt: "2026-12-05 11:05",
+      updatedAt: "2026-12-05 11:05",
       messages: [],
     },
     {
-      id: 'tkt-team-2',
-      title: 'Update contributor role assignment on PR4 Robotics rover',
+      id: "tkt-team-2",
+      title: "Update contributor role assignment on PR4 Robotics rover",
       description:
-        'Reassigning ROS2 Firmware lead responsibility to Vigneshwaran and updating CAD Assembly milestone notes.',
-      category: 'Team Information Change',
-      ticketType: 'Team Request',
-      source: 'Team Request',
-      status: 'In Progress',
-      priority: 'Normal',
-      requesterId: 'usr-stu-14',
-      requesterName: 'Anirudh',
-      requesterEmail: 'anirudh13@student.buildx.edu',
-      requesterRole: 'Student',
-      studentId: 'BX2023ME032',
-      departmentCode: 'MECH',
-      projectId: 'pr4',
-      projectCode: 'PR4',
-      projectTitle: 'Autonomous Line-following Delivery Robot',
+        "Reassigning ROS2 Firmware lead responsibility to Vigneshwaran and updating CAD Assembly milestone notes.",
+      category: "Team Information Change",
+      ticketType: "Team Request",
+      source: "Team Request",
+      status: "In Progress",
+      priority: "Normal",
+      requesterId: "usr-stu-14",
+      requesterName: "Anirudh",
+      requesterEmail: "anirudh13@student.buildx.edu",
+      requesterRole: "Student",
+      studentId: "BX2023ME032",
+      departmentCode: "MECH",
+      projectId: "pr4",
+      projectCode: "PR4",
+      projectTitle: "Autonomous Line-following Delivery Robot",
       teamDetails: {
-        requestType: 'Update Team Info',
-        targetMemberName: 'Vigneshwaran',
-        targetMemberRole: 'Lead Firmware & Thermal Testing',
-        requestedChanges: 'Update team role title and notify Dr. Rajendra.',
+        requestType: "Update Team Info",
+        targetMemberName: "Vigneshwaran",
+        targetMemberRole: "Lead Firmware & Thermal Testing",
+        requestedChanges: "Update team role title and notify Dr. Rajendra.",
       },
       assignee: rakesh,
-      createdById: 'usr-stu-14',
-      createdByName: 'Anirudh',
-      createdAt: '2026-12-03 10:40',
-      updatedAt: '2026-12-04 14:00',
+      createdById: "usr-stu-14",
+      createdByName: "Anirudh",
+      createdAt: "2026-12-03 10:40",
+      updatedAt: "2026-12-04 14:00",
       messages: [],
     },
     {
-      id: 'tkt-phone-1',
-      title: 'Phone request: Shake-table lab slot & certificate spelling check',
+      id: "tkt-phone-1",
+      title: "Phone request: Shake-table lab slot & certificate spelling check",
       description:
-        'Dhanush called the BuildX helpdesk regarding certificate spelling verification for PR8 contributors and lab safety gate pass.',
-      category: 'Incorrect Project Information',
-      ticketType: 'Student Support',
-      source: 'Phone',
-      status: 'Assigned',
-      priority: 'Normal',
-      requesterId: 'usr-stu-10',
-      requesterName: 'Dhanush',
-      requesterEmail: 'dhanush9@student.buildx.edu',
-      requesterRole: 'Student',
-      studentId: 'BX2024CI063',
-      departmentCode: 'CIVIL',
-      contactInfo: '+91 98102 44163',
-      projectId: 'pr8',
-      projectCode: 'PR8',
-      projectTitle: 'Earthquake-resistant Low-rise Housing Model',
+        "Dhanush called the BuildX helpdesk regarding certificate spelling verification for PR8 contributors and lab safety gate pass.",
+      category: "Incorrect Project Information",
+      ticketType: "Student Support",
+      source: "Phone",
+      status: "Assigned",
+      priority: "Normal",
+      requesterId: "usr-stu-10",
+      requesterName: "Dhanush",
+      requesterEmail: "dhanush9@student.buildx.edu",
+      requesterRole: "Student",
+      studentId: "BX2024CI063",
+      departmentCode: "CIVIL",
+      contactInfo: "+91 98102 44163",
+      projectId: "pr8",
+      projectCode: "PR8",
+      projectTitle: "Earthquake-resistant Low-rise Housing Model",
       assignee: meera,
-      createdById: 'usr-super-1',
-      createdByName: 'Surya',
-      createdAt: '2026-12-05 13:15',
-      updatedAt: '2026-12-05 13:15',
+      createdById: "usr-super-1",
+      createdByName: "Surya",
+      createdAt: "2026-12-05 13:15",
+      updatedAt: "2026-12-05 13:15",
       messages: [
         {
-          authorId: 'usr-super-1',
-          authorName: 'Surya',
-          authorRole: 'Super Admin',
-          visibility: 'internal',
-          messageType: 'internal_note',
-          body: 'Logged from phone call on campus extension #204. Assigned to Meera for Civil certificate roster verification.',
-          createdAt: '2026-12-05 13:15',
+          authorId: "usr-super-1",
+          authorName: "Surya",
+          authorRole: "Super Admin",
+          visibility: "internal",
+          messageType: "internal_note",
+          body: "Logged from phone call on campus extension #204. Assigned to Meera for Civil certificate roster verification.",
+          createdAt: "2026-12-05 13:15",
         },
       ],
     },
@@ -1556,12 +1572,12 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
       item.assignee?.id ?? null,
       item.assignee?.name ?? null,
       item.assignee?.email ?? null,
-      item.assignee ? 'usr-super-1' : null,
-      item.assignee ? 'Surya' : null,
+      item.assignee ? "usr-super-1" : null,
+      item.assignee ? "Surya" : null,
       item.assignee ? item.createdAt : null,
       item.departmentCode ?? null,
       null,
-      item.priority === 'Urgent' ? '4h SLA' : '24h SLA',
+      item.priority === "Urgent" ? "4h SLA" : "24h SLA",
       item.resolutionType ?? null,
       item.resolutionReason ?? null,
       item.resolvedBy?.id ?? null,
@@ -1574,8 +1590,8 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
       item.reopenedByName ? item.requesterId : null,
       item.reopenedByName ?? null,
       item.reopenedAt ?? null,
-      item.priority === 'Urgent' ? 1 : 0,
-      item.priority === 'Urgent' ? item.createdAt : null,
+      item.priority === "Urgent" ? 1 : 0,
+      item.priority === "Urgent" ? item.createdAt : null,
       item.createdById ?? null,
       item.createdByName ?? null,
       item.createdAt,
@@ -1587,10 +1603,10 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
       item.id,
       item.createdById ?? null,
       item.createdByName ?? item.requesterName,
-      item.source === 'Phone' ? 'Super Admin' : item.requesterRole,
-      'Ticket Created',
+      item.source === "Phone" ? "Super Admin" : item.requesterRole,
+      "Ticket Created",
       null,
-      'New',
+      "New",
       `Ticket created via ${item.source}.`,
       item.createdAt,
     );
@@ -1603,8 +1619,8 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
         null,
         item.assignee.id,
         item.assignee.name,
-        'usr-super-1',
-        'Surya',
+        "usr-super-1",
+        "Surya",
         `Assigned to ${item.assignee.name}.`,
         item.createdAt,
       );
@@ -1616,11 +1632,11 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
         item.id,
         item.closedBy.id,
         item.closedBy.name,
-        'Admin',
-        'Ticket Closed',
-        'Resolved',
-        'Closed',
-        item.resolutionReason ?? 'Resolved and closed.',
+        "Admin",
+        "Ticket Closed",
+        "Resolved",
+        "Closed",
+        item.resolutionReason ?? "Resolved and closed.",
         item.closedAt,
       );
     }
@@ -1631,11 +1647,11 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
         item.id,
         item.requesterId,
         item.reopenedByName,
-        'Student',
-        'Ticket Reopened',
-        'Closed',
-        'Reopened',
-        item.reopeningReason ?? 'Reopened for follow-up.',
+        "Student",
+        "Ticket Reopened",
+        "Closed",
+        "Reopened",
+        item.reopeningReason ?? "Reopened for follow-up.",
         item.reopenedAt,
       );
     }
@@ -1657,265 +1673,266 @@ export function seedInitialTickets(db: DatabaseSync, state: BuildXState): void {
 }
 
 export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildXState): void {
-  const existingCountRow = db
-    .prepare('SELECT COUNT(*) AS cnt FROM events')
-    .get() as { cnt: number };
+  const existingCountRow = db.prepare("SELECT COUNT(*) AS cnt FROM events").get() as {
+    cnt: number;
+  };
   if (existingCountRow.cnt > 0) return;
 
   const stamp = nowStamp();
 
   const defaultTemplates = [
     {
-      id: 'tpl-cert-classic-blue',
-      name: 'BuildX Institutional Gold & Blue',
-      description: 'Official landscape certificate with Build-X header mark, signature block, and QR verification badge.',
+      id: "tpl-cert-classic-blue",
+      name: "BuildX Institutional Gold & Blue",
+      description:
+        "Official landscape certificate with Build-X header mark, signature block, and QR verification badge.",
       elements: [
         {
-          id: 'el-logo',
-          type: 'logo',
-          label: 'Institution Logo',
-          content: 'BUILD-X INSTITUTIONAL CONSOLE',
+          id: "el-logo",
+          type: "logo",
+          label: "Institution Logo",
+          content: "BUILD-X INSTITUTIONAL CONSOLE",
           xPercent: 50,
           yPercent: 12,
           widthPercent: 40,
           heightPercent: 8,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 13,
-          fontWeight: 'bold',
-          color: '#1a73e8',
-          align: 'center',
+          fontWeight: "bold",
+          color: "#1a73e8",
+          align: "center",
         },
         {
-          id: 'el-heading',
-          type: 'text',
-          label: 'Certificate Title',
-          content: 'CERTIFICATE OF ACHIEVEMENT',
+          id: "el-heading",
+          type: "text",
+          label: "Certificate Title",
+          content: "CERTIFICATE OF ACHIEVEMENT",
           xPercent: 50,
           yPercent: 24,
           widthPercent: 80,
           heightPercent: 10,
-          fontFamily: 'Times',
+          fontFamily: "Times",
           fontSize: 30,
-          fontWeight: 'bold',
-          color: '#0f172a',
-          align: 'center',
+          fontWeight: "bold",
+          color: "#0f172a",
+          align: "center",
         },
         {
-          id: 'el-type',
-          type: 'placeholder',
-          label: 'Certificate Type',
-          content: '{{certificate_type}}',
+          id: "el-type",
+          type: "placeholder",
+          label: "Certificate Type",
+          content: "{{certificate_type}}",
           xPercent: 50,
           yPercent: 33,
           widthPercent: 70,
           heightPercent: 6,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 14,
-          fontWeight: 'bold',
-          color: '#1d4ed8',
-          align: 'center',
+          fontWeight: "bold",
+          color: "#1d4ed8",
+          align: "center",
         },
         {
-          id: 'el-subtitle',
-          type: 'text',
-          label: 'Presentation Line',
-          content: 'THIS IS PROUDLY PRESENTED TO',
+          id: "el-subtitle",
+          type: "text",
+          label: "Presentation Line",
+          content: "THIS IS PROUDLY PRESENTED TO",
           xPercent: 50,
           yPercent: 41,
           widthPercent: 70,
           heightPercent: 5,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 11,
-          fontWeight: 'normal',
-          color: '#475569',
-          align: 'center',
+          fontWeight: "normal",
+          color: "#475569",
+          align: "center",
         },
         {
-          id: 'el-name',
-          type: 'placeholder',
-          label: 'Student Name',
-          content: '{{student_name}}',
+          id: "el-name",
+          type: "placeholder",
+          label: "Student Name",
+          content: "{{student_name}}",
           xPercent: 50,
           yPercent: 49,
           widthPercent: 80,
           heightPercent: 10,
-          fontFamily: 'Times',
+          fontFamily: "Times",
           fontSize: 28,
-          fontWeight: 'bold',
-          color: '#0f172a',
-          align: 'center',
+          fontWeight: "bold",
+          color: "#0f172a",
+          align: "center",
         },
         {
-          id: 'el-meta',
-          type: 'placeholder',
-          label: 'Roll & Department',
-          content: 'Roll No: {{roll_number}}  |  Department: {{department}}',
+          id: "el-meta",
+          type: "placeholder",
+          label: "Roll & Department",
+          content: "Roll No: {{roll_number}}  |  Department: {{department}}",
           xPercent: 50,
           yPercent: 58,
           widthPercent: 75,
           heightPercent: 6,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 12,
-          fontWeight: 'normal',
-          color: '#334155',
-          align: 'center',
+          fontWeight: "normal",
+          color: "#334155",
+          align: "center",
         },
         {
-          id: 'el-event',
-          type: 'placeholder',
-          label: 'Event Citation',
-          content: 'For active contribution in {{event_name}} held on {{event_date}}.',
+          id: "el-event",
+          type: "placeholder",
+          label: "Event Citation",
+          content: "For active contribution in {{event_name}} held on {{event_date}}.",
           xPercent: 50,
           yPercent: 67,
           widthPercent: 82,
           heightPercent: 8,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 13,
-          fontWeight: 'normal',
-          color: '#1e293b',
-          align: 'center',
+          fontWeight: "normal",
+          color: "#1e293b",
+          align: "center",
         },
         {
-          id: 'el-sig',
-          type: 'signature',
-          label: 'Authorized Signatory',
-          content: 'Dr. Raghavendra · Principal, BuildX Campus',
+          id: "el-sig",
+          type: "signature",
+          label: "Authorized Signatory",
+          content: "Dr. Raghavendra · Principal, BuildX Campus",
           xPercent: 26,
           yPercent: 83,
           widthPercent: 32,
           heightPercent: 10,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 11,
-          fontWeight: 'bold',
-          color: '#0f172a',
-          align: 'center',
+          fontWeight: "bold",
+          color: "#0f172a",
+          align: "center",
         },
         {
-          id: 'el-qr',
-          type: 'qr',
-          label: 'Verification QR Code',
-          content: '{{certificate_id}}',
+          id: "el-qr",
+          type: "qr",
+          label: "Verification QR Code",
+          content: "{{certificate_id}}",
           xPercent: 79,
           yPercent: 81,
           widthPercent: 14,
           heightPercent: 16,
-          fontFamily: 'Courier',
+          fontFamily: "Courier",
           fontSize: 9,
-          fontWeight: 'normal',
-          color: '#0f172a',
-          align: 'center',
+          fontWeight: "normal",
+          color: "#0f172a",
+          align: "center",
         },
       ],
     },
     {
-      id: 'tpl-cert-workshop-clean',
-      name: 'BuildX Modern Workshop Badge',
-      description: 'Clean technical seminar & workshop completion certificate template.',
+      id: "tpl-cert-workshop-clean",
+      name: "BuildX Modern Workshop Badge",
+      description: "Clean technical seminar & workshop completion certificate template.",
       elements: [
         {
-          id: 'el-w-logo',
-          type: 'logo',
-          label: 'Header Branding',
-          content: 'BUILD-X TECHNICAL COUNCIL',
+          id: "el-w-logo",
+          type: "logo",
+          label: "Header Branding",
+          content: "BUILD-X TECHNICAL COUNCIL",
           xPercent: 50,
           yPercent: 13,
           widthPercent: 50,
           heightPercent: 7,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 13,
-          fontWeight: 'bold',
-          color: '#1a73e8',
-          align: 'center',
+          fontWeight: "bold",
+          color: "#1a73e8",
+          align: "center",
         },
         {
-          id: 'el-w-title',
-          type: 'text',
-          label: 'Title',
-          content: 'CERTIFICATE OF COMPLETION',
+          id: "el-w-title",
+          type: "text",
+          label: "Title",
+          content: "CERTIFICATE OF COMPLETION",
           xPercent: 50,
           yPercent: 25,
           widthPercent: 80,
           heightPercent: 9,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 26,
-          fontWeight: 'bold',
-          color: '#0f172a',
-          align: 'center',
+          fontWeight: "bold",
+          color: "#0f172a",
+          align: "center",
         },
         {
-          id: 'el-w-name',
-          type: 'placeholder',
-          label: 'Student Name',
-          content: '{{student_name}}',
+          id: "el-w-name",
+          type: "placeholder",
+          label: "Student Name",
+          content: "{{student_name}}",
           xPercent: 50,
           yPercent: 45,
           widthPercent: 78,
           heightPercent: 9,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 26,
-          fontWeight: 'bold',
-          color: '#1d4ed8',
-          align: 'center',
+          fontWeight: "bold",
+          color: "#1d4ed8",
+          align: "center",
         },
         {
-          id: 'el-w-details',
-          type: 'placeholder',
-          label: 'Student Details',
-          content: '{{roll_number}} · {{department}} · {{email}}',
+          id: "el-w-details",
+          type: "placeholder",
+          label: "Student Details",
+          content: "{{roll_number}} · {{department}} · {{email}}",
           xPercent: 50,
           yPercent: 55,
           widthPercent: 80,
           heightPercent: 6,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 11,
-          fontWeight: 'normal',
-          color: '#475569',
-          align: 'center',
+          fontWeight: "normal",
+          color: "#475569",
+          align: "center",
         },
         {
-          id: 'el-w-body',
-          type: 'placeholder',
-          label: 'Event Details',
-          content: 'Successfully earned {{certificate_type}} for {{event_name}} ({{event_date}}).',
+          id: "el-w-body",
+          type: "placeholder",
+          label: "Event Details",
+          content: "Successfully earned {{certificate_type}} for {{event_name}} ({{event_date}}).",
           xPercent: 50,
           yPercent: 65,
           widthPercent: 82,
           heightPercent: 8,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 13,
-          fontWeight: 'normal',
-          color: '#0f172a',
-          align: 'center',
+          fontWeight: "normal",
+          color: "#0f172a",
+          align: "center",
         },
         {
-          id: 'el-w-sig',
-          type: 'signature',
-          label: 'Organizer Signature',
-          content: 'Surya · Platform Administrator, BuildX',
+          id: "el-w-sig",
+          type: "signature",
+          label: "Organizer Signature",
+          content: "Surya · Platform Administrator, BuildX",
           xPercent: 28,
           yPercent: 83,
           widthPercent: 32,
           heightPercent: 10,
-          fontFamily: 'Helvetica',
+          fontFamily: "Helvetica",
           fontSize: 11,
-          fontWeight: 'bold',
-          color: '#0f172a',
-          align: 'center',
+          fontWeight: "bold",
+          color: "#0f172a",
+          align: "center",
         },
         {
-          id: 'el-w-qr',
-          type: 'qr',
-          label: 'Verification QR',
-          content: '{{certificate_id}}',
+          id: "el-w-qr",
+          type: "qr",
+          label: "Verification QR",
+          content: "{{certificate_id}}",
           xPercent: 78,
           yPercent: 81,
           widthPercent: 14,
           heightPercent: 16,
-          fontFamily: 'Courier',
+          fontFamily: "Courier",
           fontSize: 9,
-          fontWeight: 'normal',
-          color: '#0f172a',
-          align: 'center',
+          fontWeight: "normal",
+          color: "#0f172a",
+          align: "center",
         },
       ],
     },
@@ -1941,8 +1958,8 @@ export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildX
       842,
       595,
       JSON.stringify(tpl.elements),
-      'usr-super-1',
-      'Surya',
+      "usr-super-1",
+      "Surya",
       stamp,
       stamp,
     );
@@ -1950,121 +1967,130 @@ export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildX
 
   const seedEvents = [
     {
-      id: 'evt-1',
-      eventCode: 'BX-EVT-0098',
-      name: 'BuildX Winter Innovation Hackathon 2026',
-      description: 'Annual 36-hour campus-wide engineering & AI hackathon bringing student builders together to prototype smart campus and healthcare solutions.',
-      category: 'Hackathons',
-      eventType: 'College-Level',
-      status: 'Published',
+      id: "evt-1",
+      eventCode: "BX-EVT-0098",
+      name: "BuildX Winter Innovation Hackathon 2026",
+      description:
+        "Annual 36-hour campus-wide engineering & AI hackathon bringing student builders together to prototype smart campus and healthcare solutions.",
+      category: "Hackathons",
+      eventType: "College-Level",
+      status: "Published",
       departmentCode: null,
       eligibleDepartments: state.departments.map((d) => d.code),
-      associationName: 'BuildX Innovation Council',
+      associationName: "BuildX Innovation Council",
       eligibleBranches: [],
-      eligibilityMode: 'all',
-      eligibilityNotes: 'Open to all active undergraduate BuildX students across all departments.',
-      posterUrl: '/assets/project_thumbnail_ai.png',
-      posterFileName: 'project_thumbnail_ai.png',
-      eventDate: '2026-12-22',
-      startTime: '09:00',
-      endTime: '18:00',
-      venue: 'Innovation Hub Auditorium & Labs',
-      registrationOpenDate: '2026-12-01',
-      registrationCloseDate: '2026-12-20',
+      eligibilityMode: "all",
+      eligibilityNotes: "Open to all active undergraduate BuildX students across all departments.",
+      posterUrl: "/assets/project_thumbnail_ai.png",
+      posterFileName: "project_thumbnail_ai.png",
+      eventDate: "2026-12-22",
+      startTime: "09:00",
+      endTime: "18:00",
+      venue: "Innovation Hub Auditorium & Labs",
+      registrationOpenDate: "2026-12-01",
+      registrationCloseDate: "2026-12-20",
       maxCapacity: 250,
       requireApproval: false,
-      organizerName: 'Ananya',
-      organizerEmail: 'ananya@buildx.edu',
-      contactInfo: 'events@buildx.edu · +91 80 2662 4110',
-      instructions: 'Carry your student ID card and laptop. Teams of 2 to 4 members.',
-      assignedAdminIds: ['usr-adm-1', 'usr-adm-3'],
-      assignedAdminNames: ['Ananya', 'Rakesh'],
-      certificateEligibilityRule: 'present_only',
-      defaultCertificateTemplateId: 'tpl-cert-classic-blue',
+      organizerName: "Ananya",
+      organizerEmail: "ananya@buildx.edu",
+      contactInfo: "events@buildx.edu · +91 80 2662 4110",
+      instructions: "Carry your student ID card and laptop. Teams of 2 to 4 members.",
+      assignedAdminIds: ["usr-adm-1", "usr-adm-3"],
+      assignedAdminNames: ["Ananya", "Rakesh"],
+      certificateEligibilityRule: "present_only",
+      defaultCertificateTemplateId: "tpl-cert-classic-blue",
       customFields: [
-        { id: 'cf-team', label: 'Team Name', required: false, placeholder: 'Optional squad name' },
-        { id: 'cf-track', label: 'Problem Track', required: true, placeholder: 'AI / IoT / FinTech' },
+        { id: "cf-team", label: "Team Name", required: false, placeholder: "Optional squad name" },
+        {
+          id: "cf-track",
+          label: "Problem Track",
+          required: true,
+          placeholder: "AI / IoT / FinTech",
+        },
       ],
       reminderConfig: { hours24: true, hours2: true, onRegistrationOpen: true },
-      publishedAt: '2026-12-01 10:00',
-      createdAt: '2026-11-30 14:00',
-      updatedAt: '2026-12-02 09:30',
+      publishedAt: "2026-12-01 10:00",
+      createdAt: "2026-11-30 14:00",
+      updatedAt: "2026-12-02 09:30",
     },
     {
-      id: 'evt-2',
-      eventCode: 'BX-EVT-0099',
-      name: 'Smart Grid & Embedded Systems Hands-on Workshop',
-      description: 'Intensive one-day hardware prototyping workshop covering ESP32 telemetry, CT sensor calibration, and MQTT cloud pipelines.',
-      category: 'Workshops',
-      eventType: 'Branch-Level',
-      status: 'Published',
-      departmentCode: 'EEE',
-      eligibleDepartments: ['EEE', 'ECE', 'CSM'],
-      associationName: 'IEEE Student Branch',
-      eligibleBranches: ['EEE', 'ECE'],
-      eligibilityMode: 'departments',
-      eligibilityNotes: 'Designed for EEE, ECE, and CSM students working on embedded IoT capstones.',
-      posterUrl: '/assets/project_thumbnail_drone.png',
-      posterFileName: 'project_thumbnail_drone.png',
-      eventDate: '2026-12-18',
-      startTime: '10:00',
-      endTime: '16:30',
-      venue: 'Power Systems Lab, Floor 2',
-      registrationOpenDate: '2026-12-02',
-      registrationCloseDate: '2026-12-16',
+      id: "evt-2",
+      eventCode: "BX-EVT-0099",
+      name: "Smart Grid & Embedded Systems Hands-on Workshop",
+      description:
+        "Intensive one-day hardware prototyping workshop covering ESP32 telemetry, CT sensor calibration, and MQTT cloud pipelines.",
+      category: "Workshops",
+      eventType: "Branch-Level",
+      status: "Published",
+      departmentCode: "EEE",
+      eligibleDepartments: ["EEE", "ECE", "CSM"],
+      associationName: "IEEE Student Branch",
+      eligibleBranches: ["EEE", "ECE"],
+      eligibilityMode: "departments",
+      eligibilityNotes:
+        "Designed for EEE, ECE, and CSM students working on embedded IoT capstones.",
+      posterUrl: "/assets/project_thumbnail_drone.png",
+      posterFileName: "project_thumbnail_drone.png",
+      eventDate: "2026-12-18",
+      startTime: "10:00",
+      endTime: "16:30",
+      venue: "Power Systems Lab, Floor 2",
+      registrationOpenDate: "2026-12-02",
+      registrationCloseDate: "2026-12-16",
       maxCapacity: 80,
       requireApproval: true,
-      organizerName: 'Rakesh',
-      organizerEmail: 'rakesh@buildx.edu',
-      contactInfo: 'rakesh@buildx.edu · Ext. 402',
-      instructions: 'Install Arduino IDE / PlatformIO before attending.',
-      assignedAdminIds: ['usr-adm-3'],
-      assignedAdminNames: ['Rakesh'],
-      certificateEligibilityRule: 'present_only',
-      defaultCertificateTemplateId: 'tpl-cert-workshop-clean',
+      organizerName: "Rakesh",
+      organizerEmail: "rakesh@buildx.edu",
+      contactInfo: "rakesh@buildx.edu · Ext. 402",
+      instructions: "Install Arduino IDE / PlatformIO before attending.",
+      assignedAdminIds: ["usr-adm-3"],
+      assignedAdminNames: ["Rakesh"],
+      certificateEligibilityRule: "present_only",
+      defaultCertificateTemplateId: "tpl-cert-workshop-clean",
       customFields: [],
       reminderConfig: { hours24: true, hours2: false, onRegistrationOpen: true },
-      publishedAt: '2026-12-02 11:00',
-      createdAt: '2026-12-01 15:00',
-      updatedAt: '2026-12-02 11:00',
+      publishedAt: "2026-12-02 11:00",
+      createdAt: "2026-12-01 15:00",
+      updatedAt: "2026-12-02 11:00",
     },
     {
-      id: 'evt-3',
-      eventCode: 'BX-EVT-0100',
-      name: 'National Cybersecurity & Kernel Telemetry Conclave',
-      description: 'Completed institutional symposium covering eBPF observability, zero-trust network architecture, and threat hunting.',
-      category: 'Seminars',
-      eventType: 'Association-Level',
-      status: 'Completed',
-      departmentCode: 'CSC',
-      eligibleDepartments: ['CSC', 'CSE', 'IT', 'CSD', 'CSM'],
-      associationName: 'BuildX Cyber Defense Guild',
-      eligibleBranches: ['CSC', 'CSE', 'IT'],
-      eligibilityMode: 'departments',
-      eligibilityNotes: 'Attendance-verified participants are eligible for e-certificates.',
-      posterUrl: '/assets/project_thumbnail_cybersecurity.png',
-      posterFileName: 'project_thumbnail_cybersecurity.png',
-      eventDate: '2026-11-28',
-      startTime: '09:30',
-      endTime: '16:00',
-      venue: 'Turing Block Seminar Hall',
-      registrationOpenDate: '2026-11-10',
-      registrationCloseDate: '2026-11-26',
+      id: "evt-3",
+      eventCode: "BX-EVT-0100",
+      name: "National Cybersecurity & Kernel Telemetry Conclave",
+      description:
+        "Completed institutional symposium covering eBPF observability, zero-trust network architecture, and threat hunting.",
+      category: "Seminars",
+      eventType: "Association-Level",
+      status: "Completed",
+      departmentCode: "CSC",
+      eligibleDepartments: ["CSC", "CSE", "IT", "CSD", "CSM"],
+      associationName: "BuildX Cyber Defense Guild",
+      eligibleBranches: ["CSC", "CSE", "IT"],
+      eligibilityMode: "departments",
+      eligibilityNotes: "Attendance-verified participants are eligible for e-certificates.",
+      posterUrl: "/assets/project_thumbnail_cybersecurity.png",
+      posterFileName: "project_thumbnail_cybersecurity.png",
+      eventDate: "2026-11-28",
+      startTime: "09:30",
+      endTime: "16:00",
+      venue: "Turing Block Seminar Hall",
+      registrationOpenDate: "2026-11-10",
+      registrationCloseDate: "2026-11-26",
       maxCapacity: 150,
       requireApproval: false,
-      organizerName: 'Ananya',
-      organizerEmail: 'ananya@buildx.edu',
-      contactInfo: 'cyber@buildx.edu',
-      instructions: 'Formal session completed. Certificates ready for distribution.',
-      assignedAdminIds: ['usr-adm-1'],
-      assignedAdminNames: ['Ananya'],
-      certificateEligibilityRule: 'present_only',
-      defaultCertificateTemplateId: 'tpl-cert-classic-blue',
+      organizerName: "Ananya",
+      organizerEmail: "ananya@buildx.edu",
+      contactInfo: "cyber@buildx.edu",
+      instructions: "Formal session completed. Certificates ready for distribution.",
+      assignedAdminIds: ["usr-adm-1"],
+      assignedAdminNames: ["Ananya"],
+      certificateEligibilityRule: "present_only",
+      defaultCertificateTemplateId: "tpl-cert-classic-blue",
       customFields: [],
       reminderConfig: { hours24: true, hours2: false, onRegistrationOpen: true },
-      publishedAt: '2026-11-10 09:00',
-      createdAt: '2026-11-08 11:00',
-      updatedAt: '2026-11-29 10:00',
+      publishedAt: "2026-11-10 09:00",
+      createdAt: "2026-11-08 11:00",
+      updatedAt: "2026-11-29 10:00",
     },
   ];
 
@@ -2125,8 +2151,8 @@ export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildX
       JSON.stringify(ev.reminderConfig),
       ev.publishedAt,
       null,
-      'usr-super-1',
-      'Surya',
+      "usr-super-1",
+      "Surya",
       ev.createdAt,
       ev.updatedAt,
     );
@@ -2134,9 +2160,9 @@ export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildX
     insertEventActivity.run(
       `evact-${ev.id}-1`,
       ev.id,
-      'Surya',
-      'Super Admin',
-      'Event Created',
+      "Surya",
+      "Super Admin",
+      "Event Created",
       `Created ${ev.eventType} "${ev.name}" (${ev.eventCode}).`,
       ev.createdAt,
     );
@@ -2144,16 +2170,19 @@ export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildX
       insertEventActivity.run(
         `evact-${ev.id}-2`,
         ev.id,
-        'Surya',
-        'Super Admin',
-        'Event Published',
+        "Surya",
+        "Super Admin",
+        "Event Published",
         `Published event "${ev.name}" to eligible audience.`,
         ev.publishedAt,
       );
     }
   }
 
-  db.prepare('INSERT OR REPLACE INTO event_counters (prefix, last_seq) VALUES (?, ?)').run('BX-EVT', 100);
+  db.prepare("INSERT OR REPLACE INTO event_counters (prefix, last_seq) VALUES (?, ?)").run(
+    "BX-EVT",
+    100,
+  );
 
   // Seed registrations using real students from state.students
   const insertReg = db.prepare(`
@@ -2171,11 +2200,11 @@ export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildX
   sampleStudents.forEach((stu, idx) => {
     // Register first 5 in Completed evt-3 (4 Present, 1 Absent)
     if (idx < 5) {
-      const ref = `BX-REG-${String(regSeq++).padStart(5, '0')}`;
+      const ref = `BX-REG-${String(regSeq++).padStart(5, "0")}`;
       const isPresent = idx < 4;
       insertReg.run(
         `reg-seed-3-${idx + 1}`,
-        'evt-3',
+        "evt-3",
         ref,
         stu.id,
         stu.studentId,
@@ -2185,23 +2214,23 @@ export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildX
         stu.departmentCode,
         stu.year,
         stu.phone ?? null,
-        'Confirmed',
-        isPresent ? 'Present' : 'Absent',
-        '2026-11-28 09:45',
-        'Ananya',
+        "Confirmed",
+        isPresent ? "Present" : "Absent",
+        "2026-11-28 09:45",
+        "Ananya",
         `qr-evt3-${stu.studentId.toLowerCase()}`,
-        idx === 0 ? 'Winner Certificate' : 'Participation Certificate',
+        idx === 0 ? "Winner Certificate" : "Participation Certificate",
         null,
-        '2026-11-14 10:15',
-        '2026-11-28 09:45',
+        "2026-11-14 10:15",
+        "2026-11-28 09:45",
       );
     }
     // Register 6 students in evt-1 Hackathon
     if (idx < 6) {
-      const ref = `BX-REG-${String(regSeq++).padStart(5, '0')}`;
+      const ref = `BX-REG-${String(regSeq++).padStart(5, "0")}`;
       insertReg.run(
         `reg-seed-1-${idx + 1}`,
-        'evt-1',
+        "evt-1",
         ref,
         stu.id,
         stu.studentId,
@@ -2211,19 +2240,22 @@ export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildX
         stu.departmentCode,
         stu.year,
         stu.phone ?? null,
-        'Confirmed',
-        'Unmarked',
+        "Confirmed",
+        "Unmarked",
         null,
         null,
         `qr-evt1-${stu.studentId.toLowerCase()}`,
-        'Participation Certificate',
-        JSON.stringify({ 'Problem Track': idx % 2 === 0 ? 'AI & Campus' : 'Smart IoT' }),
-        '2026-12-03 11:20',
-        '2026-12-03 11:20',
+        "Participation Certificate",
+        JSON.stringify({ "Problem Track": idx % 2 === 0 ? "AI & Campus" : "Smart IoT" }),
+        "2026-12-03 11:20",
+        "2026-12-03 11:20",
       );
     }
   });
-  db.prepare('INSERT OR REPLACE INTO event_counters (prefix, last_seq) VALUES (?, ?)').run('BX-REG', regSeq - 1);
+  db.prepare("INSERT OR REPLACE INTO event_counters (prefix, last_seq) VALUES (?, ?)").run(
+    "BX-REG",
+    regSeq - 1,
+  );
 
   // Seed sample tasks for Team & Tasks
   const insertTask = db.prepare(`
@@ -2235,58 +2267,58 @@ export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildX
   `);
 
   insertTask.run(
-    'tsk-1',
-    'evt-1',
-    'Finalize Hackathon Jury Panel & Problem Statements',
-    'Confirm external industry mentors and publish evaluation rubrics for AI & IoT tracks.',
-    'usr-adm-1',
-    'Ananya',
-    'ananya@buildx.edu',
-    'High',
-    '2026-12-02',
-    '2026-12-16',
-    'In Progress',
-    '3 of 5 mentors confirmed.',
-    'usr-super-1',
-    'Surya',
-    '2026-12-02 10:00',
-    '2026-12-05 14:00',
+    "tsk-1",
+    "evt-1",
+    "Finalize Hackathon Jury Panel & Problem Statements",
+    "Confirm external industry mentors and publish evaluation rubrics for AI & IoT tracks.",
+    "usr-adm-1",
+    "Ananya",
+    "ananya@buildx.edu",
+    "High",
+    "2026-12-02",
+    "2026-12-16",
+    "In Progress",
+    "3 of 5 mentors confirmed.",
+    "usr-super-1",
+    "Surya",
+    "2026-12-02 10:00",
+    "2026-12-05 14:00",
   );
   insertTask.run(
-    'tsk-2',
-    'evt-2',
-    'Prepare ESP32 Sensor Kits & Lab Benches',
-    'Test 40 sensor kits and verify Wi-Fi credentials in Power Systems Lab Floor 2.',
-    'usr-adm-3',
-    'Rakesh',
-    'rakesh@buildx.edu',
-    'Normal',
-    '2026-12-03',
-    '2026-12-15',
-    'Assigned',
+    "tsk-2",
+    "evt-2",
+    "Prepare ESP32 Sensor Kits & Lab Benches",
+    "Test 40 sensor kits and verify Wi-Fi credentials in Power Systems Lab Floor 2.",
+    "usr-adm-3",
+    "Rakesh",
+    "rakesh@buildx.edu",
+    "Normal",
+    "2026-12-03",
+    "2026-12-15",
+    "Assigned",
     null,
-    'usr-super-1',
-    'Surya',
-    '2026-12-03 09:30',
-    '2026-12-03 09:30',
+    "usr-super-1",
+    "Surya",
+    "2026-12-03 09:30",
+    "2026-12-03 09:30",
   );
   insertTask.run(
-    'tsk-3',
-    'evt-3',
-    'Verify Attendance & Issue Conclave Certificates',
-    'Generate e-certificates for Present participants and trigger distribution.',
-    'usr-adm-1',
-    'Ananya',
-    'ananya@buildx.edu',
-    'Normal',
-    '2026-11-28',
-    '2026-12-02',
-    'Completed',
-    'Attendance finalized cleanly on Nov 28.',
-    'usr-super-1',
-    'Surya',
-    '2026-11-28 17:00',
-    '2026-11-29 12:00',
+    "tsk-3",
+    "evt-3",
+    "Verify Attendance & Issue Conclave Certificates",
+    "Generate e-certificates for Present participants and trigger distribution.",
+    "usr-adm-1",
+    "Ananya",
+    "ananya@buildx.edu",
+    "Normal",
+    "2026-11-28",
+    "2026-12-02",
+    "Completed",
+    "Attendance finalized cleanly on Nov 28.",
+    "usr-super-1",
+    "Surya",
+    "2026-11-28 17:00",
+    "2026-11-29 12:00",
   );
 
   // Seed default Import Mapping Presets
@@ -2299,64 +2331,191 @@ export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildX
 
   const seedPresets = [
     {
-      id: 'imp-preset-student',
-      name: 'Student Contact Format',
-      scope: 'shared',
-      description: 'Standard student directory export with Name, Email, Roll Number, Department, Phone.',
+      id: "imp-preset-student",
+      name: "Student Contact Format",
+      scope: "shared",
+      description:
+        "Standard student directory export with Name, Email, Roll Number, Department, Phone.",
       mappings: [
-        { sourceColumnIndex: 0, sourceHeader: 'Student Name', destinationKey: 'name', destinationLabel: 'Student Name', order: 0 },
-        { sourceColumnIndex: 1, sourceHeader: 'Email', destinationKey: 'email', destinationLabel: 'Recipient Email', order: 1 },
-        { sourceColumnIndex: 2, sourceHeader: 'Roll Number', destinationKey: 'roll_number', destinationLabel: 'Roll Number', order: 2 },
-        { sourceColumnIndex: 3, sourceHeader: 'Department', destinationKey: 'department', destinationLabel: 'Department', order: 3 },
-        { sourceColumnIndex: 4, sourceHeader: 'Phone', destinationKey: 'phone', destinationLabel: 'Phone Number', order: 4 },
+        {
+          sourceColumnIndex: 0,
+          sourceHeader: "Student Name",
+          destinationKey: "name",
+          destinationLabel: "Student Name",
+          order: 0,
+        },
+        {
+          sourceColumnIndex: 1,
+          sourceHeader: "Email",
+          destinationKey: "email",
+          destinationLabel: "Recipient Email",
+          order: 1,
+        },
+        {
+          sourceColumnIndex: 2,
+          sourceHeader: "Roll Number",
+          destinationKey: "roll_number",
+          destinationLabel: "Roll Number",
+          order: 2,
+        },
+        {
+          sourceColumnIndex: 3,
+          sourceHeader: "Department",
+          destinationKey: "department",
+          destinationLabel: "Department",
+          order: 3,
+        },
+        {
+          sourceColumnIndex: 4,
+          sourceHeader: "Phone",
+          destinationKey: "phone",
+          destinationLabel: "Phone Number",
+          order: 4,
+        },
       ],
     },
     {
-      id: 'imp-preset-faculty',
-      name: 'Faculty Contact Format',
-      scope: 'bulk_email',
-      description: 'Faculty & HOD outreach spreadsheet mapping.',
+      id: "imp-preset-faculty",
+      name: "Faculty Contact Format",
+      scope: "bulk_email",
+      description: "Faculty & HOD outreach spreadsheet mapping.",
       mappings: [
-        { sourceColumnIndex: 0, sourceHeader: 'Faculty Name', destinationKey: 'name', destinationLabel: 'Full Name', order: 0 },
-        { sourceColumnIndex: 1, sourceHeader: 'Mail ID', destinationKey: 'email', destinationLabel: 'Recipient Email', order: 1 },
-        { sourceColumnIndex: 2, sourceHeader: 'Department', destinationKey: 'department', destinationLabel: 'Department', order: 2 },
-        { sourceColumnIndex: 3, sourceHeader: 'Contact Number', destinationKey: 'phone', destinationLabel: 'Phone Number', order: 3 },
+        {
+          sourceColumnIndex: 0,
+          sourceHeader: "Faculty Name",
+          destinationKey: "name",
+          destinationLabel: "Full Name",
+          order: 0,
+        },
+        {
+          sourceColumnIndex: 1,
+          sourceHeader: "Mail ID",
+          destinationKey: "email",
+          destinationLabel: "Recipient Email",
+          order: 1,
+        },
+        {
+          sourceColumnIndex: 2,
+          sourceHeader: "Department",
+          destinationKey: "department",
+          destinationLabel: "Department",
+          order: 2,
+        },
+        {
+          sourceColumnIndex: 3,
+          sourceHeader: "Contact Number",
+          destinationKey: "phone",
+          destinationLabel: "Phone Number",
+          order: 3,
+        },
       ],
     },
     {
-      id: 'imp-preset-event-part',
-      name: 'Event Participants Format',
-      scope: 'shared',
-      description: 'External or cross-campus event participant roster.',
+      id: "imp-preset-event-part",
+      name: "Event Participants Format",
+      scope: "shared",
+      description: "External or cross-campus event participant roster.",
       mappings: [
-        { sourceColumnIndex: 0, sourceHeader: 'Full Name', destinationKey: 'name', destinationLabel: 'Student Name', order: 0 },
-        { sourceColumnIndex: 1, sourceHeader: 'Email Address', destinationKey: 'email', destinationLabel: 'Recipient Email', order: 1 },
-        { sourceColumnIndex: 2, sourceHeader: 'Roll No', destinationKey: 'roll_number', destinationLabel: 'Roll Number', order: 2 },
-        { sourceColumnIndex: 3, sourceHeader: 'Department', destinationKey: 'department', destinationLabel: 'Department', order: 3 },
+        {
+          sourceColumnIndex: 0,
+          sourceHeader: "Full Name",
+          destinationKey: "name",
+          destinationLabel: "Student Name",
+          order: 0,
+        },
+        {
+          sourceColumnIndex: 1,
+          sourceHeader: "Email Address",
+          destinationKey: "email",
+          destinationLabel: "Recipient Email",
+          order: 1,
+        },
+        {
+          sourceColumnIndex: 2,
+          sourceHeader: "Roll No",
+          destinationKey: "roll_number",
+          destinationLabel: "Roll Number",
+          order: 2,
+        },
+        {
+          sourceColumnIndex: 3,
+          sourceHeader: "Department",
+          destinationKey: "department",
+          destinationLabel: "Department",
+          order: 3,
+        },
       ],
     },
     {
-      id: 'imp-preset-guest',
-      name: 'External Guest Format',
-      scope: 'bulk_email',
-      description: 'Industry mentors, judges, and guest speakers.',
+      id: "imp-preset-guest",
+      name: "External Guest Format",
+      scope: "bulk_email",
+      description: "Industry mentors, judges, and guest speakers.",
       mappings: [
-        { sourceColumnIndex: 0, sourceHeader: 'Name', destinationKey: 'name', destinationLabel: 'Full Name', order: 0 },
-        { sourceColumnIndex: 1, sourceHeader: 'Email', destinationKey: 'email', destinationLabel: 'Recipient Email', order: 1 },
-        { sourceColumnIndex: 2, sourceHeader: 'Phone', destinationKey: 'phone', destinationLabel: 'Phone Number', order: 2 },
+        {
+          sourceColumnIndex: 0,
+          sourceHeader: "Name",
+          destinationKey: "name",
+          destinationLabel: "Full Name",
+          order: 0,
+        },
+        {
+          sourceColumnIndex: 1,
+          sourceHeader: "Email",
+          destinationKey: "email",
+          destinationLabel: "Recipient Email",
+          order: 1,
+        },
+        {
+          sourceColumnIndex: 2,
+          sourceHeader: "Phone",
+          destinationKey: "phone",
+          destinationLabel: "Phone Number",
+          order: 2,
+        },
       ],
     },
     {
-      id: 'imp-preset-cert',
-      name: 'Certificate Data Format',
-      scope: 'certificates',
-      description: 'Participant list for bulk PDF certificate generation with custom category.',
+      id: "imp-preset-cert",
+      name: "Certificate Data Format",
+      scope: "certificates",
+      description: "Participant list for bulk PDF certificate generation with custom category.",
       mappings: [
-        { sourceColumnIndex: 0, sourceHeader: 'Student Name', destinationKey: 'name', destinationLabel: 'Student Name', order: 0 },
-        { sourceColumnIndex: 1, sourceHeader: 'Email', destinationKey: 'email', destinationLabel: 'Recipient Email', order: 1 },
-        { sourceColumnIndex: 2, sourceHeader: 'Roll Number', destinationKey: 'roll_number', destinationLabel: 'Roll Number', order: 2 },
-        { sourceColumnIndex: 3, sourceHeader: 'Department', destinationKey: 'department', destinationLabel: 'Department', order: 3 },
-        { sourceColumnIndex: 4, sourceHeader: 'Category', destinationKey: 'certificate_category', destinationLabel: 'Certificate Category', order: 4 },
+        {
+          sourceColumnIndex: 0,
+          sourceHeader: "Student Name",
+          destinationKey: "name",
+          destinationLabel: "Student Name",
+          order: 0,
+        },
+        {
+          sourceColumnIndex: 1,
+          sourceHeader: "Email",
+          destinationKey: "email",
+          destinationLabel: "Recipient Email",
+          order: 1,
+        },
+        {
+          sourceColumnIndex: 2,
+          sourceHeader: "Roll Number",
+          destinationKey: "roll_number",
+          destinationLabel: "Roll Number",
+          order: 2,
+        },
+        {
+          sourceColumnIndex: 3,
+          sourceHeader: "Department",
+          destinationKey: "department",
+          destinationLabel: "Department",
+          order: 3,
+        },
+        {
+          sourceColumnIndex: 4,
+          sourceHeader: "Category",
+          destinationKey: "certificate_category",
+          destinationLabel: "Certificate Category",
+          order: 4,
+        },
       ],
     },
   ];
@@ -2369,11 +2528,10 @@ export function seedInitialEventsAndCertificates(db: DatabaseSync, state: BuildX
       p.description,
       JSON.stringify(p.mappings),
       JSON.stringify([]),
-      'usr-super-1',
-      'Surya',
+      "usr-super-1",
+      "Surya",
       stamp,
       stamp,
     );
   }
 }
-

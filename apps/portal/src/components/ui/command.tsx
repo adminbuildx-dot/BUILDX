@@ -4,7 +4,13 @@ import { Command as CommandPrimitive } from "cmdk";
 import { Search } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
@@ -122,4 +128,3 @@ export function CommandShortcut({ className, ...props }: React.ComponentProps<"s
     />
   );
 }
-

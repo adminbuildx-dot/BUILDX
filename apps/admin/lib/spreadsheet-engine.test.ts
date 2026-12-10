@@ -1,6 +1,6 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { buildZipArchive } from './zip-builder';
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildZipArchive } from "./zip-builder";
 import {
   buildAutoMappingsFromColumns,
   buildRecordPlaceholderMap,
@@ -10,7 +10,7 @@ import {
   parseSpreadsheetBuffer,
   renderPersonalizedTemplate,
   validateAndMapSpreadsheetRows,
-} from './spreadsheet-engine';
+} from "./spreadsheet-engine";
 
 function createSyntheticXlsxBuffer(): Buffer {
   const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -64,31 +64,31 @@ function createSyntheticXlsxBuffer(): Buffer {
   </worksheet>`;
 
   return buildZipArchive([
-    { fileName: 'xl/workbook.xml', data: Buffer.from(workbookXml, 'utf8') },
-    { fileName: 'xl/_rels/workbook.xml.rels', data: Buffer.from(relsXml, 'utf8') },
-    { fileName: 'xl/sharedStrings.xml', data: Buffer.from(sharedStringsXml, 'utf8') },
-    { fileName: 'xl/worksheets/sheet1.xml', data: Buffer.from(sheet1Xml, 'utf8') },
-    { fileName: 'xl/worksheets/sheet2.xml', data: Buffer.from(sheet2Xml, 'utf8') },
+    { fileName: "xl/workbook.xml", data: Buffer.from(workbookXml, "utf8") },
+    { fileName: "xl/_rels/workbook.xml.rels", data: Buffer.from(relsXml, "utf8") },
+    { fileName: "xl/sharedStrings.xml", data: Buffer.from(sharedStringsXml, "utf8") },
+    { fileName: "xl/worksheets/sheet1.xml", data: Buffer.from(sheet1Xml, "utf8") },
+    { fileName: "xl/worksheets/sheet2.xml", data: Buffer.from(sheet2Xml, "utf8") },
   ]);
 }
 
-test('parses multi-sheet XLSX and auto-detects arbitrary column names & ordering', () => {
+test("parses multi-sheet XLSX and auto-detects arbitrary column names & ordering", () => {
   const xlsxBuf = createSyntheticXlsxBuffer();
-  const parsed = parseSpreadsheetBuffer(xlsxBuf, 'registrations.xlsx');
+  const parsed = parseSpreadsheetBuffer(xlsxBuf, "registrations.xlsx");
 
-  assert.equal(parsed.format, 'xlsx');
+  assert.equal(parsed.format, "xlsx");
   assert.equal(parsed.worksheets.length, 2);
-  assert.equal(parsed.worksheets[0].name, 'Participants');
+  assert.equal(parsed.worksheets[0].name, "Participants");
   assert.equal(parsed.worksheets[0].rowCount, 2);
 
   const cols = inspectWorksheetColumns(parsed.worksheets[0], 0);
   const mappings = buildAutoMappingsFromColumns(cols, DEFAULT_IMPORT_DESTINATION_FIELDS);
 
   const mapByHeader = Object.fromEntries(mappings.map((m) => [m.sourceHeader, m.destinationKey]));
-  assert.equal(mapByHeader['Mail ID'], 'email');
-  assert.equal(mapByHeader['Full Name'], 'name');
-  assert.equal(mapByHeader['Roll No'], 'roll_number');
-  assert.equal(mapByHeader['Contact Number'], 'phone');
+  assert.equal(mapByHeader["Mail ID"], "email");
+  assert.equal(mapByHeader["Full Name"], "name");
+  assert.equal(mapByHeader["Roll No"], "roll_number");
+  assert.equal(mapByHeader["Contact Number"], "phone");
 
   const summary = validateAndMapSpreadsheetRows({
     worksheet: parsed.worksheets[0],
@@ -97,44 +97,38 @@ test('parses multi-sheet XLSX and auto-detects arbitrary column names & ordering
   });
   assert.equal(summary.readyToImport, true);
   assert.equal(summary.validRows, 1);
-  assert.equal(summary.validRecords[0].email, 'ananya@buildx.edu');
-  assert.equal(summary.validRecords[0].rollNumber, '24CSE099');
+  assert.equal(summary.validRecords[0].email, "ananya@buildx.edu");
+  assert.equal(summary.validRecords[0].rollNumber, "24CSE099");
 });
 
-test('blocks macro-enabled xlsm/xlsb and embedded vbaProject.bin', () => {
-  assert.throws(
-    () => parseSpreadsheetBuffer(Buffer.from('dummy'), 'macros.xlsm'),
-    /Macro-enabled/,
-  );
+test("blocks macro-enabled xlsm/xlsb and embedded vbaProject.bin", () => {
+  assert.throws(() => parseSpreadsheetBuffer(Buffer.from("dummy"), "macros.xlsm"), /Macro-enabled/);
 
   const macroZip = buildZipArchive([
-    { fileName: 'xl/vbaProject.bin', data: Buffer.from('vba', 'utf8') },
-    { fileName: 'xl/workbook.xml', data: Buffer.from('<workbook/>', 'utf8') },
+    { fileName: "xl/vbaProject.bin", data: Buffer.from("vba", "utf8") },
+    { fileName: "xl/workbook.xml", data: Buffer.from("<workbook/>", "utf8") },
   ]);
-  assert.throws(
-    () => parseSpreadsheetBuffer(macroZip, 'sneaky.xlsx'),
-    /macros/i,
-  );
+  assert.throws(() => parseSpreadsheetBuffer(macroZip, "sneaky.xlsx"), /macros/i);
 });
 
-test('validates invalid emails, duplicates, missing required fields, and renders personalized placeholders', () => {
+test("validates invalid emails, duplicates, missing required fields, and renders personalized placeholders", () => {
   const csv = [
-    'Email Address,Student Name,Department,Roll No,Track',
-    'kiran@buildx.edu,Kiran Kumar,ECE,24ECE010,Robotics',
-    'bad-email,No Email Guy,CSE,24CSE002,AI',
-    'kiran@buildx.edu,Duplicate Kiran,ECE,24ECE010,Robotics',
-    ',Missing Email,ME,24ME005,CAD',
-    'priya@buildx.edu,Priya Nair,IT,24IT019,Cloud',
-  ].join('\n');
+    "Email Address,Student Name,Department,Roll No,Track",
+    "kiran@buildx.edu,Kiran Kumar,ECE,24ECE010,Robotics",
+    "bad-email,No Email Guy,CSE,24CSE002,AI",
+    "kiran@buildx.edu,Duplicate Kiran,ECE,24ECE010,Robotics",
+    ",Missing Email,ME,24ME005,CAD",
+    "priya@buildx.edu,Priya Nair,IT,24IT019,Cloud",
+  ].join("\n");
 
-  const parsed = parseSpreadsheetBuffer(Buffer.from(csv, 'utf8'), 'guests.csv');
+  const parsed = parseSpreadsheetBuffer(Buffer.from(csv, "utf8"), "guests.csv");
   const cols = inspectWorksheetColumns(parsed.worksheets[0], 0);
   const customTrackField = {
-    key: 'track',
-    label: 'Track',
+    key: "track",
+    label: "Track",
     required: false,
     isCustom: true,
-    aliases: ['track'],
+    aliases: ["track"],
   };
   const mappings = buildAutoMappingsFromColumns(
     inspectWorksheetColumns(parsed.worksheets[0], 0, [
@@ -160,14 +154,14 @@ test('validates invalid emails, duplicates, missing required fields, and renders
   const first = validation.validRecords[0];
   const map = buildRecordPlaceholderMap(first);
   const rendered = renderPersonalizedTemplate(
-    'Hello {{name}} ({{roll_number}}) from {{department}} in track {{track}}',
+    "Hello {{name}} ({{roll_number}}) from {{department}} in track {{track}}",
     map,
   );
-  assert.equal(rendered, 'Hello Kiran Kumar (24ECE010) from ECE in track Robotics');
+  assert.equal(rendered, "Hello Kiran Kumar (24ECE010) from ECE in track Robotics");
 
   const missing = findMissingPlaceholdersInRecords(
-    ['Hi {{name}} - {{nonexistent_field}}'],
+    ["Hi {{name}} - {{nonexistent_field}}"],
     validation.validRecords,
   );
-  assert.deepEqual(missing, ['nonexistent_field']);
+  assert.deepEqual(missing, ["nonexistent_field"]);
 });

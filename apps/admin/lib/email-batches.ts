@@ -1,25 +1,25 @@
-import crypto from 'node:crypto';
-import { getDb } from '@/lib/db';
-import { loadAttachmentPayloadsForRelay } from '@/lib/email-attachments';
-import { dispatchPersonalizedEmailItems } from '@/lib/email-transport';
+import crypto from "node:crypto";
+import { getDb } from "@/lib/db";
+import { loadAttachmentPayloadsForRelay } from "@/lib/email-attachments";
+import { dispatchPersonalizedEmailItems } from "@/lib/email-transport";
 import {
   appendBuildXNotificationAndAudit,
   formatNowTimestamp,
   readBuildXRawState,
   recordPersonalizedEmailBatchLogInStore,
-} from '@/lib/server-store';
+} from "@/lib/server-store";
 import {
   buildRecordPlaceholderMap,
   findMissingPlaceholdersInRecords,
   renderPersonalizedTemplate,
-} from '@/lib/spreadsheet-engine';
+} from "@/lib/spreadsheet-engine";
 import type {
   EmailAttachmentMeta,
   EmailDispatchBatch,
   EmailDispatchItem,
   ImportMappedRecord,
   UserAccount,
-} from '@/types/buildx';
+} from "@/types/buildx";
 
 const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const CHUNK_SIZE = 25;
@@ -33,8 +33,8 @@ interface BatchRow {
   sent_count: number;
   failed_count: number;
   queued_count: number;
-  status: EmailDispatchBatch['status'];
-  delivery_mode: 'smtp' | 'server_queue';
+  status: EmailDispatchBatch["status"];
+  delivery_mode: "smtp" | "server_queue";
   created_by_name: string;
   created_at: string;
   updated_at: string;
@@ -47,7 +47,7 @@ interface ItemRow {
   recipient_email: string;
   rendered_subject: string;
   rendered_body: string;
-  status: EmailDispatchItem['status'];
+  status: EmailDispatchItem["status"];
   error_message: string | null;
   retry_count: number;
   last_attempt_at: string | null;
@@ -134,13 +134,20 @@ export function getEmailDispatchBatchWithItems(batchId: string): {
   };
 }
 
-function resolveBatchStatus(sent: number, failed: number, queued: number): EmailDispatchBatch['status'] {
-  if (failed > 0 && sent === 0 && queued === 0) return 'Failed';
-  if (failed > 0) return 'Partial Failure';
-  return 'Completed';
+function resolveBatchStatus(
+  sent: number,
+  failed: number,
+  queued: number,
+): EmailDispatchBatch["status"] {
+  if (failed > 0 && sent === 0 && queued === 0) return "Failed";
+  if (failed > 0) return "Partial Failure";
+  return "Completed";
 }
 
-function recomputeAndPersistBatchTotals(batchId: string, deliveryMode: 'smtp' | 'server_queue'): EmailDispatchBatch {
+function recomputeAndPersistBatchTotals(
+  batchId: string,
+  deliveryMode: "smtp" | "server_queue",
+): EmailDispatchBatch {
   const db = getDb();
   const stamp = formatNowTimestamp();
   const counts = db
@@ -154,11 +161,11 @@ function recomputeAndPersistBatchTotals(batchId: string, deliveryMode: 'smtp' | 
        WHERE batch_id = ?`,
     )
     .get(batchId) as {
-      total: number;
-      sent_cnt: number | null;
-      failed_cnt: number | null;
-      queued_cnt: number | null;
-    };
+    total: number;
+    sent_cnt: number | null;
+    failed_cnt: number | null;
+    queued_cnt: number | null;
+  };
 
   const sent = Number(counts.sent_cnt ?? 0);
   const failed = Number(counts.failed_cnt ?? 0);
@@ -200,10 +207,10 @@ export async function createAndDispatchPersonalizedEmailBatch(
   const subjectTemplate = input.subjectTemplate.trim();
   const bodyTemplate = input.bodyTemplate.trim();
   if (!subjectTemplate || !bodyTemplate) {
-    throw new Error('Subject and email body are required.');
+    throw new Error("Subject and email body are required.");
   }
   if (!Array.isArray(input.records) || input.records.length === 0) {
-    throw new Error('At least one valid mapped recipient is required.');
+    throw new Error("At least one valid mapped recipient is required.");
   }
 
   // Deduplicate by lowercase email and verify valid syntax
@@ -218,12 +225,12 @@ export async function createAndDispatchPersonalizedEmailBatch(
     uniqueRecords.push({
       ...record,
       email,
-      name: record.name?.trim() || email.split('@')[0] || 'Recipient',
+      name: record.name?.trim() || email.split("@")[0] || "Recipient",
     });
   }
 
   if (uniqueRecords.length === 0) {
-    throw new Error('No valid unique recipient email addresses found in the mapped dataset.');
+    throw new Error("No valid unique recipient email addresses found in the mapped dataset.");
   }
 
   const missingPlaceholders = findMissingPlaceholdersInRecords(
@@ -232,7 +239,7 @@ export async function createAndDispatchPersonalizedEmailBatch(
   );
   if (missingPlaceholders.length > 0 && !input.ignoreUnmappedWarnings) {
     throw new Error(
-      `Placeholder(s) missing mapped data for one or more recipients: ${missingPlaceholders.map((p) => `{{${p}}}`).join(', ')}`,
+      `Placeholder(s) missing mapped data for one or more recipients: ${missingPlaceholders.map((p) => `{{${p}}}`).join(", ")}`,
     );
   }
 
@@ -242,7 +249,7 @@ export async function createAndDispatchPersonalizedEmailBatch(
   const attachments = input.attachments ?? [];
   const relayPayloads = await loadAttachmentPayloadsForRelay(attachments);
 
-  const batchId = `batch-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+  const batchId = `batch-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
   const stamp = formatNowTimestamp();
   const db = getDb();
 
@@ -252,14 +259,14 @@ export async function createAndDispatchPersonalizedEmailBatch(
     const bodyText = renderPersonalizedTemplate(bodyTemplate, values);
     const formattedBody = `${bodyText}\n\n--\n${emailConfig.senderName} (${platformName})\nContact: ${emailConfig.senderEmail}`;
     return {
-      id: `bitem-${crypto.randomBytes(6).toString('hex')}`,
+      id: `bitem-${crypto.randomBytes(6).toString("hex")}`,
       record: rec,
       renderedSubject,
       renderedBody: formattedBody,
     };
   });
 
-  db.exec('BEGIN');
+  db.exec("BEGIN");
   try {
     db.prepare(
       `INSERT INTO email_dispatch_batches (
@@ -295,13 +302,13 @@ export async function createAndDispatchPersonalizedEmailBatch(
         item.renderedBody,
       );
     }
-    db.exec('COMMIT');
+    db.exec("COMMIT");
   } catch (err) {
-    db.exec('ROLLBACK');
+    db.exec("ROLLBACK");
     throw err;
   }
 
-  let latestDeliveryMode: 'smtp' | 'server_queue' = 'server_queue';
+  let latestDeliveryMode: "smtp" | "server_queue" = "server_queue";
   const notes: string[] = [];
 
   for (let i = 0; i < preparedItems.length; i += CHUNK_SIZE) {
@@ -329,7 +336,7 @@ export async function createAndDispatchPersonalizedEmailBatch(
     for (let idx = 0; idx < chunk.length; idx++) {
       const outcome = dispatchRes.outcomes[idx];
       updateStmt.run(
-        outcome?.status ?? 'Failed',
+        outcome?.status ?? "Failed",
         outcome?.error ?? null,
         attemptStamp,
         chunk[idx].id,
@@ -356,7 +363,7 @@ export async function createAndDispatchPersonalizedEmailBatch(
     rolePreviews: firstPreview
       ? [
           {
-            role: 'Custom',
+            role: "Custom",
             recipientEmail: firstPreview.record.email,
             formattedEmail: `Subject: ${firstPreview.renderedSubject}\n\n${firstPreview.renderedBody}`,
           },
@@ -365,7 +372,7 @@ export async function createAndDispatchPersonalizedEmailBatch(
   });
 
   const summaryNote =
-    latestDeliveryMode === 'smtp'
+    latestDeliveryMode === "smtp"
       ? `Processed ${finalBatch.totalRecipients} personalized emails: ${finalBatch.sentCount} sent, ${finalBatch.failedCount} failed.`
       : `Queued ${finalBatch.queuedCount} personalized email(s) in server dispatch queue (${emailConfig.smtpHost}:${emailConfig.port}).`;
 
@@ -384,20 +391,22 @@ export async function retryFailedEmailBatchItems(
   const existing = getEmailDispatchBatchWithItems(batchId);
   if (!existing) return null;
 
-  const targetStatuses = options?.includeQueued ? new Set(['Failed', 'Queued']) : new Set(['Failed']);
+  const targetStatuses = options?.includeQueued
+    ? new Set(["Failed", "Queued"])
+    : new Set(["Failed"]);
   const candidates = existing.items.filter((item) => targetStatuses.has(item.status));
   if (candidates.length === 0) {
     return {
       batch: existing.batch,
       retriedCount: 0,
-      deliveryNote: 'No failed or pending items to retry in this batch.',
+      deliveryNote: "No failed or pending items to retry in this batch.",
     };
   }
 
   const rawState = await readBuildXRawState();
   const emailConfig = rawState.settings.email;
   const db = getDb();
-  let latestMode: 'smtp' | 'server_queue' = existing.batch.deliveryMode;
+  let latestMode: "smtp" | "server_queue" = existing.batch.deliveryMode;
 
   for (let i = 0; i < candidates.length; i += CHUNK_SIZE) {
     const chunk = candidates.slice(i, i + CHUNK_SIZE);
@@ -419,7 +428,7 @@ export async function retryFailedEmailBatchItems(
     );
     for (let idx = 0; idx < chunk.length; idx++) {
       const outcome = dispatchRes.outcomes[idx];
-      stmt.run(outcome?.status ?? 'Failed', outcome?.error ?? null, stamp, chunk[idx].id);
+      stmt.run(outcome?.status ?? "Failed", outcome?.error ?? null, stamp, chunk[idx].id);
     }
   }
 
@@ -427,10 +436,10 @@ export async function retryFailedEmailBatchItems(
 
   await appendBuildXNotificationAndAudit({
     actorUser,
-    activityAction: 'retried bulk email batch',
+    activityAction: "retried bulk email batch",
     activityTarget: updatedBatch.subjectTemplate,
     audit: {
-      action: 'Email Sent',
+      action: "Email Sent",
       summary: `Retried ${candidates.length} recipient(s) in email batch "${updatedBatch.subjectTemplate}" (sent: ${updatedBatch.sentCount}, queued: ${updatedBatch.queuedCount}, failed: ${updatedBatch.failedCount})`,
       affectedEntity: updatedBatch.id,
       recipientsNotified: candidates.length,
