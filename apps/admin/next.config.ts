@@ -1,38 +1,37 @@
-import { SECURITY_HEADERS } from "@buildx/auth/csp";
-import type { NextConfig } from "next";
-import "./load-root-env";
-import "./src/env";
+import type {NextConfig} from 'next';
 
-/** Admin console (admin.buildxsvce.me). Nonce CSP is set per request in src/proxy.ts. */
-const config: NextConfig = {
-  transpilePackages: [
-    "@buildx/ui",
-    "@buildx/db",
-    "@buildx/auth",
-    "@buildx/utils",
-    "@buildx/validators",
-    "@buildx/notifications",
-    "@buildx/storage",
-    "@buildx/certificates",
-    "@buildx/email",
-    "@buildx/analytics",
-    "@buildx/jobs",
-  ],
-  // PDF rendering (certificates) runs in the cron route; keep react-pdf out of the server bundle.
-  serverExternalPackages: ["@react-pdf/renderer"],
-  images: { remotePatterns: [{ protocol: "https", hostname: "cdn.buildxsvce.me" }] },
-  poweredByHeader: false,
-  experimental: {
-    serverActions: { allowedOrigins: ["admin.buildxsvce.me"], bodySizeLimit: "4mb" },
+const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  eslint: {
+    ignoreDuringBuilds: true,
   },
-  async headers() {
-    return [
+  typescript: {
+    ignoreBuildErrors: false,
+  },
+  // Allow access to remote image placeholder.
+  images: {
+    remotePatterns: [
       {
-        source: "/:path*",
-        headers: [...SECURITY_HEADERS, { key: "X-Robots-Tag", value: "noindex, nofollow" }],
+        protocol: 'https',
+        hostname: 'picsum.photos',
+        port: '',
+        pathname: '/**', // This allows any path under the hostname
       },
-    ];
+    ],
+  },
+  output: 'standalone',
+  serverExternalPackages: ['node:sqlite'],
+  transpilePackages: ['motion'],
+  webpack: (config, {dev}) => {
+    // HMR is disabled in AI Studio via DISABLE_HMR env var.
+    // Do not modify—file watching is disabled to prevent flickering during agent edits.
+    if (dev && process.env.DISABLE_HMR === 'true') {
+      config.watchOptions = {
+        ignored: /.*/,
+      };
+    }
+    return config;
   },
 };
 
-export default config;
+export default nextConfig;

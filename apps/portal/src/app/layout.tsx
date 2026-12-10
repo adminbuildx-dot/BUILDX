@@ -1,18 +1,16 @@
-import { UIProviders } from "@buildx/ui/blocks/theme";
+import { UIProviders } from "@/components/blocks/theme";
+import { PortalShell } from "@/components/portal-shell";
+import { StudentStoreProvider } from "@/lib/student-store";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { headers } from "next/headers";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://app.buildxsvce.me"),
-  title: { default: "BuildX Portal", template: "%s · BuildX Portal" },
-  description: "Build, submit and track your projects on BuildX.",
-  robots: { index: false, follow: false },
+  title: { default: "BuildX Student Portal", template: "%s · BuildX Portal" },
+  description: "Standalone interactive frontend for the Build-X Student Innovation Portal.",
 };
 
 export const viewport: Viewport = {
@@ -22,14 +20,15 @@ export const viewport: Viewport = {
   ],
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-svh font-sans">
-        <NuqsAdapter>
-          <UIProviders nonce={nonce}>{children}</UIProviders>
-        </NuqsAdapter>
+        <UIProviders>
+          <StudentStoreProvider>
+            <PortalShell>{children}</PortalShell>
+          </StudentStoreProvider>
+        </UIProviders>
       </body>
     </html>
   );
