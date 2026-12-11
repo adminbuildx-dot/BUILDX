@@ -14,15 +14,12 @@ import {
   Heart,
   Layers,
   MessageSquare,
-  Pause,
-  Play,
   ShieldCheck,
   UserCheck,
   UserPlus,
   Users,
   Video,
 } from "lucide-react";
-import { DESIGN_IMAGES } from "../assets/designImages";
 import { SafeImage } from "../components/SafeImage";
 import { ProjectDiscussion } from "../components/discussion/ProjectDiscussion";
 import { AppRoute, CommentReportReason, Project, ProjectComment, UserProfile } from "../types";
@@ -50,7 +47,15 @@ interface ProjectDetailsPageProps {
   onDeleteComment: (commentId: string) => void;
   onReportComment: (commentId: string, reason: CommentReportReason, details?: string) => void;
   onClearHighlightedComment?: () => void;
-  onToast: (title: string, description?: string) => void;
+}
+
+function safeHttpUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
@@ -70,12 +75,9 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
   onDeleteComment,
   onReportComment,
   onClearHighlightedComment,
-  onToast,
 }) => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [activeTab, setActiveTab] = useState<"overview" | "demo" | "team">("overview");
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [videoProgress, setVideoProgress] = useState(28);
 
   const visibleDiscussionCount = projectComments.filter(
     (c) => c.projectId === project.id && !c.deleted,
@@ -84,8 +86,6 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
   useEffect(() => {
     setActiveSlide(0);
     setActiveTab("overview");
-    setIsPlaying(false);
-    setVideoProgress(28);
   }, [project.id]);
 
   // Ensure Overview tab is active when deep-linking to a comment from notifications
@@ -105,16 +105,9 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
     }, 60);
   };
 
-  useEffect(() => {
-    if (!isPlaying) return;
-    const timer = window.setInterval(() => {
-      setVideoProgress((prev) => (prev >= 100 ? 0 : prev + 2));
-    }, 350);
-    return () => window.clearInterval(timer);
-  }, [isPlaying]);
-
-  const gallery =
-    project.images.length > 0 ? project.images : [DESIGN_IMAGES.projects.campusAssist[0]];
+  const gallery = project.images;
+  const githubUrl = safeHttpUrl(project.githubUrl);
+  const deployedUrl = safeHttpUrl(project.deployedUrl);
 
   return (
     <div className="min-h-screen bg-[#F3F7FC] pb-16">
@@ -159,8 +152,12 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
           <div className="space-y-3 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_20px_rgba(11,16,38,0.03)] lg:col-span-7">
             <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100">
               <SafeImage
-                src={gallery[activeSlide]}
-                alt={`${project.title} slide ${activeSlide + 1}`}
+                src={gallery[activeSlide] ?? ""}
+                alt={
+                  gallery.length > 0
+                    ? `${project.title} image ${activeSlide + 1}`
+                    : `No image available for ${project.title}`
+                }
                 className="h-full w-full object-cover"
               />
 
@@ -234,9 +231,11 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
                 <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
                   {project.category}
                 </span>
-                <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                  {project.teamType} ({project.teamSize})
-                </span>
+                {project.teamType && project.teamSize !== undefined && (
+                  <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                    {project.teamType} ({project.teamSize})
+                  </span>
+                )}
               </div>
 
               <h1 className="font-display text-2xl font-extrabold text-[#0B1026] sm:text-3xl">
@@ -251,22 +250,28 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
                   <p className="flex items-center gap-1 text-[11px] font-semibold text-slate-400">
                     <Calendar className="h-3.5 w-3.5" /> Uploaded
                   </p>
-                  <p className="mt-0.5 text-xs font-bold text-[#0B1026]">{project.uploadedAt}</p>
+                  <p className="mt-0.5 text-xs font-bold text-[#0B1026]">
+                    {project.uploadedAt || "—"}
+                  </p>
                 </div>
-                <div className="rounded-xl border border-slate-100 bg-[#F8FBFF] p-3">
+                {project.verificationScore !== undefined && (
+                  <div className="rounded-xl border border-slate-100 bg-[#F8FBFF] p-3">
                   <p className="flex items-center gap-1 text-[11px] font-semibold text-slate-400">
                     <ShieldCheck className="h-3.5 w-3.5" /> Readiness
                   </p>
                   <p className="mt-0.5 text-xs font-bold text-emerald-600 tabular-nums">
-                    {project.verificationScore ?? 90}% Verified
+                    {project.verificationScore}% Verified
                   </p>
-                </div>
-                <div className="col-span-2 rounded-xl border border-slate-100 bg-[#F8FBFF] p-3">
+                  </div>
+                )}
+                {project.verifiedBy && (
+                  <div className="col-span-2 rounded-xl border border-slate-100 bg-[#F8FBFF] p-3">
                   <p className="text-[11px] font-semibold text-slate-400">Verified By</p>
                   <p className="mt-0.5 text-xs font-bold text-[#0B1026]">
-                    {project.verifiedBy ?? "Build-X Admin Review Panel"}
+                    {project.verifiedBy}
                   </p>
-                </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -279,7 +284,7 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
                   className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700 tabular-nums hover:bg-rose-50 hover:text-rose-600"
                 >
                   <Heart className="h-4 w-4 text-rose-500" />
-                  <span>{project.likes}</span>
+                  <span>{project.likes ?? "Appreciate"}</span>
                 </button>
                 <button
                   type="button"
@@ -326,32 +331,40 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onToast(
-                      "GitHub Repository Preview",
-                      project.githubUrl || "Repository link ready for inspection.",
-                    )
-                  }
-                  className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B162C] px-4 py-3 text-xs font-bold text-white hover:bg-slate-800"
-                >
-                  <Github className="h-4 w-4" />
-                  <span>Source Code</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onToast(
-                      "Live Campus Deployment",
-                      project.deployedUrl || "Interactive demo sandbox launched.",
-                    )
-                  }
-                  className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0055F5] px-4 py-3 text-xs font-bold text-white shadow-sm hover:bg-[#0043B3]"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  <span>Live Demo</span>
-                </button>
+                {githubUrl ? (
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-center gap-2 rounded-xl bg-[#0B162C] px-4 py-3 text-xs font-bold text-white hover:bg-slate-800"
+                  >
+                    <Github className="h-4 w-4" aria-hidden="true" />
+                    <span>Source Code</span>
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ) : (
+                  <span className="flex items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-3 text-xs font-semibold text-slate-500">
+                    <Github className="h-4 w-4" aria-hidden="true" />
+                    <span>Source Code unavailable</span>
+                  </span>
+                )}
+                {deployedUrl ? (
+                  <a
+                    href={deployedUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-center gap-2 rounded-xl bg-[#0055F5] px-4 py-3 text-xs font-bold text-white shadow-sm hover:bg-[#0043B3]"
+                  >
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <span>Live Demo</span>
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ) : (
+                  <span className="flex items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-3 text-xs font-semibold text-slate-500">
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <span>Live Demo unavailable</span>
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -431,23 +444,29 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
                         Repository &amp; Verification Metrics
                       </h3>
                       <div className="space-y-2 text-xs">
-                        <div className="flex justify-between border-b border-slate-200/60 py-1.5">
+                        {project.views !== undefined && (
+                          <div className="flex justify-between border-b border-slate-200/60 py-1.5">
                           <span className="text-slate-500">Total Views</span>
                           <span className="inline-flex items-center gap-1 font-bold text-[#0B1026] tabular-nums">
                             <Eye className="h-3.5 w-3.5 text-[#0055F5]" />
                             {project.views}
                           </span>
-                        </div>
-                        <div className="flex justify-between border-b border-slate-200/60 py-1.5">
+                          </div>
+                        )}
+                        {project.followersCount !== undefined && (
+                          <div className="flex justify-between border-b border-slate-200/60 py-1.5">
                           <span className="text-slate-500">Project Followers</span>
                           <span className="font-bold text-[#0B1026] tabular-nums">
                             {project.followersCount}
                           </span>
-                        </div>
-                        <div className="flex justify-between py-1.5">
+                          </div>
+                        )}
+                        {project.academicYear && (
+                          <div className="flex justify-between py-1.5">
                           <span className="text-slate-500">Academic Year</span>
                           <span className="font-bold text-[#0B1026]">{project.academicYear}</span>
-                        </div>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -457,9 +476,9 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
                         <span>Team Attribution</span>
                       </div>
                       <p className="text-xs leading-relaxed text-slate-600">
-                        Built collaboratively by {project.teamMembers.length} verified student
-                        contributor(s). Switch to the Team Members tab to follow individual
-                        creators.
+                        {project.teamMembers.length > 0
+                          ? `${project.teamMembers.length} student contributor(s) are listed. Switch to the Team Members tab to view contributor details.`
+                          : "Contributor details are not available for this project."}
                       </p>
                       <button
                         type="button"
@@ -490,59 +509,30 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
 
             {activeTab === "demo" && (
               <div className="mx-auto max-w-4xl space-y-4">
-                <div className="relative aspect-video overflow-hidden rounded-2xl bg-[#0B162C] shadow-xl">
-                  <SafeImage
-                    src={project.demoVideoUrl ?? DESIGN_IMAGES.campusDemoVideoBg}
-                    alt={`${project.title} Demo Video`}
-                    className={`h-full w-full object-cover transition-opacity duration-300 ${
-                      isPlaying ? "opacity-90" : "opacity-65"
-                    }`}
-                  />
-                  <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-[#0B162C]/90 via-transparent to-black/30 p-5">
-                    <div className="flex items-center justify-between text-white">
-                      <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur-md">
-                        {project.title} — Walkthrough Demo
-                      </span>
-                      <span className="rounded-lg bg-black/40 px-2.5 py-1 text-xs font-semibold tabular-nums">
-                        Duration {project.demoDuration ?? "03:45"}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-center">
-                      <button
-                        type="button"
-                        onClick={() => setIsPlaying((p) => !p)}
-                        className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full bg-[#0055F5] text-white shadow-2xl shadow-blue-600/40 transition-transform hover:scale-105 hover:bg-[#0043B3]"
-                        aria-label={isPlaying ? "Pause demo" : "Play demo"}
-                      >
-                        {isPlaying ? (
-                          <Pause className="h-7 w-7" />
-                        ) : (
-                          <Play className="ml-0.5 h-7 w-7" />
-                        )}
-                      </button>
-                    </div>
-
-                    <div className="space-y-2">
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={videoProgress}
-                        onChange={(e) => setVideoProgress(Number(e.target.value))}
-                        className="w-full cursor-pointer accent-[#0055F5]"
-                      />
-                      <div className="flex items-center justify-between text-xs text-slate-300 tabular-nums">
-                        <span>{isPlaying ? "Playing walkthrough..." : "Paused"}</span>
-                        <span>{videoProgress}% complete</span>
-                      </div>
-                    </div>
+                {!project.demoVideoUrl ? (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+                    <p className="font-semibold text-[#0B1026]">No demo video is available</p>
+                    <p className="mt-1 text-sm text-slate-500">
+                      The project owner has not added a demo video.
+                    </p>
                   </div>
-                </div>
+                ) : (
+                  <video
+                    controls
+                    preload="metadata"
+                    poster={project.images[0]}
+                    src={project.demoVideoUrl}
+                    className="aspect-video w-full rounded-2xl bg-[#0B162C] shadow-xl"
+                    aria-label={`${project.title} demo video`}
+                  >
+                    Your browser does not support video playback.
+                  </video>
+                )}
               </div>
             )}
 
             {activeTab === "team" && (
+              project.teamMembers.length > 0 ? (
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {project.teamMembers.map((member) => (
                   <div
@@ -587,6 +577,11 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
                   </div>
                 ))}
               </div>
+              ) : (
+                <p className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+                  Contributor details are not available for this project.
+                </p>
+              )
             )}
           </div>
         </div>

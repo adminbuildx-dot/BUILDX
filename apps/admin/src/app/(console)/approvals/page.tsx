@@ -9,7 +9,11 @@ import { ApprovalsTable } from "./approvals-table";
 
 export const metadata: Metadata = { title: "Approvals" };
 
-export default async function ApprovalsPage({ searchParams }: PageProps<"/approvals">) {
+export default async function ApprovalsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requirePermission("projects:review");
   const raw = await searchParams;
   // Default view: the review queue.

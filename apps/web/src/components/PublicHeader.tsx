@@ -58,6 +58,13 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
     onNavigate(route, { scrollToSection: section });
   };
 
+  const getLinkHref = (route: AppRoute, section?: string) => {
+    if (section === "about") return "/about";
+    if (section === "projects" || section === "contact") return `/#${section}`;
+    if (route === "explore") return "/explore";
+    return "/";
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-100 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 md:h-[72px] lg:px-8">
@@ -66,10 +73,14 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
         {/* Desktop Nav */}
         <nav className="hidden h-full items-center gap-8 md:flex" aria-label="Public Navigation">
           {navLinks.map((item) => (
-            <button
+            <a
               key={item.label}
-              type="button"
-              onClick={() => handleLinkClick(item.route, item.section)}
+              href={getLinkHref(item.route, item.section)}
+              onClick={(event) => {
+                event.preventDefault();
+                handleLinkClick(item.route, item.section);
+              }}
+              aria-current={item.isActive ? "page" : undefined}
               className={`relative inline-flex h-full cursor-pointer items-center px-0.5 text-[15px] font-semibold whitespace-nowrap transition-colors ${
                 item.isActive ? "text-[#0055F5]" : "text-[#334155] hover:text-[#0055F5]"
               }`}
@@ -78,7 +89,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
               {item.isActive && (
                 <span className="absolute right-0 bottom-0 left-0 h-[2.5px] rounded-t-full bg-[#0055F5]" />
               )}
-            </button>
+            </a>
           ))}
         </nav>
 
@@ -108,6 +119,8 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-controls="public-mobile-navigation"
           className="cursor-pointer rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden"
           aria-label="Toggle Navigation"
         >
@@ -117,18 +130,25 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="space-y-2 border-t border-slate-100 bg-white px-4 py-4 shadow-lg md:hidden">
+        <div
+          id="public-mobile-navigation"
+          className="space-y-2 border-t border-slate-100 bg-white px-4 py-4 shadow-lg md:hidden"
+        >
           {navLinks.map((item) => (
-            <button
+            <a
               key={item.label}
-              type="button"
-              onClick={() => handleLinkClick(item.route, item.section)}
+              href={getLinkHref(item.route, item.section)}
+              onClick={(event) => {
+                event.preventDefault();
+                handleLinkClick(item.route, item.section);
+              }}
+              aria-current={item.isActive ? "page" : undefined}
               className={`block w-full rounded-lg px-3 py-2.5 text-left text-[15px] font-semibold ${
                 item.isActive ? "bg-[#EBF3FF] text-[#0055F5]" : "text-slate-700 hover:bg-slate-50"
               }`}
             >
               {item.label}
-            </button>
+            </a>
           ))}
           <div className="flex items-center gap-3 border-t border-slate-100 pt-3">
             <button

@@ -10,7 +10,7 @@ Next.js 16 apps on three subdomains, and two background services.
 flowchart LR
   subgraph Users
     V[Visitors / recruiters]
-    S[Students @svce.ac.in]
+    S[Students @svce.edu.in]
     T[Staff: reviewers, HoDs, admins]
     X[External senders]
   end
@@ -72,7 +72,7 @@ flowchart LR
 | App           | Domain                | Who                            | Rendering                                                                         | Auth                                                                       |
 | ------------- | --------------------- | ------------------------------ | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | `apps/web`    | `buildxsvce.me`       | Public                         | `cacheComponents` + `'use cache'` / `cacheTag`; on-demand revalidation from admin | None (publishable key, anon RLS)                                           |
-| `apps/portal` | `app.buildxsvce.me`   | Students (+ staff as students) | Dynamic, per-user                                                                 | Email OTP / Google (`hd=svce.ac.in`), `proxy.ts` refresh                   |
+| `apps/portal` | `app.buildxsvce.me`   | Students (+ staff as students) | Dynamic, per-user                                                                 | Email OTP / Google (`hd=svce.edu.in`), `proxy.ts` refresh                   |
 | `apps/admin`  | `admin.buildxsvce.me` | Staff roles only               | Dynamic, per-user                                                                 | Signs in through the portal; `requireStaff` + per-page `requirePermission` |
 
 ## Packages
@@ -96,7 +96,7 @@ Dependency direction: `apps → packages`; packages never import apps; `ui` neve
 
 ## Security model (defence in depth)
 
-1. **Identity** — Only `@svce.ac.in` (table `allowed_email_domains`) or invited external emails can sign up: enforced by the _Before User Created_ hook in Postgres, not just the UI.
+1. **Identity** — Only `@svce.edu.in` (table `allowed_email_domains`) or invited external emails can sign up: enforced by the _Before User Created_ hook in Postgres, not just the UI.
 2. **Claims** — _Custom Access Token_ hook adds `app_roles` and `is_staff` to the JWT (used by `proxy.ts` for fast redirects only).
 3. **Authorization** — Every page/action re-checks with `get_my_access()` (role → permissions, department-scoped for HoD/mentor). UI hiding is cosmetic.
 4. **RLS** — Enabled on every table; policies call `authz.has_permission(perm, department_id)`. pgTAP tests in `supabase/tests`.

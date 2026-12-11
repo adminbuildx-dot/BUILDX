@@ -17,7 +17,11 @@ const TABS = [
   { key: "spam", label: "Spam" },
 ] as const;
 
-export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
+export default async function InboxPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requirePermission("email:read");
   const sp = await searchParams;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "open";

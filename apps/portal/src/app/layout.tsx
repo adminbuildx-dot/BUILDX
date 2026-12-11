@@ -1,5 +1,4 @@
 import { UIProviders } from "@/components/blocks/theme";
-import { PortalShell } from "@/components/portal-shell";
 import { StudentStoreProvider } from "@/lib/student-store";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -10,7 +9,7 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", dis
 
 export const metadata: Metadata = {
   title: { default: "BuildX Student Portal", template: "%s · BuildX Portal" },
-  description: "Standalone interactive frontend for the Build-X Student Innovation Portal.",
+  description: "BuildX Student Innovation Portal.",
 };
 
 export const viewport: Viewport = {
@@ -26,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-svh font-sans">
         <UIProviders>
           <StudentStoreProvider>
-            <PortalShell>{children}</PortalShell>
+            {children}
           </StudentStoreProvider>
         </UIProviders>
       </body>

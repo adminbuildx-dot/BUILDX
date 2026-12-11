@@ -16,7 +16,11 @@ export const metadata: Metadata = { title: "Staff sign-in" };
  * (one auth surface, one set of rate limits). The session cookie is scoped to .buildxsvce.me,
  * so the portal redirects straight back here. See docs/adr/0005-subdomains.md.
  */
-export default async function AdminLoginPage({ searchParams }: PageProps<"/login">) {
+export default async function AdminLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
   const sp = await searchParams;
   const next =
     typeof sp.next === "string" && sp.next.startsWith("/") && !sp.next.startsWith("//")

@@ -12,6 +12,37 @@ import { safeNext } from "@/lib/safe-next";
 
 const emailSchema = z.object({ email: collegeEmail(["svce.edu.in"]), next: z.string().optional() });
 
+const passwordLoginSchema = z.object({
+  email: collegeEmail(["svce.edu.in"]),
+  password: z.string().min(8),
+  next: z.string().optional(),
+});
+
+export const passwordLoginAction = actionClient
+  .metadata({ actionName: "auth.passwordLogin" })
+  .inputSchema(passwordLoginSchema)
+  .action(async ({ parsedInput }) => {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signInWithPassword({
+      email: parsedInput.email,
+      password: parsedInput.password,
+    });
+    if (error) {
+      throw new AppError(
+        error.status === 400 ? "VALIDATION" : "VALIDATION",
+        error.message.toLowerCase().includes("email not confirmed")
+          ? "Verify your SVCE email before signing in."
+          : "Email or password is incorrect.",
+      );
+    }
+    const { data } = await supabase.auth.getUser();
+    if (!isVerifiedStudentEmail(data.user?.email, data.user?.email_confirmed_at)) {
+      await supabase.auth.signOut();
+      throw new AppError("FORBIDDEN", "Use a verified @svce.edu.in account.");
+    }
+    redirect(safeNext(parsedInput.next));
+  });
+
 /** Step 1: email a 6-digit code (and magic link). The Before-User-Created hook enforces the domain server-side. */
 export const sendOtpAction = actionClient
   .metadata({ actionName: "auth.sendOtp" })
@@ -106,4 +137,16 @@ export const devPasswordAction = actionClient
       throw new AppError("FORBIDDEN", "Use a verified @svce.edu.in account.");
     }
     redirect(safeNext(parsedInput.next));
+  });
+
+export const requestPasswordResetAction = actionClient
+  .metadata({ actionName: "auth.requestPasswordReset" })
+  .inputSchema(emailSchema)
+  .action(async ({ parsedInput }) => {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(parsedInput.email, {
+      redirectTo: `${env.NEXT_PUBLIC_APP_URL}/auth/confirm?next=%2Freset-password`,
+    });
+    if (error) throw new AppError("VALIDATION", error.message);
+    return { email: parsedInput.email };
   });

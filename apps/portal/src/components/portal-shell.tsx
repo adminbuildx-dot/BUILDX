@@ -4,6 +4,7 @@ import { AppShell } from "@/components/blocks/app-shell";
 import { CommandMenu } from "@/components/blocks/command-menu";
 import { NotificationBell } from "@/components/blocks/notification-bell";
 import { ThemeToggle } from "@/components/blocks/theme";
+import type { BellNotification } from "@/components/blocks/notification-bell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,53 +18,33 @@ import {
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
 import { portalNav } from "@/lib/nav";
-import { useStudentStore } from "@/lib/student-store";
+import { firstError } from "@/lib/action-errors";
 import { initials } from "@/lib/utils";
-import { ArrowRight, FilePlus2, LogOut, Search, Sparkles, UserRound } from "lucide-react";
+import { FilePlus2, LogOut, Search, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
+import { markAllReadAction, markNotificationReadAction } from "@/app/(app)/notifications/actions";
 
-export function PortalShell({ children }: { children: React.ReactNode }) {
+export function PortalShell({
+  children,
+  user,
+  notifications,
+}: {
+  children: React.ReactNode;
+  user: { fullName: string; email: string; avatarUrl?: string | null };
+  notifications: BellNotification[];
+}) {
   const router = useRouter();
-  const { state, actions } = useStudentStore();
   const [searchQuery, setSearchQuery] = useState("");
-  const user = state.viewer;
-
-  if (state.signedOut) {
-    return (
-      <div className="bg-background flex min-h-svh flex-col items-center justify-center p-6">
-        <div className="bg-card border-border max-w-md space-y-5 rounded-2xl border p-8 text-center shadow-sm">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--hero-from)] to-[var(--hero-to)] text-lg font-extrabold text-white">
-            BX
-          </div>
-          <div className="space-y-2">
-            <span className="bg-accent-brand/10 text-accent-brand inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold">
-              <Sparkles className="size-3.5" aria-hidden /> Build-X Campus Showcase
-            </span>
-            <h1 className="text-2xl font-bold tracking-tight">Signed out of Student Portal</h1>
-            <p className="text-muted-foreground text-sm">
-              You have logged out of the Build-X student workspace. Re-enter anytime to continue
-              exploring projects and managing drafts.
-            </p>
-          </div>
-          <Button
-            type="button"
-            className="bg-accent-brand hover:bg-accent-brand/90 w-full text-white"
-            onClick={() => {
-              actions.signInBack();
-              router.push("/");
-              toast.success(`Signed in as ${user.fullName}`);
-            }}
-          >
-            Enter Student Portal <ArrowRight className="size-4" aria-hidden />
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  const unreadCount = state.notifications.filter((n) => !n.readAt).length;
+  const unreadCount = notifications.filter((notification) => !notification.readAt).length;
+  const markAllRead = useAction(markAllReadAction, {
+    onError: ({ error }) => toast.error(firstError(error) ?? "Could not update notifications."),
+  });
+  const markRead = useAction(markNotificationReadAction, {
+    onError: ({ error }) => toast.error(firstError(error) ?? "Could not update notification."),
+  });
 
   const groups = [
     {
@@ -157,13 +138,10 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               </Link>
             </Button>
             <NotificationBell
-              items={state.notifications}
+              items={notifications}
               unreadCount={unreadCount}
-              onMarkAllRead={() => {
-                actions.markAllNotificationsRead();
-                toast.success("All notifications marked read.");
-              }}
-              onItemClick={(id) => actions.markNotificationRead(id)}
+              onMarkAllRead={() => markAllRead.execute()}
+              onItemClick={(id) => markRead.execute({ notificationId: id })}
               viewAllHref="/notifications"
             />
             <ThemeToggle />
@@ -197,16 +175,14 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => {
-                    actions.signOut();
-                    toast.success("Signed out.");
-                  }}
-                >
-                  <LogOut className="size-4" aria-hidden /> Log out
+                <DropdownMenuItem asChild>
+                  <button type="submit" form="signout-form" className="flex w-full items-center">
+                    <LogOut className="size-4" aria-hidden /> Log out
+                  </button>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <form id="signout-form" action="/auth/signout" method="post" className="hidden" />
           </div>
         </div>
       }

@@ -17,7 +17,7 @@ function escapeText(t: string) {
     .replace(/\n/g, "<br>");
 }
 
-export default async function ThreadPage({ params }: PageProps<"/inbox/[id]">) {
+export default async function ThreadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const access = await requirePermission("email:read");
   const supabase = await createClient();

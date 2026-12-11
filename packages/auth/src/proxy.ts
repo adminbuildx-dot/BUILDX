@@ -26,9 +26,10 @@ function isPublic(pathname: string, publicPaths: string[]) {
  * Used by every app's `src/proxy.ts`: refreshes the Supabase session cookie and
  * redirects signed-out / unauthorized users. Uses getClaims() (verified JWT), never the raw cookie.
  */
-export async function updateSession(request: NextRequest, opts: ProxyOptions) {
+export async function updateSession(request: unknown, opts: ProxyOptions) {
+  const req = request as NextRequest;
   const next = () => {
-    const headers = new Headers(request.headers);
+    const headers = new Headers(req.headers);
     for (const [k, v] of Object.entries(opts.requestHeaders ?? {})) headers.set(k, v);
     const res = NextResponse.next({ request: { headers } });
     for (const [k, v] of Object.entries(opts.responseHeaders ?? {})) res.headers.set(k, v);
@@ -36,11 +37,14 @@ export async function updateSession(request: NextRequest, opts: ProxyOptions) {
   };
   let response = next();
   const loginPath = opts.loginPath ?? "/login";
+  const { pathname, search } = req.nextUrl;
+  const publicRequest = isPublic(pathname, opts.publicPaths);
 
   // DEV_AUTH_BYPASS (local only): everyone is a signed-in super admin; skip the login screen.
   if (isDevAuthBypass()) {
-    if (request.nextUrl.pathname === loginPath) {
-      const url = request.nextUrl.clone();
+    if (publicRequest) return response;
+    if (req.nextUrl.pathname === loginPath) {
+      const url = req.nextUrl.clone();
       url.pathname = opts.afterLoginPath ?? "/";
       url.search = "";
       return NextResponse.redirect(url);
@@ -51,9 +55,9 @@ export async function updateSession(request: NextRequest, opts: ProxyOptions) {
   const supabase = createServerClient<Database>(supabaseUrl(), supabasePublishableKey(), {
     cookieOptions: authCookieOptions(),
     cookies: {
-      getAll: () => request.cookies.getAll(),
+      getAll: () => req.cookies.getAll(),
       setAll: (toSet) => {
-        for (const { name, value } of toSet) request.cookies.set(name, value);
+        for (const { name, value } of toSet) req.cookies.set(name, value);
         response = next();
         for (const { name, value, options } of toSet) response.cookies.set(name, value, options);
       },
@@ -63,10 +67,9 @@ export async function updateSession(request: NextRequest, opts: ProxyOptions) {
   // Do not run code between createServerClient and getClaims (session refresh happens here).
   const { data } = await supabase.auth.getClaims();
   const claims = (data?.claims ?? null) as (Record<string, unknown> & { sub?: string }) | null;
-  const { pathname, search } = request.nextUrl;
 
   const redirectTo = (path: string, withNext = false) => {
-    const url = request.nextUrl.clone();
+    const url = req.nextUrl.clone();
     url.pathname = path;
     url.search = withNext ? `?next=${encodeURIComponent(pathname + search)}` : "";
     const res = NextResponse.redirect(url);
@@ -78,13 +81,13 @@ export async function updateSession(request: NextRequest, opts: ProxyOptions) {
     return isPublic(pathname, opts.publicPaths) ? response : redirectTo(loginPath, true);
   }
   if (pathname === loginPath && opts.afterLoginPath) return redirectTo(opts.afterLoginPath);
-  if (
-    opts.requireStaff &&
-    claims.is_staff !== true &&
-    !isPublic(pathname, opts.publicPaths) &&
-    pathname !== "/forbidden"
-  ) {
-    return redirectTo("/forbidden");
+  if (opts.requireStaff && !isPublic(pathname, opts.publicPaths) && pathname !== "/forbidden") {
+    const { data: roleRows, error } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", claims.sub)
+      .in("role", ["buildx_admin", "principal", "hod"]);
+    if (error || !roleRows?.length) return redirectTo("/forbidden");
   }
   return response;
 }

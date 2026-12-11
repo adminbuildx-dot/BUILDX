@@ -25,8 +25,10 @@ interface AuthSuitePageProps {
     mode: "login" | "signup";
     name?: string;
     email: string;
+    password?: string;
     department?: DepartmentCode;
     rollNo?: string;
+    phone?: string;
     year?: string;
   }) => void;
   onQuickDemoLogin: () => void;
@@ -51,6 +53,7 @@ export const AuthSuitePage: React.FC<AuthSuitePageProps> = ({
   // Sign Up state
   const [fullName, setFullName] = useState("");
   const [rollNo, setRollNo] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [signupEmail, setSignupEmail] = useState("");
   const [branch, setBranch] = useState<DepartmentCode | "">("");
   const [year, setYear] = useState("");
@@ -82,22 +85,22 @@ export const AuthSuitePage: React.FC<AuthSuitePageProps> = ({
       setErrorMsg("Please enter your college email and password.");
       return;
     }
-    onAuthenticate({ mode: "login", email: loginEmail.trim() });
+    onAuthenticate({ mode: "login", email: loginEmail.trim(), password: loginPassword });
   };
 
   const handleSignUpSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-    if (!fullName.trim() || !rollNo.trim() || !signupEmail.trim() || !branch || !year) {
+    if (!fullName.trim() || !rollNo.trim() || !signupEmail.trim() || !phoneNumber.trim() || !branch || !year) {
       setErrorMsg("Please complete all required student details.");
       return;
     }
-    if (!signupEmail.toLowerCase().includes(".edu")) {
-      setErrorMsg("Please use a valid college email ID (e.g., student@college.edu.in).");
+    if (!signupEmail.toLowerCase().endsWith("@svce.edu.in")) {
+      setErrorMsg("Please use a valid @svce.edu.in college email.");
       return;
     }
-    if (signupPassword.length < 6) {
-      setErrorMsg("Password must be at least 6 characters long.");
+    if (signupPassword.length < 10) {
+      setErrorMsg("Password must be at least 10 characters long.");
       return;
     }
     if (signupPassword !== confirmPassword) {
@@ -109,6 +112,8 @@ export const AuthSuitePage: React.FC<AuthSuitePageProps> = ({
       name: fullName.trim(),
       rollNo: rollNo.trim().toUpperCase(),
       email: signupEmail.trim(),
+      password: signupPassword,
+      phone: phoneNumber.trim(),
       department: branch as DepartmentCode,
       year,
     });
@@ -406,6 +411,23 @@ export const AuthSuitePage: React.FC<AuthSuitePageProps> = ({
                         />
                       </div>
                     </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="signup-phone"
+                      className="mb-1.5 block text-[13px] font-bold text-[#0B1026]"
+                    >
+                      Phone Number <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="signup-phone"
+                      type="tel"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 text-[13.5px] text-[#0B1026] placeholder-slate-400 focus:border-[#0055F5] focus:bg-white focus:ring-2 focus:ring-[#0055F5]/20 focus:outline-none"
+                    />
                   </div>
 
                   {/* Email */}

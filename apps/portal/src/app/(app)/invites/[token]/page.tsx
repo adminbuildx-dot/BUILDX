@@ -25,7 +25,7 @@ export default async function InvitePage({ params }: PageProps<"/invites/[token]
     .eq("token", token)
     .maybeSingle();
 
-  if (!invite || invite.email !== access.email) {
+  if (!invite || invite.email.toLowerCase() !== access.email.toLowerCase()) {
     return (
       <EmptyState
         icon={MailX}

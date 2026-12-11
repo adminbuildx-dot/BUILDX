@@ -10,7 +10,15 @@ export async function proxy(request: NextRequest) {
     extraConnect: ["https://eu.i.posthog.com"],
   });
   return updateSession(request, {
-    publicPaths: ["/login", "/auth", "/forbidden"],
+    publicPaths: [
+      "/login",
+      "/signup",
+      "/forgot-password",
+      "/reset-password",
+      "/auth",
+      "/forbidden",
+      "/explore",
+    ],
     loginPath: "/login",
     afterLoginPath: "/",
     requestHeaders: { "x-nonce": nonce, "Content-Security-Policy": csp },

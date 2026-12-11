@@ -8,7 +8,11 @@ import { StudentsTable } from "./students-table";
 
 export const metadata: Metadata = { title: "Students" };
 
-export default async function StudentsPage({ searchParams }: PageProps<"/students">) {
+export default async function StudentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requirePermission("students:read");
   const params = parseTableParams(await searchParams, ["department", "status"]);
   const supabase = await createClient();

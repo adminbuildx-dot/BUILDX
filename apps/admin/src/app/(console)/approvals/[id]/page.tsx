@@ -14,7 +14,11 @@ import { PublishControls, ReviewForm, StartReviewButton } from "./review-panel";
 
 export const metadata: Metadata = { title: "Review project" };
 
-export default async function ApprovalDetailPage({ params }: PageProps<"/approvals/[id]">) {
+export default async function ApprovalDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
   const access = await requirePermission("projects:review");
   const supabase = await createClient();

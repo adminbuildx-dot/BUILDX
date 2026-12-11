@@ -16,7 +16,13 @@ export const respondInviteAction = authActionClient
       p_token: parsedInput.token,
       p_accept: parsedInput.accept,
     });
-    if (error) throw new AppError("VALIDATION", error.message);
+    if (error)
+      throw new AppError(
+        error.code === "42501" ? "FORBIDDEN" : "VALIDATION",
+        error.code === "42501"
+          ? "This invitation was sent to a different account."
+          : "This invitation is invalid, expired or has already been answered.",
+      );
     await audit({
       access,
       action: parsedInput.accept ? "team.invite_accepted" : "team.invite_declined",

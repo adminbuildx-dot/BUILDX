@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { AuthRequiredModal } from "./components/AuthRequiredModal";
+import { AuthSuitePage } from "./pages/AuthSuitePage";
 import { DarkFooter } from "./components/DarkFooter";
 import { DashboardHeader } from "./components/DashboardHeader";
 import { PublicHeader } from "./components/PublicHeader";
@@ -9,10 +10,10 @@ import {
   INITIAL_GUIDANCE_REQUESTS,
   INITIAL_NOTIFICATIONS,
   INITIAL_PEERS,
-  INITIAL_PROJECTS,
   INITIAL_USER_PROFILE,
 } from "./data/mockData";
-import { AuthSuitePage } from "./pages/AuthSuitePage";
+import { loadPublicProjects } from "./services/publicProjectsService";
+import { publicSupabase } from "./lib/supabase";
 import { ConnectionsPage } from "./pages/ConnectionsPage";
 import { DashboardHomePage } from "./pages/DashboardHomePage";
 import { EditProfilePage } from "./pages/EditProfilePage";
@@ -65,7 +66,6 @@ const STUDENT_SPACE_ROUTES: AppRoute[] = [
 
 const PROTECTED_ROUTES: AppRoute[] = [
   "dashboard",
-  "project-details",
   "upload",
   "guidance-request",
   "notifications",
@@ -135,14 +135,14 @@ function parseBrowserLocation(pathname: string, search: string, hash: string): P
   if (cleanPath === "/login") {
     return {
       route: "login",
-      redirectTarget: params.get("redirect"),
+      redirectTarget: params.get("next") ?? params.get("redirect"),
     };
   }
 
   if (cleanPath === "/signup") {
     return {
       route: "signup",
-      redirectTarget: params.get("redirect"),
+      redirectTarget: params.get("next") ?? params.get("redirect"),
     };
   }
 
@@ -253,11 +253,7 @@ function buildPathForRoute(
 }
 
 function readInitialAuth(): boolean {
-  try {
-    return window.sessionStorage.getItem(AUTH_STORAGE_KEY) === "true";
-  } catch {
-    return false;
-  }
+  return false;
 }
 
 export default function App() {
@@ -268,8 +264,8 @@ export default function App() {
   const [redirectTarget, setRedirectTarget] = useState<string | null>(null);
 
   const [user, setUser] = useState<UserProfile>(INITIAL_USER_PROFILE);
-  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
-  const [selectedProjectId, setSelectedProjectId] = useState<string>("campusassist-ai");
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [selectedProjectId, setSelectedProjectId] = useState<string>("");
   const [editingProject, setEditingProject] = useState<Project | null>(null);
 
   const [guidanceRequests, setGuidanceRequests] =
@@ -278,6 +274,33 @@ export default function App() {
   const [peers, setPeers] = useState<PeerConnection[]>(INITIAL_PEERS);
   const [comments, setComments] = useState<ProjectComment[]>(() => loadAllPrototypeComments());
   const [highlightedCommentId, setHighlightedCommentId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadPublicProjects()
+      .then((loadedProjects) => {
+        if (cancelled) return;
+        setProjects(loadedProjects);
+        setSelectedProjectId((current) => current || loadedProjects[0]?.id || "");
+      })
+      .catch(() => {
+        if (!cancelled) setProjects([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!publicSupabase) return;
+    void publicSupabase.auth.getSession().then(({ data }) => {
+      setIsAuthenticated(Boolean(data.session));
+    });
+    const { data: subscription } = publicSupabase.auth.onAuthStateChange((_event, session) => {
+      setIsAuthenticated(Boolean(session));
+    });
+    return () => subscription.subscription.unsubscribe();
+  }, []);
 
   useEffect(() => {
     persistPrototypeComments(comments);
@@ -348,37 +371,12 @@ export default function App() {
         return;
       }
 
-      // Direct unauthenticated access to /projects/[id] must never expose protected project details
-      if (parsed.route === "project-details" && !authed) {
-        const requestedId = parsed.projectId ?? "campusassist-ai";
-        const matched = currentProjects.find((p) => p.id === requestedId);
-        const targetPath = `/projects/${encodeURIComponent(requestedId)}`;
-        setRoute("projects");
-        setActiveAnchor(null);
-        setAuthModalState({
-          isOpen: true,
-          projectTitle: matched?.title,
-          targetPath,
-        });
-        return;
-      }
-
       // Unauthenticated user attempting protected student routes
       if (PROTECTED_ROUTES.includes(parsed.route) && !authed) {
-        const intended = `${pathname}${search}`;
-        const loginUrl = `/login?redirect=${encodeURIComponent(intended)}`;
-        window.history.replaceState(null, "", loginUrl);
-        setRedirectTarget(intended);
-        setRoute("login");
-        setActiveAnchor(null);
-        return;
-      }
-
-      // Authenticated user visiting /login or /signup goes to dashboard home
-      if ((parsed.route === "login" || parsed.route === "signup") && authed) {
-        window.history.replaceState(null, "", "/home");
-        setRoute("dashboard");
-        setActiveAnchor(null);
+        const portalUrl = import.meta.env.VITE_PORTAL_URL ?? "http://localhost:3001";
+        const url = new URL("/login", portalUrl);
+        url.searchParams.set("next", "/");
+        window.location.replace(url.toString());
         return;
       }
 
@@ -400,10 +398,6 @@ export default function App() {
         setEditingProject(found);
       } else if (parsed.route === "upload") {
         setEditingProject(null);
-      }
-
-      if (parsed.route === "login" || parsed.route === "signup") {
-        setRedirectTarget(parsed.redirectTarget ?? null);
       }
 
       setRoute(parsed.route);
@@ -470,35 +464,15 @@ export default function App() {
         return;
       }
 
-      // Unauthenticated visitor trying to open a complete project page
-      if (normalizedRoute === "project-details" && !isAuthenticated) {
-        const targetId = options?.projectId ?? selectedProjectId;
-        const matched = projects.find((p) => p.id === targetId);
-        setAuthModalState({
-          isOpen: true,
-          projectTitle: matched?.title,
-          targetPath: `/projects/${encodeURIComponent(targetId)}`,
-        });
-        return;
-      }
-
       // Protected student space guard
       if (PROTECTED_ROUTES.includes(normalizedRoute) && !isAuthenticated) {
         const intended = buildPathForRoute(normalizedRoute, {
           projectId: options?.projectId,
         });
-        const loginUrl = buildPathForRoute("login", { redirect: intended });
-        window.history.pushState(null, "", loginUrl);
-        setRedirectTarget(intended);
-        setPrevRoute(route);
-        setRoute("login");
-        setActiveAnchor(null);
-        addToast(
-          "Student Login Required",
-          "Please sign in with your college email to access this page.",
-          "info",
-        );
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        const portalUrl = import.meta.env.VITE_PORTAL_URL ?? "http://localhost:3001";
+        const url = new URL("/login", portalUrl);
+        url.searchParams.set("next", "/");
+        window.location.replace(url.toString());
         return;
       }
 
@@ -621,17 +595,9 @@ export default function App() {
     [route],
   );
 
-  // Handle clicking any project card/CTA — gates unauthenticated visitors with AuthRequiredModal
+  // Public project cards open real public project details without authentication.
   const handleOpenProject = useCallback(
     (project: Project) => {
-      if (!isAuthenticated) {
-        setAuthModalState({
-          isOpen: true,
-          projectTitle: project.title,
-          targetPath: `/projects/${encodeURIComponent(project.id)}`,
-        });
-        return;
-      }
       navigate("project-details", { projectId: project.id });
     },
     [isAuthenticated, navigate],
@@ -670,33 +636,56 @@ export default function App() {
     mode: "login" | "signup";
     name?: string;
     email: string;
+    password?: string;
+    phone?: string;
     department?: DepartmentCode;
     rollNo?: string;
     year?: string;
   }) => {
-    if (payload.mode === "signup" && payload.name) {
-      setUser((prev) => ({
-        ...prev,
-        name: payload.name!,
-        email: payload.email,
-        department: payload.department ?? prev.department,
-        rollNo: payload.rollNo ?? prev.rollNo,
-        year: payload.year ?? prev.year,
-        username: payload.name!.toLowerCase().replace(/[^a-z0-9]/g, "_"),
-      }));
+    if (!publicSupabase) {
+      addToast("Authentication unavailable", "Supabase configuration is missing.", "warning");
+      return;
     }
-    completeAuthRedirect(
-      payload.mode === "signup" ? "Welcome to Build-X!" : "Signed In Successfully",
-      `Logged in as ${payload.name ?? user.name}.`,
-    );
+    void (async () => {
+      if (payload.mode === "signup") {
+        const { error } = await publicSupabase.auth.signUp({
+          email: payload.email,
+          password: payload.password ?? "",
+          options: {
+            emailRedirectTo: `${window.location.origin}/login`,
+            data: {
+              full_name: payload.name ?? "",
+              roll_number: payload.rollNo ?? "",
+              phone_number: payload.phone ?? "",
+            },
+          },
+        });
+        if (error) {
+          addToast("Signup failed", error.message, "warning");
+          return;
+        }
+        addToast("Verify your email", "Check your SVCE inbox to confirm your account.", "info");
+        return;
+      }
+      const { error } = await publicSupabase.auth.signInWithPassword({
+        email: payload.email,
+        password: payload.password ?? "",
+      });
+      if (error) {
+        addToast("Sign-in failed", error.message, "warning");
+        return;
+      }
+      const next = redirectTarget;
+      if (next && (next.startsWith("http://") || next.startsWith("https://"))) {
+        window.location.assign(next);
+      } else {
+        completeAuthRedirect("Signed in", "You are authenticated with BuildX.");
+      }
+    })();
   };
 
   const handleQuickDemoLogin = () => {
-    setUser(INITIAL_USER_PROFILE);
-    completeAuthRedirect(
-      "College Email Session Active",
-      "Signed in as K. Nikhil (CSE · 22B81A6601).",
-    );
+    addToast("Use college email", "Sign in with your SVCE email and password.", "info");
   };
 
   const handleLogout = () => {
@@ -705,13 +694,12 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    setIsAuthenticated(false);
-    setRedirectTarget(null);
-    window.history.pushState(null, "", "/");
-    setRoute("landing");
-    setActiveAnchor(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    addToast("Signed Out", "You have safely exited your student session.", "info");
+    void publicSupabase?.auth.signOut().finally(() => {
+      setIsAuthenticated(false);
+      window.history.pushState(null, "", "/");
+      setRoute("landing");
+      addToast("Signed out", "Your BuildX session has ended.", "info");
+    });
   };
 
   const handleToggleBookmark = (projectId: string) => {
@@ -1027,7 +1015,7 @@ export default function App() {
         <AuthSuitePage
           mode={route === "signup" ? "signup" : "login"}
           redirectTarget={redirectTarget}
-          onAuthenticate={handleAuthenticate}
+          onAuthenticate={(payload) => void handleAuthenticate(payload)}
           onQuickDemoLogin={handleQuickDemoLogin}
           onSwitchMode={(nextMode) => navigate(nextMode, { redirect: redirectTarget })}
           onNavigate={navigate}
@@ -1076,7 +1064,7 @@ export default function App() {
       );
     }
 
-    if (route === "project-details" && isAuthenticated) {
+    if (route === "project-details") {
       return (
         <ProjectDetailsPage
           project={activeProject}

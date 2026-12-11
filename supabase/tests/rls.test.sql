@@ -2,7 +2,12 @@
 -- Pattern per actor: reset role → set JWT claims → set local role.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(23);
+
+insert into public.project_comments (project_id, author_id, body, is_internal)
+values
+  (md5('project:2')::uuid, md5('user:student02@svce.edu.in')::uuid, 'ECE internal test note', true),
+  (md5('project:6')::uuid, md5('user:student06@svce.edu.in')::uuid, 'CSE internal test note', true);
 
 -- ---------------------------------------------------------------- student01
 reset role;
@@ -36,6 +41,9 @@ set local role anon;
 select is((select count(*)::int from public.projects where status not in ('published', 'featured')), 0, 'anon sees only published projects');
 select is((select count(*)::int from public.profiles), 0, 'anon cannot read the profiles table');
 select ok((select count(*) from public.public_profiles) > 0, 'anon can read the public_profiles view');
+select throws_ok(
+  $$ select public.admin_dashboard_stats() $$,
+  '42501', null, 'anon cannot execute the admin dashboard stats RPC');
 
 -- ------------------------------------------------------------------ HOD CSE
 reset role;
@@ -50,6 +58,26 @@ select is(
   (select count(*)::int from public.projects p join public.departments d on d.id = p.department_id
     where d.code <> 'CSE' and p.status not in ('published', 'featured')),
   0, 'HOD cannot see unpublished projects outside own department');
+select is(
+  (public.admin_dashboard_stats() ->> 'projects')::int,
+  (select count(*)::int from public.projects p join public.departments d on d.id = p.department_id where d.code = 'CSE'),
+  'HOD dashboard project total is limited to own department');
+select is(jsonb_array_length(public.admin_dashboard_stats() -> 'byDepartment'), 1,
+  'HOD dashboard department chart includes only own department');
+select is(public.admin_dashboard_stats() ->> 'unreadInbox', null::text,
+  'HOD dashboard does not reveal inbox totals without email permission');
+select is((select count(*)::int from public.team_invites where project_id = md5('project:2')::uuid), 0,
+  'HOD cannot read invites for another department');
+select is((select count(*)::int from public.team_members where team_id = md5('team:2')::uuid), 0,
+  'HOD cannot read team members for another department');
+select is((select count(*)::int from public.project_comments where project_id = md5('project:2')::uuid), 0,
+  'HOD cannot read internal comments for another department');
+select is((select count(*)::int from public.project_comments where project_id = md5('project:6')::uuid), 1,
+  'HOD can read internal comments in own department');
+select throws_ok(
+  $$ insert into public.project_comments (project_id, author_id, body, is_internal)
+     values (md5('project:2')::uuid, auth.uid(), 'cross-department note', true) $$,
+  '42501', null, 'HOD cannot add a review comment outside own department');
 
 -- -------------------------------------------------------------------- admin
 reset role;

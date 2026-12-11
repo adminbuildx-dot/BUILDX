@@ -28,8 +28,11 @@ const TONE: Record<string, "default" | "success" | "warning" | "danger" | "info"
   rejected: "danger",
 };
 
-export default async function ProjectPage({ params }: PageProps<"/projects/[id]">) {
-  const { id } = await params;
+export default async function ProjectPage({
+  params,
+  searchParams,
+}: PageProps<"/projects/[id]">) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const access = await requireAccess();
   const supabase = await createClient();
   const project = await getProjectById(supabase, id).catch(() => null);
@@ -48,6 +51,11 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
   const isMember = project.members.some((m) => m.id === access.userId);
   const canSubmit = isMember && PROJECT_TRANSITIONS[project.status].includes("submitted");
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://buildxsvce.me";
+  const warningCodes = typeof query.warning === "string" ? query.warning.split(".") : [];
+  const warningMessages = [
+    warningCodes.includes("stack") ? "Some technology tags could not be saved." : null,
+    warningCodes.includes("invites") ? "Some teammate invitations could not be sent." : null,
+  ].filter(Boolean);
 
   return (
     <div className="grid gap-6">
@@ -77,6 +85,13 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
           </div>
         }
       />
+
+      {warningMessages.length ? (
+        <p role="alert" className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
+          The project was created, but {warningMessages.join(" ")} Check the saved details before
+          submitting it for review.
+        </p>
+      ) : null}
 
       {project.status === "revision_required" && latestReview ? (
         <Card className="border-warning/50 bg-warning/5">

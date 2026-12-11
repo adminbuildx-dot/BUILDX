@@ -59,6 +59,6 @@ Framework preset Next.js; install command `pnpm install`; region `bom1`. Add the
 
 1. Open `buildxsvce.me`, sign up on `app.` with a college email, finish onboarding.
 2. Grant yourself `super_admin` once (SQL editor):
-   `insert into user_roles (user_id, role) select id, 'super_admin' from profiles where email = '<you>@svce.ac.in';`
+   `insert into user_roles (user_id, role) select id, 'super_admin' from profiles where email = '<you>@svce.edu.in';`
 3. Sign out/in, open `admin.`; submit a project from the portal and review it in admin.
 4. Check `select * from job_runs order by started_at desc limit 5;` shows `cron:jobs` runs after emails are queued.

@@ -11,11 +11,29 @@ export const markAllReadAction = authActionClient
   .metadata({ actionName: "notifications.markAllRead" })
   .action(async ({ ctx: { access } }) => {
     const supabase = await createClient();
-    await supabase
+    const { error } = await supabase
       .from("notifications")
       .update({ read_at: new Date().toISOString() })
       .eq("user_id", access.userId)
       .is("read_at", null);
+    if (error) throw error;
+    revalidatePath("/", "layout");
+    revalidatePath("/notifications");
+  });
+
+export const markNotificationReadAction = authActionClient
+  .metadata({ actionName: "notifications.markRead" })
+  .inputSchema(z.object({ notificationId: z.uuid() }))
+  .action(async ({ parsedInput, ctx: { access } }) => {
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from("notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("id", parsedInput.notificationId)
+      .eq("user_id", access.userId)
+      .is("read_at", null);
+    if (error) throw error;
+    revalidatePath("/", "layout");
     revalidatePath("/notifications");
   });
 

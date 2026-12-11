@@ -1,7 +1,7 @@
 -- Before User Created hook: college domain enforcement (pgTAP).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(8);
 
 select is(public.hook_before_user_created('{"user": {"email": "new.student@svce.edu.in"}}'::jsonb), '{}'::jsonb,
   'exact college domain is allowed');
@@ -15,6 +15,8 @@ select is((public.hook_before_user_created('{"user": {"email": "someone@gmail.co
   'external domain is rejected');
 select is((public.hook_before_user_created('{"user": {"email": "a@evilsvce.edu.in.example.com"}}'::jsonb) -> 'error' ->> 'http_code')::int, 403,
   'look-alike domain is rejected');
+select is((public.hook_before_user_created('{"user": {"email": "student@svce.edu.in@evil.example"}}'::jsonb) -> 'error' ->> 'http_code')::int, 403,
+  'malformed address with the college domain in its middle is rejected');
 
 insert into public.external_invites (email, role) values ('judge@example.org', 'partner');
 select is(public.hook_before_user_created('{"user": {"email": "judge@example.org"}}'::jsonb), '{}'::jsonb,

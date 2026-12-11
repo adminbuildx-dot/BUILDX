@@ -13,6 +13,25 @@ export const completeOnboardingAction = authActionClient
   .inputSchema(onboardingSchema)
   .action(async ({ parsedInput: input, ctx: { access } }) => {
     const supabase = await createClient();
+    if (input.skills.length) {
+      // Skills are a shared taxonomy (insert needs taxonomy:write), so new names are created with the
+      // service client — only after slugifying, and only names, never arbitrary columns.
+      const rows = [...new Map(input.skills.map((n) => [slugify(n), n])).entries()]
+        .filter(([slug]) => slug)
+        .map(([slug, name]) => ({ slug, name }));
+      const { data: skills, error: taxonomyError } = rows.length
+        ? await createAdminClient().from("skills").upsert(rows, { onConflict: "slug" }).select("id")
+        : { data: [], error: null };
+      if (taxonomyError) throw new AppError("INTERNAL", "Your skills could not be saved.");
+      if (skills?.length) {
+        const { error: skillsError } = await supabase.from("profile_skills").upsert(
+          skills.map((s) => ({ profile_id: access.userId, skill_id: s.id })),
+          { onConflict: "profile_id,skill_id", ignoreDuplicates: true },
+        );
+        if (skillsError) throw new AppError("INTERNAL", "Your skills could not be saved.");
+      }
+    }
+
     const now = new Date().toISOString();
     const { error } = await supabase
       .from("profiles")
@@ -28,28 +47,12 @@ export const completeOnboardingAction = authActionClient
         consent_at: now,
         onboarded_at: now,
       })
-      .eq("id", access.userId);
+      .eq("id", access.userId)
+      .select("id")
+      .single();
     if (error) {
       if (error.code === "23505") throw new AppError("CONFLICT", "That handle is already taken.");
-      throw error;
-    }
-
-    if (input.skills.length) {
-      // Skills are a shared taxonomy (insert needs taxonomy:write), so new names are created with the
-      // service client — only after slugifying, and only names, never arbitrary columns.
-      const rows = [...new Map(input.skills.map((n) => [slugify(n), n])).entries()]
-        .filter(([slug]) => slug)
-        .map(([slug, name]) => ({ slug, name }));
-      const { data: skills } = await createAdminClient()
-        .from("skills")
-        .upsert(rows, { onConflict: "slug" })
-        .select("id");
-      if (skills?.length) {
-        await supabase.from("profile_skills").upsert(
-          skills.map((s) => ({ profile_id: access.userId, skill_id: s.id })),
-          { onConflict: "profile_id,skill_id", ignoreDuplicates: true },
-        );
-      }
+      throw new AppError("INTERNAL", "Your profile could not be saved. Please try again.");
     }
 
     await audit({
