@@ -1,96 +1,81 @@
 import { createClient } from "@buildx/db/server";
-import type { Json } from "@buildx/db/types";
 
 export type AdminDashboardStats = {
   students: number;
   projects: number;
   pendingReview: number;
   published: number;
-  slaBreaches: number;
-  openTickets: number | null;
-  unreadInbox: number | null;
+  slaBreaches: null;
+  supportTickets: number;
   byStatus: Record<string, number>;
-  byDepartment: { code: string; name: string; projects: number; published: number }[];
   registrations: { week: string; count: number }[];
 };
 
-function isRecord(value: Json): value is Record<string, Json | undefined> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
+  const supabase = await createClient();
+  const eightWeeksAgo = new Date();
+  eightWeeksAgo.setDate(eightWeeksAgo.getDate() - 56);
 
-function isNumberRecord(value: Json | undefined): value is Record<string, number> {
-  return (
-    isRecord(value ?? null) &&
-    Object.values(value ?? {}).every((entry) => typeof entry === "number")
-  );
-}
+  const [
+    { count: students, error: studentsError },
+    { count: projects, error: projectsError },
+    { count: pendingReview, error: pendingError },
+    { count: published, error: publishedError },
+    { count: supportTickets, error: ticketsError },
+    { data: projectStatuses, error: statusError },
+    { data: recentProfiles, error: profilesError },
+  ] = await Promise.all([
+    supabase.from("user_roles").select("id", { count: "exact", head: true }).eq("role", "student"),
+    supabase.from("projects").select("id", { count: "exact", head: true }),
+    supabase
+      .from("projects")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["pending", "under_review"]),
+    supabase
+      .from("projects")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "approved")
+      .not("published_at", "is", null),
+    supabase.from("buildx_support_tickets").select("id", { count: "exact", head: true }),
+    supabase.from("projects").select("status"),
+    supabase.from("profiles").select("created_at").gte("created_at", eightWeeksAgo.toISOString()),
+  ]);
 
-function isDepartmentRows(value: Json | undefined): value is AdminDashboardStats["byDepartment"] {
-  return (
-    Array.isArray(value) &&
-    value.every(
-      (row) =>
-        isRecord(row) &&
-        typeof row.code === "string" &&
-        typeof row.name === "string" &&
-        typeof row.projects === "number" &&
-        typeof row.published === "number",
-    )
-  );
-}
+  const errors = [
+    studentsError,
+    projectsError,
+    pendingError,
+    publishedError,
+    ticketsError,
+    statusError,
+    profilesError,
+  ];
+  const failedQuery = errors.find((error) => error !== null);
+  if (failedQuery) throw new Error(`Failed to load dashboard data: ${failedQuery.message}`);
 
-function isRegistrationRows(
-  value: Json | undefined,
-): value is AdminDashboardStats["registrations"] {
-  return (
-    Array.isArray(value) &&
-    value.every(
-      (row) => isRecord(row) && typeof row.week === "string" && typeof row.count === "number",
-    )
-  );
-}
-
-function parseAdminDashboardStats(data: Json | null): AdminDashboardStats {
-  if (!data || !isRecord(data)) {
-    throw new Error("Supabase returned no admin dashboard statistics.");
-  }
-
-  const numericFields = [
-    "students",
-    "projects",
-    "pendingReview",
-    "published",
-    "slaBreaches",
-  ] as const;
-  if (
-    numericFields.some((field) => typeof data[field] !== "number") ||
-    (data.openTickets !== null && typeof data.openTickets !== "number") ||
-    (data.unreadInbox !== null && typeof data.unreadInbox !== "number") ||
-    !isNumberRecord(data.byStatus) ||
-    !isDepartmentRows(data.byDepartment) ||
-    !isRegistrationRows(data.registrations)
-  ) {
-    throw new Error("Supabase returned admin dashboard statistics in an invalid format.");
-  }
+  const byStatus = (projectStatuses ?? []).reduce<Record<string, number>>((counts, row) => {
+    counts[row.status] = (counts[row.status] ?? 0) + 1;
+    return counts;
+  }, {});
+  const byWeek = (recentProfiles ?? []).reduce<Map<string, number>>((counts, profile) => {
+    const date = new Date(profile.created_at);
+    const monday = new Date(date);
+    monday.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+    const week = monday.toISOString().slice(0, 10);
+    counts.set(week, (counts.get(week) ?? 0) + 1);
+    return counts;
+  }, new Map());
 
   return {
-    students: data.students as number,
-    projects: data.projects as number,
-    pendingReview: data.pendingReview as number,
-    published: data.published as number,
-    slaBreaches: data.slaBreaches as number,
-    openTickets: data.openTickets as number | null,
-    unreadInbox: data.unreadInbox as number | null,
-    byStatus: data.byStatus,
-    byDepartment: data.byDepartment,
-    registrations: data.registrations,
+    students: students ?? 0,
+    projects: projects ?? 0,
+    pendingReview: pendingReview ?? 0,
+    published: published ?? 0,
+    slaBreaches: null,
+    supportTickets: supportTickets ?? 0,
+    byStatus,
+    registrations: [...byWeek.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([week, count]) => ({ week, count })),
   };
-}
-
-export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
-  const { data, error } = await (await createClient()).rpc("admin_dashboard_stats");
-  if (error) {
-    throw new Error(`Failed to load admin dashboard statistics: ${error.message}`);
-  }
-  return parseAdminDashboardStats(data);
 }

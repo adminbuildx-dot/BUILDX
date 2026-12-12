@@ -37,7 +37,7 @@ export const StudentProfilePage: React.FC<StudentProfilePageProps> = ({
   >("All");
 
   const myProjects = projects.filter(
-    (p) => p.uploadedBy === user.name || p.teamMembers.some((m) => m.name === user.name),
+    (p) => p.uploadedBy === user.name || (p.teamMembers ?? []).some((m) => m.name === user.name),
   );
 
   const filteredProjects = myProjects.filter((p) =>

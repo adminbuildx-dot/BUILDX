@@ -1,15 +1,11 @@
-import { DESIGN_IMAGES } from "../assets/designImages";
 import { CommentReportReason, Project, ProjectComment, UserProfile } from "../types";
 
 export const MAX_COMMENT_LENGTH = 1000;
-const DISCUSSIONS_STORAGE_KEY = "buildx_prototype_discussions_v1";
 
 /**
  * Generates the mandatory student comment identity format:
  *   Student_name_x_roll_number
  *
- * Example:
- *   Name: "K. Nikhil", Roll No: "22B81A6601" -> "K_Nikhil_x_22B81A6601"
  *   Name: "P Harsha", Roll No: "23XX1A0401"  -> "P_Harsha_x_23XX1A0401"
  */
 export function formatStudentCommentIdentity(fullName: string, rollNo: string): string {
@@ -36,15 +32,16 @@ export function getProjectRoleBadge(
   const normalizedRoll = authorRollNo.trim().toUpperCase();
   const normalizedName = authorName.trim().toLowerCase();
 
-  const leadMember = project.teamMembers.find((m) => m.isLead);
+  const teamMembers = project.teamMembers ?? [];
+  const leadMember = teamMembers.find((m) => m.isLead);
   const isCreatorByRoll = leadMember && leadMember.rollNo.trim().toUpperCase() === normalizedRoll;
-  const isCreatorByName = project.uploadedBy.trim().toLowerCase() === normalizedName;
+  const isCreatorByName = project.uploadedBy?.trim().toLowerCase() === normalizedName;
 
   if (isCreatorByRoll || isCreatorByName) {
     return "Project Creator";
   }
 
-  const isTeamMember = project.teamMembers.some(
+  const isTeamMember = teamMembers.some(
     (m) =>
       m.rollNo.trim().toUpperCase() === normalizedRoll ||
       m.name.trim().toLowerCase() === normalizedName,
@@ -141,169 +138,6 @@ export function formatRelativeTimestamp(isoString: string): string {
     month: "short",
     day: "numeric",
   });
-}
-
-function hoursAgoIso(hours: number): string {
-  return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
-}
-
-/**
- * Fictional prototype discussion seed data strictly isolated by projectId.
- * Notice `ecocampus` and `eduverse` intentionally start with 0 comments so the
- * friendly "Start the Conversation" empty state can also be experienced.
- */
-const INITIAL_PROTOTYPE_COMMENTS: ProjectComment[] = [
-  // CampusAssist AI comments
-  {
-    id: "cmt-ca-1",
-    projectId: "campusassist-ai",
-    authorStudentId: "demo-student-divya",
-    authorName: "S Divya",
-    authorRollNo: "23XX1A0502",
-    authorAvatar: DESIGN_IMAGES.avatars.divya,
-    parentCommentId: null,
-    text: "Really clean RAG architecture! Adding offline syllabus caching for low-network zones on campus would make CampusAssist AI even more helpful during exam week.",
-    createdAt: hoursAgoIso(6),
-    edited: false,
-    deleted: false,
-    moderationStatus: "active",
-    likedByStudentIds: ["demo-student-harsha", "demo-student-charan", "demo-student-ananya"],
-    reports: [],
-  },
-  {
-    id: "cmt-ca-1-r1",
-    projectId: "campusassist-ai",
-    authorStudentId: "usr-nikhil",
-    authorName: "K. Nikhil",
-    authorRollNo: "22B81A6601",
-    authorAvatar: DESIGN_IMAGES.avatars.nikhil,
-    parentCommentId: "cmt-ca-1",
-    replyToCommentId: "cmt-ca-1",
-    replyToIdentity: "S_Divya_x_23XX1A0502",
-    text: "Thank you for the suggestion! We are planning to add IndexedDB caching for timetable and syllabus PDFs in our next release.",
-    createdAt: hoursAgoIso(4),
-    edited: false,
-    deleted: false,
-    moderationStatus: "active",
-    likedByStudentIds: ["demo-student-divya", "demo-student-harsha"],
-    reports: [],
-  },
-  {
-    id: "cmt-ca-1-r2",
-    projectId: "campusassist-ai",
-    authorStudentId: "demo-student-harsha",
-    authorName: "P Harsha",
-    authorRollNo: "23XX1A0401",
-    authorAvatar: DESIGN_IMAGES.avatars.harsha,
-    parentCommentId: "cmt-ca-1",
-    replyToCommentId: "cmt-ca-1-r1",
-    replyToIdentity: "K_Nikhil_x_22B81A6601",
-    text: "We also benchmarked a quantized local embedding fallback so common FAQ lookups stay under 150ms.",
-    createdAt: hoursAgoIso(2),
-    edited: false,
-    deleted: false,
-    moderationStatus: "active",
-    likedByStudentIds: ["demo-student-divya"],
-    reports: [],
-  },
-  {
-    id: "cmt-ca-2",
-    projectId: "campusassist-ai",
-    authorStudentId: "demo-student-charan",
-    authorName: "M Charan",
-    authorRollNo: "23XX1A1201",
-    authorAvatar: DESIGN_IMAGES.avatars.charan,
-    parentCommentId: null,
-    text: "How did you handle conflicting notice dates when multiple PDF circulars get uploaded for the same department?",
-    createdAt: hoursAgoIso(14),
-    edited: false,
-    deleted: false,
-    moderationStatus: "active",
-    likedByStudentIds: ["demo-student-divya", "demo-student-harsha"],
-    reports: [],
-  },
-
-  // AgroDrone comments (strictly isolated from CampusAssist AI)
-  {
-    id: "cmt-ad-1",
-    projectId: "agrodrone",
-    authorStudentId: "demo-student-ananya",
-    authorName: "A Ananya",
-    authorRollNo: "23XX1A0418",
-    authorAvatar: DESIGN_IMAGES.avatars.meghana,
-    parentCommentId: null,
-    text: "Impressive NDVI flight autonomy! What battery flight time are you getting with the Jetson Nano payload mounted?",
-    createdAt: hoursAgoIso(9),
-    edited: false,
-    deleted: false,
-    moderationStatus: "active",
-    likedByStudentIds: ["demo-student-charan", "demo-student-divya"],
-    reports: [],
-  },
-  {
-    id: "cmt-ad-1-r1",
-    projectId: "agrodrone",
-    authorStudentId: "demo-student-harsha",
-    authorName: "P Harsha",
-    authorRollNo: "22B81A0414",
-    authorAvatar: DESIGN_IMAGES.avatars.harsha,
-    parentCommentId: "cmt-ad-1",
-    replyToCommentId: "cmt-ad-1",
-    replyToIdentity: "A_Ananya_x_23XX1A0418",
-    text: "With a 5200mAh 4S LiPo we average 19 to 22 minutes of continuous crop survey flight at 18 meters altitude.",
-    createdAt: hoursAgoIso(5),
-    edited: false,
-    deleted: false,
-    moderationStatus: "active",
-    likedByStudentIds: ["demo-student-ananya"],
-    reports: [],
-  },
-
-  // SafeNet comment
-  {
-    id: "cmt-sn-1",
-    projectId: "safenet",
-    authorStudentId: "demo-student-rohan",
-    authorName: "R Rohan",
-    authorRollNo: "23XX1A0544",
-    authorAvatar: DESIGN_IMAGES.avatars.lokesh,
-    parentCommentId: null,
-    text: "Great anomaly detection precision on campus VLAN traffic. Would love to see a Prometheus metrics exporter added.",
-    createdAt: hoursAgoIso(18),
-    edited: false,
-    deleted: false,
-    moderationStatus: "active",
-    likedByStudentIds: ["demo-student-divya"],
-    reports: [],
-  },
-];
-
-export function loadAllPrototypeComments(): ProjectComment[] {
-  try {
-    const raw = window.localStorage.getItem(DISCUSSIONS_STORAGE_KEY);
-    if (!raw) {
-      window.localStorage.setItem(
-        DISCUSSIONS_STORAGE_KEY,
-        JSON.stringify(INITIAL_PROTOTYPE_COMMENTS),
-      );
-      return INITIAL_PROTOTYPE_COMMENTS;
-    }
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed as ProjectComment[];
-    }
-  } catch {
-    // Fallback to in-memory seed if storage is unavailable
-  }
-  return INITIAL_PROTOTYPE_COMMENTS;
-}
-
-export function persistPrototypeComments(comments: ProjectComment[]): void {
-  try {
-    window.localStorage.setItem(DISCUSSIONS_STORAGE_KEY, JSON.stringify(comments));
-  } catch {
-    // Ignore storage quota errors in restricted frames
-  }
 }
 
 export function buildNewCommentRecord(params: {

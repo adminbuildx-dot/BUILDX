@@ -13,9 +13,14 @@ describe("safeNext", () => {
   });
   it("allows the admin origin only", () => {
     process.env.NEXT_PUBLIC_ADMIN_URL = "https://admin.buildxsvce.me";
-    expect(safeNext("https://admin.buildxsvce.me/approvals")).toBe(
+    expect(safeNext("https://admin.buildxsvce.me/approvals", "/", true)).toBe(
       "https://admin.buildxsvce.me/approvals",
     );
-    expect(safeNext("https://admin.buildxsvce.me.evil.com/")).toBe("/");
+    expect(safeNext("https://admin.buildxsvce.me/approvals")).toBe("/");
+    expect(safeNext("https://admin.buildxsvce.me.evil.com/", "/", true)).toBe("/");
+  });
+  it("rejects auth-loop destinations", () => {
+    expect(safeNext("/login?next=%2F")).toBe("/");
+    expect(safeNext("/signup")).toBe("/");
   });
 });

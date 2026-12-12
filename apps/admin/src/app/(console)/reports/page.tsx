@@ -13,19 +13,13 @@ export default async function ReportsPage() {
   await requirePermission("reports:read");
   await requirePermission("dashboard:read");
   const stats = await getAdminDashboardStats();
-  const operationalMetrics = [
-    { metric: "SLA breaches", count: stats.slaBreaches },
-    ...(stats.openTickets === null ? [] : [{ metric: "Open tickets", count: stats.openTickets }]),
-    ...(stats.unreadInbox === null
-      ? []
-      : [{ metric: "Open inbox threads", count: stats.unreadInbox }]),
-  ];
+  const operationalMetrics = [{ metric: "Support tickets", count: stats.supportTickets }];
 
   return (
     <div className="grid gap-6">
       <PageHeader
         title="Reports & Analytics"
-        description="Live reports for students, projects, review status, and department activity."
+        description="Live counts from production. Department breakdowns and SLA metrics are unavailable in the production schema."
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Students" value={stats.students} icon={GraduationCap} />
@@ -34,15 +28,6 @@ export default async function ReportsPage() {
         <StatCard label="Published" value={stats.published} icon={Rocket} />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
-        <ChartCard
-          title="Projects by department"
-          data={stats.byDepartment}
-          xKey="code"
-          series={[
-            { key: "projects", label: "All projects" },
-            { key: "published", label: "Published" },
-          ]}
-        />
         <ChartCard
           title="New sign-ups per week"
           type="area"

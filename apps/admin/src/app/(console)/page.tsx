@@ -9,7 +9,6 @@ import {
   ClipboardCheck,
   FolderKanban,
   GraduationCap,
-  Inbox,
   LifeBuoy,
   Rocket,
 } from "lucide-react";
@@ -34,23 +33,13 @@ export default async function DashboardPage() {
           label="Awaiting review"
           value={s.pendingReview}
           icon={ClipboardCheck}
-          hint={s.slaBreaches ? `${s.slaBreaches} past 72h SLA` : "All within SLA"}
+          hint="SLA targets are not configured in production"
         />
         <StatCard label="Published" value={s.published} icon={Rocket} />
-        <StatCard label="SLA breaches" value={s.slaBreaches} icon={AlarmClock} />
-        <StatCard label="Open tickets" value={s.openTickets ?? "—"} icon={LifeBuoy} />
-        <StatCard label="Open inbox threads" value={s.unreadInbox ?? "—"} icon={Inbox} />
+        <StatCard label="SLA breaches" value="—" icon={AlarmClock} />
+        <StatCard label="Support tickets" value={s.supportTickets} icon={LifeBuoy} />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
-        <ChartCard
-          title="Projects by department"
-          data={s.byDepartment}
-          xKey="code"
-          series={[
-            { key: "projects", label: "All projects" },
-            { key: "published", label: "Published" },
-          ]}
-        />
         <ChartCard
           title="New sign-ups per week"
           type="area"

@@ -16,11 +16,15 @@ export const projectBasicsSchema = z.object({
   techStack: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
 });
 
-export const createProjectSchema = projectBasicsSchema.extend({
-  inviteEmails: z
-    .array(z.email().transform((v) => v.toLowerCase()))
-    .max(8)
-    .default([]),
+export const createProjectSchema = z.object({
+  title: z.string().trim().min(3, "Title is too short").max(120),
+  description: z.string().trim().min(20, "Describe your project").max(10000),
+  submissionType: z.enum(["individual", "team"]),
+  memberIds: z.array(uuid).max(10).default([]),
+  category: z.string().trim().max(80).optional(),
+  technologies: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
+  githubUrl: optionalUrl,
+  demoUrl: optionalUrl,
 });
 export type CreateProjectInput = z.input<typeof createProjectSchema>;
 

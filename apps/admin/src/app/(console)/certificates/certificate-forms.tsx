@@ -14,28 +14,15 @@ import { Input, Textarea } from "@buildx/ui/components/input";
 import { toast } from "@buildx/ui/components/sonner";
 import { useAction } from "next-safe-action/hooks";
 import { useRef } from "react";
-import { issueCertificatesAction, revokeCertificateAction } from "./actions";
+import { issueCertificateAction, revokeCertificateAction } from "./actions";
 
-const selectClass = "h-9 w-full rounded-md border bg-background px-3 text-sm shadow-xs";
 const msg = (e: { serverError?: string }) => e.serverError ?? "Check the form and try again.";
 
-export function IssueForm({
-  templates,
-  events,
-}: {
-  templates: { id: string; name: string }[];
-  events: { id: string; title: string }[];
-}) {
+export function IssueForm() {
   const formRef = useRef<HTMLFormElement>(null);
-  const { execute, isPending } = useAction(issueCertificatesAction, {
+  const { execute, isPending } = useAction(issueCertificateAction, {
     onSuccess: ({ data }) => {
-      toast.success(
-        `Queued ${data?.queued} certificates. Recipients are emailed as each one is generated.`,
-      );
-      if (data?.missing.length)
-        toast.warning(
-          `${data.missing.length} emails aren't BuildX users: ${data.missing.slice(0, 5).join(", ")}`,
-        );
+      toast.success("Certificate issued.");
       formRef.current?.reset();
     },
     onError: ({ error }) => toast.error(msg(error)),
@@ -43,11 +30,8 @@ export function IssueForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Issue certificates</CardTitle>
-        <CardDescription>
-          Paste recipient emails (one per line or comma separated). Generation runs in the
-          background.
-        </CardDescription>
+        <CardTitle>Issue certificate</CardTitle>
+        <CardDescription>Issue a certificate for an existing student profile.</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -57,48 +41,32 @@ export function IssueForm({
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
             execute({
-              templateId: String(fd.get("templateId")),
+              studentId: String(fd.get("studentId")),
+              certificateNumber: String(fd.get("certificateNumber")),
               title: String(fd.get("title")),
-              eventId: String(fd.get("eventId") || "") || undefined,
-              attachPdf: fd.get("attachPdf") === "on",
-              recipientEmails: String(fd.get("emails"))
-                .split(/[\s,;]+/)
-                .map((x) => x.trim())
-                .filter(Boolean),
+              description: String(fd.get("description") || ""),
+              issuingOrganization: String(fd.get("issuingOrganization") || ""),
             });
           }}
         >
-          <FormField id="templateId" label="Template">
-            <select name="templateId" className={selectClass} required>
-              {templates.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
+          <FormField id="studentId" label="Student profile ID">
+            <Input name="studentId" required />
           </FormField>
-          <FormField id="eventId" label="Event (optional)">
-            <select name="eventId" className={selectClass} defaultValue="">
-              <option value="">None</option>
-              {events.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.title}
-                </option>
-              ))}
-            </select>
+          <FormField id="certificateNumber" label="Certificate number">
+            <Input name="certificateNumber" required maxLength={100} />
           </FormField>
-          <FormField id="title" label="Certificate title" className="md:col-span-2">
-            <Input name="title" placeholder="Winner — BuildX Demo Day 2026" required />
+          <FormField id="title" label="Certificate title">
+            <Input name="title" required maxLength={200} />
           </FormField>
-          <FormField id="emails" label="Recipients" className="md:col-span-2">
-            <Textarea name="emails" rows={4} required />
+          <FormField id="issuingOrganization" label="Issuing organization">
+            <Input name="issuingOrganization" maxLength={200} />
           </FormField>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="attachPdf" className="size-4" /> Attach PDF to the email
-          </label>
+          <FormField id="description" label="Description" className="md:col-span-2">
+            <Textarea name="description" rows={3} maxLength={5000} />
+          </FormField>
           <div className="flex justify-end md:col-span-2">
             <Button type="submit" disabled={isPending}>
-              {isPending ? "Queuing…" : "Issue certificates"}
+              {isPending ? "Issuing…" : "Issue certificate"}
             </Button>
           </div>
         </form>

@@ -113,7 +113,13 @@ export const adminNav: AdminNavGroup[] = [
   {
     label: "Communication",
     items: [
-      { title: "Inbox", href: "/inbox", icon: Inbox, permission: "email:read", shortcut: "g i" },
+      {
+        title: "Support tickets",
+        href: "/inbox",
+        icon: Inbox,
+        permission: "tickets:read",
+        shortcut: "g i",
+      },
       { title: "Broadcasts", href: "/broadcasts", icon: Megaphone, permission: "email:broadcast" },
       {
         title: "Email templates",

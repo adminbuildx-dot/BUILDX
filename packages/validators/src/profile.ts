@@ -1,12 +1,13 @@
 import { z } from "zod";
-import { handle, optionalUrl, uuid } from "./common";
+import { optionalUrl } from "./common";
 
 export const onboardingSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name").max(120),
-  handle,
-  departmentId: uuid,
-  graduationYear: z.coerce.number().int().min(2000).max(2100),
   rollNumber: z.string().trim().min(3).max(32),
+  phoneNumber: z
+    .string()
+    .trim()
+    .regex(/^(\+91)?[6-9][0-9]{9}$/, "Enter a valid Indian mobile number."),
   skills: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
   githubUrl: optionalUrl,
   linkedinUrl: optionalUrl,

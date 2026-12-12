@@ -5,11 +5,17 @@ import { DataTable } from "@buildx/ui/blocks/data-table";
 import { StatusBadge, statusLabel } from "@buildx/ui/blocks/status-badge";
 import { Badge } from "@buildx/ui/components/badge";
 import { hoursBetween, timeAgo } from "@buildx/utils";
-import { PROJECT_STATUSES } from "@buildx/validators";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useRouter } from "next/navigation";
 
 const SLA_HOURS = 72;
+const PROJECT_STATUSES = [
+  "pending",
+  "under_review",
+  "changes_requested",
+  "approved",
+  "rejected",
+] as const;
 
 const columns: ColumnDef<ApprovalRow, unknown>[] = [
   {
@@ -19,16 +25,11 @@ const columns: ColumnDef<ApprovalRow, unknown>[] = [
       <div className="min-w-0">
         <p className="truncate font-medium">{row.original.title}</p>
         <p className="text-muted-foreground truncate text-xs">
-          {row.original.owner ?? "—"} · <span className="capitalize">{row.original.kind}</span>
+          {row.original.submitter_name} ·{" "}
+          <span className="capitalize">{row.original.submission_type}</span>
         </p>
       </div>
     ),
-  },
-  {
-    accessorKey: "department",
-    header: "Dept",
-    enableSorting: false,
-    cell: ({ row }) => row.original.department ?? "—",
   },
   {
     accessorKey: "status",
@@ -41,7 +42,7 @@ const columns: ColumnDef<ApprovalRow, unknown>[] = [
     cell: ({ row }) => {
       const at = row.original.submitted_at;
       if (!at) return <span className="text-muted-foreground">—</span>;
-      const waiting = ["submitted", "under_review"].includes(row.original.status)
+      const waiting = ["pending", "under_review", "changes_requested"].includes(row.original.status)
         ? hoursBetween(at, new Date())
         : 0;
       return (
@@ -54,15 +55,7 @@ const columns: ColumnDef<ApprovalRow, unknown>[] = [
   },
 ];
 
-export function ApprovalsTable({
-  data,
-  rowCount,
-  departments,
-}: {
-  data: ApprovalRow[];
-  rowCount: number;
-  departments: { label: string; value: string }[];
-}) {
+export function ApprovalsTable({ data, rowCount }: { data: ApprovalRow[]; rowCount: number }) {
   const router = useRouter();
   return (
     <DataTable
@@ -80,7 +73,6 @@ export function ApprovalsTable({
           title: "Status",
           options: PROJECT_STATUSES.map((s) => ({ label: statusLabel(s), value: s })),
         },
-        { key: "department", title: "Department", options: departments },
       ]}
     />
   );

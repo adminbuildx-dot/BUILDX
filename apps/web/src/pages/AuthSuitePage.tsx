@@ -12,7 +12,7 @@ import {
   User,
   Users,
 } from "lucide-react";
-import { DEPARTMENTS } from "../data/mockData";
+import { DEPARTMENTS } from "../data/taxonomy";
 import { AppRoute, DepartmentCode } from "../types";
 
 const AUTH_STUDENTS_ASSET = "/assets/aistudio/students_group_alt_a96e9520.png";
@@ -31,7 +31,7 @@ interface AuthSuitePageProps {
     phone?: string;
     year?: string;
   }) => void;
-  onQuickDemoLogin: () => void;
+  onEmailOtp: (email: string, shouldCreateUser: boolean) => void;
   onSwitchMode: (mode: "login" | "signup") => void;
   onNavigate: (route: AppRoute) => void;
 }
@@ -40,7 +40,7 @@ export const AuthSuitePage: React.FC<AuthSuitePageProps> = ({
   mode,
   redirectTarget,
   onAuthenticate,
-  onQuickDemoLogin,
+  onEmailOtp,
   onSwitchMode,
   onNavigate,
 }) => {
@@ -91,7 +91,14 @@ export const AuthSuitePage: React.FC<AuthSuitePageProps> = ({
   const handleSignUpSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-    if (!fullName.trim() || !rollNo.trim() || !signupEmail.trim() || !phoneNumber.trim() || !branch || !year) {
+    if (
+      !fullName.trim() ||
+      !rollNo.trim() ||
+      !signupEmail.trim() ||
+      !phoneNumber.trim() ||
+      !branch ||
+      !year
+    ) {
       setErrorMsg("Please complete all required student details.");
       return;
     }
@@ -335,7 +342,7 @@ export const AuthSuitePage: React.FC<AuthSuitePageProps> = ({
                   {/* Secondary Sign in with Email */}
                   <button
                     type="button"
-                    onClick={onQuickDemoLogin}
+                    onClick={() => onEmailOtp(loginEmail.trim(), false)}
                     className="flex h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-[#1E3A8A]/45 bg-white text-[14.5px] font-bold text-[#0B1026] transition-colors hover:border-[#0055F5] hover:bg-[#F0F6FF]"
                   >
                     <Mail className="h-[18px] w-[18px] text-[#0055F5]" />
@@ -584,7 +591,7 @@ export const AuthSuitePage: React.FC<AuthSuitePageProps> = ({
                   {/* Secondary Sign up with College Email */}
                   <button
                     type="button"
-                    onClick={onQuickDemoLogin}
+                    onClick={() => onEmailOtp(signupEmail.trim(), true)}
                     className="flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-[#1E3A8A]/45 bg-white text-[13.5px] font-bold text-[#0B1026] transition-colors hover:border-[#0055F5] hover:bg-[#F0F6FF]"
                   >
                     <Mail className="h-4 w-4 text-[#0055F5]" />

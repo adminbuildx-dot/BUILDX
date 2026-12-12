@@ -1,6 +1,5 @@
 import { requireAccess } from "@buildx/auth/server";
 import { createClient } from "@buildx/db/server";
-import { EmptyState } from "@buildx/ui/blocks/states";
 import {
   Card,
   CardContent,
@@ -8,39 +7,36 @@ import {
   CardHeader,
   CardTitle,
 } from "@buildx/ui/components/card";
-import { MailX } from "lucide-react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { InviteResponse } from "./invite-response";
 
 export const metadata: Metadata = { title: "Team invite" };
 
 export default async function InvitePage({ params }: PageProps<"/invites/[token]">) {
-  const { token } = await params;
-  const access = await requireAccess({ next: `/invites/${token}` });
+  const { token: invitationId } = await params;
+  const access = await requireAccess({ next: `/invites/${invitationId}` });
   const supabase = await createClient();
-  // RLS only returns invites addressed to the signed-in user's email.
-  const { data: invite } = await supabase
-    .from("team_invites")
-    .select("id, status, expires_at, email, team_id, project_id")
-    .eq("token", token)
+  const { data: invitation, error } = await supabase
+    .from("buildx_team_invitations")
+    .select("id, team_id, invitation_status, expires_at, message")
+    .eq("id", invitationId)
+    .eq("invited_student_id", access.userId)
     .maybeSingle();
+  if (error) throw error;
+  if (!invitation) notFound();
 
-  if (!invite || invite.email.toLowerCase() !== access.email.toLowerCase()) {
-    return (
-      <EmptyState
-        icon={MailX}
-        title="Invite not found"
-        description={`This invite doesn't exist or was sent to a different address. You're signed in as ${access.email}.`}
-      />
-    );
-  }
-  const [{ data: team }, { data: project }] = await Promise.all([
-    supabase.from("teams").select("name").eq("id", invite.team_id).maybeSingle(),
-    invite.project_id
-      ? supabase.from("projects").select("title, tagline").eq("id", invite.project_id).maybeSingle()
-      : Promise.resolve({ data: null }),
-  ]);
-  const expired = new Date(invite.expires_at) < new Date();
+  const { data: team, error: teamError } = await supabase
+    .from("buildx_teams")
+    .select("name, project_id")
+    .eq("id", invitation.team_id)
+    .maybeSingle();
+  if (teamError) throw teamError;
+  const projectResult = team?.project_id
+    ? await supabase.from("projects").select("title").eq("id", team.project_id).maybeSingle()
+    : { data: null, error: null };
+  if (projectResult.error) throw projectResult.error;
+  const expired = new Date(invitation.expires_at) < new Date();
 
   return (
     <div className="mx-auto max-w-md py-10">
@@ -48,18 +44,23 @@ export default async function InvitePage({ params }: PageProps<"/invites/[token]
         <CardHeader>
           <CardTitle>Join {team?.name ?? "a team"}</CardTitle>
           <CardDescription>
-            {project
-              ? `You've been invited to build “${project.title}” — ${project.tagline}`
-              : "You've been invited to join a BuildX team."}
+            {invitation.message ??
+              (projectResult.data?.title
+                ? `You have been invited to join the team working on ${projectResult.data.title}.`
+                : "You have been invited to join a BuildX team.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {invite.status !== "pending" || expired ? (
+          {invitation.invitation_status !== "pending" || expired ? (
             <p className="text-muted-foreground text-sm">
-              This invite is {expired && invite.status === "pending" ? "expired" : invite.status}.
+              This invitation is{" "}
+              {expired && invitation.invitation_status === "pending"
+                ? "expired"
+                : invitation.invitation_status}
+              .
             </p>
           ) : (
-            <InviteResponse token={token} />
+            <InviteResponse invitationId={invitation.id} />
           )}
         </CardContent>
       </Card>

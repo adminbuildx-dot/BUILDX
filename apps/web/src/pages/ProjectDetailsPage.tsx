@@ -47,6 +47,7 @@ interface ProjectDetailsPageProps {
   onDeleteComment: (commentId: string) => void;
   onReportComment: (commentId: string, reason: CommentReportReason, details?: string) => void;
   onClearHighlightedComment?: () => void;
+  onToast: (title: string, description?: string, variant?: "success" | "error" | "info") => void;
 }
 
 function safeHttpUrl(value: string): string | null {
@@ -256,20 +257,18 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
                 </div>
                 {project.verificationScore !== undefined && (
                   <div className="rounded-xl border border-slate-100 bg-[#F8FBFF] p-3">
-                  <p className="flex items-center gap-1 text-[11px] font-semibold text-slate-400">
-                    <ShieldCheck className="h-3.5 w-3.5" /> Readiness
-                  </p>
-                  <p className="mt-0.5 text-xs font-bold text-emerald-600 tabular-nums">
-                    {project.verificationScore}% Verified
-                  </p>
+                    <p className="flex items-center gap-1 text-[11px] font-semibold text-slate-400">
+                      <ShieldCheck className="h-3.5 w-3.5" /> Readiness
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-emerald-600 tabular-nums">
+                      {project.verificationScore}% Verified
+                    </p>
                   </div>
                 )}
                 {project.verifiedBy && (
                   <div className="col-span-2 rounded-xl border border-slate-100 bg-[#F8FBFF] p-3">
-                  <p className="text-[11px] font-semibold text-slate-400">Verified By</p>
-                  <p className="mt-0.5 text-xs font-bold text-[#0B1026]">
-                    {project.verifiedBy}
-                  </p>
+                    <p className="text-[11px] font-semibold text-slate-400">Verified By</p>
+                    <p className="mt-0.5 text-xs font-bold text-[#0B1026]">{project.verifiedBy}</p>
                   </div>
                 )}
               </div>
@@ -376,7 +375,7 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
             {[
               { id: "overview", label: "Project Overview & Architecture", icon: FileText },
               { id: "demo", label: "Interactive Demo Video", icon: Video },
-              { id: "team", label: `Team Members (${project.teamMembers.length})`, icon: Users },
+              { id: "team", label: "Team Members", icon: Users },
             ].map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -446,25 +445,25 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
                       <div className="space-y-2 text-xs">
                         {project.views !== undefined && (
                           <div className="flex justify-between border-b border-slate-200/60 py-1.5">
-                          <span className="text-slate-500">Total Views</span>
-                          <span className="inline-flex items-center gap-1 font-bold text-[#0B1026] tabular-nums">
-                            <Eye className="h-3.5 w-3.5 text-[#0055F5]" />
-                            {project.views}
-                          </span>
+                            <span className="text-slate-500">Total Views</span>
+                            <span className="inline-flex items-center gap-1 font-bold text-[#0B1026] tabular-nums">
+                              <Eye className="h-3.5 w-3.5 text-[#0055F5]" />
+                              {project.views}
+                            </span>
                           </div>
                         )}
                         {project.followersCount !== undefined && (
                           <div className="flex justify-between border-b border-slate-200/60 py-1.5">
-                          <span className="text-slate-500">Project Followers</span>
-                          <span className="font-bold text-[#0B1026] tabular-nums">
-                            {project.followersCount}
-                          </span>
+                            <span className="text-slate-500">Project Followers</span>
+                            <span className="font-bold text-[#0B1026] tabular-nums">
+                              {project.followersCount}
+                            </span>
                           </div>
                         )}
                         {project.academicYear && (
                           <div className="flex justify-between py-1.5">
-                          <span className="text-slate-500">Academic Year</span>
-                          <span className="font-bold text-[#0B1026]">{project.academicYear}</span>
+                            <span className="text-slate-500">Academic Year</span>
+                            <span className="font-bold text-[#0B1026]">{project.academicYear}</span>
                           </div>
                         )}
                       </div>
@@ -476,9 +475,7 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
                         <span>Team Attribution</span>
                       </div>
                       <p className="text-xs leading-relaxed text-slate-600">
-                        {project.teamMembers.length > 0
-                          ? `${project.teamMembers.length} student contributor(s) are listed. Switch to the Team Members tab to view contributor details.`
-                          : "Contributor details are not available for this project."}
+                        "Public team member details are not available."
                       </p>
                       <button
                         type="button"
@@ -531,58 +528,57 @@ export const ProjectDetailsPage: React.FC<ProjectDetailsPageProps> = ({
               </div>
             )}
 
-            {activeTab === "team" && (
-              project.teamMembers.length > 0 ? (
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {project.teamMembers.map((member) => (
-                  <div
-                    key={member.id}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-[#F8FBFF] p-5"
-                  >
-                    <div className="flex min-w-0 items-center gap-3.5">
-                      <SafeImage
-                        src={member.avatarUrl}
-                        alt={member.name}
-                        className="h-12 w-12 shrink-0 rounded-xl object-cover ring-2 ring-white"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <p className="font-display truncate text-sm font-bold text-[#0B1026]">
-                            {member.name}
-                          </p>
-                          {member.isLead && (
-                            <span className="rounded-md bg-[#EBF3FF] px-1.5 py-0.5 text-[10px] font-bold text-[#0055F5]">
-                              Lead
-                            </span>
-                          )}
-                        </div>
-                        <p className="truncate text-xs text-slate-600">{member.role}</p>
-                        <p className="text-[11px] text-slate-400">
-                          {member.department} · {member.rollNo}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onToggleFollowMember(project.id, member.id)}
-                      className={`shrink-0 cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
-                        member.isFollowing
-                          ? "bg-[#EBF3FF] text-[#0055F5]"
-                          : "bg-[#0055F5] text-white hover:bg-[#0043B3]"
-                      }`}
+            {activeTab === "team" &&
+              ((project.teamMembers?.length ?? 0) > 0 ? (
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                  {project.teamMembers?.map((member) => (
+                    <div
+                      key={member.id}
+                      className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-[#F8FBFF] p-5"
                     >
-                      {member.isFollowing ? "Following" : "Follow"}
-                    </button>
-                  </div>
-                ))}
-              </div>
+                      <div className="flex min-w-0 items-center gap-3.5">
+                        <SafeImage
+                          src={member.avatarUrl}
+                          alt={member.name}
+                          className="h-12 w-12 shrink-0 rounded-xl object-cover ring-2 ring-white"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-display truncate text-sm font-bold text-[#0B1026]">
+                              {member.name}
+                            </p>
+                            {member.isLead && (
+                              <span className="rounded-md bg-[#EBF3FF] px-1.5 py-0.5 text-[10px] font-bold text-[#0055F5]">
+                                Lead
+                              </span>
+                            )}
+                          </div>
+                          <p className="truncate text-xs text-slate-600">{member.role}</p>
+                          <p className="text-[11px] text-slate-400">
+                            {member.department} · {member.rollNo}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onToggleFollowMember(project.id, member.id)}
+                        className={`shrink-0 cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
+                          member.isFollowing
+                            ? "bg-[#EBF3FF] text-[#0055F5]"
+                            : "bg-[#0055F5] text-white hover:bg-[#0043B3]"
+                        }`}
+                      >
+                        {member.isFollowing ? "Following" : "Follow"}
+                      </button>
+                    </div>
+                  ))}
+                </div>
               ) : (
                 <p className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
                   Contributor details are not available for this project.
                 </p>
-              )
-            )}
+              ))}
           </div>
         </div>
       </div>

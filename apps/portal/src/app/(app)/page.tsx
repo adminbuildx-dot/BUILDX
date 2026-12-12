@@ -16,27 +16,30 @@ export const metadata: Metadata = { title: "Home" };
 export default async function HomePage() {
   const access = await requireAccess();
   const supabase = await createClient();
-  const [projects, { count: certCount }, { data: events }, { data: profile }] = await Promise.all([
+  const [projects, certificateResult, eventsResult, profileResult] = await Promise.all([
     listMyProjects(supabase, access.userId),
     supabase
-      .from("certificates")
+      .from("buildx_certificates")
       .select("id", { count: "exact", head: true })
-      .eq("recipient_id", access.userId),
+      .eq("student_id", access.userId),
     supabase
-      .from("events")
-      .select("slug, title, starts_at")
+      .from("buildx_events")
+      .select("id, title, starts_at")
       .eq("status", "published")
       .gte("starts_at", new Date().toISOString())
       .order("starts_at")
       .limit(3),
     supabase.from("profiles").select("full_name").eq("id", access.userId).maybeSingle(),
   ]);
-  const live = projects.filter((p) => p.status === "published" || p.status === "featured").length;
-  const inReview = projects.filter((p) => ["submitted", "under_review"].includes(p.status)).length;
-  const needsAction = projects.filter(
-    (p) => p.status === "revision_required" || p.status === "draft",
-  );
-  const firstName = profile?.full_name?.split(" ")[0] ?? "maker";
+  if (certificateResult.error) throw certificateResult.error;
+  if (eventsResult.error) throw eventsResult.error;
+  if (profileResult.error) throw profileResult.error;
+  const live = projects.filter((project) => project.status === "approved").length;
+  const inReview = projects.filter((project) =>
+    ["pending", "under_review", "changes_requested"].includes(project.status),
+  ).length;
+  const needsAction = projects.filter((project) => project.status === "changes_requested");
+  const firstName = profileResult.data?.full_name?.split(" ")[0] ?? "maker";
 
   return (
     <div className="grid gap-6">
@@ -55,7 +58,7 @@ export default async function HomePage() {
         <StatCard label="Projects" value={projects.length} icon={FolderKanban} />
         <StatCard label="In review" value={inReview} icon={FolderKanban} />
         <StatCard label="Live on showcase" value={live} icon={Rocket} />
-        <StatCard label="Certificates" value={certCount ?? 0} icon={Award} />
+        <StatCard label="Certificates" value={certificateResult.count ?? 0} icon={Award} />
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -89,10 +92,10 @@ export default async function HomePage() {
             <CardTitle>Upcoming events</CardTitle>
           </CardHeader>
           <CardContent>
-            {events?.length ? (
+            {eventsResult.data?.length ? (
               <ul className="grid gap-3 text-sm">
-                {events.map((e) => (
-                  <li key={e.slug}>
+                {eventsResult.data.map((e) => (
+                  <li key={e.id}>
                     <Link href={`/events`} className="font-medium hover:underline">
                       {e.title}
                     </Link>

@@ -7,15 +7,12 @@ import { PublicHeader } from "./components/PublicHeader";
 import { StudentSpaceLayout } from "./components/StudentSpaceLayout";
 import { ToastContainer } from "./components/ToastContainer";
 import {
-  INITIAL_GUIDANCE_REQUESTS,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_PEERS,
-  INITIAL_USER_PROFILE,
-} from "./data/mockData";
-import { loadPublicProjects } from "./services/publicProjectsService";
+  fetchPublicFaqs,
+  loadPublicProjects,
+  type PublicFaq,
+} from "./services/publicProjectsService";
 import { publicSupabase } from "./lib/supabase";
 import { ConnectionsPage } from "./pages/ConnectionsPage";
-import { DashboardHomePage } from "./pages/DashboardHomePage";
 import { EditProfilePage } from "./pages/EditProfilePage";
 import { ExploreDiscoveryPage } from "./pages/ExploreDiscoveryPage";
 import { GuidanceRequestsPage } from "./pages/GuidanceRequestsPage";
@@ -34,8 +31,6 @@ import {
   buildNewCommentRecord,
   formatStudentCommentIdentity,
   getProjectRoleBadge,
-  loadAllPrototypeComments,
-  persistPrototypeComments,
 } from "./services/discussionService";
 import {
   AppRoute,
@@ -51,8 +46,6 @@ import {
   UserProfile,
 } from "./types";
 import { buildProjectsSearchString, parseProjectFiltersFromSearch } from "./utils/urlFilters";
-
-const AUTH_STORAGE_KEY = "buildx_authenticated_session_v1";
 
 const STUDENT_SPACE_ROUTES: AppRoute[] = [
   "profile",
@@ -187,6 +180,19 @@ function parseBrowserLocation(pathname: string, search: string, hash: string): P
   return { route: "landing" };
 }
 
+function portalRedirectUrl(path: string, next?: string | null) {
+  const portalUrl =
+    import.meta.env.VITE_PORTAL_URL?.trim() ||
+    (import.meta.env.DEV ? "http://localhost:3001" : undefined);
+  if (!portalUrl) return null;
+
+  const url = new URL(path, portalUrl);
+  if (next?.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")) {
+    url.searchParams.set("next", next);
+  }
+  return url.toString();
+}
+
 function buildPathForRoute(
   nextRoute: AppRoute,
   options?: {
@@ -220,11 +226,13 @@ function buildPathForRoute(
     case "projects":
       return `/projects${buildProjectsSearchString(options?.filters ?? {})}`;
     case "project-details":
-      return `/projects/${encodeURIComponent(options?.projectId ?? "campusassist-ai")}`;
+      return options?.projectId
+        ? `/projects/${encodeURIComponent(options.projectId)}`
+        : "/projects";
     case "contact":
       return "/#contact";
     case "dashboard":
-      return "/home";
+      return "/";
     case "upload":
       return options?.projectId
         ? `/upload?edit=${encodeURIComponent(options.projectId)}`
@@ -252,59 +260,86 @@ function buildPathForRoute(
   }
 }
 
-function readInitialAuth(): boolean {
-  return false;
-}
-
 export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(readInitialAuth);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authReady, setAuthReady] = useState(false);
   const [route, setRoute] = useState<AppRoute>("landing");
   const [prevRoute, setPrevRoute] = useState<AppRoute>("landing");
   const [activeAnchor, setActiveAnchor] = useState<string | null>(null);
   const [redirectTarget, setRedirectTarget] = useState<string | null>(null);
 
-  const [user, setUser] = useState<UserProfile>(INITIAL_USER_PROFILE);
+  const EMPTY_USER_PROFILE: UserProfile = {
+    id: "",
+    name: "",
+    username: "",
+    rollNo: "",
+    email: "",
+    department: "CSE",
+    year: "",
+    bio: "",
+    githubUrl: "",
+    linkedinUrl: "",
+    portfolioUrl: "",
+    avatarUrl: "",
+    skills: [],
+    verified: false,
+    followersCount: 0,
+    followingCount: 0,
+    verificationScore: 0,
+  };
+  const [user, setUser] = useState<UserProfile>(EMPTY_USER_PROFILE);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [publicProjectsLoading, setPublicProjectsLoading] = useState(true);
+  const [publicProjectsError, setPublicProjectsError] = useState<string | null>(null);
+  const [publicProjectsRetry, setPublicProjectsRetry] = useState(0);
+  const [publicFaqs, setPublicFaqs] = useState<PublicFaq[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>("");
   const [editingProject, setEditingProject] = useState<Project | null>(null);
 
-  const [guidanceRequests, setGuidanceRequests] =
-    useState<GuidanceRequest[]>(INITIAL_GUIDANCE_REQUESTS);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
-  const [peers, setPeers] = useState<PeerConnection[]>(INITIAL_PEERS);
-  const [comments, setComments] = useState<ProjectComment[]>(() => loadAllPrototypeComments());
+  const [guidanceRequests, setGuidanceRequests] = useState<GuidanceRequest[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [peers, setPeers] = useState<PeerConnection[]>([]);
+  const [comments, setComments] = useState<ProjectComment[]>([]);
   const [highlightedCommentId, setHighlightedCommentId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    setPublicProjectsLoading(true);
+    setPublicProjectsError(null);
     void loadPublicProjects()
       .then((loadedProjects) => {
         if (cancelled) return;
         setProjects(loadedProjects);
         setSelectedProjectId((current) => current || loadedProjects[0]?.id || "");
+        setPublicProjectsLoading(false);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setProjects([]);
+          setPublicProjectsError(
+            error instanceof Error ? error.message : "Could not load approved projects.",
+          );
+          setPublicProjectsLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [publicProjectsRetry]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchPublicFaqs()
+      .then((faqs) => {
+        if (!cancelled) setPublicFaqs(faqs);
       })
       .catch(() => {
-        if (!cancelled) setProjects([]);
+        if (!cancelled) setPublicFaqs([]);
       });
     return () => {
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    if (!publicSupabase) return;
-    void publicSupabase.auth.getSession().then(({ data }) => {
-      setIsAuthenticated(Boolean(data.session));
-    });
-    const { data: subscription } = publicSupabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(Boolean(session));
-    });
-    return () => subscription.subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    persistPrototypeComments(comments);
-  }, [comments]);
 
   // Directory URL-synced filter state
   const [dirFilterDepts, setDirFilterDepts] = useState<DepartmentCode[]>([]);
@@ -321,7 +356,7 @@ export default function App() {
   }>({
     isOpen: false,
     projectTitle: undefined,
-    targetPath: "/projects/campusassist-ai",
+    targetPath: "/projects",
   });
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -336,6 +371,44 @@ export default function App() {
     },
     [],
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!publicSupabase) {
+      setAuthReady(true);
+      return;
+    }
+    void publicSupabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) {
+          setIsAuthenticated(false);
+          addToast("Session check failed", error.message, "warning");
+        } else {
+          setIsAuthenticated(Boolean(data.session));
+        }
+        setAuthReady(true);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setIsAuthenticated(false);
+        setAuthReady(true);
+        addToast(
+          "Session check failed",
+          error instanceof Error ? error.message : "Could not verify your session.",
+          "warning",
+        );
+      });
+    const { data: subscription } = publicSupabase.auth.onAuthStateChange((_event, session) => {
+      setIsAuthenticated(Boolean(session));
+      setAuthReady(true);
+    });
+    return () => {
+      cancelled = true;
+      subscription.subscription.unsubscribe();
+    };
+  }, [addToast]);
 
   const scrollToElement = useCallback((sectionId: string) => {
     window.setTimeout(() => {
@@ -356,6 +429,34 @@ export default function App() {
     ) => {
       const parsed = parseBrowserLocation(pathname, search, hash);
 
+      if ((parsed.route === "login" || parsed.route === "signup") && authed) {
+        const destination = portalRedirectUrl("/");
+        if (!destination) {
+          setRoute("landing");
+          addToast("Student portal unavailable", "VITE_PORTAL_URL is not configured.", "warning");
+          return;
+        }
+        window.location.replace(destination);
+        return;
+      }
+
+      if (parsed.route === "dashboard") {
+        if (!authed) {
+          setRedirectTarget("/");
+          window.history.replaceState(null, "", "/login");
+          setRoute("login");
+          return;
+        }
+        const destination = portalRedirectUrl("/");
+        if (!destination) {
+          setRoute("landing");
+          addToast("Student portal unavailable", "VITE_PORTAL_URL is not configured.", "warning");
+          return;
+        }
+        window.location.replace(destination);
+        return;
+      }
+
       // Authenticated students accessing /explore redirect cleanly to /projects preserving query params
       if (parsed.route === "explore" && authed) {
         const nextUrl = `/projects${search}`;
@@ -373,10 +474,9 @@ export default function App() {
 
       // Unauthenticated user attempting protected student routes
       if (PROTECTED_ROUTES.includes(parsed.route) && !authed) {
-        const portalUrl = import.meta.env.VITE_PORTAL_URL ?? "http://localhost:3001";
-        const url = new URL("/login", portalUrl);
-        url.searchParams.set("next", "/");
-        window.location.replace(url.toString());
+        setRedirectTarget("/");
+        window.history.replaceState(null, "", "/login");
+        setRoute("login");
         return;
       }
 
@@ -400,6 +500,10 @@ export default function App() {
         setEditingProject(null);
       }
 
+      if (parsed.route === "login" || parsed.route === "signup") {
+        setRedirectTarget(parsed.redirectTarget ?? null);
+      }
+
       setRoute(parsed.route);
       setActiveAnchor(parsed.scrollToSection ?? null);
 
@@ -407,11 +511,12 @@ export default function App() {
         scrollToElement(parsed.scrollToSection);
       }
     },
-    [scrollToElement],
+    [addToast, scrollToElement],
   );
 
   // Hydrate route from browser URL on load & handle back/forward navigation
   useEffect(() => {
+    if (!authReady) return;
     applyLocationToState(
       window.location.pathname,
       window.location.search,
@@ -434,7 +539,7 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
     // Only run popstate binding when auth state changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated]);
+  }, [authReady, isAuthenticated]);
 
   const navigate = useCallback(
     (
@@ -453,6 +558,33 @@ export default function App() {
       const normalizedRoute: AppRoute = nextRoute === "contact" ? "landing" : nextRoute;
       const effectiveScrollSection = nextRoute === "contact" ? "contact" : options?.scrollToSection;
 
+      if (normalizedRoute === "dashboard") {
+        if (!isAuthenticated) {
+          setRedirectTarget("/");
+          window.history.pushState(null, "", buildPathForRoute("login", { redirect: "/" }));
+          setPrevRoute(route);
+          setRoute("login");
+          return;
+        }
+        const destination = portalRedirectUrl("/");
+        if (!destination) {
+          addToast("Student portal unavailable", "VITE_PORTAL_URL is not configured.", "warning");
+          return;
+        }
+        window.location.assign(destination);
+        return;
+      }
+
+      if ((normalizedRoute === "login" || normalizedRoute === "signup") && isAuthenticated) {
+        const destination = portalRedirectUrl("/");
+        if (!destination) {
+          addToast("Student portal unavailable", "VITE_PORTAL_URL is not configured.", "warning");
+          return;
+        }
+        window.location.assign(destination);
+        return;
+      }
+
       // Authenticated students never visit /explore — redirect to /projects
       if (normalizedRoute === "explore" && isAuthenticated) {
         const nextPath = "/projects";
@@ -466,13 +598,11 @@ export default function App() {
 
       // Protected student space guard
       if (PROTECTED_ROUTES.includes(normalizedRoute) && !isAuthenticated) {
-        const intended = buildPathForRoute(normalizedRoute, {
-          projectId: options?.projectId,
-        });
-        const portalUrl = import.meta.env.VITE_PORTAL_URL ?? "http://localhost:3001";
-        const url = new URL("/login", portalUrl);
-        url.searchParams.set("next", "/");
-        window.location.replace(url.toString());
+        setRedirectTarget("/");
+        const loginUrl = buildPathForRoute("login", { redirect: "/" });
+        window.history.pushState(null, "", loginUrl);
+        setPrevRoute(route);
+        setRoute("login");
         return;
       }
 
@@ -520,7 +650,6 @@ export default function App() {
           : normalizedRoute === "login" || normalizedRoute === "signup"
             ? redirectTarget
             : null;
-
       if (normalizedRoute === "login" || normalizedRoute === "signup") {
         setRedirectTarget(effectiveRedirect);
       }
@@ -603,34 +732,18 @@ export default function App() {
     [isAuthenticated, navigate],
   );
 
-  const completeAuthRedirect = useCallback(
-    (toastTitle: string, toastDesc: string) => {
-      try {
-        window.sessionStorage.setItem(AUTH_STORAGE_KEY, "true");
-      } catch {
-        // ignore storage errors
-      }
-      setIsAuthenticated(true);
-      setAuthModalState((prev) => ({ ...prev, isOpen: false }));
-
-      const destination = redirectTarget;
-      setRedirectTarget(null);
-
-      if (destination && destination.startsWith("/")) {
-        const urlObj = new URL(destination, window.location.origin);
-        window.history.pushState(null, "", destination);
-        applyLocationToState(urlObj.pathname, urlObj.search, urlObj.hash, true, projects);
-      } else {
-        window.history.pushState(null, "", "/home");
-        setRoute("dashboard");
-        setActiveAnchor(null);
-      }
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      addToast(toastTitle, toastDesc);
-    },
-    [redirectTarget, applyLocationToState, projects, addToast],
-  );
+  const handleLogout = () => {
+    try {
+    } catch {
+      // ignore storage errors
+    }
+    void publicSupabase?.auth.signOut().finally(() => {
+      setIsAuthenticated(false);
+      window.history.pushState(null, "", "/");
+      setRoute("landing");
+      addToast("Signed out", "Your BuildX session has ended.", "info");
+    });
+  };
 
   const handleAuthenticate = (payload: {
     mode: "login" | "signup";
@@ -640,19 +753,26 @@ export default function App() {
     phone?: string;
     department?: DepartmentCode;
     rollNo?: string;
-    year?: string;
   }) => {
     if (!publicSupabase) {
       addToast("Authentication unavailable", "Supabase configuration is missing.", "warning");
       return;
     }
+
+    const portalHome = portalRedirectUrl("/");
+    const emailConfirmation = portalRedirectUrl("/auth/confirm", "/");
+    if (!portalHome || !emailConfirmation) {
+      addToast("Authentication unavailable", "VITE_PORTAL_URL is not configured.", "warning");
+      return;
+    }
+
     void (async () => {
       if (payload.mode === "signup") {
         const { error } = await publicSupabase.auth.signUp({
           email: payload.email,
           password: payload.password ?? "",
           options: {
-            emailRedirectTo: `${window.location.origin}/login`,
+            emailRedirectTo: emailConfirmation,
             data: {
               full_name: payload.name ?? "",
               roll_number: payload.rollNo ?? "",
@@ -667,6 +787,7 @@ export default function App() {
         addToast("Verify your email", "Check your SVCE inbox to confirm your account.", "info");
         return;
       }
+
       const { error } = await publicSupabase.auth.signInWithPassword({
         email: payload.email,
         password: payload.password ?? "",
@@ -675,31 +796,56 @@ export default function App() {
         addToast("Sign-in failed", error.message, "warning");
         return;
       }
-      const next = redirectTarget;
-      if (next && (next.startsWith("http://") || next.startsWith("https://"))) {
-        window.location.assign(next);
-      } else {
-        completeAuthRedirect("Signed in", "You are authenticated with BuildX.");
-      }
-    })();
-  };
-
-  const handleQuickDemoLogin = () => {
-    addToast("Use college email", "Sign in with your SVCE email and password.", "info");
-  };
-
-  const handleLogout = () => {
-    try {
-      window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
-    } catch {
-      // ignore storage errors
-    }
-    void publicSupabase?.auth.signOut().finally(() => {
-      setIsAuthenticated(false);
-      window.history.pushState(null, "", "/");
-      setRoute("landing");
-      addToast("Signed out", "Your BuildX session has ended.", "info");
+      window.location.assign(portalHome);
+    })().catch((error: unknown) => {
+      addToast(
+        payload.mode === "signup" ? "Signup failed" : "Sign-in failed",
+        error instanceof Error
+          ? error.message
+          : "The authentication request could not be completed.",
+        "warning",
+      );
     });
+  };
+
+  const handleEmailOtp = (email: string, shouldCreateUser: boolean) => {
+    if (!publicSupabase) {
+      addToast("Authentication unavailable", "Supabase configuration is missing.", "warning");
+      return;
+    }
+    if (!email) {
+      addToast("Email required", "Enter your SVCE email first.", "warning");
+      return;
+    }
+    const emailConfirmation = portalRedirectUrl("/auth/confirm", "/");
+    if (!emailConfirmation) {
+      addToast("Authentication unavailable", "VITE_PORTAL_URL is not configured.", "warning");
+      return;
+    }
+    void publicSupabase.auth
+      .signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: emailConfirmation,
+          shouldCreateUser,
+        },
+      })
+      .then(({ error }) => {
+        if (error) {
+          addToast("Email sign-in failed", error.message, "warning");
+          return;
+        }
+        addToast("Check your email", "Use the secure link sent to your college inbox.", "info");
+      })
+      .catch((error: unknown) => {
+        addToast(
+          "Email sign-in failed",
+          error instanceof Error
+            ? error.message
+            : "The authentication request could not be completed.",
+          "warning",
+        );
+      });
   };
 
   const handleToggleBookmark = (projectId: string) => {
@@ -730,14 +876,16 @@ export default function App() {
         return {
           ...p,
           isFollowed: next,
-          followersCount: p.followersCount + (next ? 1 : -1),
+          followersCount: (p.followersCount ?? 0) + (next ? 1 : -1),
         };
       }),
     );
   };
 
   const handleToggleLikeProject = (projectId: string) => {
-    setProjects((prev) => prev.map((p) => (p.id === projectId ? { ...p, likes: p.likes + 1 } : p)));
+    setProjects((prev) =>
+      prev.map((p) => (p.id === projectId ? { ...p, likes: (p.likes ?? 0) + 1 } : p)),
+    );
     addToast("Appreciated Project", "Added +1 appreciation to this build.");
   };
 
@@ -747,7 +895,7 @@ export default function App() {
         if (p.id !== projectId) return p;
         return {
           ...p,
-          teamMembers: p.teamMembers.map((m) => {
+          teamMembers: (p.teamMembers ?? []).map((m) => {
             if (m.id !== memberId) return m;
             const next = !m.isFollowing;
             addToast(next ? `Following ${m.name}` : `Unfollowed ${m.name}`);
@@ -1007,16 +1155,14 @@ export default function App() {
 
   const activeProject = projects.find((p) => p.id === selectedProjectId) ?? projects[0];
 
-  const isAuthPage = route === "login" || route === "signup";
-
   const renderPage = () => {
-    if (isAuthPage) {
+    if (route === "login" || route === "signup") {
       return (
         <AuthSuitePage
-          mode={route === "signup" ? "signup" : "login"}
+          mode={route}
           redirectTarget={redirectTarget}
-          onAuthenticate={(payload) => void handleAuthenticate(payload)}
-          onQuickDemoLogin={handleQuickDemoLogin}
+          onAuthenticate={handleAuthenticate}
+          onEmailOtp={handleEmailOtp}
           onSwitchMode={(nextMode) => navigate(nextMode, { redirect: redirectTarget })}
           onNavigate={navigate}
         />
@@ -1027,21 +1173,14 @@ export default function App() {
       return (
         <LandingPage
           projects={projects}
+          projectsLoading={publicProjectsLoading}
+          projectsError={publicProjectsError}
+          onRetryProjects={() => setPublicProjectsRetry((value) => value + 1)}
+          faqs={publicFaqs}
           isAuthenticated={isAuthenticated}
           onNavigate={navigate}
           onOpenProject={handleOpenProject}
           onToast={(t, d) => addToast(t, d)}
-        />
-      );
-    }
-
-    if (route === "dashboard") {
-      return (
-        <DashboardHomePage
-          user={user}
-          projects={projects}
-          onNavigate={navigate}
-          onToggleBookmark={handleToggleBookmark}
         />
       );
     }
@@ -1232,13 +1371,11 @@ export default function App() {
 
       <main className="flex-1">{renderPage()}</main>
 
-      {!isAuthPage && (
-        <DarkFooter
-          isAuthenticated={isAuthenticated}
-          onNavigate={navigate}
-          onToast={(t, d) => addToast(t, d, "info")}
-        />
-      )}
+      <DarkFooter
+        isAuthenticated={isAuthenticated}
+        onNavigate={navigate}
+        onToast={(t, d) => addToast(t, d, "info")}
+      />
 
       <AuthRequiredModal
         isOpen={authModalState.isOpen}

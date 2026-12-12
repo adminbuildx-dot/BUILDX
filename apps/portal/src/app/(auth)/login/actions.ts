@@ -4,6 +4,7 @@ import { actionClient } from "@buildx/auth/actions";
 import { createClient } from "@buildx/db/server";
 import { AppError } from "@buildx/utils";
 import { isVerifiedStudentEmail } from "@buildx/auth/email-policy";
+import { getAccessResult } from "@buildx/auth/server";
 import { collegeEmail } from "@buildx/validators";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -17,6 +18,32 @@ const passwordLoginSchema = z.object({
   password: z.string().min(8),
   next: z.string().optional(),
 });
+
+async function redirectSignedInUser(next: string | undefined) {
+  const result = await getAccessResult();
+  if (!result.access) {
+    const messages: Record<typeof result.reason, string> = {
+      signed_out: "Your session could not be established. Please sign in again.",
+      email_unconfirmed: "Verify your SVCE email before signing in.",
+      role_lookup_failed: "Your account role could not be verified.",
+      no_role: "No authorized account role is assigned to this user.",
+      student_email_unverified: "Use a verified @svce.edu.in account.",
+    };
+    throw new AppError("FORBIDDEN", messages[result.reason]);
+  }
+  const { access } = result;
+  if (
+    access.roles.some(
+      (assignment) => assignment.role === "super_admin" || assignment.role === "admin",
+    )
+  ) {
+    redirect(new URL("/", env.NEXT_PUBLIC_ADMIN_URL).toString());
+  }
+  if (!access.roles.some((assignment) => assignment.role === "student")) {
+    throw new AppError("FORBIDDEN", "This account does not have student access.");
+  }
+  redirect(safeNext(next));
+}
 
 export const passwordLoginAction = actionClient
   .metadata({ actionName: "auth.passwordLogin" })
@@ -40,7 +67,7 @@ export const passwordLoginAction = actionClient
       await supabase.auth.signOut();
       throw new AppError("FORBIDDEN", "Use a verified @svce.edu.in account.");
     }
-    redirect(safeNext(parsedInput.next));
+    await redirectSignedInUser(parsedInput.next);
   });
 
 /** Step 1: email a 6-digit code (and magic link). The Before-User-Created hook enforces the domain server-side. */
@@ -90,7 +117,7 @@ export const verifyOtpAction = actionClient
       await supabase.auth.signOut();
       throw new AppError("FORBIDDEN", "Use a verified @svce.edu.in account.");
     }
-    redirect(safeNext(parsedInput.next));
+    await redirectSignedInUser(parsedInput.next);
   });
 
 /** Google sign-in restricted to the college Workspace domain via `hd` (the DB hook re-checks). */
@@ -136,7 +163,7 @@ export const devPasswordAction = actionClient
       await supabase.auth.signOut();
       throw new AppError("FORBIDDEN", "Use a verified @svce.edu.in account.");
     }
-    redirect(safeNext(parsedInput.next));
+    await redirectSignedInUser(parsedInput.next);
   });
 
 export const requestPasswordResetAction = actionClient

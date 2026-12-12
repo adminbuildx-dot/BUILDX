@@ -3,7 +3,13 @@ import { createAdminClient } from "@buildx/db/admin";
 import { createClient } from "@buildx/db/server";
 import { DEV_USER, isDevAuthBypass } from "@buildx/db/dev-bypass";
 import type { Json } from "@buildx/db/types";
-import { type Permission, PERMISSIONS } from "@buildx/validators";
+import {
+  DEFAULT_ROLE_PERMISSIONS,
+  type Permission,
+  PERMISSIONS,
+  ROLES,
+  type Role,
+} from "@buildx/validators";
 import { isVerifiedStudentEmail } from "./email-policy";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -19,27 +25,78 @@ export const getUser = cache(async () => {
 });
 
 /** Roles + permissions for the current user, or null when signed out. Deduped per request. */
-export const getAccess = cache(async (): Promise<Access | null> => {
-  if (isDevAuthBypass()) return devAccess();
+export type AccessFailureReason =
+  | "dev_bypass"
+  | "signed_out"
+  | "email_unconfirmed"
+  | "role_lookup_failed"
+  | "no_role"
+  | "student_email_unverified";
+
+export type AccessResult =
+  | { access: Access; reason: null }
+  | { access: null; reason: Exclude<AccessFailureReason, "dev_bypass"> };
+
+function normalizeRole(value: unknown): Role | null {
+  if (typeof value !== "string") return null;
+  if (value === "buildx_admin") return "admin";
+  return (ROLES as readonly string[]).includes(value) ? (value as Role) : null;
+}
+
+function isPermission(value: unknown): value is Permission {
+  return typeof value === "string" && (PERMISSIONS as readonly string[]).includes(value);
+}
+
+export const getAccessResult = cache(async (): Promise<AccessResult> => {
+  if (isDevAuthBypass()) return { access: devAccess(), reason: null };
   const user = await getUser();
-  if (!user) return null;
+  if (!user) {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return { access: null, reason: "signed_out" };
+    return { access: null, reason: "email_unconfirmed" };
+  }
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("get_my_access");
-  if (error) return null;
-  const parsed = (data ?? {}) as { roles?: RoleAssignment[]; permissions?: Permission[] };
-  const roles = parsed.roles ?? [];
+  const { data: roleRows, error: roleError } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id);
+  if (roleError) return { access: null, reason: "role_lookup_failed" };
+  const roles: RoleAssignment[] = (roleRows ?? []).flatMap((row): RoleAssignment[] => {
+    const role = normalizeRole(row.role);
+    return role
+      ? [
+          {
+            role,
+            department_id: null,
+            institution_id: null,
+            permissions: DEFAULT_ROLE_PERMISSIONS[role],
+          },
+        ]
+      : [];
+  });
+  const permissions = [...new Set(roles.flatMap((role) => role.permissions))];
   if (
     roles.some((assignment) => assignment.role === "student") &&
     !isVerifiedStudentEmail(user.email, user.email_confirmed_at)
   ) {
-    return null;
+    return { access: null, reason: "student_email_unverified" };
   }
+  if (!roles.length) return { access: null, reason: "no_role" };
   return {
-    userId: user.id,
-    email: user.email ?? "",
-    roles,
-    permissions: parsed.permissions ?? [],
+    access: {
+      userId: user.id,
+      email: user.email ?? "",
+      roles,
+      permissions,
+    },
+    reason: null,
   };
+});
+
+export const getAccess = cache(async (): Promise<Access | null> => {
+  const result = await getAccessResult();
+  return result.access;
 });
 
 /** DEV_AUTH_BYPASS: a local super admin holding every permission (never in production). */
@@ -94,24 +151,26 @@ export async function audit(entry: {
   action: string;
   entityType: string;
   entityId?: string | null;
-  before?: unknown;
-  after?: unknown;
+  before?: Json;
+  after?: Json;
   impersonatorId?: string | null;
 }) {
   const meta = await requestMeta();
   const { error } = await createAdminClient()
-    .from("audit_logs")
+    .from("buildx_audit_logs")
     .insert({
       actor_id: entry.access.userId,
-      actor_email: entry.access.email,
-      impersonator_id: entry.impersonatorId ?? null,
       action: entry.action,
-      entity_type: entry.entityType,
+      entity_table: entry.entityType,
       entity_id: entry.entityId ?? null,
-      before: (entry.before ?? null) as Json,
-      after: (entry.after ?? null) as Json,
-      ip: meta.ip,
-      user_agent: meta.userAgent,
+      metadata: {
+        ...(entry.before === undefined ? {} : { before: entry.before }),
+        ...(entry.after === undefined ? {} : { after: entry.after }),
+        actor_email: entry.access.email,
+        impersonator_id: entry.impersonatorId ?? null,
+        ip: meta.ip,
+        user_agent: meta.userAgent,
+      },
     });
   if (error) console.error("[audit] failed to write audit log", error);
 }

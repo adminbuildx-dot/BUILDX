@@ -11,14 +11,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [profile, { data: notifications, error }] = await Promise.all([
     getProfile(supabase, access.userId),
     supabase
-      .from("notifications")
-      .select("id, title, body, href, read_at, created_at")
-      .eq("user_id", access.userId)
+      .from("buildx_notifications")
+      .select("id, title, message, read_at, is_read, created_at")
+      .eq("recipient_id", access.userId)
       .order("created_at", { ascending: false })
       .limit(10),
   ]);
 
-  if (!profile?.onboarded_at) {
+  if (!profile?.full_name || !profile.roll_number) {
     redirect("/onboarding");
   }
   if (error) throw error;
@@ -29,14 +29,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         user={{
           fullName: profile.full_name ?? access.email,
           email: access.email,
-          avatarUrl: profile.avatar_url,
+          avatarUrl: profile.avatar_path,
         }}
         notifications={(notifications ?? []).map((notification) => ({
           id: notification.id,
           title: notification.title,
-          body: notification.body,
-          href: notification.href,
-          readAt: notification.read_at,
+          body: notification.message,
+          href: null,
+          readAt: notification.read_at ?? (notification.is_read ? notification.created_at : null),
           createdAt: notification.created_at,
         }))}
       >

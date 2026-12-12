@@ -1,173 +1,198 @@
 "use client";
 
 import { Button } from "@buildx/ui/components/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@buildx/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@buildx/ui/components/card";
 import { FormField } from "@buildx/ui/components/form-field";
 import { Input, Textarea } from "@buildx/ui/components/input";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
-import { fieldError, firstError } from "@/lib/action-errors";
-import { createProjectAction } from "../actions";
+import { firstError } from "@/lib/action-errors";
+import { createProjectAction, searchStudentsAction } from "../actions";
 
-const selectClass =
-  "h-9 w-full rounded-md border bg-background px-3 text-sm shadow-xs focus-visible:outline-2 focus-visible:outline-ring";
-const list = (v: string) =>
-  v
-    .split(/[,\n]/)
-    .map((x) => x.trim())
-    .filter(Boolean);
+const list = (value: string) => [
+  ...new Set(
+    value
+      .split(/[,\n]/)
+      .map((item) => item.trim())
+      .filter(Boolean),
+  ),
+];
 
-export function NewProjectForm({ departments }: { departments: { id: string; label: string }[] }) {
-  const [kind, setKind] = useState<"solo" | "team">("solo");
-  const { execute, result, isPending } = useAction(createProjectAction);
-  const fe = (k: string) => fieldError(result, k);
+export function NewProjectForm() {
+  const [submissionType, setSubmissionType] = useState<"individual" | "team">("individual");
+  const [searchText, setSearchText] = useState("");
+  const [selectedStudents, setSelectedStudents] = useState<
+    { student_id: string; full_name: string; roll_number: string }[]
+  >([]);
+  const create = useAction(createProjectAction);
+  const search = useAction(searchStudentsAction);
 
   return (
-    <form
-      className="grid gap-6"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const fd = new FormData(e.currentTarget);
-        const s = (k: string) => String(fd.get(k) ?? "");
-        execute({
-          title: s("title"),
-          tagline: s("tagline"),
-          problem: s("problem") || undefined,
-          solution: s("solution") || undefined,
-          impact: s("impact") || undefined,
-          departmentId: s("departmentId"),
-          kind,
-          repoUrl: s("repoUrl"),
-          demoUrl: s("demoUrl"),
-          videoUrl: s("videoUrl"),
-          techStack: list(s("techStack")),
-          inviteEmails: kind === "team" ? list(s("inviteEmails")) : [],
-        });
-      }}
-    >
+    <div className="grid gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>Basics</CardTitle>
-          <CardDescription>What is it, in one line?</CardDescription>
+          <CardTitle>Submission details</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-5">
-          <FormField id="title" label="Project title" error={fe("title")}>
-            <Input name="title" required maxLength={100} />
+          <FormField id="submissionType" label="Submission type">
+            <div className="flex gap-2">
+              {(["individual", "team"] as const).map((type) => (
+                <Button
+                  key={type}
+                  type="button"
+                  size="sm"
+                  variant={submissionType === type ? "default" : "outline"}
+                  aria-pressed={submissionType === type}
+                  onClick={() => {
+                    setSubmissionType(type);
+                    if (type === "individual") setSelectedStudents([]);
+                  }}
+                >
+                  {type === "individual" ? "Individual" : "Team"}
+                </Button>
+              ))}
+            </div>
           </FormField>
-          <FormField
-            id="tagline"
-            label="Tagline"
-            description="Max 160 characters."
-            error={fe("tagline")}
-          >
-            <Input name="tagline" required maxLength={160} />
-          </FormField>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <FormField id="departmentId" label="Department" error={fe("departmentId")}>
-              <select name="departmentId" className={selectClass} required defaultValue="">
-                <option value="" disabled>
-                  Select
-                </option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-            <fieldset className="grid gap-2">
-              <legend className="text-sm font-medium">Built by</legend>
-              <div className="flex gap-2">
-                {(["solo", "team"] as const).map((k) => (
+          {submissionType === "team" ? (
+            <section className="grid gap-3" aria-label="Select team members">
+              <FormField
+                id="studentSearch"
+                label="Find teammates"
+                description="Search by name or roll number."
+              >
+                <div className="flex gap-2">
+                  <Input
+                    id="studentSearch"
+                    value={searchText}
+                    onChange={(event) => setSearchText(event.target.value)}
+                    maxLength={80}
+                  />
                   <Button
-                    key={k}
                     type="button"
-                    variant={kind === k ? "default" : "outline"}
-                    size="sm"
-                    aria-pressed={kind === k}
-                    onClick={() => setKind(k)}
+                    variant="outline"
+                    disabled={search.isPending || searchText.trim().length < 2}
+                    onClick={() => search.execute({ query: searchText.trim() })}
                   >
-                    {k === "solo" ? "Just me" : "A team"}
+                    {search.isPending ? "Searching…" : "Search"}
                   </Button>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-          {kind === "team" ? (
-            <FormField
-              id="inviteEmails"
-              label="Invite teammates"
-              description="College emails, comma separated (max 8). They'll get an email invite."
-              error={fe("inviteEmails")}
-            >
-              <Textarea name="inviteEmails" rows={2} />
-            </FormField>
+                </div>
+              </FormField>
+              {search.result.data?.length ? (
+                <ul className="grid gap-2">
+                  {search.result.data.map((student) => {
+                    const selected = selectedStudents.some(
+                      (item) => item.student_id === student.student_id,
+                    );
+                    return (
+                      <li key={student.student_id}>
+                        <Button
+                          type="button"
+                          variant={selected ? "secondary" : "outline"}
+                          size="sm"
+                          aria-pressed={selected}
+                          onClick={() =>
+                            setSelectedStudents((current) =>
+                              selected
+                                ? current.filter((item) => item.student_id !== student.student_id)
+                                : [...current, student],
+                            )
+                          }
+                        >
+                          {student.full_name} · {student.roll_number}
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+              {search.result.serverError ? (
+                <p role="alert" className="text-danger text-sm">
+                  {firstError(search.result)}
+                </p>
+              ) : null}
+              <p className="text-muted-foreground text-sm">
+                Selected:{" "}
+                {selectedStudents.length
+                  ? selectedStudents.map((student) => student.full_name).join(", ")
+                  : "no teammates"}
+              </p>
+            </section>
           ) : null}
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Story</CardTitle>
-          <CardDescription>
-            Reviewers score problem, solution and impact against the rubric.
-          </CardDescription>
+          <CardTitle>Project</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-5">
-          <FormField id="problem" label="Problem" error={fe("problem")}>
-            <Textarea name="problem" rows={4} />
-          </FormField>
-          <FormField id="solution" label="Solution" error={fe("solution")}>
-            <Textarea name="solution" rows={4} />
-          </FormField>
-          <FormField id="impact" label="Impact" error={fe("impact")}>
-            <Textarea name="impact" rows={3} />
-          </FormField>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Links & stack</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-5 sm:grid-cols-2">
-          <FormField id="repoUrl" label="Repository URL" error={fe("repoUrl")}>
-            <Input name="repoUrl" type="url" placeholder="https://github.com/…" />
-          </FormField>
-          <FormField id="demoUrl" label="Live demo URL" error={fe("demoUrl")}>
-            <Input name="demoUrl" type="url" />
-          </FormField>
-          <FormField id="videoUrl" label="Demo video URL" error={fe("videoUrl")}>
-            <Input name="videoUrl" type="url" placeholder="YouTube or Drive link" />
+          <FormField id="title" label="Project title">
+            <Input id="title" name="title" form="project-submission" required maxLength={120} />
           </FormField>
           <FormField
-            id="techStack"
-            label="Tech stack"
-            description="Comma separated"
-            error={fe("techStack")}
+            id="description"
+            label="Description"
+            description="Explain the problem and what your project does."
           >
-            <Input name="techStack" placeholder="Next.js, Supabase, Flutter" />
+            <Textarea
+              id="description"
+              name="description"
+              form="project-submission"
+              rows={7}
+              required
+              maxLength={10000}
+            />
           </FormField>
-          {/* TODO(portal): cover image + gallery via FileUploader + presignUploadAction (kind projectImage). */}
+          <FormField id="category" label="Category">
+            <Input id="category" name="category" form="project-submission" maxLength={80} />
+          </FormField>
+          <FormField id="technologies" label="Technologies" description="Comma-separated values.">
+            <Input
+              id="technologies"
+              name="technologies"
+              form="project-submission"
+              maxLength={1000}
+            />
+          </FormField>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <FormField id="githubUrl" label="GitHub URL">
+              <Input id="githubUrl" name="githubUrl" form="project-submission" type="url" />
+            </FormField>
+            <FormField id="demoUrl" label="Demo URL">
+              <Input id="demoUrl" name="demoUrl" form="project-submission" type="url" />
+            </FormField>
+          </div>
         </CardContent>
       </Card>
 
-      {result.serverError ? (
-        <p role="alert" className="text-danger text-sm font-medium">
-          {firstError(result)}
-        </p>
-      ) : null}
-      <div className="flex justify-end">
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Creating…" : "Create draft"}
-        </Button>
-      </div>
-    </form>
+      <form
+        id="project-submission"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          create.execute({
+            title: String(form.get("title") ?? ""),
+            description: String(form.get("description") ?? ""),
+            submissionType,
+            memberIds: selectedStudents.map((student) => student.student_id),
+            category: String(form.get("category") ?? ""),
+            technologies: list(String(form.get("technologies") ?? "")),
+            githubUrl: String(form.get("githubUrl") ?? ""),
+            demoUrl: String(form.get("demoUrl") ?? ""),
+          });
+        }}
+      >
+        {create.result.serverError ? (
+          <p role="alert" className="text-danger text-sm font-medium">
+            {firstError(create.result)}
+          </p>
+        ) : null}
+        <div className="flex justify-end">
+          <Button type="submit" disabled={create.isPending}>
+            {create.isPending ? "Submitting…" : "Submit for review"}
+          </Button>
+        </div>
+      </form>
+    </div>
   );
 }

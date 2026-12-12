@@ -1,35 +1,42 @@
 import { requireAccess } from "@buildx/auth/server";
-import { linkedInAddToProfileUrl, verifyUrl } from "@buildx/certificates";
+import { linkedInAddToProfileUrl } from "@buildx/certificates";
 import { createClient } from "@buildx/db/server";
 import { PageHeader } from "@buildx/ui/blocks/page-header";
 import { EmptyState } from "@buildx/ui/blocks/states";
 import { Badge } from "@buildx/ui/components/badge";
 import { Button } from "@buildx/ui/components/button";
 import { formatDate } from "@buildx/utils";
-import { Award, Download, Share2 } from "lucide-react";
+import { Award, ExternalLink, Share2 } from "lucide-react";
 import type { Metadata } from "next";
-import { downloadCertificateAction } from "./actions";
 
 export const metadata: Metadata = { title: "Certificates" };
 
+function safeExternalUrl(value: string | null) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function CertificatesPage() {
   const access = await requireAccess();
-  const { data } = await (
+  const { data: certs, error } = await (
     await createClient()
   )
-    .from("certificates")
-    .select("id, code, title, recipient_name, issued_at, status, pdf_key")
-    .eq("recipient_id", access.userId)
+    .from("buildx_certificates")
+    .select(
+      "id, certificate_number, certificate_title, issuing_organization, issued_at, status, certificate_url",
+    )
+    .eq("student_id", access.userId)
     .order("issued_at", { ascending: false });
-  const certs = data ?? [];
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://buildxsvce.me";
+  if (error) throw error;
 
   return (
     <div className="max-w-4xl">
-      <PageHeader
-        title="Certificates"
-        description="Every certificate has a public verification page and a QR code."
-      />
+      <PageHeader title="Certificates" description="Certificates issued to your student profile." />
       {certs.length === 0 ? (
         <EmptyState
           icon={Award}
@@ -39,47 +46,47 @@ export default async function CertificatesPage() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {certs.map((c) => {
-            const url = verifyUrl(site, c.code);
+            const url = safeExternalUrl(c.certificate_url);
             return (
               <li
                 key={c.id}
                 className="bg-card shadow-card flex flex-col gap-3 rounded-xl border p-5"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-medium">{c.title}</p>
+                  <p className="font-medium">{c.certificate_title}</p>
                   {c.status === "revoked" ? (
                     <Badge variant="danger">Revoked</Badge>
                   ) : (
-                    <Badge variant="success">Valid</Badge>
+                    <Badge variant="success">{c.status}</Badge>
                   )}
                 </div>
                 <p className="text-muted-foreground text-sm">
-                  Issued {formatDate(c.issued_at)} · <span className="font-mono">{c.code}</span>
+                  Issued {formatDate(c.issued_at)} ·{" "}
+                  <span className="font-mono">{c.certificate_number}</span>
                 </p>
+                {c.issuing_organization ? (
+                  <p className="text-muted-foreground text-sm">{c.issuing_organization}</p>
+                ) : null}
                 <div className="mt-auto flex flex-wrap gap-2">
-                  {c.pdf_key && c.status !== "revoked" ? (
-                    <form action={downloadCertificateAction.bind(null, c.id)}>
-                      <Button size="sm" variant="outline" type="submit">
-                        <Download className="size-4" aria-hidden /> PDF
-                      </Button>
-                    </form>
+                  {url ? (
+                    <Button asChild size="sm" variant="outline">
+                      <a href={url} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink className="size-4" aria-hidden /> Open certificate
+                      </a>
+                    </Button>
                   ) : null}
-                  <Button asChild size="sm" variant="outline">
-                    <a href={url} target="_blank" rel="noreferrer">
-                      Verify page
-                    </a>
-                  </Button>
-                  {c.status !== "revoked" ? (
+                  {url && c.status !== "revoked" ? (
                     <Button asChild size="sm" variant="outline">
                       <a
                         href={linkedInAddToProfileUrl({
-                          name: c.title,
-                          code: c.code,
+                          name: c.certificate_title,
+                          code: c.certificate_number,
                           issuedAt: c.issued_at,
                           url,
+                          organizationName: c.issuing_organization ?? undefined,
                         })}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                       >
                         <Share2 className="size-4" aria-hidden /> Add to LinkedIn
                       </a>

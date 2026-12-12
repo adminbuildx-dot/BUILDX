@@ -36,6 +36,10 @@ export function isStaff(access: Access | null | undefined) {
   return !!access?.roles.some((r) => STAFF.includes(r.role));
 }
 
+export function isStaffRole(role: Role) {
+  return STAFF.includes(role);
+}
+
 /**
  * Pure permission check used on server and client. Mirrors SQL `authz.has_permission`:
  * a department-scoped role only grants the permission inside its department.

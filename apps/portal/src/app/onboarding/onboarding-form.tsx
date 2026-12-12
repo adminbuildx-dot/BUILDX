@@ -7,19 +7,13 @@ import { useAction } from "next-safe-action/hooks";
 import { fieldError, firstError } from "@/lib/action-errors";
 import { completeOnboardingAction } from "./actions";
 
-const selectClass =
-  "h-9 w-full rounded-md border bg-background px-3 text-sm shadow-xs focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-danger";
-
 export function OnboardingForm({
-  departments,
   defaults,
 }: {
-  departments: { id: string; label: string }[];
-  defaults: { fullName: string; handle: string };
+  defaults: { fullName: string; rollNumber: string; phoneNumber: string };
 }) {
   const { execute, result, isPending } = useAction(completeOnboardingAction);
   const fe = (k: string) => fieldError(result, k);
-  const thisYear = new Date().getFullYear();
 
   return (
     <form
@@ -30,10 +24,8 @@ export function OnboardingForm({
         const s = (k: string) => String(fd.get(k) ?? "");
         execute({
           fullName: s("fullName"),
-          handle: s("handle"),
-          departmentId: s("departmentId"),
-          graduationYear: s("graduationYear"),
           rollNumber: s("rollNumber"),
+          phoneNumber: s("phoneNumber"),
           skills: s("skills")
             .split(",")
             .map((x) => x.trim())
@@ -50,42 +42,21 @@ export function OnboardingForm({
           <Input name="fullName" defaultValue={defaults.fullName} autoComplete="name" required />
         </FormField>
         <FormField
-          id="handle"
-          label="Handle"
-          description="buildxsvce.me/u/your-handle"
-          error={fe("handle")}
-        >
-          <Input name="handle" defaultValue={defaults.handle} required />
-        </FormField>
-        <FormField id="departmentId" label="Department" error={fe("departmentId")}>
-          <select name="departmentId" className={selectClass} required defaultValue="">
-            <option value="" disabled>
-              Select your department
-            </option>
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.label}
-              </option>
-            ))}
-          </select>
-        </FormField>
-        <FormField id="graduationYear" label="Graduation year" error={fe("graduationYear")}>
-          <Input
-            name="graduationYear"
-            type="number"
-            min={thisYear - 1}
-            max={thisYear + 6}
-            defaultValue={thisYear + 2}
-            required
-          />
-        </FormField>
-        <FormField
           id="rollNumber"
           label="Roll / register number"
           description="Only visible to staff."
           error={fe("rollNumber")}
         >
-          <Input name="rollNumber" required />
+          <Input name="rollNumber" defaultValue={defaults.rollNumber} required />
+        </FormField>
+        <FormField id="phoneNumber" label="Phone number">
+          <Input
+            name="phoneNumber"
+            type="tel"
+            placeholder="+91 98..."
+            defaultValue={defaults.phoneNumber}
+            required
+          />
         </FormField>
         <FormField
           id="skills"

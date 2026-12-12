@@ -1,107 +1,85 @@
-import { can, requirePermission } from "@buildx/auth/server";
+import { requirePermission } from "@buildx/auth/server";
 import { createClient } from "@buildx/db/server";
 import { PageHeader } from "@buildx/ui/blocks/page-header";
 import { Badge } from "@buildx/ui/components/badge";
-import { Card, CardContent, CardHeader } from "@buildx/ui/components/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@buildx/ui/components/card";
 import { formatDateTime } from "@buildx/utils";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { emailFrameDoc, sanitizeEmailHtml } from "@/lib/sanitize-email";
-import { ReplyBox, ThreadStatusSelect } from "./thread-controls";
+import { TicketReplyBox } from "./thread-controls";
 
-export const metadata: Metadata = { title: "Thread" };
+export const metadata: Metadata = { title: "Support ticket" };
 
-function escapeText(t: string) {
-  return t
-    .replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!)
-    .replace(/\n/g, "<br>");
-}
-
-export default async function ThreadPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SupportTicketPage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePermission("tickets:read");
   const { id } = await params;
-  const access = await requirePermission("email:read");
   const supabase = await createClient();
-  const { data: thread } = await supabase
-    .from("inbox_threads")
-    .select("id, subject, mailbox, status, is_spam")
+  const { data: ticket, error: ticketError } = await supabase
+    .from("buildx_support_tickets")
+    .select("id, ticket_number, subject, description, status, priority, submitted_by, created_at")
     .eq("id", id)
     .maybeSingle();
-  if (!thread) notFound();
-  const [{ data: messages }, { data: identities }] = await Promise.all([
-    supabase
-      .from("inbox_messages")
-      .select(
-        "id, direction, from_email, from_name, to_emails, subject, text_body, html_body, received_at, is_internal_note",
-      )
-      .eq("thread_id", id)
-      .order("received_at", { ascending: true }),
-    supabase
-      .from("email_identities")
-      .select("id, display_name, local_part, domain, allowed_roles, is_default")
-      .eq("is_active", true),
-  ]);
-  const myRoles = new Set(access.roles.map((r) => r.role));
-  const usable = (identities ?? []).filter(
-    (i) => i.allowed_roles.length === 0 || i.allowed_roles.some((r) => myRoles.has(r)),
+  if (ticketError) throw ticketError;
+  if (!ticket) notFound();
+
+  const { data: messages, error: messagesError } = await supabase
+    .from("buildx_support_messages")
+    .select("id, sender_id, message, created_at")
+    .eq("ticket_id", id)
+    .order("created_at", { ascending: true });
+  if (messagesError) throw messagesError;
+
+  const senderIds = [
+    ...new Set([ticket.submitted_by, ...(messages ?? []).map((item) => item.sender_id)]),
+  ];
+  const { data: profiles, error: profilesError } = await supabase
+    .from("profiles")
+    .select("id, full_name")
+    .in("id", senderIds);
+  if (profilesError) throw profilesError;
+  const names = new Map(
+    (profiles ?? []).map((profile) => [profile.id, profile.full_name ?? "BuildX user"]),
   );
-  const preferred =
-    usable.find((i) => thread.mailbox.startsWith(`${i.local_part}@`)) ??
-    usable.find((i) => i.is_default) ??
-    usable[0];
 
   return (
     <div className="grid max-w-4xl gap-4">
       <PageHeader
-        title={thread.subject}
-        description={thread.mailbox}
-        breadcrumbs={[{ label: "Inbox", href: "/inbox" }, { label: thread.subject }]}
-        actions={
-          can(access, "email:send") ? (
-            <ThreadStatusSelect threadId={thread.id} status={thread.status} />
-          ) : (
-            <Badge>{thread.status}</Badge>
-          )
-        }
+        title={ticket.subject}
+        description={`${ticket.ticket_number} · Submitted by ${names.get(ticket.submitted_by) ?? "BuildX user"}`}
+        breadcrumbs={[
+          { label: "Support tickets", href: "/inbox" },
+          { label: ticket.ticket_number },
+        ]}
+        actions={<Badge>{ticket.status}</Badge>}
       />
-      {(messages ?? []).map((m) => (
-        <Card
-          key={m.id}
-          className={m.direction === "outbound" ? "border-primary/30 bg-primary/5" : undefined}
-        >
-          <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 pb-3">
-            <div className="min-w-0 text-sm">
-              <p className="truncate font-medium">
-                {m.from_name ? `${m.from_name} <${m.from_email}>` : m.from_email}
-              </p>
-              <p className="text-muted-foreground truncate text-xs">to {m.to_emails.join(", ")}</p>
-            </div>
-            <span className="text-muted-foreground shrink-0 text-xs">
-              {formatDateTime(m.received_at)}
-            </span>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-3">
+          <CardTitle className="text-base">Request</CardTitle>
+          <span className="text-muted-foreground text-sm">{ticket.priority}</span>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground mb-3 text-sm">{formatDateTime(ticket.created_at)}</p>
+          <p className="text-sm whitespace-pre-wrap">{ticket.description}</p>
+        </CardContent>
+      </Card>
+      {(messages ?? []).map((message) => (
+        <Card key={message.id}>
+          <CardHeader>
+            <CardTitle className="text-sm">
+              {names.get(message.sender_id) ?? "BuildX user"}
+            </CardTitle>
+            <p className="text-muted-foreground text-xs">{formatDateTime(message.created_at)}</p>
           </CardHeader>
           <CardContent>
-            <iframe
-              title={`Message from ${m.from_email}`}
-              sandbox="allow-popups allow-popups-to-escape-sandbox"
-              referrerPolicy="no-referrer"
-              className="h-80 w-full resize-y rounded-md border bg-white"
-              srcDoc={emailFrameDoc(
-                m.html_body ? sanitizeEmailHtml(m.html_body) : escapeText(m.text_body ?? ""),
-              )}
-            />
+            <p className="text-sm whitespace-pre-wrap">{message.message}</p>
           </CardContent>
         </Card>
       ))}
-      {can(access, "email:send") && preferred ? (
-        <ReplyBox
-          threadId={thread.id}
-          identities={usable.map((i) => ({
-            id: i.id,
-            label: `${i.display_name} <${i.local_part}@${i.domain}>`,
-          }))}
-          defaultIdentityId={preferred.id}
-        />
-      ) : null}
+      <TicketReplyBox ticketId={ticket.id} />
+      <Link href="/inbox" className="text-primary text-sm underline">
+        Back to support tickets
+      </Link>
     </div>
   );
 }

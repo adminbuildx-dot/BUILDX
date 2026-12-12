@@ -10,8 +10,16 @@ describe("resolveRoleRedirect", () => {
 
   it("preserves an admin deep link for staff", () => {
     expect(
-      resolveRoleRedirect(["principal"], `${adminUrl}/approvals?status=pending`, adminUrl),
+      resolveRoleRedirect(["buildx_admin"], `${adminUrl}/approvals?status=pending`, adminUrl),
     ).toBe(`${adminUrl}/approvals?status=pending`);
+  });
+
+  it("recognizes the live BuildX administrator role", () => {
+    expect(resolveRoleRedirect(["buildx_admin"], null, adminUrl)).toBe(`${adminUrl}/`);
+  });
+
+  it("does not grant future staff roles admin access", () => {
+    expect(resolveRoleRedirect(["principal"], null, adminUrl)).toBe("/forbidden");
   });
 
   it("sends students to the student dashboard and rejects admin destinations", () => {

@@ -1,5 +1,4 @@
 import { UIProviders } from "@/components/blocks/theme";
-import { StudentStoreProvider } from "@/lib/student-store";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -23,11 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-svh font-sans">
-        <UIProviders>
-          <StudentStoreProvider>
-            {children}
-          </StudentStoreProvider>
-        </UIProviders>
+        <UIProviders>{children}</UIProviders>
       </body>
     </html>
   );

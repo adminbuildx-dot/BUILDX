@@ -3,18 +3,13 @@ import { z } from "zod";
 
 export const env = createEnv({
   server: {
-    SUPABASE_SECRET_KEY: z.string().min(1),
-    R2_ACCOUNT_ID: z.string().min(1),
-    R2_ACCESS_KEY_ID: z.string().min(1),
-    R2_SECRET_ACCESS_KEY: z.string().min(1),
-    R2_PUBLIC_BUCKET: z.string().min(1),
-    R2_PRIVATE_BUCKET: z.string().min(1),
     /** Local-only escape hatch so seeded users can sign in without email. Never set in production. */
     ALLOW_DEV_PASSWORD_LOGIN: z.enum(["true", "false"]).default("false"),
   },
   client: {
     NEXT_PUBLIC_SUPABASE_URL: z.url(),
-    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
     NEXT_PUBLIC_SITE_URL: z.url(),
     NEXT_PUBLIC_APP_URL: z.url(),
     NEXT_PUBLIC_ADMIN_URL: z.url(),
@@ -27,6 +22,7 @@ export const env = createEnv({
   experimental__runtimeEnv: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_ADMIN_URL: process.env.NEXT_PUBLIC_ADMIN_URL,
@@ -39,6 +35,14 @@ export const env = createEnv({
   skipValidation: !!process.env.SKIP_ENV_VALIDATION,
   emptyStringAsUndefined: true,
 });
+
+if (
+  !process.env.SKIP_ENV_VALIDATION &&
+  !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() &&
+  !env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
+) {
+  throw new Error("Set NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY or NEXT_PUBLIC_SUPABASE_ANON_KEY.");
+}
 
 // `?? ` covers SKIP_ENV_VALIDATION builds, where zod defaults are not applied.
 // UI validation is fixed to the student domain. The database Auth hook is the server authority.

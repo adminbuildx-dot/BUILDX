@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { DESIGN_IMAGES } from "../assets/designImages";
 import { SafeImage } from "../components/SafeImage";
-import { CATEGORIES, DEPARTMENTS, DOMAIN_SPOTLIGHTS } from "../data/mockData";
+import { CATEGORIES, DEPARTMENTS } from "../data/taxonomy";
 import { AppRoute, DepartmentCode, Project, ProjectCategory } from "../types";
 
 interface ExploreDiscoveryPageProps {
@@ -82,16 +82,16 @@ export const ExploreDiscoveryPage: React.FC<ExploreDiscoveryPageProps> = ({
           p.title.toLowerCase().includes(q) ||
           p.shortDesc.toLowerCase().includes(q) ||
           p.tags.some((t) => t.toLowerCase().includes(q)) ||
-          p.uploadedBy.toLowerCase().includes(q) ||
-          p.department.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q)
+          (p.uploadedBy ?? "").toLowerCase().includes(q) ||
+          (p.department ?? "").toLowerCase().includes(q) ||
+          (p.category ?? "").toLowerCase().includes(q)
         );
       });
 
     return [...base].sort((a, b) => {
-      if (sortBy === "likes") return b.likes - a.likes;
+      if (sortBy === "likes") return (b.likes ?? 0) - (a.likes ?? 0);
       if (sortBy === "score") return (b.verificationScore ?? 0) - (a.verificationScore ?? 0);
-      return b.views - a.views;
+      return (b.views ?? 0) - (a.views ?? 0);
     });
   }, [verifiedProjects, selectedDept, selectedCat, searchInput, sortBy]);
 
@@ -538,15 +538,15 @@ export const ExploreDiscoveryPage: React.FC<ExploreDiscoveryPageProps> = ({
                     <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
                       <div className="flex min-w-0 items-center gap-2">
                         <SafeImage
-                          src={project.authorAvatar}
-                          alt={project.uploadedBy}
+                          src={project.authorAvatar ?? ""}
+                          alt={project.uploadedBy ?? ""}
                           className="h-6 w-6 shrink-0 rounded-full object-cover"
                         />
                         <span className="truncate text-xs font-semibold text-slate-700">
-                          By {project.uploadedBy}
+                          {project.uploadedBy ? `By ${project.uploadedBy}` : null}
                         </span>
                         <span className="shrink-0 rounded-md bg-[#EBF3FF] px-2 py-0.5 text-[10px] font-extrabold text-[#0055F5]">
-                          {project.department}
+                          {project.department ?? null}
                         </span>
                       </div>
 
@@ -628,14 +628,20 @@ export const ExploreDiscoveryPage: React.FC<ExploreDiscoveryPageProps> = ({
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {DOMAIN_SPOTLIGHTS.map((dom) => {
-              const Icon = getDomainIcon(dom.category);
-              const isSelected = selectedCat === dom.category;
+            {CATEGORIES.map((category) => {
+              const Icon = getDomainIcon(category);
+              const isSelected = selectedCat === category;
+              const categoryProjects = verifiedProjects.filter(
+                (project) => project.category === category,
+              );
+              const categoryTags = [
+                ...new Set(categoryProjects.flatMap((project) => project.tags)),
+              ].slice(0, 3);
               return (
                 <button
-                  key={dom.id}
+                  key={category}
                   type="button"
-                  onClick={() => handleSelectCategory(dom.category)}
+                  onClick={() => handleSelectCategory(category)}
                   className={`group flex cursor-pointer flex-col justify-between gap-4 rounded-3xl border bg-white p-6 text-left transition-all ${
                     isSelected
                       ? "border-[#0055F5] shadow-lg ring-2 ring-[#0055F5]/20"
@@ -644,30 +650,30 @@ export const ExploreDiscoveryPage: React.FC<ExploreDiscoveryPageProps> = ({
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <div
-                        className={`h-11 w-11 rounded-2xl ${dom.accentBg} ${dom.accentText} flex items-center justify-center`}
-                      >
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EBF3FF] text-[#0055F5]">
                         <Icon className="h-5 w-5" />
                       </div>
                       <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500 tabular-nums">
-                        {dom.countLabel}
+                        {categoryProjects.length} projects
                       </span>
                     </div>
 
                     <h3 className="font-display text-lg font-bold text-[#0B1026] transition-colors group-hover:text-[#0055F5]">
-                      {dom.title}
+                      {category}
                     </h3>
-                    <p className="text-xs leading-relaxed text-slate-600">{dom.description}</p>
+                    <p className="text-xs leading-relaxed text-slate-600">
+                      Approved {category} projects from BuildX students.
+                    </p>
                   </div>
 
                   <div className="flex items-center justify-between border-t border-slate-100 pt-3">
                     <div className="flex gap-1.5">
-                      {dom.tags.map((t) => (
+                      {categoryTags.map((tag) => (
                         <span
-                          key={t}
+                          key={tag}
                           className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600"
                         >
-                          {t}
+                          {tag}
                         </span>
                       ))}
                     </div>

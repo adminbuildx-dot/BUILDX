@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { DESIGN_IMAGES } from "../assets/designImages";
 import { SafeImage } from "../components/SafeImage";
-import { DEPARTMENTS } from "../data/mockData";
+import { DEPARTMENTS } from "../data/taxonomy";
 import { DepartmentCode, UserProfile } from "../types";
 
 interface EditProfilePageProps {

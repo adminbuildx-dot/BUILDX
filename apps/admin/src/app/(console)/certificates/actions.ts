@@ -2,103 +2,66 @@
 
 import { permissionActionClient } from "@buildx/auth/actions";
 import { audit } from "@buildx/auth/server";
-import { createAdminClient } from "@buildx/db/admin";
 import { createClient } from "@buildx/db/server";
-import type { Json } from "@buildx/db/types";
 import { AppError } from "@buildx/utils";
-import { issueCertificatesSchema, revokeCertificateSchema } from "@buildx/validators";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-const issueByEmailSchema = issueCertificatesSchema.omit({ recipientIds: true }).extend({
-  recipientEmails: z
-    .array(z.email().transform((e) => e.toLowerCase()))
-    .min(1)
-    .max(1000),
+const issueCertificateSchema = z.object({
+  studentId: z.uuid(),
+  certificateNumber: z.string().trim().min(1).max(100),
+  title: z.string().trim().min(1).max(200),
+  description: z.string().trim().max(5000).optional(),
+  issuingOrganization: z.string().trim().max(200).optional(),
 });
 
-/** Message consumed by services/jobs (certificates queue): render PDF → R2 → certificates row → outbox email. */
-export type CertificateJob = {
-  templateId: string;
-  title: string;
-  recipientId: string;
-  eventId: string | null;
-  projectId: string | null;
-  identityId: string | null;
-  attachPdf: boolean;
-  issuedBy: string;
-};
-
-/**
- * Bulk issue: resolves emails → profiles and enqueues one pgmq message per recipient.
- * Rendering happens in the jobs worker so a 500-person event doesn't block a request.
- */
-export const issueCertificatesAction = permissionActionClient("certificates:issue")
+export const issueCertificateAction = permissionActionClient("certificates:issue")
   .metadata({ actionName: "certificates.issue" })
-  .inputSchema(issueByEmailSchema)
-  .action(async ({ parsedInput: input, ctx: { access } }) => {
-    const admin = createAdminClient();
-    const emails = [...new Set(input.recipientEmails)];
-    const { data: profiles, error } = await admin
-      .from("profiles")
-      .select("id, email")
-      .in("email", emails)
-      .is("deleted_at", null);
-    if (error) throw error;
-    const found = new Set((profiles ?? []).map((p) => p.email));
-    const missing = emails.filter((e) => !found.has(e));
-    if (!profiles?.length)
-      throw new AppError("VALIDATION", "None of those emails belong to BuildX users.");
-
-    const messages = profiles.map((p): CertificateJob => ({
-      templateId: input.templateId,
-      title: input.title,
-      recipientId: p.id,
-      eventId: input.eventId ?? null,
-      projectId: input.projectId ?? null,
-      identityId: input.identityId ?? null,
-      attachPdf: input.attachPdf,
-      issuedBy: access.userId,
-    }));
-    // queue_send is service-role only; permission was checked above.
-    for (const message of messages) {
-      const { error: qErr } = await admin.rpc("queue_send", {
-        p_queue: "certificates",
-        p_message: message as unknown as Json,
-      });
-      if (qErr) throw qErr;
+  .inputSchema(issueCertificateSchema)
+  .action(async ({ parsedInput, ctx: { access } }) => {
+    const supabase = await createClient();
+    const { data: certificateId, error } = await supabase.rpc("issue_buildx_certificate", {
+      p_student_id: parsedInput.studentId,
+      p_certificate_number: parsedInput.certificateNumber,
+      p_certificate_title: parsedInput.title,
+      p_description: parsedInput.description || undefined,
+      p_issuing_organization: parsedInput.issuingOrganization || undefined,
+    });
+    if (error) {
+      throw new AppError(
+        error.code === "42501" ? "FORBIDDEN" : "VALIDATION",
+        error.code === "42501"
+          ? "You are not allowed to issue certificates."
+          : "The certificate could not be issued. Verify the student ID and certificate number.",
+      );
     }
+
     await audit({
       access,
-      action: "certificates.issue_queued",
-      entityType: "certificate_template",
-      entityId: input.templateId,
-      after: { count: messages.length, title: input.title },
+      action: "certificates.issued",
+      entityType: "buildx_certificates",
+      entityId: certificateId,
     });
     revalidatePath("/certificates");
-    return { queued: messages.length, missing };
+    return { id: certificateId };
   });
 
 export const revokeCertificateAction = permissionActionClient("certificates:revoke")
   .metadata({ actionName: "certificates.revoke" })
-  .inputSchema(revokeCertificateSchema)
+  .inputSchema(z.object({ certificateId: z.uuid(), reason: z.string().trim().min(3).max(1000) }))
   .action(async ({ parsedInput, ctx: { access } }) => {
     const supabase = await createClient();
-    const { error } = await supabase
-      .from("certificates")
-      .update({
-        status: "revoked",
-        revoked_at: new Date().toISOString(),
-        revoked_reason: parsedInput.reason,
-        revoked_by: access.userId,
-      })
-      .eq("id", parsedInput.certificateId)
-      .eq("status", "valid");
-    if (error) throw error;
+    const { data, error } = await supabase.rpc("revoke_buildx_certificate", {
+      p_certificate_id: parsedInput.certificateId,
+      p_reason: parsedInput.reason,
+    });
+    if (error) throw new AppError("INTERNAL", "The certificate could not be revoked.");
+    if (!data) throw new AppError("CONFLICT", "The certificate was not revoked.");
+
     await audit({
       access,
       action: "certificates.revoked",
-      entityType: "certificate",
+      entityType: "buildx_certificates",
       entityId: parsedInput.certificateId,
       after: { reason: parsedInput.reason },
     });

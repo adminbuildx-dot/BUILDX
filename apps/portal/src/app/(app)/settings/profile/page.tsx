@@ -3,22 +3,27 @@ import { createClient } from "@buildx/db/server";
 import { PageHeader } from "@buildx/ui/blocks/page-header";
 import { Card, CardContent } from "@buildx/ui/components/card";
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Edit profile" };
 
 export default async function EditProfilePage() {
   const access = await requireAccess();
-  const { data: profile, error } = await (await createClient())
+  const supabase = await createClient();
+  const { data: profile, error } = await supabase
     .from("profiles")
-    .select("full_name, handle, github_url, linkedin_url, bio, onboarded_at")
+    .select("full_name, bio")
     .eq("id", access.userId)
     .maybeSingle();
+  const { data: links, error: linksError } = await supabase
+    .from("student_professional_links")
+    .select("platform, url")
+    .eq("student_id", access.userId);
 
   if (error) throw error;
+  if (linksError) throw linksError;
   if (!profile) notFound();
-  if (!profile.onboarded_at) redirect("/onboarding");
 
   return (
     <div className="max-w-3xl">
@@ -32,10 +37,12 @@ export default async function EditProfilePage() {
           <ProfileForm
             values={{
               fullName: profile.full_name ?? "",
-              handle: profile.handle ?? "",
-              githubUrl: profile.github_url ?? "",
-              linkedinUrl: profile.linkedin_url ?? "",
+              githubUrl: links?.find((link) => link.platform.toLowerCase() === "github")?.url ?? "",
+              linkedinUrl:
+                links?.find((link) => link.platform.toLowerCase() === "linkedin")?.url ?? "",
               bio: profile.bio ?? "",
+              portfolioUrl:
+                links?.find((link) => link.platform.toLowerCase() === "portfolio")?.url ?? "",
             }}
           />
         </CardContent>

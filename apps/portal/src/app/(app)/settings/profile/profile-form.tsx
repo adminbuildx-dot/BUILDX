@@ -10,9 +10,9 @@ import { updateProfileAction } from "./actions";
 
 export type ProfileFormValues = {
   fullName: string;
-  handle: string;
   githubUrl: string;
   linkedinUrl: string;
+  portfolioUrl: string;
   bio: string;
 };
 
@@ -35,9 +35,9 @@ export function ProfileForm({ values }: { values: ProfileFormValues }) {
         const value = (key: string) => String(formData.get(key) ?? "");
         execute({
           fullName: value("fullName"),
-          handle: value("handle"),
           githubUrl: value("githubUrl"),
           linkedinUrl: value("linkedinUrl"),
+          portfolioUrl: value("portfolioUrl"),
           bio: value("bio"),
         });
       }}
@@ -46,19 +46,14 @@ export function ProfileForm({ values }: { values: ProfileFormValues }) {
         <FormField id="fullName" label="Full name" error={fe("fullName")}>
           <Input name="fullName" defaultValue={values.fullName} autoComplete="name" required />
         </FormField>
-        <FormField
-          id="handle"
-          label="Handle"
-          description="Use lowercase letters, numbers and hyphens."
-          error={fe("handle")}
-        >
-          <Input name="handle" defaultValue={values.handle} required />
-        </FormField>
         <FormField id="githubUrl" label="GitHub URL" error={fe("githubUrl")}>
           <Input name="githubUrl" type="url" defaultValue={values.githubUrl} />
         </FormField>
         <FormField id="linkedinUrl" label="LinkedIn URL" error={fe("linkedinUrl")}>
           <Input name="linkedinUrl" type="url" defaultValue={values.linkedinUrl} />
+        </FormField>
+        <FormField id="portfolioUrl" label="Portfolio URL">
+          <Input name="portfolioUrl" type="url" defaultValue={values.portfolioUrl} />
         </FormField>
       </div>
       <FormField id="bio" label="Short bio" error={fe("bio")}>

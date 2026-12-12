@@ -12,7 +12,7 @@ import { initials } from "@/lib/utils";
 import { Award, Briefcase, FolderKanban, GitBranch, Mail, Rocket } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 export const metadata: Metadata = { title: "My profile" };
 
@@ -33,56 +33,51 @@ export default async function ProfilePage() {
     { data: profile, error: profileError },
     projects,
     { count: certificateCount, error: certificateError },
-    { data: skillLinks, error: skillsError },
+    { data: skills, error: skillsError },
   ] = await Promise.all([
     supabase
       .from("profiles")
-      .select(
-        "id, full_name, handle, department_id, graduation_year, github_url, linkedin_url, bio, avatar_url, visibility, open_to_collab, onboarded_at",
-      )
+      .select("id, full_name, headline, roll_number, bio, avatar_path")
       .eq("id", access.userId)
       .maybeSingle(),
     listMyProjects(supabase, access.userId),
     supabase
-      .from("certificates")
+      .from("buildx_certificates")
       .select("id", { count: "exact", head: true })
-      .eq("recipient_id", access.userId),
-    supabase.from("profile_skills").select("skill_id").eq("profile_id", access.userId),
+      .eq("student_id", access.userId),
+    supabase
+      .from("student_skills")
+      .select("id, skill_name")
+      .eq("student_id", access.userId)
+      .order("skill_name"),
   ]);
 
   if (profileError) throw profileError;
   if (certificateError) throw certificateError;
   if (skillsError) throw skillsError;
   if (!profile) notFound();
-  if (!profile.onboarded_at) redirect("/onboarding");
-
-  const [departmentResult, skillsResult] = await Promise.all([
-    profile.department_id
-      ? supabase
-          .from("departments")
-          .select("code, name")
-          .eq("id", profile.department_id)
-          .maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
-    skillLinks?.length
-      ? supabase
-          .from("skills")
-          .select("id, name")
-          .in(
-            "id",
-            skillLinks.map((skill) => skill.skill_id),
-          )
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-
-  if (departmentResult.error) throw departmentResult.error;
-  if (skillsResult.error) throw skillsResult.error;
-  const liveProjects = projects.filter(
-    (project) => project.status === "published" || project.status === "featured",
-  );
+  const liveProjects = projects.filter((project) => project.status === "approved");
   const fullName = profile.full_name ?? access.email;
-  const githubUrl = safeExternalUrl(profile.github_url);
-  const linkedinUrl = safeExternalUrl(profile.linkedin_url);
+  const [settingsResult, linksResult] = await Promise.all([
+    supabase
+      .from("student_profile_settings")
+      .select("visibility")
+      .eq("student_id", access.userId)
+      .maybeSingle(),
+    supabase
+      .from("student_professional_links")
+      .select("platform, url")
+      .eq("student_id", access.userId),
+  ]);
+  if (settingsResult.error) throw settingsResult.error;
+  if (linksResult.error) throw linksResult.error;
+  const githubUrl = safeExternalUrl(
+    linksResult.data?.find((link) => link.platform.toLowerCase() === "github")?.url ?? null,
+  );
+  const linkedinUrl = safeExternalUrl(
+    linksResult.data?.find((link) => link.platform.toLowerCase() === "linkedin")?.url ?? null,
+  );
+  const avatarUrl = safeExternalUrl(profile.avatar_path);
 
   return (
     <div className="grid max-w-5xl gap-6">
@@ -99,7 +94,7 @@ export default async function ProfilePage() {
       <Card>
         <CardContent className="grid gap-6 pt-6 sm:grid-cols-[auto_1fr]">
           <Avatar className="size-24">
-            {profile.avatar_url ? <AvatarImage src={profile.avatar_url} alt={fullName} /> : null}
+            {avatarUrl ? <AvatarImage src={avatarUrl} alt={fullName} /> : null}
             <AvatarFallback className="text-2xl">{initials(fullName)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 space-y-3">
@@ -107,20 +102,16 @@ export default async function ProfilePage() {
               <div className="min-w-0">
                 <h2 className="text-2xl font-semibold tracking-tight">{fullName}</h2>
                 <p className="text-muted-foreground text-sm">
-                  @{profile.handle}
-                  {departmentResult.data
-                    ? ` · ${departmentResult.data.code} — ${departmentResult.data.name}`
-                    : ""}
-                  {profile.graduation_year ? ` · Class of ${profile.graduation_year}` : ""}
+                  {profile.headline ?? "BuildX student"}
+                  {profile.roll_number ? ` · ${profile.roll_number}` : ""}
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {profile.open_to_collab ? (
-                  <Badge variant="success">Open to collaborate</Badge>
+                {settingsResult.data?.visibility ? (
+                  <Badge variant="outline" className="capitalize">
+                    {settingsResult.data.visibility} visibility
+                  </Badge>
                 ) : null}
-                <Badge variant="outline" className="capitalize">
-                  {profile.visibility} visibility
-                </Badge>
               </div>
             </div>
 
@@ -132,11 +123,11 @@ export default async function ProfilePage() {
               {access.email}
             </span>
 
-            {skillsResult.data?.length ? (
+            {skills?.length ? (
               <div className="flex flex-wrap gap-1.5">
-                {skillsResult.data.map((skill) => (
+                {skills.map((skill) => (
                   <Badge key={skill.id} variant="secondary">
-                    {skill.name}
+                    {skill.skill_name}
                   </Badge>
                 ))}
               </div>
@@ -189,7 +180,9 @@ export default async function ProfilePage() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{project.title}</p>
-                      <p className="text-muted-foreground truncate text-xs">{project.tagline}</p>
+                      <p className="text-muted-foreground truncate text-xs">
+                        {project.description}
+                      </p>
                     </div>
                     <StatusBadge status={project.status} />
                   </Link>
@@ -198,7 +191,11 @@ export default async function ProfilePage() {
             </ul>
           ) : (
             <p className="text-muted-foreground text-sm">
-              No projects yet. <Link className="underline" href="/projects/new">Create one</Link>.
+              No projects yet.{" "}
+              <Link className="underline" href="/projects/new">
+                Create one
+              </Link>
+              .
             </p>
           )}
         </CardContent>

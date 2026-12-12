@@ -20,7 +20,7 @@ export default async function ProjectsPage() {
     <div>
       <PageHeader
         title="My projects"
-        description="Drafts, submissions and published work you own or are a member of."
+        description="Project submissions you own or are a team member of."
         actions={
           <Button asChild>
             <Link href="/projects/new">
@@ -33,7 +33,7 @@ export default async function ProjectsPage() {
         <EmptyState
           icon={FolderKanban}
           title="No projects yet"
-          description="Start a draft — you can keep editing until you submit it for review."
+          description="Submit your first project for review."
           action={
             <Button asChild>
               <Link href="/projects/new">Create your first project</Link>
@@ -50,7 +50,7 @@ export default async function ProjectsPage() {
               >
                 <div className="min-w-0">
                   <p className="truncate font-medium">{p.title}</p>
-                  <p className="text-muted-foreground truncate text-sm">{p.tagline}</p>
+                  <p className="text-muted-foreground truncate text-sm">{p.description}</p>
                 </div>
                 <div className="text-muted-foreground flex shrink-0 items-center gap-3 text-xs">
                   <span>Updated {timeAgo(p.updated_at)}</span>

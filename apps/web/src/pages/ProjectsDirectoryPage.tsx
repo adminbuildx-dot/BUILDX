@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { DESIGN_IMAGES } from "../assets/designImages";
 import { SafeImage } from "../components/SafeImage";
-import { CATEGORIES, DEPARTMENTS } from "../data/mockData";
+import { CATEGORIES, DEPARTMENTS } from "../data/taxonomy";
 import { AppRoute, DepartmentCode, Project, ProjectCategory } from "../types";
 
 interface ProjectsDirectoryPageProps {
@@ -99,8 +99,16 @@ export const ProjectsDirectoryPage: React.FC<ProjectsDirectoryPageProps> = ({
 
   const filteredProjects = useMemo(() => {
     const base = verifiedProjects
-      .filter((p) => (selectedDepts.length === 0 ? true : selectedDepts.includes(p.department)))
-      .filter((p) => (selectedCats.length === 0 ? true : selectedCats.includes(p.category)))
+      .filter((p) =>
+        selectedDepts.length === 0
+          ? true
+          : p.department != null && selectedDepts.includes(p.department),
+      )
+      .filter((p) =>
+        selectedCats.length === 0
+          ? true
+          : p.category != null && selectedCats.includes(p.category as ProjectCategory),
+      )
       .filter((p) => {
         if (!searchQuery.trim()) return true;
         const q = searchQuery.toLowerCase();
@@ -108,16 +116,16 @@ export const ProjectsDirectoryPage: React.FC<ProjectsDirectoryPageProps> = ({
           p.title.toLowerCase().includes(q) ||
           p.shortDesc.toLowerCase().includes(q) ||
           p.tags.some((t) => t.toLowerCase().includes(q)) ||
-          p.uploadedBy.toLowerCase().includes(q) ||
-          p.department.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q)
+          (p.uploadedBy ?? "").toLowerCase().includes(q) ||
+          (p.department ?? "").toLowerCase().includes(q) ||
+          (p.category ?? "").toLowerCase().includes(q)
         );
       });
 
     return [...base].sort((a, b) => {
-      if (sortBy === "likes") return b.likes - a.likes;
+      if (sortBy === "likes") return (b.likes ?? 0) - (a.likes ?? 0);
       if (sortBy === "score") return (b.verificationScore ?? 0) - (a.verificationScore ?? 0);
-      return b.views - a.views;
+      return (b.views ?? 0) - (a.views ?? 0);
     });
   }, [verifiedProjects, selectedDepts, selectedCats, searchQuery, sortBy]);
 
@@ -551,12 +559,12 @@ export const ProjectsDirectoryPage: React.FC<ProjectsDirectoryPageProps> = ({
                       <div className="flex items-center justify-between border-t border-slate-100 pt-3">
                         <div className="flex min-w-0 items-center gap-2.5 text-xs text-slate-500 tabular-nums">
                           <SafeImage
-                            src={project.authorAvatar}
-                            alt={project.uploadedBy}
+                            src={project.authorAvatar ?? ""}
+                            alt={project.uploadedBy ?? ""}
                             className="h-6 w-6 shrink-0 rounded-full object-cover"
                           />
                           <span className="truncate font-semibold text-slate-700">
-                            By {project.uploadedBy}
+                            {project.uploadedBy ? `By ${project.uploadedBy}` : null}
                           </span>
                           {isAuthenticated && (
                             <span className="inline-flex items-center gap-1 text-slate-400">

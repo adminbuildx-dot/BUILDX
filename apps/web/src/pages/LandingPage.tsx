@@ -23,12 +23,16 @@ import {
 } from "lucide-react";
 import { DESIGN_IMAGES } from "../assets/designImages";
 import { SafeImage } from "../components/SafeImage";
-import { MeetOurTeamSection } from "../components/team/MeetOurTeamSection";
-import { CAMPUS_FAQS } from "../data/mockData";
+import { ProjectResultsState } from "../components/ProjectResultsState";
+import { publicSupabase } from "../lib/supabase";
 import { AppRoute, Project } from "../types";
 
 interface LandingPageProps {
   projects: Project[];
+  projectsLoading: boolean;
+  projectsError: string | null;
+  onRetryProjects: () => void;
+  faqs: { question: string; answer: string }[];
   isAuthenticated: boolean;
   onNavigate: (route: AppRoute, options?: { projectId?: string; scrollToSection?: string }) => void;
   onOpenProject: (project: Project) => void;
@@ -37,31 +41,62 @@ interface LandingPageProps {
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   projects,
+  projectsLoading,
+  projectsError,
+  onRetryProjects,
+  faqs,
   isAuthenticated,
   onNavigate,
   onOpenProject,
   onToast,
 }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [senderName, setSenderName] = useState("");
-  const [senderEmail, setSenderEmail] = useState("");
-  const [role, setRole] = useState("Student");
   const [message, setMessage] = useState("");
   const [submittedTicket, setSubmittedTicket] = useState<string | null>(null);
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!senderName.trim() || !senderEmail.trim() || !message.trim()) {
-      onToast("Missing Fields", "Please enter your name, campus email, and message.");
+    if (!message.trim()) {
+      onToast("Missing message", "Please enter your support request.");
       return;
     }
-    const code = `#BX-${Math.floor(4200 + Math.random() * 750)}`;
-    setSubmittedTicket(code);
-    onToast("Support Ticket Created", `Ticket ${code} routed to Campus Innovation Support.`);
-    setMessage("");
+    void (async () => {
+      if (!publicSupabase) {
+        onToast("Support unavailable", "Supabase is not configured.");
+        return;
+      }
+      const { data: sessionData, error: sessionError } = await publicSupabase.auth.getSession();
+      if (sessionError) {
+        onToast("Support unavailable", "Your session could not be verified.");
+        return;
+      }
+      const session = sessionData.session;
+      if (!session?.user) {
+        onToast("Sign in required", "Sign in to submit a campus support ticket.");
+        return;
+      }
+      const { data: ticket, error } = await publicSupabase
+        .from("buildx_support_tickets")
+        .insert({
+          ticket_number: `BX-${new Date().getUTCFullYear()}-${crypto.randomUUID().toUpperCase()}`,
+          submitted_by: session.user.id,
+          subject: "Public website support request",
+          description: message.trim(),
+          category: "general",
+        })
+        .select("ticket_number")
+        .single();
+      if (error) {
+        onToast("Ticket not created", error.message);
+        return;
+      }
+      setSubmittedTicket(ticket.ticket_number);
+      onToast("Support ticket created", `Reference: ${ticket.ticket_number}`);
+      setMessage("");
+    })();
   };
-  // Single shared project source — exactly 6 featured verified projects
-  const featuredProjects = projects.filter((p) => p.verified && p.featured).slice(0, 6);
+  // Production has no featured flag; show the latest approved public projects.
+  const featuredProjects = projects.filter((p) => p.verified).slice(0, 6);
 
   const journeySteps = [
     {
@@ -408,11 +443,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="flex items-center gap-3">
                 <span className="h-8 w-1.5 rounded-full bg-[#0055F5]" />
                 <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#0C1836] sm:text-3xl">
-                  Top Student Projects
+                  Approved Projects
                 </h2>
               </div>
               <p className="mt-1.5 pl-4 text-sm font-medium text-slate-500 sm:text-[15px]">
-                Discover some of the best verified student innovations across departments.
+                Projects approved for public viewing.
               </p>
             </div>
 
@@ -427,72 +462,79 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* 3 x 2 Desktop Grid — Equal Card Widths & Heights */}
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredProjects.map((project) => (
-              <article
-                key={project.id}
-                onClick={() => onOpenProject(project)}
-                className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(12,24,54,0.04)] transition-all hover:border-[#0055F5]/40 hover:shadow-xl hover:shadow-blue-900/8"
-              >
-                {/* Thumbnail + Category + Verified Badge */}
-                <div className="relative h-48 shrink-0 overflow-hidden bg-slate-100">
-                  <SafeImage
-                    src={project.images[0]}
-                    alt={project.title}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                  <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-emerald-500/95 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    Verified
-                  </span>
-                  <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-[#0C1836] shadow-sm backdrop-blur-xs">
-                    {project.category}
-                  </span>
-                </div>
-
-                {/* Body */}
-                <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-[#0C1836] transition-colors group-hover:text-[#0055F5]">
-                      {project.title}
-                    </h3>
-                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-600">
-                      {project.shortDesc}
-                    </p>
+          {projectsLoading || projectsError || featuredProjects.length === 0 ? (
+            <ProjectResultsState
+              loading={projectsLoading}
+              error={projectsError}
+              onRetry={onRetryProjects}
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredProjects.map((project) => (
+                <article
+                  key={project.id}
+                  onClick={() => onOpenProject(project)}
+                  className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(12,24,54,0.04)] transition-all hover:border-[#0055F5]/40 hover:shadow-xl hover:shadow-blue-900/8"
+                >
+                  {/* Thumbnail + Category + Verified Badge */}
+                  <div className="relative h-48 shrink-0 overflow-hidden bg-slate-100">
+                    <SafeImage
+                      src={project.images[0]}
+                      alt={project.title}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-emerald-500/95 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Verified
+                    </span>
+                    <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-[#0C1836] shadow-sm backdrop-blur-xs">
+                      {project.category}
+                    </span>
                   </div>
-
-                  {/* Author, Dept Badge & View Project Action */}
-                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <SafeImage
-                        src={project.authorAvatar}
-                        alt={project.uploadedBy}
-                        className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
-                      />
-                      <span className="truncate text-xs font-semibold text-slate-700">
-                        By {project.uploadedBy}
-                      </span>
-                      <span className="shrink-0 rounded-md bg-[#EBF3FF] px-2 py-0.5 text-[10px] font-extrabold text-[#0055F5]">
-                        {project.department}
-                      </span>
+                  {/* Body */}
+                  <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+                    <div>
+                      <h3 className="font-display text-lg font-bold text-[#0C1836] transition-colors group-hover:text-[#0055F5]">
+                        {project.title}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-600">
+                        {project.shortDesc}
+                      </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenProject(project);
-                      }}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-bold whitespace-nowrap text-[#0055F5] hover:text-[#0043B3]"
-                    >
-                      <span>View Project</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
+                    {/* Author, Dept Badge & View Project Action */}
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <SafeImage
+                          src={project.authorAvatar ?? ""}
+                          alt={project.uploadedBy ?? ""}
+                          className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
+                        />
+                        <span className="truncate text-xs font-semibold text-slate-700">
+                          {project.uploadedBy ? `By ${project.uploadedBy}` : null}
+                        </span>
+                        <span className="shrink-0 rounded-md bg-[#EBF3FF] px-2 py-0.5 text-[10px] font-extrabold text-[#0055F5]">
+                          {project.department ?? null}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenProject(project);
+                        }}
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-bold whitespace-nowrap text-[#0055F5] hover:text-[#0043B3]"
+                      >
+                        <span>View Project</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
 
           {/* Prominent Explore All Projects CTA below 6 cards */}
           <div className="mt-10 text-center">
@@ -546,11 +588,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ========================================================= */}
-      {/* MEET OUR TEAM SECTION                                     */}
-      {/* ========================================================= */}
-      <MeetOurTeamSection />
-
-      {/* ========================================================= */}
       {/* SECTION 5: CONTACT & CAMPUS SUPPORT (ABOVE FOOTER)        */}
       {/* ========================================================= */}
       <section
@@ -573,79 +610,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 project guidance requests? Reach our campus team directly.
               </p>
             </div>
-
-            <div className="grid shrink-0 grid-cols-2 gap-3 sm:grid-cols-4">
-              {[
-                { label: "Response Time", val: "< 24 Hrs" },
-                { label: "Admin Reviewers", val: "12 Active" },
-                { label: "Innovation Center", val: "Room 3112" },
-                { label: "Support Coverage", val: "Mon – Sat" },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs"
-                >
-                  <p className="text-[11px] font-semibold text-slate-500">{stat.label}</p>
-                  <p className="font-display mt-0.5 text-base font-extrabold text-[#0B1026] tabular-nums">
-                    {stat.val}
-                  </p>
-                </div>
-              ))}
-            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
             {/* Left Support Info & FAQs */}
             <div className="space-y-6 lg:col-span-5">
-              <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EBF3FF] text-[#0055F5]">
-                    <Building2 className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-display text-base font-bold text-[#0B1026]">
-                      Sri Venkateswara College of Engineering, Tirupati
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Research &amp; Student Prototyping Wing
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-3 border-t border-slate-100 pt-2 text-xs text-slate-600">
-                  <div className="flex items-start gap-2.5">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0055F5]" />
-                    <span>
-                      3rd Block, 1st Floor, Room No - 3112, Sri Venkateswara College of Engineering,
-                      Tirupati
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Mail className="h-4 w-4 shrink-0 text-[#0055F5]" />
-                    <span>buildx-support@svce.edu.in</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Phone className="h-4 w-4 shrink-0 text-[#0055F5]" />
-                    <span>+91 9391353310</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Clock className="h-4 w-4 shrink-0 text-[#0055F5]" />
-                    <span>Project Guidance Hours: Mon – Sat, 9:30 AM – 4:30 PM</span>
-                  </div>
-                </div>
-              </div>
-
               {/* FAQs */}
               <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
                 <h3 className="font-display text-lg font-bold text-[#0B1026]">
                   Frequently Asked Questions
                 </h3>
                 <div className="space-y-2.5">
-                  {CAMPUS_FAQS.map((faq, idx) => {
+                  {faqs.length === 0 ? (
+                    <p className="text-sm text-slate-600">
+                      FAQs are unavailable because production has no FAQ table.
+                    </p>
+                  ) : null}
+                  {faqs.map((faq, idx) => {
                     const isOpen = openFaq === idx;
                     return (
                       <div
-                        key={faq.q}
+                        key={faq.question}
                         className="overflow-hidden rounded-2xl border border-slate-200/80"
                       >
                         <button
@@ -653,7 +638,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           onClick={() => setOpenFaq(isOpen ? null : idx)}
                           className="flex w-full cursor-pointer items-center justify-between gap-2 bg-[#F8FBFF] px-4 py-3 text-left hover:bg-[#F0F6FF]"
                         >
-                          <span className="text-xs font-bold text-[#0B1026]">{faq.q}</span>
+                          <span className="text-xs font-bold text-[#0B1026]">{faq.question}</span>
                           <ChevronDown
                             className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
                               isOpen ? "rotate-180" : ""
@@ -662,7 +647,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         </button>
                         {isOpen && (
                           <div className="border-t border-slate-100 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
-                            {faq.a}
+                            {faq.answer}
                           </div>
                         )}
                       </div>
@@ -696,7 +681,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           Ticket {submittedTicket} Received!
                         </p>
                         <p className="text-xs text-emerald-700">
-                          A Build-X administrator will reply to your email within 24 hours.
+                          Your request was saved as a support ticket.
                         </p>
                       </div>
                     </div>
@@ -704,48 +689,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 )}
 
                 <form onSubmit={handleContactSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                        Your Name
-                      </label>
-                      <input
-                        type="text"
-                        value={senderName}
-                        onChange={(e) => setSenderName(e.target.value)}
-                        placeholder="e.g. K. Nikhil"
-                        className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-[#0055F5] focus:ring-2 focus:ring-[#0055F5]/20 focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                        Campus Email
-                      </label>
-                      <input
-                        type="email"
-                        value={senderEmail}
-                        onChange={(e) => setSenderEmail(e.target.value)}
-                        placeholder="name@svce.edu.in"
-                        className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-[#0055F5] focus:ring-2 focus:ring-[#0055F5]/20 focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                      Your Role
-                    </label>
-                    <select
-                      value={role}
-                      onChange={(e) => setRole(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0055F5] focus:ring-2 focus:ring-[#0055F5]/20 focus:outline-none"
-                    >
-                      <option value="Student">Student</option>
-                      <option value="Public Visitor">Public Visitor</option>
-                      <option value="Administrator">Administrator</option>
-                    </select>
-                  </div>
-
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                       Message
@@ -754,7 +697,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       rows={4}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Share your question, project ID, or lab request details..."
+                      placeholder="Describe your support request..."
                       className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-[#0055F5] focus:ring-2 focus:ring-[#0055F5]/20 focus:outline-none"
                     />
                   </div>
@@ -767,31 +710,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <span>Submit Support Message</span>
                   </button>
                 </form>
-              </div>
-
-              {/* Campus Map Banner */}
-              <div className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs">
-                <div className="relative h-52 overflow-hidden rounded-2xl bg-[#EBF3FF]">
-                  <SafeImage
-                    src={DESIGN_IMAGES.contactMapBackdrop}
-                    alt="Sri Venkateswara College of Engineering, Tirupati Campus Map"
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white/95 p-3.5 backdrop-blur-md">
-                    <div className="flex items-center gap-2.5">
-                      <ShieldCheck className="h-5 w-5 shrink-0 text-[#0055F5]" />
-                      <div>
-                        <p className="text-xs font-bold text-[#0B1026]">
-                          Sri Venkateswara College of Engineering, Tirupati · 3rd Block, 1st Floor,
-                          Room No - 3112
-                        </p>
-                        <p className="text-[11px] text-slate-500">
-                          Project guidance desk open Mon – Sat, 9:30 AM – 4:30 PM
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
           </div>

@@ -7,7 +7,13 @@ import { Separator } from "@buildx/ui/components/misc";
 import { useAction } from "next-safe-action/hooks";
 import { useState } from "react";
 import { firstError } from "@/lib/action-errors";
-import { devPasswordAction, googleSignInAction, sendOtpAction, verifyOtpAction } from "./actions";
+import {
+  devPasswordAction,
+  googleSignInAction,
+  passwordLoginAction,
+  sendOtpAction,
+  verifyOtpAction,
+} from "./actions";
 
 type Props = {
   next: string;
@@ -36,6 +42,9 @@ export function LoginForm({ next, initialError, googleEnabled, devPasswordEnable
     onError: ({ error }) => setError(firstError(error)),
   });
   const dev = useAction(devPasswordAction, { onError: ({ error }) => setError(firstError(error)) });
+  const password = useAction(passwordLoginAction, {
+    onError: ({ error }) => setError(firstError(error)),
+  });
 
   if (sentTo) {
     return (
@@ -111,6 +120,45 @@ export function LoginForm({ next, initialError, googleEnabled, devPasswordEnable
           </Button>
         </>
       ) : null}
+
+      <details className="rounded-md border p-3 text-sm">
+        <summary className="cursor-pointer font-medium">Sign in with password</summary>
+        <form
+          className="mt-3 grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = new FormData(event.currentTarget);
+            password.execute({
+              email: String(form.get("passwordEmail") ?? ""),
+              password: String(form.get("password") ?? ""),
+              next,
+            });
+          }}
+        >
+          <FormField id="passwordEmail" label="College email">
+            <Input
+              id="passwordEmail"
+              name="passwordEmail"
+              type="email"
+              autoComplete="email"
+              placeholder="you@svce.edu.in"
+              required
+            />
+          </FormField>
+          <FormField id="password" label="Password">
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+            />
+          </FormField>
+          <Button type="submit" variant="secondary" disabled={password.isPending}>
+            {password.isPending ? "Signing in…" : "Sign in"}
+          </Button>
+        </form>
+      </details>
 
       {devPasswordEnabled ? (
         <details className="rounded-md border border-dashed p-3 text-sm">

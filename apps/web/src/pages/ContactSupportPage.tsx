@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Building2,
   CheckCircle2,
@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { DESIGN_IMAGES } from "../assets/designImages";
 import { SafeImage } from "../components/SafeImage";
-import { CAMPUS_FAQS } from "../data/mockData";
+import { fetchPublicFaqs, PublicFaq } from "../services/publicProjectsService";
+import { publicSupabase } from "../lib/supabase";
 
 interface ContactSupportPageProps {
   onToast: (title: string, description?: string) => void;
@@ -22,22 +23,65 @@ interface ContactSupportPageProps {
 
 export const ContactSupportPage: React.FC<ContactSupportPageProps> = ({ onToast }) => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [senderName, setSenderName] = useState("");
-  const [senderEmail, setSenderEmail] = useState("");
-  const [role, setRole] = useState("Student");
   const [message, setMessage] = useState("");
   const [submittedTicket, setSubmittedTicket] = useState<string | null>(null);
+  const [faqs, setFaqs] = useState<PublicFaq[]>([]);
+  const [faqUnavailable, setFaqUnavailable] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchPublicFaqs()
+      .then((rows) => {
+        if (!cancelled) setFaqs(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setFaqUnavailable(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!senderName.trim() || !senderEmail.trim() || !message.trim()) {
-      onToast("Missing Fields", "Please enter your name, campus email, and message.");
+    if (!message.trim()) {
+      onToast("Missing message", "Please enter your support request.");
       return;
     }
-    const code = `#BX-${Math.floor(4200 + Math.random() * 750)}`;
-    setSubmittedTicket(code);
-    onToast("Support Ticket Created", `Ticket ${code} routed to Campus Innovation Support.`);
-    setMessage("");
+    void (async () => {
+      if (!publicSupabase) {
+        onToast("Support unavailable", "Supabase is not configured.");
+        return;
+      }
+      const { data: sessionData, error: sessionError } = await publicSupabase.auth.getSession();
+      if (sessionError) {
+        onToast("Support unavailable", "Your session could not be verified.");
+        return;
+      }
+      const session = sessionData.session;
+      if (!session?.user) {
+        onToast("Sign in required", "Sign in to submit a campus support ticket.");
+        return;
+      }
+      const { data: ticket, error } = await publicSupabase
+        .from("buildx_support_tickets")
+        .insert({
+          ticket_number: `BX-${new Date().getUTCFullYear()}-${crypto.randomUUID().toUpperCase()}`,
+          submitted_by: session.user.id,
+          subject: "Public website support request",
+          description: message.trim(),
+          category: "general",
+        })
+        .select("ticket_number")
+        .single();
+      if (error) {
+        onToast("Ticket not created", error.message);
+        return;
+      }
+      setSubmittedTicket(ticket.ticket_number);
+      onToast("Support ticket created", `Reference: ${ticket.ticket_number}`);
+      setMessage("");
+    })();
   };
 
   return (
@@ -126,11 +170,19 @@ export const ContactSupportPage: React.FC<ContactSupportPageProps> = ({ onToast 
                 Frequently Asked Questions
               </h2>
               <div className="space-y-2.5">
-                {CAMPUS_FAQS.map((faq, idx) => {
+                {faqUnavailable ? (
+                  <p className="text-sm text-slate-600">
+                    FAQs are not available because this production database has no FAQ table.
+                  </p>
+                ) : null}
+                {!faqUnavailable && faqs.length === 0 ? (
+                  <p className="text-sm text-slate-600">No FAQs are currently available.</p>
+                ) : null}
+                {faqs.map((faq, idx) => {
                   const isOpen = openFaq === idx;
                   return (
                     <div
-                      key={faq.q}
+                      key={faq.question}
                       className="overflow-hidden rounded-2xl border border-slate-200/80"
                     >
                       <button
@@ -138,7 +190,7 @@ export const ContactSupportPage: React.FC<ContactSupportPageProps> = ({ onToast 
                         onClick={() => setOpenFaq(isOpen ? null : idx)}
                         className="flex w-full cursor-pointer items-center justify-between gap-2 bg-[#F8FBFF] px-4 py-3 text-left hover:bg-[#F0F6FF]"
                       >
-                        <span className="text-xs font-bold text-[#0B1026]">{faq.q}</span>
+                        <span className="text-xs font-bold text-[#0B1026]">{faq.question}</span>
                         <ChevronDown
                           className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
                             isOpen ? "rotate-180" : ""
@@ -147,7 +199,7 @@ export const ContactSupportPage: React.FC<ContactSupportPageProps> = ({ onToast 
                       </button>
                       {isOpen && (
                         <div className="border-t border-slate-100 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
-                          {faq.a}
+                          {faq.answer}
                         </div>
                       )}
                     </div>
@@ -181,7 +233,7 @@ export const ContactSupportPage: React.FC<ContactSupportPageProps> = ({ onToast 
                         Ticket {submittedTicket} Received!
                       </p>
                       <p className="text-xs text-emerald-700">
-                        A campus coordinator will reply to your email within 24 hours.
+                        Your request was saved as a support ticket.
                       </p>
                     </div>
                   </div>
@@ -189,48 +241,6 @@ export const ContactSupportPage: React.FC<ContactSupportPageProps> = ({ onToast 
               )}
 
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      value={senderName}
-                      onChange={(e) => setSenderName(e.target.value)}
-                      placeholder="e.g. K. Nikhil"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-[#0055F5] focus:ring-2 focus:ring-[#0055F5]/20 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                      Campus Email
-                    </label>
-                    <input
-                      type="email"
-                      value={senderEmail}
-                      onChange={(e) => setSenderEmail(e.target.value)}
-                      placeholder="name@campus.edu.in"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:border-[#0055F5] focus:ring-2 focus:ring-[#0055F5]/20 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                    Your Role
-                  </label>
-                  <select
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm focus:border-[#0055F5] focus:ring-2 focus:ring-[#0055F5]/20 focus:outline-none"
-                  >
-                    <option value="Student">Student</option>
-                    <option value="Public Visitor">Public Visitor</option>
-                    <option value="Administrator">Administrator</option>
-                  </select>
-                </div>
-
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                     Message
@@ -239,7 +249,7 @@ export const ContactSupportPage: React.FC<ContactSupportPageProps> = ({ onToast 
                     rows={4}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share your question, project ID, or lab request details..."
+                    placeholder="Describe your support request..."
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-[#0055F5] focus:ring-2 focus:ring-[#0055F5]/20 focus:outline-none"
                   />
                 </div>

@@ -2,131 +2,138 @@ import { requireAccess } from "@buildx/auth/server";
 import { getProjectById, getStatusHistory } from "@buildx/db/queries/projects";
 import { createClient } from "@buildx/db/server";
 import { PageHeader } from "@buildx/ui/blocks/page-header";
-import { StatusBadge, statusLabel } from "@buildx/ui/blocks/status-badge";
+import { StatusBadge } from "@buildx/ui/blocks/status-badge";
 import { Timeline, UserAvatarStack } from "@buildx/ui/blocks/timeline";
 import { Badge } from "@buildx/ui/components/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@buildx/ui/components/card";
-import { PROJECT_TRANSITIONS } from "@buildx/validators";
+import { formatDateTime } from "@buildx/utils";
 import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SubmitProjectButton } from "./submit-button";
+import { ChangeRequestResponse } from "./change-request-response";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const project = await getProjectById(await createClient(), id).catch(() => null);
+  const project = await getProjectById(await createClient(), id);
   return { title: project?.title ?? "Project" };
 }
 
 const TONE: Record<string, "default" | "success" | "warning" | "danger" | "info"> = {
-  submitted: "info",
+  pending: "info",
   under_review: "info",
-  revision_required: "warning",
+  changes_requested: "warning",
   approved: "success",
-  published: "success",
-  featured: "success",
   rejected: "danger",
 };
 
-export default async function ProjectPage({
-  params,
-  searchParams,
-}: PageProps<"/projects/[id]">) {
-  const [{ id }, query] = await Promise.all([params, searchParams]);
-  const access = await requireAccess();
+function safeExternalUrl(value: string | null) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function ProjectPage({ params }: PageProps<"/projects/[id]">) {
+  const [{ id }, access] = await Promise.all([params, requireAccess()]);
   const supabase = await createClient();
-  const project = await getProjectById(supabase, id).catch(() => null);
+  const project = await getProjectById(supabase, id);
   if (!project) notFound();
 
-  const [history, { data: reviews }] = await Promise.all([
-    getStatusHistory(supabase, id),
+  const [{ data: changeRequests, error: requestsError }, history] = await Promise.all([
     supabase
-      .from("project_reviews")
-      .select("id, decision, feedback, required_changes, total_score, created_at")
+      .from("project_change_requests")
+      .select("id, request_details, status, requested_at, responded_at")
       .eq("project_id", id)
-      .order("created_at", { ascending: false })
-      .limit(1),
+      .order("requested_at", { ascending: false }),
+    getStatusHistory(supabase, id),
   ]);
-  const latestReview = reviews?.[0];
-  const isMember = project.members.some((m) => m.id === access.userId);
-  const canSubmit = isMember && PROJECT_TRANSITIONS[project.status].includes("submitted");
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://buildxsvce.me";
-  const warningCodes = typeof query.warning === "string" ? query.warning.split(".") : [];
-  const warningMessages = [
-    warningCodes.includes("stack") ? "Some technology tags could not be saved." : null,
-    warningCodes.includes("invites") ? "Some teammate invitations could not be sent." : null,
-  ].filter(Boolean);
+  if (requestsError) throw requestsError;
+  const openChangeRequest = changeRequests?.find((request) => !request.responded_at) ?? null;
+  const links = [
+    { label: "Repository", href: safeExternalUrl(project.github_url) },
+    { label: "Live demo", href: safeExternalUrl(project.demo_url) },
+  ].filter((link): link is { label: string; href: string } => !!link.href);
+  const publicUrl =
+    project.status === "approved" && project.published_at
+      ? `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://buildxsvce.me"}/projects/${project.id}`
+      : null;
 
   return (
     <div className="grid gap-6">
       <PageHeader
         title={project.title}
-        description={project.tagline}
+        description={project.category ?? "Project submission"}
         breadcrumbs={[{ label: "My projects", href: "/projects" }, { label: project.title }]}
         actions={
           <div className="flex items-center gap-2">
             <StatusBadge status={project.status} />
-            {canSubmit ? (
-              <SubmitProjectButton
-                projectId={project.id}
-                resubmit={project.status === "revision_required"}
-              />
-            ) : null}
-            {project.status === "published" || project.status === "featured" ? (
+            {publicUrl ? (
               <a
                 className="inline-flex items-center gap-1 text-sm underline"
-                href={`${siteUrl}/projects/${project.slug}`}
+                href={publicUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
               >
-                View live <ExternalLink className="size-3.5" aria-hidden />
+                View public project <ExternalLink className="size-3.5" aria-hidden />
               </a>
             ) : null}
           </div>
         }
       />
 
-      {warningMessages.length ? (
-        <p role="alert" className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
-          The project was created, but {warningMessages.join(" ")} Check the saved details before
-          submitting it for review.
-        </p>
-      ) : null}
-
-      {project.status === "revision_required" && latestReview ? (
+      {openChangeRequest ? (
         <Card className="border-warning/50 bg-warning/5">
           <CardHeader>
-            <CardTitle>Changes requested</CardTitle>
+            <CardTitle>Additional information requested</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3 text-sm">
-            {latestReview.feedback ? (
-              <p className="whitespace-pre-line">{latestReview.feedback}</p>
-            ) : null}
-            {Array.isArray(latestReview.required_changes) &&
-            latestReview.required_changes.length ? (
-              <ul className="list-disc pl-5">
-                {(latestReview.required_changes as string[]).map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            ) : null}
+            <p className="whitespace-pre-line">{openChangeRequest.request_details}</p>
+            <ChangeRequestResponse requestId={openChangeRequest.id} />
           </CardContent>
         </Card>
       ) : null}
 
+      {project.review_notes ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Review feedback</CardTitle>
+          </CardHeader>
+          <CardContent className="text-sm whitespace-pre-line">{project.review_notes}</CardContent>
+        </Card>
+      ) : null}
+
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="grid gap-6 lg:col-span-2">
-          {(["problem", "solution", "impact"] as const).map((k) =>
-            project[k] ? (
-              <Card key={k}>
-                <CardHeader>
-                  <CardTitle className="capitalize">{k}</CardTitle>
-                </CardHeader>
-                <CardContent className="text-sm whitespace-pre-line">{project[k]}</CardContent>
-              </Card>
-            ) : null,
-          )}
-          {/* TODO(portal): inline editing for drafts (updateProjectSchema), media gallery, links, tags. */}
+        <div className="grid content-start gap-6 lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Project description</CardTitle>
+            </CardHeader>
+            <CardContent className="text-sm whitespace-pre-line">{project.description}</CardContent>
+          </Card>
+          {links.length ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Links</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-wrap gap-3">
+                {links.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sm underline"
+                  >
+                    {link.label} <ExternalLink className="size-3.5" aria-hidden />
+                  </a>
+                ))}
+              </CardContent>
+            </Card>
+          ) : null}
         </div>
         <div className="grid content-start gap-6">
           <Card>
@@ -135,31 +142,30 @@ export default async function ProjectPage({
             </CardHeader>
             <CardContent className="grid gap-3 text-sm">
               <UserAvatarStack
-                users={project.members.map((m) => ({
-                  id: m.id,
-                  name: m.name,
-                  avatarUrl: m.avatarUrl,
+                users={project.members.map((member) => ({
+                  id: member.id,
+                  name: member.id === access.userId ? "You" : "Teammate",
                 }))}
               />
               <ul className="grid gap-1">
-                {project.members.map((m) => (
-                  <li key={m.id} className="flex justify-between">
-                    <span>{m.name}</span>
-                    <span className="text-muted-foreground capitalize">{m.role}</span>
+                {project.members.map((member) => (
+                  <li key={member.id} className="flex justify-between">
+                    <span>{member.id === access.userId ? "You" : "Teammate"}</span>
+                    <span className="text-muted-foreground capitalize">{member.memberRole}</span>
                   </li>
                 ))}
               </ul>
             </CardContent>
           </Card>
-          {project.techs.length ? (
+          {project.technologies.length ? (
             <Card>
               <CardHeader>
-                <CardTitle>Stack</CardTitle>
+                <CardTitle>Technologies</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-wrap gap-1.5">
-                {project.techs.map((t) => (
-                  <Badge key={t} variant="secondary">
-                    {t}
+                {project.technologies.map((technology) => (
+                  <Badge key={technology} variant="secondary">
+                    {technology}
                   </Badge>
                 ))}
               </CardContent>
@@ -171,18 +177,24 @@ export default async function ProjectPage({
             </CardHeader>
             <CardContent>
               <Timeline
-                items={history.map((h) => ({
-                  id: h.id,
-                  title: statusLabel(h.to_status),
-                  description: h.note ?? undefined,
-                  at: h.created_at,
-                  tone: TONE[h.to_status] ?? "default",
+                items={history.map((event) => ({
+                  id: event.id,
+                  title: event.action.replaceAll("_", " "),
+                  description: event.comments ?? undefined,
+                  at: event.created_at,
+                  tone: TONE[event.new_status ?? ""] ?? "default",
                 }))}
               />
+              <p className="text-muted-foreground mt-3 text-xs">
+                Submitted {formatDateTime(project.submitted_at)}
+              </p>
             </CardContent>
           </Card>
         </div>
       </div>
+      <Link href="/projects" className="text-sm underline">
+        Back to my projects
+      </Link>
     </div>
   );
 }

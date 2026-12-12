@@ -1,137 +1,111 @@
-"use client";
-
-import { PageHeader } from "@/components/blocks/page-header";
+import { listShowcaseCategories, listShowcaseProjects } from "@buildx/db/queries/projects";
+import { createClient } from "@buildx/db/server";
 import { EmptyState } from "@/components/blocks/states";
+import { PageHeader } from "@/components/blocks/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExploreFilters, type ExploreFilterState } from "@/components/explore-filters";
-import { PortalProjectCard } from "@/components/portal-project-card";
-import { useStudentStore } from "@/lib/student-store";
-import { slugify } from "@/lib/utils";
-import { FilePlus2, SearchX } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SearchX } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
 
-function ExploreContent() {
-  const { state, taxonomy } = useStudentStore();
-  const sp = useSearchParams();
-  const initialQ = sp.get("q") ?? "";
+export const metadata: Metadata = { title: "Explore Projects" };
 
-  const [filters, setFilters] = useState<ExploreFilterState>({
-    q: initialQ,
-    department: "",
-    category: "",
-    tech: "",
-    kind: "",
-    sort: "newest",
-  });
+function firstParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
 
-  const filtered = useMemo(() => {
-    const qLower = filters.q.trim().toLowerCase();
-    const list = state.projects.filter((p) => {
-      if (p.status !== "published" && p.status !== "featured") return false;
-      if (filters.department && p.departmentCode !== filters.department) return false;
-      if (filters.category && !p.tags.some((t) => t.slug === filters.category)) return false;
-      if (filters.tech && !p.techs.some((t) => slugify(t) === filters.tech)) return false;
-      if (filters.kind && p.kind !== filters.kind) return false;
-      if (qLower) {
-        const hay = `${p.title} ${p.tagline} ${p.problem} ${p.techs.join(" ")}`.toLowerCase();
-        if (!hay.includes(qLower)) return false;
-      }
-      return true;
-    });
-
-    if (filters.sort === "upvoted") {
-      list.sort((a, b) => b.upvoteCount - a.upvoteCount);
-    } else if (filters.sort === "alpha") {
-      list.sort((a, b) => a.title.localeCompare(b.title));
-    } else if (filters.sort === "trending") {
-      list.sort(
-        (a, b) =>
-          (b.status === "featured" ? 1 : 0) - (a.status === "featured" ? 1 : 0) ||
-          b.upvoteCount - a.upvoteCount,
-      );
-    } else {
-      list.sort(
-        (a, b) =>
-          new Date(b.publishedAt ?? b.updatedAt).getTime() -
-          new Date(a.publishedAt ?? a.updatedAt).getTime(),
-      );
-    }
-    return list;
-  }, [state.projects, filters]);
+export default async function ExplorePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const raw = await searchParams;
+  const q = firstParam(raw.q)?.trim() || undefined;
+  const category = firstParam(raw.category)?.trim() || undefined;
+  const page = Math.max(1, Number(firstParam(raw.page) ?? "1") || 1);
+  const supabase = await createClient();
+  const [showcase, categories] = await Promise.all([
+    listShowcaseProjects(supabase, { q, category, page, perPage: 12 }),
+    listShowcaseCategories(supabase),
+  ]);
 
   return (
     <div className="grid min-w-0 gap-6">
       <PageHeader
         title="Explore Projects"
-        description="Discover verified student prototypes and research builds across campus."
+        description="Discover approved student projects from production records."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Explore Projects" }]}
-        actions={
-          <Button asChild size="sm">
-            <Link href="/projects/new">
-              <FilePlus2 className="size-4" aria-hidden /> Upload Project
-            </Link>
-          </Button>
-        }
       />
+      <form className="flex flex-wrap items-end gap-3" method="get">
+        <label className="grid gap-1 text-sm font-medium">
+          Search
+          <input
+            name="q"
+            defaultValue={q ?? ""}
+            className="bg-background h-9 min-w-60 rounded-md border px-3"
+            placeholder="Title or description"
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          Category
+          <select
+            name="category"
+            defaultValue={category ?? ""}
+            className="bg-background h-9 min-w-44 rounded-md border px-3"
+          >
+            <option value="">All categories</option>
+            {categories.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button type="submit" size="sm">
+          Apply filters
+        </Button>
+      </form>
 
-      <ExploreFilters
-        departments={taxonomy.departments.map((d) => ({
-          value: d.code,
-          label: `${d.code} — ${d.name}`,
-        }))}
-        categories={taxonomy.categories.map((c) => ({ value: c.slug, label: c.name }))}
-        techStacks={taxonomy.techStacks.map((t) => ({ value: t.slug, label: t.name }))}
-        value={filters}
-        onChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
-      />
-
-      <p className="text-muted-foreground text-sm">
-        Showing <span className="text-foreground font-semibold">{filtered.length}</span> verified
-        project{filtered.length === 1 ? "" : "s"}
-      </p>
-
-      {filtered.length === 0 ? (
+      {showcase.items.length === 0 ? (
         <EmptyState
           icon={SearchX}
-          title="No matching showcase projects"
-          description="Try resetting your filters or search keyword."
-          action={
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                setFilters({
-                  q: "",
-                  department: "",
-                  category: "",
-                  tech: "",
-                  kind: "",
-                  sort: "newest",
-                })
-              }
-            >
-              Reset filters
-            </Button>
-          }
+          title="No matching approved projects"
+          description="Try another search or category."
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((project) => (
-            <PortalProjectCard key={project.id} project={project} />
+          {showcase.items.map((project) => (
+            <Card key={project.id}>
+              <CardHeader className="gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {project.category ? <Badge variant="secondary">{project.category}</Badge> : null}
+                  <Badge variant="outline" className="capitalize">
+                    {project.submission_type}
+                  </Badge>
+                </div>
+                <CardTitle className="text-base">
+                  <Link href={`/projects/${project.id}`} className="hover:underline">
+                    {project.title}
+                  </Link>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-3 text-sm">
+                <p className="text-muted-foreground line-clamp-3">{project.description}</p>
+                {project.technologies.length ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.technologies.slice(0, 4).map((technology) => (
+                      <Badge key={technology} variant="outline">
+                        {technology}
+                      </Badge>
+                    ))}
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}
     </div>
-  );
-}
-
-export default function ExplorePage() {
-  return (
-    <Suspense fallback={null}>
-      <ExploreContent />
-    </Suspense>
   );
 }

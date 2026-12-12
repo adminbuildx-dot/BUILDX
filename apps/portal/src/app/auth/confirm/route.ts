@@ -3,6 +3,8 @@ import { isVerifiedStudentEmail } from "@buildx/auth/email-policy";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
 import { safeNext } from "@/lib/safe-next";
+import { getRoleRedirect } from "@/lib/auth-redirect";
+import { env } from "@/env";
 
 /** Magic-link / email-change confirmation (token_hash flow, works across devices). */
 export async function GET(request: NextRequest) {
@@ -16,7 +18,13 @@ export async function GET(request: NextRequest) {
     if (!error) {
       const { data } = await supabase.auth.getUser();
       if (isVerifiedStudentEmail(data.user?.email, data.user?.email_confirmed_at)) {
-        return NextResponse.redirect(`${origin}${next}`);
+        const destination = await getRoleRedirect(
+          supabase,
+          data.user!.id,
+          next,
+          env.NEXT_PUBLIC_ADMIN_URL,
+        );
+        return NextResponse.redirect(destination);
       }
       await supabase.auth.signOut();
       return NextResponse.redirect(`${origin}/login?error=domain`);

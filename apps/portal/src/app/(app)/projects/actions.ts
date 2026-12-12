@@ -2,187 +2,100 @@
 
 import { audit } from "@buildx/auth/server";
 import { authActionClient } from "@buildx/auth/actions";
-import { createAdminClient } from "@buildx/db/admin";
 import { createClient } from "@buildx/db/server";
-import { AppError, slugify } from "@buildx/utils";
-import { createProjectSchema, submitProjectSchema } from "@buildx/validators";
+import { AppError } from "@buildx/utils";
+import { createProjectSchema } from "@buildx/validators";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-/**
- * Create a draft project. Team projects also create a team (caller = lead) and email invites
- * (the on_team_invite_created trigger enqueues the notification + email via the outbox).
- */
-export const createProjectAction = authActionClient
-  .metadata({ actionName: "project.create" })
-  .inputSchema(createProjectSchema)
-  .action(async ({ parsedInput: input, ctx: { access } }) => {
-    const supabase = await createClient();
-    const slug = `${slugify(input.title).slice(0, 60)}-${crypto.randomUUID().slice(0, 6)}`;
-    const warnings: ("stack" | "invites")[] = [];
-
-    let teamId: string | null = null;
-    if (input.kind === "team") {
-      const { data: team, error } = await supabase
-        .from("teams")
-        .insert({
-          name: input.title,
-          slug,
-          created_by: access.userId,
-          department_id: input.departmentId,
-        })
-        .select("id")
-        .single();
-      if (error) throw new AppError("INTERNAL", "The project team could not be created.");
-      teamId = team.id;
-      const { error: memberError } = await supabase
-        .from("team_members")
-        .insert({ team_id: team.id, profile_id: access.userId, role: "lead" });
-      if (memberError) {
-        await supabase.from("teams").delete().eq("id", team.id);
-        throw new AppError("INTERNAL", "The project team could not be created.");
-      }
-    }
-
-    const { data: project, error } = await supabase
-      .from("projects")
-      .insert({
-        slug,
-        title: input.title,
-        tagline: input.tagline,
-        problem: input.problem ?? null,
-        solution: input.solution ?? null,
-        impact: input.impact ?? null,
-        kind: input.kind,
-        department_id: input.departmentId,
-        owner_id: access.userId,
-        team_id: teamId,
-        repo_url: input.repoUrl ?? null,
-        demo_url: input.demoUrl ?? null,
-        video_url: input.videoUrl ?? null,
-      })
-      .select("id")
-      .single();
-    if (error) {
-      if (teamId) await supabase.from("teams").delete().eq("id", teamId);
-      if (error.code === "23505")
-        throw new AppError("CONFLICT", "A project with this repository already exists on BuildX.");
-      throw new AppError("INTERNAL", "Your project could not be created. Please try again.");
-    }
-    const { error: ownerError } = await supabase
-      .from("project_members")
-      .insert({ project_id: project.id, profile_id: access.userId, role: "lead" });
-    if (ownerError) {
-      await supabase.from("projects").delete().eq("id", project.id);
-      if (teamId) await supabase.from("teams").delete().eq("id", teamId);
-      throw new AppError("INTERNAL", "The project could not be fully initialized.");
-    }
-
-    if (input.techStack.length) {
-      const rows = [...new Map(input.techStack.map((n) => [slugify(n), n])).entries()]
-        .filter(([s]) => s)
-        .map(([s, name]) => ({ slug: s, name }));
-      // tech_stacks is shared taxonomy (taxonomy:write); create missing names with the service client.
-      const { data: techs, error: taxonomyError } = await createAdminClient()
-        .from("tech_stacks")
-        .upsert(rows, { onConflict: "slug" })
-        .select("id");
-      if (taxonomyError || !techs?.length) {
-        warnings.push("stack");
-      } else {
-        const { error: linkError } = await supabase
-          .from("project_tech_stacks")
-          .insert(techs.map((t) => ({ project_id: project.id, tech_stack_id: t.id })));
-        if (linkError) warnings.push("stack");
-      }
-    }
-
-    if (teamId && input.inviteEmails.length) {
-      const emails = [...new Set(input.inviteEmails)].filter(
-        (email) => email.toLowerCase() !== access.email.toLowerCase(),
-      );
-      if (emails.length) {
-        const { error: inviteError } = await supabase.from("team_invites").insert(
-          emails.map((email) => ({
-            team_id: teamId,
-            project_id: project.id,
-            email,
-            invited_by: access.userId,
-          })),
-        );
-        if (inviteError) warnings.push("invites");
-      }
-    }
-
-    await audit({
-      access,
-      action: "project.created",
-      entityType: "project",
-      entityId: project.id,
-      after: { title: input.title, kind: input.kind },
-    });
-    revalidatePath("/projects");
-    const warningQuery = warnings.length ? `?warning=${warnings.join(".")}` : "";
-    redirect(`/projects/${project.id}${warningQuery}`);
-  });
-
-/** Submit for review. All status changes go through the transition_project_status RPC (state machine + history). */
-export const submitProjectAction = authActionClient
-  .metadata({ actionName: "project.submit" })
-  .inputSchema(submitProjectSchema)
+export const searchStudentsAction = authActionClient
+  .metadata({ actionName: "project.searchStudents" })
+  .inputSchema(z.object({ query: z.string().trim().min(2).max(80) }))
   .action(async ({ parsedInput, ctx: { access } }) => {
     const supabase = await createClient();
-    const { data, error } = await supabase.rpc("transition_project_status", {
-      p_project_id: parsedInput.projectId,
-      p_to: "submitted",
+    const { data, error } = await supabase.rpc("search_buildx_students", {
+      search_text: parsedInput.query,
     });
-    if (error)
+    if (error) throw new AppError("INTERNAL", "Student search is currently unavailable.");
+    return (data ?? []).filter((student) => student.student_id !== access.userId);
+  });
+
+export const createProjectAction = authActionClient
+  .metadata({ actionName: "project.submit" })
+  .inputSchema(createProjectSchema)
+  .action(async ({ parsedInput, ctx: { access } }) => {
+    const memberIds = [...new Set([access.userId, ...parsedInput.memberIds])];
+    if (parsedInput.submissionType === "individual" && memberIds.length !== 1) {
+      throw new AppError("VALIDATION", "Individual submissions cannot include other students.");
+    }
+    if (parsedInput.submissionType === "team" && memberIds.length < 2) {
+      throw new AppError("VALIDATION", "Select at least one teammate for a team submission.");
+    }
+
+    const supabase = await createClient();
+    const { data: projectId, error } = await supabase.rpc("submit_buildx_project", {
+      p_title: parsedInput.title,
+      p_description: parsedInput.description,
+      p_submission_type: parsedInput.submissionType,
+      p_member_ids: memberIds,
+      p_leader_id: access.userId,
+      p_category: parsedInput.category ?? "",
+      p_technologies: parsedInput.technologies,
+      p_github_url: parsedInput.githubUrl ?? "",
+      p_demo_url: parsedInput.demoUrl ?? "",
+      p_cover_image_path: "",
+    });
+    if (error) {
       throw new AppError(
         error.code === "42501" ? "FORBIDDEN" : "VALIDATION",
         error.code === "42501"
-          ? "You don't have permission to submit this project."
-          : "This project cannot be submitted in its current state.",
+          ? "You are not allowed to submit this project."
+          : "The project could not be submitted. Check the details and team members.",
       );
+    }
+    if (!projectId) throw new AppError("INTERNAL", "The project submission returned no record.");
+
     await audit({
       access,
       action: "project.submitted",
-      entityType: "project",
-      entityId: parsedInput.projectId,
-      after: { status: data.status },
+      entityType: "projects",
+      entityId: projectId,
+      after: { title: parsedInput.title, submission_type: parsedInput.submissionType },
     });
-    revalidatePath(`/projects/${parsedInput.projectId}`);
     revalidatePath("/projects");
-    return { status: data.status };
+    redirect(`/projects/${projectId}`);
   });
 
-/** Toggle an upvote on a published project (one per user, enforced by unique index + RLS). */
-export const toggleUpvoteAction = authActionClient
-  .metadata({ actionName: "project.upvote" })
-  .inputSchema(z.object({ projectId: z.uuid() }))
+export const respondToChangeRequestAction = authActionClient
+  .metadata({ actionName: "project.respondToChangeRequest" })
+  .inputSchema(
+    z.object({
+      requestId: z.uuid(),
+      message: z.string().trim().min(1).max(5000),
+    }),
+  )
   .action(async ({ parsedInput, ctx: { access } }) => {
     const supabase = await createClient();
-    const { data: existing, error: lookupError } = await supabase
-      .from("project_upvotes")
-      .select("id")
-      .eq("project_id", parsedInput.projectId)
-      .eq("profile_id", access.userId)
-      .maybeSingle();
-    if (lookupError) throw new AppError("INTERNAL", "Could not update your vote.");
-    if (existing) {
-      const { error } = await supabase
-        .from("project_upvotes")
-        .delete()
-        .eq("id", existing.id)
-        .eq("profile_id", access.userId);
-      if (error) throw new AppError("INTERNAL", "Could not remove your vote.");
-      revalidatePath(`/projects/${parsedInput.projectId}/upvote`);
-      return { upvoted: false };
+    const { data: responseId, error } = await supabase.rpc("respond_to_project_change_request", {
+      p_request_id: parsedInput.requestId,
+      p_response_text: parsedInput.message,
+      p_attachment_paths: [],
+    });
+    if (error) {
+      throw new AppError(
+        error.code === "42501" ? "FORBIDDEN" : "VALIDATION",
+        error.code === "42501"
+          ? "Only the project submitter can respond to this request."
+          : "The response could not be submitted.",
+      );
     }
-    const { error } = await supabase
-      .from("project_upvotes")
-      .insert({ project_id: parsedInput.projectId, profile_id: access.userId });
-    if (error) throw new AppError("VALIDATION", "You can only upvote published projects.");
-    revalidatePath(`/projects/${parsedInput.projectId}/upvote`);
-    return { upvoted: true };
+    await audit({
+      access,
+      action: "project.change_request_response",
+      entityType: "project_change_requests",
+      entityId: parsedInput.requestId,
+    });
+    revalidatePath("/projects");
+    return { responseId };
   });

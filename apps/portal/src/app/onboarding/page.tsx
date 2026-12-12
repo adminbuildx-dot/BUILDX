@@ -1,5 +1,5 @@
 import { requireAccess } from "@buildx/auth/server";
-import { getProfile, listDepartments } from "@buildx/db/queries/people";
+import { getProfile } from "@buildx/db/queries/people";
 import { createClient } from "@buildx/db/server";
 import {
   Card,
@@ -17,16 +17,8 @@ export const metadata: Metadata = { title: "Welcome" };
 export default async function OnboardingPage() {
   const access = await requireAccess({ next: "/onboarding" });
   const supabase = await createClient();
-  const [profile, departments] = await Promise.all([
-    getProfile(supabase, access.userId),
-    listDepartments(supabase),
-  ]);
-  if (profile?.onboarded_at) redirect("/");
-  const suggestedHandle =
-    access.email
-      .split("@")[0]
-      ?.toLowerCase()
-      .replace(/[^a-z0-9-]/g, "-") ?? "";
+  const profile = await getProfile(supabase, access.userId);
+  if (profile?.full_name && profile.roll_number) redirect("/");
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
@@ -39,10 +31,10 @@ export default async function OnboardingPage() {
         </CardHeader>
         <CardContent>
           <OnboardingForm
-            departments={departments.map((d) => ({ id: d.id, label: `${d.code} — ${d.name}` }))}
             defaults={{
               fullName: profile?.full_name ?? "",
-              handle: profile?.handle ?? suggestedHandle,
+              rollNumber: profile?.roll_number ?? "",
+              phoneNumber: profile?.phone_number ?? "",
             }}
           />
         </CardContent>

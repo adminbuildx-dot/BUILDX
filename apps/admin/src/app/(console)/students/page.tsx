@@ -1,5 +1,5 @@
 import { requirePermission } from "@buildx/auth/server";
-import { listDepartments, listStudentsForAdmin } from "@buildx/db/queries/people";
+import { listStudentsForAdmin } from "@buildx/db/queries/people";
 import { createClient } from "@buildx/db/server";
 import { PageHeader } from "@buildx/ui/blocks/page-header";
 import { parseTableParams } from "@buildx/utils";
@@ -15,22 +15,14 @@ export default async function StudentsPage({
 }) {
   await requirePermission("students:read");
   const params = parseTableParams(await searchParams, ["department", "status"]);
-  const supabase = await createClient();
-  const [{ items, total }, departments] = await Promise.all([
-    listStudentsForAdmin(supabase, params),
-    listDepartments(supabase),
-  ]);
+  const { items, total } = await listStudentsForAdmin(await createClient(), params);
   return (
     <div>
       <PageHeader
         title="Students"
         description="Everyone with the student role. RLS limits HoDs and mentors to their department."
       />
-      <StudentsTable
-        data={items}
-        rowCount={total}
-        departments={departments.map((d) => ({ label: d.code, value: d.id }))}
-      />
+      <StudentsTable data={items} rowCount={total} />
     </div>
   );
 }

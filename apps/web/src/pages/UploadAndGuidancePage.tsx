@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { DESIGN_IMAGES } from "../assets/designImages";
 import { SafeImage } from "../components/SafeImage";
-import { CATEGORIES, DEPARTMENTS } from "../data/mockData";
+import { CATEGORIES, DEPARTMENTS } from "../data/taxonomy";
 import {
   AppRoute,
   DepartmentCode,
@@ -98,14 +98,17 @@ export const UploadAndGuidancePage: React.FC<UploadAndGuidancePageProps> = ({
   useEffect(() => {
     if (editingProject) {
       setTitle(editingProject.title);
-      setShortDesc(editingProject.shortDesc);
-      setProblemStatement(editingProject.problemStatement);
-      setAbstract(editingProject.abstract);
-      setDepartment(editingProject.department);
-      setCategory(editingProject.category);
+      setShortDesc(editingProject.shortDesc ?? "");
+      setProblemStatement(editingProject.problemStatement ?? "");
+      setAbstract(editingProject.abstract ?? "");
+      if (editingProject.department) setDepartment(editingProject.department);
+      if (editingProject.category) {
+        const category = CATEGORIES.find((item) => item === editingProject.category);
+        if (category) setCategory(category);
+      }
       setTags(editingProject.tags);
-      setTeamType(editingProject.teamType);
-      setTeamMembers(editingProject.teamMembers);
+      setTeamType(editingProject.teamType ?? "Individual");
+      setTeamMembers(editingProject.teamMembers ?? []);
       setGithubUrl(editingProject.githubUrl);
       setDeployedUrl(editingProject.deployedUrl);
     }
@@ -169,7 +172,6 @@ export const UploadAndGuidancePage: React.FC<UploadAndGuidancePageProps> = ({
       tags: tags.length > 0 ? tags : [category],
       status: isDraft ? "In-Progress" : "Unverified",
       verified: false,
-      featured: false,
       teamType,
       teamSize: activeTeam.length || 1,
       teamMembers: activeTeam.length > 0 ? activeTeam : [teamMembers[0]],

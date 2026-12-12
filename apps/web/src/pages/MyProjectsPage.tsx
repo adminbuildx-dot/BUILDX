@@ -35,7 +35,8 @@ export const MyProjectsPage: React.FC<MyProjectsPageProps> = ({
   const myProjects = useMemo(
     () =>
       projects.filter(
-        (p) => p.uploadedBy === user.name || p.teamMembers.some((m) => m.name === user.name),
+        (p) =>
+          p.uploadedBy === user.name || (p.teamMembers ?? []).some((m) => m.name === user.name),
       ),
     [projects, user.name],
   );
@@ -46,7 +47,7 @@ export const MyProjectsPage: React.FC<MyProjectsPageProps> = ({
       .filter((p) => {
         if (!searchQuery.trim()) return true;
         const q = searchQuery.toLowerCase();
-        return p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return p.title.toLowerCase().includes(q) || (p.category ?? "").toLowerCase().includes(q);
       });
   }, [myProjects, statusFilter, searchQuery]);
 

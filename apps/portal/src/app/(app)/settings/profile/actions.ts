@@ -1,6 +1,7 @@
 "use server";
 
 import { authActionClient } from "@buildx/auth/actions";
+import { saveStudentProfessionalLinks } from "@buildx/db/queries/people";
 import { createClient } from "@buildx/db/server";
 import { AppError } from "@buildx/utils";
 import { revalidatePath } from "next/cache";
@@ -15,13 +16,9 @@ const optionalUrl = z
   .transform((value) => value || null);
 const updateProfileSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
-  handle: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])?$/),
   githubUrl: optionalUrl,
   linkedinUrl: optionalUrl,
+  portfolioUrl: optionalUrl,
   bio: z.string().trim().max(500),
 });
 
@@ -34,17 +31,24 @@ export const updateProfileAction = authActionClient
       .from("profiles")
       .update({
         full_name: input.fullName,
-        handle: input.handle,
-        github_url: input.githubUrl,
-        linkedin_url: input.linkedinUrl,
         bio: input.bio || null,
       })
       .eq("id", access.userId)
       .select("id")
       .single();
 
-    if (error?.code === "23505") throw new AppError("CONFLICT", "That handle is already taken.");
     if (error) throw new AppError("INTERNAL", "Your profile could not be updated.");
+
+    try {
+      await saveStudentProfessionalLinks(supabase, access.userId, [
+        { platform: "github", url: input.githubUrl },
+        { platform: "linkedin", url: input.linkedinUrl },
+        { platform: "portfolio", url: input.portfolioUrl },
+      ]);
+    } catch (error) {
+      console.error("[profile] professional links could not be saved", error);
+      throw new AppError("INTERNAL", "Your professional links could not be saved.");
+    }
 
     revalidatePath("/profile");
     revalidatePath("/settings/profile");

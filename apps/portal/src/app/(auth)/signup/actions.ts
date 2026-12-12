@@ -26,7 +26,10 @@ const signupSchema = z
       .string()
       .trim()
       .regex(/^(\+91)?[6-9][0-9]{9}$/, "Enter a valid Indian mobile number."),
-    password: z.string().min(10).regex(/[A-Z]/, "Include an uppercase letter.")
+    password: z
+      .string()
+      .min(10)
+      .regex(/[A-Z]/, "Include an uppercase letter.")
       .regex(/[a-z]/, "Include a lowercase letter.")
       .regex(/[0-9]/, "Include a number."),
     confirmPassword: z.string(),
@@ -55,13 +58,12 @@ export const signupAction = actionClient
       },
     });
     if (error) {
-      throw new AppError(
-        error.status === 429 ? "RATE_LIMITED" : "VALIDATION",
-        error.message,
-      );
+      throw new AppError(error.status === 429 ? "RATE_LIMITED" : "VALIDATION", error.message);
     }
     if (data.session) {
       redirect(safeNext(parsedInput.next));
     }
-    redirect(`/signup/verify?email=${encodeURIComponent(parsedInput.email)}&next=${encodeURIComponent(safeNext(parsedInput.next))}`);
+    redirect(
+      `/signup/verify?email=${encodeURIComponent(parsedInput.email)}&next=${encodeURIComponent(safeNext(parsedInput.next))}`,
+    );
   });
