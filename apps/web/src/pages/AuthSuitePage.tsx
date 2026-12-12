@@ -106,8 +106,8 @@ export const AuthSuitePage: React.FC<AuthSuitePageProps> = ({
       setErrorMsg("Please use a valid @svce.edu.in college email.");
       return;
     }
-    if (signupPassword.length < 10) {
-      setErrorMsg("Password must be at least 10 characters long.");
+    if (signupPassword.length < 6) {
+      setErrorMsg("Password must be at least 6 characters long.");
       return;
     }
     if (signupPassword !== confirmPassword) {
@@ -520,6 +520,7 @@ export const AuthSuitePage: React.FC<AuthSuitePageProps> = ({
                         value={signupPassword}
                         onChange={(e) => setSignupPassword(e.target.value)}
                         placeholder="Create a password"
+                        minLength={6}
                         className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] pr-10 pl-10 text-[13.5px] text-[#0B1026] placeholder-slate-400 focus:border-[#0055F5] focus:bg-white focus:ring-2 focus:ring-[#0055F5]/20 focus:outline-none"
                       />
                       <button

@@ -108,11 +108,14 @@ export function NewProjectForm() {
                           size="sm"
                           aria-pressed={selected}
                           onClick={() =>
-                            setSelectedStudents((current) =>
-                              selected
+                            setSelectedStudents((current) => {
+                              const isSelected = current.some(
+                                (item) => item.student_id === student.student_id,
+                              );
+                              return isSelected
                                 ? current.filter((item) => item.student_id !== student.student_id)
-                                : [...current, student],
-                            )
+                                : [...current, student];
+                            })
                           }
                         >
                           {student.full_name} · {student.roll_number}
@@ -187,11 +190,16 @@ export function NewProjectForm() {
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
+          const memberIds = form.getAll("memberIds").map(String);
+          if (submissionType === "team" && memberIds.length === 0) {
+            toast.error("Choose at least one teammate before submitting.");
+            return;
+          }
           create.execute({
             title: String(form.get("title") ?? ""),
             description: String(form.get("description") ?? ""),
             submissionType,
-            memberIds: selectedStudents.map((student) => student.student_id),
+            memberIds,
             category: String(form.get("category") ?? ""),
             technologies: list(String(form.get("technologies") ?? "")),
             githubUrl: String(form.get("githubUrl") ?? ""),
@@ -199,6 +207,14 @@ export function NewProjectForm() {
           });
         }}
       >
+        {selectedStudents.map((student) => (
+          <input
+            key={student.student_id}
+            type="hidden"
+            name="memberIds"
+            value={student.student_id}
+          />
+        ))}
         {create.result.serverError ? (
           <p role="alert" className="text-danger text-sm font-medium">
             {firstError(create.result)}

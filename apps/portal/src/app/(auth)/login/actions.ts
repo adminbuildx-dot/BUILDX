@@ -15,7 +15,7 @@ const emailSchema = z.object({ email: collegeEmail(["svce.edu.in"]), next: z.str
 
 const passwordLoginSchema = z.object({
   email: collegeEmail(["svce.edu.in"]),
-  password: z.string().min(8),
+  password: z.string().min(6),
   next: z.string().optional(),
 });
 

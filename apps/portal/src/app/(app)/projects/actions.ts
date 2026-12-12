@@ -24,13 +24,16 @@ export const createProjectAction = authActionClient
   .metadata({ actionName: "project.submit" })
   .inputSchema(createProjectSchema)
   .action(async ({ parsedInput, ctx: { access } }) => {
-    const memberIds = [...new Set([access.userId, ...parsedInput.memberIds])];
-    if (parsedInput.submissionType === "individual" && memberIds.length !== 1) {
+    const teammateIds = [
+      ...new Set(parsedInput.memberIds.filter((memberId) => memberId !== access.userId)),
+    ];
+    if (parsedInput.submissionType === "individual" && teammateIds.length > 0) {
       throw new AppError("VALIDATION", "Individual submissions cannot include other students.");
     }
-    if (parsedInput.submissionType === "team" && memberIds.length < 2) {
+    if (parsedInput.submissionType === "team" && teammateIds.length === 0) {
       throw new AppError("VALIDATION", "Select at least one teammate for a team submission.");
     }
+    const memberIds = [access.userId, ...teammateIds];
 
     const supabase = await createClient();
     const { data: projectId, error } = await supabase.rpc("submit_buildx_project", {

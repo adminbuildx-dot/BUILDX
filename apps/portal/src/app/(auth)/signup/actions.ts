@@ -28,7 +28,7 @@ const signupSchema = z
       .regex(/^(\+91)?[6-9][0-9]{9}$/, "Enter a valid Indian mobile number."),
     password: z
       .string()
-      .min(10)
+      .min(6, "Password must be at least 6 characters.")
       .regex(/[A-Z]/, "Include an uppercase letter.")
       .regex(/[a-z]/, "Include a lowercase letter.")
       .regex(/[0-9]/, "Include a number."),

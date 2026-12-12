@@ -83,7 +83,7 @@ export default function SignupPage({
               type="password"
               autoComplete="new-password"
               required
-              minLength={10}
+              minLength={6}
             />
           </FormField>
           <FormField id="confirmPassword" label="Confirm password">
