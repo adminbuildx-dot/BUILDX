@@ -12,6 +12,7 @@ import { FormField } from "@buildx/ui/components/form-field";
 import { Textarea } from "@buildx/ui/components/input";
 import { toast } from "@buildx/ui/components/sonner";
 import { useAction } from "next-safe-action/hooks";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { startReviewAction, submitReviewAction } from "../actions";
 
@@ -27,8 +28,16 @@ function errorMessage(error: { serverError?: string; validationErrors?: unknown 
 }
 
 export function StartReviewButton({ projectId }: { projectId: string }) {
+  const router = useRouter();
   const { execute, isPending } = useAction(startReviewAction, {
-    onSuccess: () => toast.success("Review started."),
+    onSuccess: ({ data }) => {
+      if (data?.auditRecorded === false) {
+        toast.warning("Review started, but its audit log could not be recorded.");
+      } else {
+        toast.success("Review started.");
+      }
+      router.refresh();
+    },
     onError: ({ error }) => toast.error(errorMessage(error)),
   });
   return (
@@ -49,9 +58,17 @@ export function StartReviewButton({ projectId }: { projectId: string }) {
 }
 
 export function ReviewForm({ projectId }: { projectId: string }) {
+  const router = useRouter();
   const [action, setAction] = useState<"approved" | "rejected" | "requested_changes">("approved");
   const { execute, isPending } = useAction(submitReviewAction, {
-    onSuccess: () => toast.success("Review decision saved."),
+    onSuccess: ({ data }) => {
+      if (data?.auditRecorded === false) {
+        toast.warning("Review decision saved, but its audit log could not be recorded.");
+      } else {
+        toast.success("Review decision saved.");
+      }
+      router.refresh();
+    },
     onError: ({ error }) => toast.error(errorMessage(error)),
   });
 

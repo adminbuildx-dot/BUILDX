@@ -5,7 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@buildx/ui/components/
 import { FormField } from "@buildx/ui/components/form-field";
 import { Input, Textarea } from "@buildx/ui/components/input";
 import { useAction } from "next-safe-action/hooks";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "@/components/ui/sonner";
 import { firstError } from "@/lib/action-errors";
 import { createProjectAction, searchStudentsAction } from "../actions";
 
@@ -19,12 +21,27 @@ const list = (value: string) => [
 ];
 
 export function NewProjectForm() {
+  const router = useRouter();
   const [submissionType, setSubmissionType] = useState<"individual" | "team">("individual");
   const [searchText, setSearchText] = useState("");
   const [selectedStudents, setSelectedStudents] = useState<
     { student_id: string; full_name: string; roll_number: string }[]
   >([]);
-  const create = useAction(createProjectAction);
+  const create = useAction(createProjectAction, {
+    onSuccess: ({ data }) => {
+      if (!data) {
+        toast.error("Project submission completed, but no project ID was returned.");
+        return;
+      }
+      if (data.auditRecorded) {
+        toast.success("Project submitted for review.");
+      } else {
+        toast.warning("Project submitted, but its audit log could not be recorded.");
+      }
+      router.push(`/projects/${data.projectId}`);
+    },
+    onError: ({ error }) => toast.error(firstError(error) ?? "Could not submit the project."),
+  });
   const search = useAction(searchStudentsAction);
 
   return (

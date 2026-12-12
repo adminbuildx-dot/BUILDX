@@ -6,7 +6,6 @@ import { createClient } from "@buildx/db/server";
 import { AppError } from "@buildx/utils";
 import { createProjectSchema } from "@buildx/validators";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 
 export const searchStudentsAction = authActionClient
@@ -56,7 +55,7 @@ export const createProjectAction = authActionClient
     }
     if (!projectId) throw new AppError("INTERNAL", "The project submission returned no record.");
 
-    await audit({
+    const auditRecorded = await audit({
       access,
       action: "project.submitted",
       entityType: "projects",
@@ -64,7 +63,7 @@ export const createProjectAction = authActionClient
       after: { title: parsedInput.title, submission_type: parsedInput.submissionType },
     });
     revalidatePath("/projects");
-    redirect(`/projects/${projectId}`);
+    return { projectId, auditRecorded };
   });
 
 export const respondToChangeRequestAction = authActionClient

@@ -154,25 +154,34 @@ export async function audit(entry: {
   before?: Json;
   after?: Json;
   impersonatorId?: string | null;
-}) {
-  const meta = await requestMeta();
-  const { error } = await createAdminClient()
-    .from("buildx_audit_logs")
-    .insert({
-      actor_id: entry.access.userId,
-      action: entry.action,
-      entity_table: entry.entityType,
-      entity_id: entry.entityId ?? null,
-      metadata: {
-        ...(entry.before === undefined ? {} : { before: entry.before }),
-        ...(entry.after === undefined ? {} : { after: entry.after }),
-        actor_email: entry.access.email,
-        impersonator_id: entry.impersonatorId ?? null,
-        ip: meta.ip,
-        user_agent: meta.userAgent,
-      },
-    });
-  if (error) console.error("[audit] failed to write audit log", error);
+}): Promise<boolean> {
+  try {
+    const meta = await requestMeta();
+    const { error } = await createAdminClient()
+      .from("buildx_audit_logs")
+      .insert({
+        actor_id: entry.access.userId,
+        action: entry.action,
+        entity_table: entry.entityType,
+        entity_id: entry.entityId ?? null,
+        metadata: {
+          ...(entry.before === undefined ? {} : { before: entry.before }),
+          ...(entry.after === undefined ? {} : { after: entry.after }),
+          actor_email: entry.access.email,
+          impersonator_id: entry.impersonatorId ?? null,
+          ip: meta.ip,
+          user_agent: meta.userAgent,
+        },
+      });
+    if (error) {
+      console.error("[audit] failed to write audit log", error);
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("[audit] failed to write audit log", error);
+    return false;
+  }
 }
 
 export { can, isStaff, hasRole } from "./access";

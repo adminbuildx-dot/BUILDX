@@ -30,19 +30,19 @@ async function reviewProject(projectId: string, action: string, comments: string
         : "The review action was rejected. Confirm the current project status and try again.",
     );
   }
-  return { supabase, project, reviewEventId: data };
+  return { project, reviewEventId: data };
 }
 
 export const startReviewAction = permissionActionClient("projects:review")
   .metadata({ actionName: "approvals.startReview" })
   .inputSchema(z.object({ projectId: z.uuid() }))
   .action(async ({ parsedInput, ctx: { access } }) => {
-    const { supabase, project, reviewEventId } = await reviewProject(
+    const { project, reviewEventId } = await reviewProject(
       parsedInput.projectId,
       "started_review",
       "",
     );
-    await audit({
+    const auditRecorded = await audit({
       access,
       action: "project.review_started",
       entityType: "projects",
@@ -51,7 +51,7 @@ export const startReviewAction = permissionActionClient("projects:review")
     });
     revalidatePath(`/approvals/${project.id}`);
     revalidatePath("/approvals");
-    return { success: true };
+    return { success: true, auditRecorded };
   });
 
 const reviewSchema = z
@@ -69,12 +69,12 @@ export const submitReviewAction = permissionActionClient("projects:review")
   .metadata({ actionName: "approvals.review" })
   .inputSchema(reviewSchema)
   .action(async ({ parsedInput, ctx: { access } }) => {
-    const { supabase, project, reviewEventId } = await reviewProject(
+    const { project, reviewEventId } = await reviewProject(
       parsedInput.projectId,
       parsedInput.action,
       parsedInput.comments,
     );
-    await audit({
+    const auditRecorded = await audit({
       access,
       action: "project.reviewed",
       entityType: "projects",
@@ -84,5 +84,5 @@ export const submitReviewAction = permissionActionClient("projects:review")
     revalidatePath(`/approvals/${project.id}`);
     revalidatePath("/approvals");
     revalidatePath("/projects");
-    return { success: true };
+    return { success: true, auditRecorded };
   });
