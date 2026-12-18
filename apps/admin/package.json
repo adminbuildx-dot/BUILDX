@@ -19,7 +19,7 @@
     "@buildx/ui": "workspace:*",
     "@buildx/utils": "workspace:*",
     "@buildx/validators": "workspace:*",
-    "@google/genai": "^2.4.0",
+    "@google/genai": "^3.10.0",
     "@hookform/resolvers": "^5.2.1",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.120.0",
