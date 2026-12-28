@@ -42,7 +42,11 @@ export interface DashboardMetrics {
 }
 
 export function computeDashboardMetrics(state: BuildXState): DashboardMetrics {
-  const totalStudentsDisplay = state.departments.reduce((sum, d) => sum + d.studentCount, 0);
+  // Records without a department are in the full list but in no department's count.
+  const totalStudentsDisplay = Math.max(
+    state.students.length,
+    state.departments.reduce((sum, d) => sum + d.studentCount, 0),
+  );
   const activeDepartments = state.departments.filter((d) => d.status === "Active").length;
   const assignedHods = state.departments.filter((d) =>
     Boolean(d.hodName && d.hodName.trim()),
@@ -52,7 +56,10 @@ export function computeDashboardMetrics(state: BuildXState): DashboardMetrics {
   const institutionsCovered = new Set(
     state.principals.map((p) => p.institution.trim().toLowerCase()).filter(Boolean),
   ).size;
-  const totalProjectsDisplay = state.departments.reduce((sum, d) => sum + d.projectCount, 0);
+  const totalProjectsDisplay = Math.max(
+    state.projects.length,
+    state.departments.reduce((sum, d) => sum + d.projectCount, 0),
+  );
 
   const pipeline: Record<ProjectStatus, number> = {
     Pending: 0,

@@ -423,8 +423,8 @@ export function PageHeroBanner({
 }) {
   return (
     <section className="border-b border-slate-200 pb-5">
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div className="min-w-0 flex-1 space-y-1.5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0 flex-[1_1_20rem] space-y-1.5">
           {backLabel && onBack && (
             <button
               type="button"
@@ -445,9 +445,7 @@ export function PageHeroBanner({
           </div>
         </div>
 
-        {actions && (
-          <div className="z-10 flex shrink-0 flex-wrap items-center gap-3">{actions}</div>
-        )}
+        {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
       </div>
     </section>
   );

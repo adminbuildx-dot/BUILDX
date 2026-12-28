@@ -274,7 +274,7 @@ test("sensitive administrative API routes enforce strict role restrictions", () 
     : path.join(process.cwd(), "apps", "admin");
   const checkContains = (relPath: string, snippets: string[]) => {
     const resolvedPath = path.join(adminRoot, "src", relPath);
-    const src = fs.readFileSync(resolvedPath, "utf8");
+    const src = fs.readFileSync(resolvedPath, "utf8").replaceAll('"', "'");
     for (const s of snippets) {
       assert.ok(src.includes(s), `${relPath} must enforce ${s}`);
     }

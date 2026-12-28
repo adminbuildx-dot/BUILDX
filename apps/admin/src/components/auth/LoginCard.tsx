@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input-primitives";
 
-export function LoginCard({ nextPath, portalHref }: { nextPath: string; portalHref?: string }) {
+export function LoginCard({ nextPath }: { nextPath: string }) {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -142,11 +142,6 @@ export function LoginCard({ nextPath, portalHref }: { nextPath: string; portalHr
                 >
                   Forgot password?
                 </button>
-                {portalHref ? (
-                  <a href={portalHref} className="text-[#1a73e8] underline hover:text-[#1557b0]">
-                    Portal SSO
-                  </a>
-                ) : null}
               </div>
             </form>
           ) : (

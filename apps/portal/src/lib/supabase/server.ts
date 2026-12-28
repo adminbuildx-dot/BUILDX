@@ -1,7 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { getSupabaseAnonKey, getSupabaseServiceRoleKey, getSupabaseUrl } from "./config";
+import {
+  PORTAL_AUTH_COOKIE,
+  getSupabaseAnonKey,
+  getSupabaseServiceRoleKey,
+  getSupabaseUrl,
+} from "./config";
 
 export async function createServerSupabaseClient() {
   const url = getSupabaseUrl();
@@ -11,6 +16,7 @@ export async function createServerSupabaseClient() {
   const cookieStore = await cookies();
 
   return createServerClient(url, anonKey, {
+    cookieOptions: PORTAL_AUTH_COOKIE,
     cookies: {
       getAll() {
         return cookieStore.getAll();

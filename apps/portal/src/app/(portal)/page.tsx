@@ -44,7 +44,7 @@ export default function HomePage() {
   );
 
   const verifiedAll = useMemo(
-    () => state.projects.filter((p) => p.status === "published" || p.status === "featured"),
+    () => state.projects.filter((p) => ["approved", "published", "featured"].includes(p.status)),
     [state.projects],
   );
 

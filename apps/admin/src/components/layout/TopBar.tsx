@@ -357,11 +357,11 @@ export function TopBar() {
             height={28}
             className="h-7 w-7 shrink-0 object-contain sm:hidden"
           />
-          <div className="hidden items-center gap-2 sm:flex">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 text-amber-500 ring-1 ring-amber-200/70">
+          <div className="hidden min-w-0 items-center gap-2 sm:flex">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-500 ring-1 ring-amber-200/70">
               <Crown className="h-4 w-4" />
             </span>
-            <span className="font-display truncate text-sm font-bold tracking-tight text-slate-900">
+            <span className="font-display hidden truncate text-sm font-bold tracking-tight text-slate-900 lg:inline">
               {realRoleName} Console
             </span>
           </div>

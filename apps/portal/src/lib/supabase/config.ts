@@ -1,3 +1,9 @@
+/**
+ * The portal keeps its own session cookie. The admin console shares its cookie across
+ * buildxsvce.me, so the default name would let a staff sign-in replace a student's session.
+ */
+export const PORTAL_AUTH_COOKIE = { name: "buildx-portal-auth" };
+
 export function getSupabaseUrl(): string | undefined {
   return process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || undefined;
 }
