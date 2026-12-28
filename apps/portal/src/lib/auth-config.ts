@@ -8,6 +8,7 @@
  * rewriting UI components.
  */
 
+import { googleClientId, startGoogleSignIn } from "./google-sign-in";
 import { createBrowserSupabaseClient } from "./supabase/client";
 
 export const AUTH_CONFIG = {
@@ -293,8 +294,15 @@ export const authService: AuthServiceAdapter = {
     if (!supabase) {
       return {
         status: "pending_backend",
-        message:
-          "Google OAuth (@svce.edu.in) requires NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local plus Google provider setup in Supabase.",
+        message: "Google sign-in is unavailable right now. Please try again later.",
+      };
+    }
+
+    const clientId = googleClientId();
+    if (clientId) {
+      return {
+        status: "success",
+        redirectTo: await startGoogleSignIn(clientId, AUTH_CONFIG.googleHostedDomainHint),
       };
     }
 

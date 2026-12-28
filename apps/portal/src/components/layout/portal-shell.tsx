@@ -26,7 +26,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-const AUTH_ROUTES = new Set(["/login", "/signup", "/forgot-password", "/reset-password"]);
+const AUTH_ROUTES = new Set([
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/auth/google",
+]);
 
 export function PortalShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

@@ -28,6 +28,7 @@ const CALLBACK_ERROR_MAP: Record<string, string> = {
     "Email verification link expired or invalid. Try signing in to request a new link.",
   oauth_failed:
     "We could not finish signing you in. If you opened a verification link on another device, your email is now verified: sign in below.",
+  google_failed: "Google sign-in did not finish. Please try again.",
   oauth_missing_code: "Authentication callback is missing a verification code.",
   supabase_not_configured: "Sign-in is unavailable right now. Please try again later.",
 };
