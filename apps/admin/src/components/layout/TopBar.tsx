@@ -178,6 +178,7 @@ export function TopBar() {
     if (route === "/students") return [base, { label: "Students & Accounts" }];
     if (route === "/departments") return [base, { label: "Departments & HODs" }];
     if (route === "/principals") return [base, { label: "Principal Accounts" }];
+    if (route === "/guilds") return [base, { label: "Guilds & Teams" }];
     if (route === "/projects") return [base, { label: "Project Approvals" }];
     if (route.startsWith("/projects/")) {
       const id = route.slice("/projects/".length);

@@ -454,6 +454,14 @@ export function canCreateOrPublishEvent(
 export function canEditEventDetails(user: UserAccount, event: EventRecord): boolean {
   if (!user.active) return false;
   if (user.role === "super_admin") return true;
+  if (user.role === "admin") {
+    // Admins manage every event, except where they were given a narrower coordinator role on it.
+    const isCoordinator = (event.coordinators ?? []).some(
+      (c) =>
+        c.userId === user.id || c.email.trim().toLowerCase() === user.email.trim().toLowerCase(),
+    );
+    if (!isCoordinator) return true;
+  }
   return hasEventPermission(user, event, "edit_event");
 }
 
@@ -463,7 +471,7 @@ export function canManageEventPoster(
   organizationId?: string | null,
 ): boolean {
   if (!user.active) return false;
-  if (user.role === "super_admin") return true;
+  if (user.role === "super_admin" || user.role === "admin") return true;
   if (event) {
     return (
       hasEventPermission(user, event, "manage_posters") ||
