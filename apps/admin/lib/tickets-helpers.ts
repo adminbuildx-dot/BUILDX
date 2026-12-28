@@ -48,6 +48,7 @@ export const STUDENT_SUPPORT_CATEGORIES: TicketCategory[] = [
   "Profile Problems",
   "Incorrect Project Information",
   "Approval Questions",
+  "Guidance Request",
   "Other",
 ];
 

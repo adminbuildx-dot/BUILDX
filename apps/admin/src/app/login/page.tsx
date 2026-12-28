@@ -1,47 +1,30 @@
-import { Button } from "@buildx/ui/components/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@buildx/ui/components/card";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { LoginCard } from "@/components/auth/LoginCard";
 import { env } from "@/env";
+import { resolveCurrentSession } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Staff sign-in" };
 
-/**
- * The admin console has no login form of its own: staff sign in through the portal
- * (one auth surface, one set of rate limits). The session cookie is scoped to .buildxsvce.me,
- * so the portal redirects straight back here. See docs/adr/0005-subdomains.md.
- */
 export default async function AdminLoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string | string[] }>;
 }) {
+  const session = await resolveCurrentSession();
   const sp = await searchParams;
   const next =
     typeof sp.next === "string" && sp.next.startsWith("/") && !sp.next.startsWith("//")
       ? sp.next
       : "/";
-  const href = `${env.NEXT_PUBLIC_APP_URL}/login?next=${encodeURIComponent(`${env.NEXT_PUBLIC_ADMIN_URL}${next}`)}`;
-  return (
-    <main className="bg-muted/40 grid min-h-svh place-items-center px-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-xl">BuildX Admin</CardTitle>
-          <CardDescription>
-            Staff only. Sign in with your college account; you&apos;ll come straight back here.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild className="w-full">
-            <a href={href}>Continue to sign in</a>
-          </Button>
-        </CardContent>
-      </Card>
-    </main>
-  );
+
+  if (!session.signedOut && session.user) {
+    redirect(next);
+  }
+
+  const portalHref = env.NEXT_PUBLIC_APP_URL
+    ? `${env.NEXT_PUBLIC_APP_URL}/login?next=${encodeURIComponent(`${env.NEXT_PUBLIC_ADMIN_URL}${next}`)}`
+    : undefined;
+
+  return <LoginCard nextPath={next} portalHref={portalHref} />;
 }

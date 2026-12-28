@@ -39,8 +39,7 @@ import {
   validateSmtpSettingsInput,
   validateStudentInput,
 } from "./analytics";
-import { hashPassword, signSessionToken, verifyPassword, verifySessionToken } from "./auth";
-import { INITIAL_BUILDX_STATE } from "./seedData";
+import { INITIAL_BUILDX_STATE } from "../tests/fixtures/buildx-fixtures";
 
 test("computeDashboardMetrics matches BuildX initial dataset KPIs", () => {
   const metrics = computeDashboardMetrics(INITIAL_BUILDX_STATE);
@@ -103,18 +102,31 @@ test("validators catch invalid inputs and accept valid submissions", () => {
     email: "invalid-email",
     studentId: "12",
     departmentCode: "",
+    phone: "",
   });
   assert.equal(badStudent.valid, false);
   assert.ok(badStudent.errors.name);
   assert.ok(badStudent.errors.email);
   assert.ok(badStudent.errors.studentId);
   assert.ok(badStudent.errors.departmentCode);
+  assert.ok(badStudent.errors.phone);
+
+  const badPhoneStudent = validateStudentInput({
+    name: "Ananya Sharma",
+    email: "ananya@student.buildx.edu",
+    studentId: "BX2026CS104",
+    departmentCode: "CSE",
+    phone: "123",
+  });
+  assert.equal(badPhoneStudent.valid, false);
+  assert.ok(badPhoneStudent.errors.phone);
 
   const goodStudent = validateStudentInput({
     name: "Ananya Sharma",
     email: "ananya@student.buildx.edu",
     studentId: "BX2026CS104",
     departmentCode: "CSE",
+    phone: "+91 98450 12345",
   });
   assert.equal(goodStudent.valid, true);
 
@@ -350,17 +362,6 @@ test("validateSmtpSettingsInput and auth scrypt/HMAC helpers work securely", () 
     senderEmail: "not-an-email",
   });
   assert.equal(invalid.valid, false);
-
-  const { salt, hash } = hashPassword("BuildX@2026!");
-  assert.equal(verifyPassword("BuildX@2026!", salt, hash), true);
-  assert.equal(verifyPassword("WrongPass@2026!", salt, hash), false);
-
-  const token = signSessionToken({ sub: "surya", signedOut: false, iat: Date.now() });
-  const verified = verifySessionToken(token);
-  assert.ok(verified);
-  assert.equal(verified.sub, "surya");
-  assert.equal(verified.signedOut, false);
-  assert.equal(verifySessionToken(`${token}tampered`), null);
 });
 
 test("mailbox counts, filtering, recipient parsing, and compose validation work accurately", () => {

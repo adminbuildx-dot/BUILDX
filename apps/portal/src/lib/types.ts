@@ -2,11 +2,13 @@ export type ProjectStatus =
   | "draft"
   | "submitted"
   | "under_review"
+  | "in_progress"
   | "revision_required"
   | "approved"
   | "published"
   | "featured"
-  | "rejected";
+  | "rejected"
+  | "unverified";
 
 export type ProjectKind = "solo" | "team";
 
@@ -22,6 +24,93 @@ export type TagOption = {
   kind: "category" | "domain" | "award";
 };
 
+export type GuildDomainOption = {
+  slug: string;
+  name: string;
+  description: string;
+};
+
+export type GuildMemberItem = {
+  id: string;
+  fullName: string;
+  rollNumber: string;
+  handle: string;
+  email: string;
+  departmentCode: string;
+  avatarUrl: string | null;
+  isFollowing: boolean;
+  followsYou: boolean;
+};
+
+export type GuildInvitedMemberInput = {
+  id: string;
+  name: string;
+  email: string;
+  rollNumber?: string;
+};
+
+export type GuildPostStatus = "pending_verification" | "verified" | "rejected" | "closed";
+
+export type GuildPostItem = {
+  id: string;
+  domainSlug: string;
+  domainName: string;
+  authorId: string;
+  authorName: string;
+  authorRollNumber: string;
+  authorEmail: string;
+  authorPhone: string | null;
+  departmentCode: string;
+  teamId: string | null;
+  teamName: string;
+  contactPhone: string;
+  projectId: string | null;
+  projectTitle: string;
+  problemStatement: string;
+  subject: string;
+  abstract: string;
+  repoUrl: string | null;
+  status: GuildPostStatus;
+  adminNote: string | null;
+  verifiedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  inviteCount: number;
+  hasSentInvite: boolean;
+  myInviteSentAt?: string | null;
+};
+
+export type GuildEmailTemplate = {
+  subjectTemplate: string;
+  bodyTemplate: string;
+};
+
+export type EducationLevel = "SSC" | "Inter" | "BTech";
+
+export type EducationEntry = {
+  id: string;
+  level: EducationLevel;
+  institutionName: string;
+  startYear?: number | null;
+  endYear: number;
+  percentage?: number | null;
+  cgpa?: number | null;
+};
+
+export type LegacyEducation = {
+  institutionName: string;
+  passOutYear: number;
+  cgpa: number;
+};
+
+export type Education = EducationEntry;
+
+export type Skill = {
+  id: string;
+  name: string;
+  category?: string;
+};
+
 export type TechOption = {
   slug: string;
   name: string;
@@ -29,20 +118,25 @@ export type TechOption = {
 
 export type StudentProfile = {
   id: string;
+  firstName?: string | null;
+  lastName?: string | null;
   fullName: string;
   handle: string;
   email: string;
   rollNumber: string;
   departmentCode: string;
   graduationYear: number;
+  studyYear?: number;
+  phone?: string | null;
   bio: string;
   avatarUrl: string | null;
   githubUrl: string;
   linkedinUrl: string;
   portfolioUrl: string;
-  visibility: "public" | "campus" | "private";
+  visibility: "campus" | "private";
   openToCollab: boolean;
   skills: string[];
+  education?: EducationEntry[] | null;
 };
 
 export type ProjectMemberItem = {
@@ -54,6 +148,9 @@ export type ProjectMemberItem = {
   departmentCode: string | null;
   role: "lead" | "member";
   roleLabel: string;
+  email?: string | null;
+  linkedinUrl?: string | null;
+  githubUrl?: string | null;
 };
 
 export type ProjectReviewFeedback = {
@@ -72,6 +169,14 @@ export type ProjectHistoryItem = {
   createdAt: string;
 };
 
+export type ProjectAchievement = {
+  id: string;
+  title: string;
+  description: string;
+  receivedAt: string;
+  awardedBy?: string | null;
+};
+
 export type ProjectInviteItem = {
   id: string;
   teamId: string;
@@ -82,7 +187,14 @@ export type ProjectInviteItem = {
   inviteeName: string | null;
   roleLabel: string | null;
   invitedByName: string;
-  status: "pending" | "accepted" | "declined" | "expired";
+  senderUserId?: string | null;
+  recipientUserId?: string | null;
+  direction?: "sent" | "received";
+  source?: "team_invite" | "guild_collab";
+  guildPostId?: string | null;
+  applicantRollNumber?: string | null;
+  createdAt?: string;
+  status: "pending" | "accepted" | "declined" | "expired" | "removed";
   expiresAt: string;
 };
 
@@ -98,6 +210,7 @@ export type StudentProject = {
   status: ProjectStatus;
   ownerId: string;
   departmentCode: string;
+  organizationId?: string | null;
   academicYearLabel: string;
   repoUrl: string | null;
   demoUrl: string | null;
@@ -108,6 +221,7 @@ export type StudentProject = {
   tags: { name: string; slug: string; kind: string }[];
   techs: string[];
   members: ProjectMemberItem[];
+  achievements?: ProjectAchievement[];
   upvoteCount: number;
   upvotedByMe: boolean;
   readinessScore: number | null;
@@ -162,10 +276,13 @@ export type StudentTeam = {
   slug: string;
   description: string;
   departmentCode: string | null;
+  contactNumber?: string | null;
   myRole: "lead" | "member";
   members: {
     id: string;
     name: string;
+    email?: string | null;
+    phone?: string | null;
     rollNumber: string;
     role: "lead" | "member";
     roleLabel: string;
@@ -260,4 +377,148 @@ export type SupportSubmission = {
   role: string;
   message: string;
   createdAt: string;
+};
+
+export type SupportTicketType = "student_support" | "team_request";
+
+export type SupportTicketCategory =
+  | "login_problem"
+  | "registration_problem"
+  | "project_uploading_failure"
+  | "file_upload_error"
+  | "technical_problem"
+  | "profile_problem"
+  | "incorrect_project_information"
+  | "approval_question"
+  | "team_membership_issue"
+  | "other";
+
+export type SupportTicketPriority = "low" | "normal" | "high" | "urgent";
+
+export type SupportTicketStatus =
+  "unchecked" | "unassigned" | "under_verification" | "in_progress" | "resolved" | "closed";
+
+export type SupportTicketAttachment = {
+  id: string;
+  fileName: string;
+  mimeType: "image/png" | "image/jpeg" | "image/webp";
+  sizeBytes: number;
+  previewUrl: string;
+  storageKey?: string;
+  uploadedAt: string;
+};
+
+export type SupportTicketMessage = {
+  id: string;
+  ticketId: string;
+  authorId: string;
+  authorName: string;
+  authorRole: "student" | "support" | "admin";
+  body: string;
+  attachments?: SupportTicketAttachment[];
+  isInternal?: boolean;
+  createdAt: string;
+};
+
+export type SupportTicket = {
+  id: string;
+  referenceNumber: string;
+  studentId: string;
+  studentName: string;
+  studentUsername: string;
+  studentEmail: string;
+  studentRollNumber: string;
+  type: SupportTicketType;
+  category: SupportTicketCategory;
+  priority: SupportTicketPriority;
+  departmentCode: string;
+  contactNumber: string;
+  isProjectRelated: boolean;
+  projectId: string | null;
+  projectTitle: string | null;
+  subject: string;
+  description: string;
+  attachments: SupportTicketAttachment[];
+  assignedTo: string | null;
+  isVerified: boolean;
+  status: SupportTicketStatus;
+  unreadAdminReplyCount: number;
+  createdAt: string;
+  updatedAt: string;
+  messages: SupportTicketMessage[];
+};
+
+export type DemoAccountPreset = {
+  id: string;
+  label: string;
+  description: string;
+  profile: StudentProfile;
+};
+
+export type OrganizationCategory =
+  | "Technical"
+  | "Cultural"
+  | "Sports"
+  | "Entrepreneurship"
+  | "Social Service"
+  | "Arts and Photography"
+  | "Others";
+
+export type OrganizationStatus = "approved" | "pending" | "draft";
+
+export type OrganizationHeadContact = {
+  name: string;
+  email?: string;
+  linkedinUrl?: string;
+};
+
+export type OrganizationMemberRole = "lead" | "domain_lead" | "tech_support" | "member";
+
+export type OrganizationTeamMember = {
+  id: string;
+  name: string;
+  role: OrganizationMemberRole;
+  roleTitle: string;
+  email?: string;
+  linkedinUrl?: string;
+  profileId?: string;
+  profileHandle?: string;
+  avatarUrl?: string | null;
+  branchName?: string;
+  studyYear?: number;
+};
+
+export type Organization = {
+  id: string;
+  name: string;
+  slug: string;
+  logo: string;
+  coverImage: string;
+  category: OrganizationCategory;
+  shortDescription: string;
+  description: string;
+  objectives: string[];
+  activities: string[];
+  head: OrganizationHeadContact;
+  contactEmail?: string | null;
+  teamMembers: OrganizationTeamMember[];
+  memberCount: number;
+  status: OrganizationStatus;
+  createdAt: string;
+};
+
+export type OrganizationEvent = {
+  id: string;
+  organizationId: string;
+  title: string;
+  description: string;
+  image: string | null;
+  date: string;
+  time: string;
+  venue: string;
+  status: "upcoming" | "ongoing" | "completed";
+  myRegistration: {
+    status: "registered";
+    ticketCode: string;
+  } | null;
 };

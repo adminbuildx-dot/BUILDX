@@ -1,4 +1,4 @@
-﻿import * as React from "react";
+import * as React from "react";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 
 /**
@@ -15,6 +15,7 @@ const STATUS_VARIANTS: Record<string, BadgeVariant> = {
   published: "success",
   featured: "default",
   rejected: "danger",
+  unverified: "warning",
   archived: "muted",
   // email_status
   queued: "muted",
@@ -30,6 +31,10 @@ const STATUS_VARIANTS: Record<string, BadgeVariant> = {
   // ticket_status
   open: "info",
   pending: "warning",
+  unchecked: "muted",
+  unassigned: "warning",
+  under_verification: "info",
+  in_progress: "info",
   closed: "muted",
   resolved: "success",
   // certificates
@@ -42,6 +47,7 @@ const STATUS_VARIANTS: Record<string, BadgeVariant> = {
   accepted: "success",
   declined: "muted",
   expired: "muted",
+  removed: "danger",
 };
 
 export function statusLabel(status: string) {

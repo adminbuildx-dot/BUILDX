@@ -7,6 +7,8 @@ const config = [
   ...nextTs,
   {
     rules: {
+      // Forms copy freshly loaded profile data into their fields.
+      "react-hooks/set-state-in-effect": "warn",
       "@typescript-eslint/no-unused-vars": [
         "warn",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },

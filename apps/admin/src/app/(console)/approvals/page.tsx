@@ -1,34 +1,5 @@
-import { requirePermission } from "@buildx/auth/server";
-import { listProjectsForAdmin } from "@buildx/db/queries/projects";
-import { createClient } from "@buildx/db/server";
-import { PageHeader } from "@buildx/ui/blocks/page-header";
-import { parseTableParams } from "@buildx/utils";
-import type { Metadata } from "next";
-import { ApprovalsTable } from "./approvals-table";
+import { ProjectsPage } from "@/components/views/ProjectsPage";
 
-export const metadata: Metadata = { title: "Approvals" };
-
-export default async function ApprovalsPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  await requirePermission("projects:review");
-  const raw = await searchParams;
-  // Default view: the review queue.
-  const params = parseTableParams(
-    raw.status ? raw : { ...raw, status: "pending,under_review,changes_requested" },
-    ["status"],
-  );
-  const supabase = await createClient();
-  const { items, total } = await listProjectsForAdmin(supabase, params);
-  return (
-    <div>
-      <PageHeader
-        title="Approvals"
-        description="Review queue. Submissions older than 72 hours breach the SLA and alert reviewers."
-      />
-      <ApprovalsTable data={items} rowCount={total} />
-    </div>
-  );
+export default function ApprovalsRoutePage() {
+  return <ProjectsPage />;
 }

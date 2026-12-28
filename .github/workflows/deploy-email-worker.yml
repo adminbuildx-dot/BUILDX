@@ -1,9 +1,6 @@
 name: Deploy inbound email worker
 
 on:
-  push:
-    branches: [main]
-    paths: ["services/email-inbound-worker/**", "packages/email/src/hmac.ts"]
   workflow_dispatch:
 
 permissions:

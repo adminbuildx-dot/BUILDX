@@ -47,10 +47,41 @@ export const PERMISSION_SCOPES = [
   "certificates:distribute",
   "import:manage",
   "import:presets",
+  // Organizations & Clubs
+  "organizations:read",
+  "organizations:manage",
+  "organizations:approve",
+  "organizations:domains",
+  "organizations:email",
+  // Privacy & Contact Access
+  "contacts:read_all",
+  "contacts:read_support_assigned",
+  // Canonical BUILDX Platform Scopes (monorepo parity)
+  "projects:feature",
+  "projects:unpublish",
+  "showcase:write",
+  "taxonomy:write",
+  "teams:read",
+  "teams:write",
+  "mentors:write",
+  "departments:write",
+  "events:write",
+  "content:write",
+  "badges:write",
+  "inbox:read",
+  "inbox:reply",
+  "inbox:assign",
+  "tickets:read",
+  "media:write",
+  "reports:read",
+  "integrations:write",
+  "api_keys:write",
+  "system:read",
 ] as const;
 
 export type PermissionScope = (typeof PERMISSION_SCOPES)[number];
-export type RoleId = "super_admin" | "admin" | "principal" | "hod" | "student";
+export type RoleId =
+  "super_admin" | "admin" | "principal" | "hod" | "organization_lead" | "domain_lead" | "student";
 
 export interface Student {
   id: string;
@@ -64,6 +95,16 @@ export interface Student {
   phone?: string;
   gpa?: string;
   projectsCount: number;
+  // Extended Student Portal profile details
+  username?: string;
+  bio?: string;
+  avatarUrl?: string;
+  graduationYear?: number;
+  skills?: string[];
+  githubUrl?: string;
+  linkedinUrl?: string;
+  portfolioUrl?: string;
+  openToCollab?: boolean;
 }
 
 export interface Department {
@@ -84,7 +125,7 @@ export interface Principal {
   name: string;
   email: string;
   institution: string;
-  phone: string;
+  phone?: string;
   joinedDate: string; // ISO YYYY-MM-DD
   active: boolean;
 }
@@ -133,6 +174,8 @@ export interface ProjectSubmission {
   supervisor: string;
   submittedDate: string; // ISO YYYY-MM-DD
   status: ProjectStatus;
+  reviewClaimedById?: string;
+  reviewClaimedByName?: string;
   verifiedBy?: string;
   verifiedByRole?: AuditActorRole;
   verifiedAt?: string;
@@ -146,6 +189,45 @@ export interface ProjectSubmission {
   documents: ProjectDocument[];
   comments: ProjectComment[];
   history: ApprovalHistoryEntry[];
+}
+
+export type ProjectRequestAdminStatus = "Pending" | "Approved" | "Rejected";
+export type ProjectRequestMemberResponse = "Pending" | "Approved" | "Rejected";
+
+export interface ProjectRequestTeamMember {
+  id: string;
+  studentId?: string;
+  rollNumber: string;
+  name: string;
+  email: string;
+  departmentCode: string;
+  roleLabel?: string;
+  inviteToken?: string;
+  responseStatus: ProjectRequestMemberResponse;
+  respondedAt?: string;
+  responseNote?: string;
+  emailSentAt?: string;
+}
+
+export interface ProjectRequest {
+  id: string;
+  requestCode: string;
+  ideaTitle: string;
+  description: string;
+  category: string;
+  departmentCode: string;
+  requesterId?: string;
+  requesterName: string;
+  requesterEmail: string;
+  requesterStudentId: string;
+  teamMembers: ProjectRequestTeamMember[];
+  adminStatus: ProjectRequestAdminStatus;
+  adminDecisionById?: string;
+  adminDecisionByName?: string;
+  adminDecisionAt?: string;
+  adminNote?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface RoleDefinition {
@@ -235,7 +317,8 @@ export interface EmailCampaignLog {
 }
 
 export type AuditLogScope = "student" | "admin" | "principal_hod";
-export type AuditActorRole = "Student" | "Admin" | "Super Admin" | "Principal" | "HOD";
+export type AuditActorRole =
+  "Student" | "Admin" | "Super Admin" | "Principal" | "HOD" | "Organization Lead" | "Domain Lead";
 
 export type AuditActionType =
   | "Submitted"
@@ -266,7 +349,17 @@ export type AuditActionType =
   | "Task Updated"
   | "Certificate Issued"
   | "Certificate Revoked"
-  | "Bulk Import";
+  | "Bulk Import"
+  | "Organization Created"
+  | "Organization Updated"
+  | "Organization Roster Updated"
+  | "Organization Submission"
+  | "Organization Approved"
+  | "Organization Rejected"
+  | "Domain Updated"
+  | "Invitation Sent"
+  | "Account Activated"
+  | "Contact Accessed";
 
 export interface AuditLogEntry {
   id: string;
@@ -308,6 +401,7 @@ export interface MailMessage {
   body: string;
   snippet: string;
   timestamp: string; // YYYY-MM-DD HH:mm
+  isoTimestamp?: string; // Full ISO-8601 UTC timestamp for accurate local rendering
   read: boolean;
   starred: boolean;
   category?: string;
@@ -316,6 +410,11 @@ export interface MailMessage {
   recipientCount?: number;
   deliveryMode?: "smtp" | "server_queue";
   attachments?: EmailAttachmentMeta[];
+  direction?: "inbound" | "outbound";
+  mailbox?: string;
+  isCatchAll?: boolean;
+  platform?: string;
+  backupForwardedTo?: string;
 }
 
 export type EmailTemplateCategory =
@@ -324,6 +423,7 @@ export type EmailTemplateCategory =
   | "Event Invitation"
   | "Compliance"
   | "External Outreach"
+  | "Official Organization"
   | "General";
 
 export interface EmailTemplate {
@@ -346,7 +446,12 @@ export interface UserAccount {
   title?: string;
   departmentCode?: string;
   departmentScopes?: string[];
+  organizationId?: string;
+  organizationName?: string;
+  domainId?: string;
+  domainName?: string;
   studentId?: string;
+  phone?: string;
   active: boolean;
   hasPassword?: boolean;
   createdAt: string;
@@ -385,6 +490,7 @@ export type TicketCategory =
   | "Team Information Change"
   | "Team Corrections"
   | "Team Assistance"
+  | "Guidance Request"
   | "Other";
 
 export type TeamRequestType =
@@ -578,7 +684,7 @@ export interface TicketSummaryStats {
 }
 
 export interface StorageHealthInfo {
-  engine: "sqlite";
+  engine: "sqlite" | "supabase";
   dbPath: string;
   isDurable: boolean;
   warning?: string;
@@ -619,6 +725,29 @@ export interface EventReminderConfig {
   lastReminderSentAt?: string;
 }
 
+export type EventManagerPermission =
+  | "edit_event"
+  | "manage_posters"
+  | "manage_registrations"
+  | "manage_attendance"
+  | "send_emails"
+  | "generate_certificates"
+  | "view_reports";
+
+export type EventOrganizerType =
+  "main_lead" | "co_lead" | "domain_lead" | "executive_member" | "admin" | "custom";
+
+export interface EventCoordinatorAssignment {
+  id: string;
+  userId?: string;
+  memberId?: string;
+  name: string;
+  email: string;
+  roleLabel: string;
+  organizerType: EventOrganizerType;
+  permissions: EventManagerPermission[];
+}
+
 export interface EventRecord {
   id: string;
   eventCode: string;
@@ -629,6 +758,8 @@ export interface EventRecord {
   status: EventStatus;
   departmentCode?: string;
   eligibleDepartments: string[];
+  organizationId?: string;
+  organizationName?: string;
   associationName?: string;
   eligibleBranches: string[];
   eligibilityMode: EventEligibilityMode;
@@ -645,6 +776,10 @@ export interface EventRecord {
   requireApproval: boolean;
   organizerName: string;
   organizerEmail: string;
+  primaryOrganizerUserId?: string;
+  primaryOrganizerMemberId?: string;
+  primaryOrganizerType?: EventOrganizerType;
+  coordinators?: EventCoordinatorAssignment[];
   contactInfo: string;
   instructions?: string;
   assignedAdminIds: string[];
@@ -762,6 +897,7 @@ export interface CertificateTemplateElement {
   fontFamily: "Helvetica" | "Times" | "Courier";
   fontSize: number; // pt in 842x595 PDF landscape coordinates
   fontWeight: "normal" | "bold";
+  letterSpacing?: number; // px/pt spacing
   color: string; // hex #RRGGBB
   align: "left" | "center" | "right";
 }
@@ -807,6 +943,7 @@ export interface CertificateRecord {
   distributionStatus: CertificateDistributionStatus;
   pdfAttachmentId?: string;
   verificationUrl: string;
+  templateSnapshotJson?: string;
   customFields?: Record<string, string>;
   createdByName: string;
   createdAt: string;
@@ -972,6 +1109,183 @@ export interface EventSummaryStats {
   certificatesIssued: number;
 }
 
+export type OrganizationHierarchyTier =
+  "President" | "Vice President" | "Core Member" | "Executive" | "Member";
+
+export type OrganizationLeadershipRole =
+  "Main Lead" | "Co-Lead" | "Domain Lead" | "Executive Member";
+
+export type OrganizationApprovalStatus = "Draft" | "Pending Approval" | "Approved" | "Rejected";
+
+export type OrganizationStatus = "Active" | "Recruiting" | "Inactive";
+
+export interface OrganizationDomain {
+  id: string;
+  organizationId: string;
+  name: string;
+  description: string;
+  leadMemberId?: string;
+  leadUserId?: string;
+  leadName?: string;
+  leadEmail?: string;
+  status: "Active" | "Inactive";
+  approvalStatus: OrganizationApprovalStatus;
+  submittedById?: string;
+  submittedByName?: string;
+  reviewedById?: string;
+  reviewedByName?: string;
+  rejectionReason?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrganizationRecord {
+  id: string;
+  code: string;
+  name: string;
+  tagline: string;
+  description: string;
+  category: string;
+  departmentScope: string;
+  facultyAdvisor: string;
+  contactEmail: string;
+  contactPhone?: string;
+  location: string;
+  foundedYear: number;
+  bannerUrl?: string;
+  bannerFileName?: string;
+  status: OrganizationStatus;
+  approvalStatus?: OrganizationApprovalStatus;
+  createdById?: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+  leadsCount?: number;
+  domainsCount?: number;
+  executivesCount?: number;
+  studentsCount?: number;
+  membersCount?: number;
+  pendingSubmissionsCount?: number;
+  eventsCount?: number;
+}
+
+export interface OrganizationMember {
+  id: string;
+  organizationId: string;
+  userId?: string;
+  name: string;
+  email: string;
+  phone?: string;
+  hierarchyTier: OrganizationHierarchyTier;
+  leadershipRole: OrganizationLeadershipRole;
+  roleTitle: string;
+  designation?: string;
+  domainId?: string;
+  domainName?: string;
+  linkedinUrl?: string;
+  studentId?: string;
+  departmentCode: string;
+  academicYear?: 1 | 2 | 3 | 4;
+  bio?: string;
+  joinedDate: string;
+  status: "Active" | "Inactive" | "Removed";
+  approvalStatus: OrganizationApprovalStatus;
+  accountStatus?: "Not Invited" | "Invited" | "Activated";
+  invitationSentAt?: string;
+  submittedById?: string;
+  submittedByName?: string;
+  reviewedByName?: string;
+  rejectionReason?: string;
+}
+
+export type OrganizationSubmissionType =
+  | "domain_create"
+  | "domain_update"
+  | "lead_assign"
+  | "member_add"
+  | "member_update"
+  | "member_remove"
+  | "org_update";
+
+export interface OrganizationSubmission {
+  id: string;
+  organizationId: string;
+  organizationName?: string;
+  submissionType: OrganizationSubmissionType;
+  targetEntityId?: string;
+  title: string;
+  summary: string;
+  previousPayload?: Record<string, unknown>;
+  proposedPayload: Record<string, unknown>;
+  status: OrganizationApprovalStatus;
+  submittedById?: string;
+  submittedByName: string;
+  submittedAt: string;
+  reviewedById?: string;
+  reviewedByName?: string;
+  rejectionReason?: string;
+  reviewedAt?: string;
+}
+
+export interface OrganizationInvitation {
+  id: string;
+  organizationId: string;
+  organizationName?: string;
+  memberId?: string;
+  userId?: string;
+  name: string;
+  email: string;
+  leadershipRole: OrganizationLeadershipRole;
+  domainId?: string;
+  domainName?: string;
+  status: "Pending" | "Accepted" | "Revoked" | "Expired";
+  expiresAt: string;
+  invitedByName: string;
+  createdAt: string;
+  acceptedAt?: string;
+}
+
+export interface OrganizationActivityLog {
+  id: string;
+  organizationId: string;
+  actorName: string;
+  actorRole: AuditActorRole;
+  action: string;
+  summary: string;
+  createdAt: string;
+}
+
+export interface OrganizationDetailBundle {
+  organization: OrganizationRecord;
+  members: OrganizationMember[];
+  leads: OrganizationMember[];
+  executives: OrganizationMember[];
+  domains: OrganizationDomain[];
+  submissions: OrganizationSubmission[];
+  invitations: OrganizationInvitation[];
+  activities: OrganizationActivityLog[];
+  events: EventRecord[];
+}
+
+export interface BulkMailColumnConfigField {
+  key: string;
+  label: string;
+  required: boolean;
+  isCustom?: boolean;
+  order: number;
+}
+
+export interface BulkMailColumnTemplate {
+  id: string;
+  name: string;
+  description?: string;
+  columns: BulkMailColumnConfigField[];
+  createdById?: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface BuildXState {
   students: Student[];
   departments: Department[];
@@ -992,5 +1306,6 @@ export interface BuildXState {
   currentUser?: UserAccount;
   ticketStats?: TicketSummaryStats;
   eventStats?: EventSummaryStats;
+  organizationsCount?: number;
   storageHealth?: StorageHealthInfo;
 }

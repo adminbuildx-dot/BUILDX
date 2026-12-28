@@ -9,5 +9,9 @@ const __dirname = path.dirname(__filename);
 export default defineConfig([
   {
     extends: [...next],
+    rules: {
+      // Loading data on mount is the established pattern in the console views.
+      "react-hooks/set-state-in-effect": "warn",
+    },
   },
 ]);

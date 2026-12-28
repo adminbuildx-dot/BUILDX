@@ -81,7 +81,7 @@ export function ConfirmDialog({
               })
             }
           >
-            {pending ? "Workingâ€¦" : confirmLabel}
+            {pending ? "Working…" : confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

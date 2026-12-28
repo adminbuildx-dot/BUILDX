@@ -6,16 +6,14 @@ import {
   Compass,
   FilePlus2,
   FolderKanban,
-  GraduationCap,
+  Headset,
   House,
-  LifeBuoy,
   Mail,
   Settings,
   Sparkles,
-  Trophy,
-  Wrench,
   UserCog,
   Users,
+  Building2,
 } from "lucide-react";
 
 export const portalNav: NavGroup[] = [
@@ -32,8 +30,8 @@ export const portalNav: NavGroup[] = [
   {
     label: "Grow",
     items: [
-      { title: "Guidance", href: "/guidance", icon: LifeBuoy, shortcut: "g u" },
       { title: "Networking", href: "/network", icon: Sparkles, shortcut: "g n" },
+      { title: "Organizations", href: "/organizations", icon: Building2 },
       { title: "Events", href: "/events", icon: CalendarDays, shortcut: "g e" },
       { title: "Certificates", href: "/certificates", icon: Award, shortcut: "g c" },
     ],
@@ -42,6 +40,7 @@ export const portalNav: NavGroup[] = [
     label: "You",
     items: [
       { title: "Notifications", href: "/notifications", icon: Bell, shortcut: "g i" },
+      { title: "Help & Support", href: "/help", icon: Headset, shortcut: "g h s" },
       {
         title: "Settings",
         href: "/settings",
@@ -49,9 +48,6 @@ export const portalNav: NavGroup[] = [
         shortcut: "g s",
         children: [
           { title: "Edit Profile", href: "/settings/profile", icon: UserCog },
-          { title: "Education", href: "/education", icon: GraduationCap },
-          { title: "Skills", href: "/skills", icon: Wrench },
-          { title: "Achievements", href: "/achievements", icon: Trophy },
           { title: "Contact", href: "/settings/contact", icon: Mail },
         ],
       },

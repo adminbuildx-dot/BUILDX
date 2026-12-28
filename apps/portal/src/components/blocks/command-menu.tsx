@@ -34,13 +34,13 @@ export type CommandGroupDef = { heading: string; items: CommandEntry[] };
  */
 export function CommandMenu({
   groups,
-  placeholder = "Search pages, people, projects or run an actionâ€¦",
+  placeholder = "Search pages, people, projects or run an action…",
   onSearch,
   className,
 }: {
   groups: CommandGroupDef[];
   placeholder?: string;
-  /** Optional async entity search (students, projectsâ€¦). */
+  /** Optional async entity search (students, projects…). */
   onSearch?: (q: string) => Promise<CommandEntry[]>;
   className?: string;
 }) {
@@ -86,17 +86,21 @@ export function CommandMenu({
   return (
     <>
       <Button
+        type="button"
         variant="outline"
         className={cn(
-          "text-muted-foreground h-8 w-full max-w-sm justify-start gap-2 px-2.5",
+          "text-muted-foreground bg-muted/40 hover:bg-muted/70 h-9 w-full max-w-md items-center justify-between gap-3 rounded-lg px-3 font-normal",
           className,
         )}
+        aria-label="Search projects, pages and people"
         onClick={() => setOpen(true)}
       >
-        <Search className="size-4 shrink-0" />
-        <span className="hidden truncate text-sm sm:inline">Searchâ€¦</span>
-        <kbd className="bg-muted ml-auto hidden rounded border px-1.5 font-mono text-[10px] sm:inline">
-          âŒ˜K
+        <span className="flex min-w-0 items-center gap-2.5">
+          <Search className="size-4 shrink-0" aria-hidden />
+          <span className="hidden truncate text-sm sm:inline">Search projects, pages, people…</span>
+        </span>
+        <kbd className="bg-background text-muted-foreground hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium sm:inline-flex">
+          ⌘K
         </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen}>

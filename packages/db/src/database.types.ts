@@ -1513,6 +1513,8 @@ export type Database = {
           avatar_path: string | null
           bio: string | null
           created_at: string
+          department_code: string | null
+          department_id: string | null
           full_name: string | null
           headline: string | null
           id: string
@@ -1527,6 +1529,8 @@ export type Database = {
           avatar_path?: string | null
           bio?: string | null
           created_at?: string
+          department_code?: string | null
+          department_id?: string | null
           full_name?: string | null
           headline?: string | null
           id: string
@@ -1540,6 +1544,8 @@ export type Database = {
           avatar_path?: string | null
           bio?: string | null
           created_at?: string
+          department_code?: string | null
+          department_id?: string | null
           full_name?: string | null
           headline?: string | null
           id?: string

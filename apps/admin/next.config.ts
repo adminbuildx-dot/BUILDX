@@ -1,4 +1,4 @@
-
+import "./load-root-env";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -16,8 +16,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  output: "standalone",
-  serverExternalPackages: ["node:sqlite"],
+  output: process.env.NEXT_STANDALONE === "true" ? "standalone" : undefined,
   transpilePackages: ["motion"],
   turbopack: {},
   webpack: (config, { dev }) => {

@@ -72,7 +72,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       }
       const session = sessionData.session;
       if (!session?.user) {
-        onToast("Sign in required", "Sign in to submit a campus support ticket.");
+        window.location.href = `mailto:support@buildxsvce.me?subject=${encodeURIComponent("BuildX support request")}&body=${encodeURIComponent(message.trim())}`;
+        onToast("Opening your email app", "Send the message, or write to support@buildxsvce.me.");
         return;
       }
       const { data: ticket, error } = await publicSupabase

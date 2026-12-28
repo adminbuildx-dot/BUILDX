@@ -104,7 +104,8 @@ export function filterStudents(
       q &&
       !s.name.toLowerCase().includes(q) &&
       !s.email.toLowerCase().includes(q) &&
-      !s.studentId.toLowerCase().includes(q)
+      !s.studentId.toLowerCase().includes(q) &&
+      !(s.phone ?? "").toLowerCase().includes(q)
     ) {
       return false;
     }
@@ -184,7 +185,9 @@ export function filterProjectsByQuery(
 
 export function formatCsv(headers: string[], rows: (string | number)[][]): string {
   const escapeCell = (cell: string | number): string => {
-    const str = String(cell);
+    let str = String(cell);
+    // Stop spreadsheet apps from running user-entered text as a formula.
+    if (typeof cell === "string" && /^[=+\-@\t\r]/.test(str)) str = `'${str}`;
     if (str.includes(",") || str.includes('"') || str.includes("\n")) {
       return `"${str.replace(/"/g, '""')}"`;
     }
@@ -221,11 +224,31 @@ export interface ValidationResult {
   errors: Record<string, string>;
 }
 
+export function countPhoneDigits(value: string): number {
+  return value.replace(/\D/g, "").length;
+}
+
+export function validatePhoneNumber(
+  phone: string | undefined,
+  options?: { required?: boolean },
+): string | null {
+  const clean = (phone ?? "").trim();
+  if (!clean) {
+    return options?.required ? "Phone number is required." : null;
+  }
+  const digits = countPhoneDigits(clean);
+  if (/[a-zA-Z]/.test(clean) || digits < 7 || digits > 15) {
+    return "Enter a valid phone number (7–15 digits).";
+  }
+  return null;
+}
+
 export function validateStudentInput(input: {
   name: string;
   email: string;
   studentId: string;
   departmentCode: string;
+  phone: string;
 }): ValidationResult {
   const errors: Record<string, string> = {};
   if (!input.name.trim()) {
@@ -239,6 +262,10 @@ export function validateStudentInput(input: {
   }
   if (!input.departmentCode.trim()) {
     errors.departmentCode = "Select a department.";
+  }
+  const phoneError = validatePhoneNumber(input.phone, { required: true });
+  if (phoneError) {
+    errors.phone = phoneError;
   }
   return { valid: Object.keys(errors).length === 0, errors };
 }
@@ -1129,7 +1156,9 @@ export function filterMailMessages(
       return haystack.includes(q);
     })
     .sort((a, b) => {
-      const cmp = b.timestamp.localeCompare(a.timestamp);
+      const aTime = a.isoTimestamp ?? a.timestamp;
+      const bTime = b.isoTimestamp ?? b.timestamp;
+      const cmp = bTime.localeCompare(aTime);
       return cmp !== 0 ? cmp : b.id.localeCompare(a.id);
     });
 }

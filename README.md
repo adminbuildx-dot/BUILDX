@@ -29,12 +29,15 @@ you're signed in as a fake super admin and every list is empty. To use real data
 git-ignored `.env.local` with your Supabase keys and `DEV_AUTH_BYPASS=false` (see
 [docs/onboarding.md](docs/onboarding.md)).
 
-| Command          | Starts                                                                |
-| ---------------- | --------------------------------------------------------------------- |
-| `pnpm dev`       | the three websites only                                               |
-| `pnpm dev:all`   | websites + jobs runner + email preview (:3005) + inbound email worker |
-| `pnpm jobs:dev`  | email outbox + certificate worker (needs Supabase)                    |
-| `pnpm email:dev` | email template preview on :3005                                       |
+| Command           | Starts                                                                 |
+| ----------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`        | All three apps together (`web :3000` · `portal :3001` · `admin :3002`) |
+| `pnpm dev:web`    | Public landing & showcase site only (`apps/web` on `:3000`)            |
+| `pnpm dev:portal` | Student dashboard only (`apps/portal` on `:3001`)                      |
+| `pnpm dev:admin`  | Admin dashboard only (`apps/admin` on `:3002`)                         |
+| `pnpm dev:all`    | Websites + jobs runner + email preview (:3005) + inbound email worker  |
+| `pnpm jobs:dev`   | Email outbox + certificate worker (needs Supabase)                     |
+| `pnpm email:dev`  | Email template preview on :3005                                        |
 
 Full guide: [docs/onboarding.md](docs/onboarding.md). Free-tier production deploy: [docs/deployment.md](docs/deployment.md).
 

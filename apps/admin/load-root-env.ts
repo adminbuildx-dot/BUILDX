@@ -2,12 +2,14 @@ import { resolve } from "node:path";
 import { loadEnvConfig } from "@next/env";
 
 /**
- * Monorepo: one .env.local at the repo root. Next has already called loadEnvConfig for the
- * app dir (and caches the result), so force a reload against the root.
+ * Monorepo: one .env.local at the repo root for local runs.
+ * On Vercel, project environment variables are injected directly into process.env.
  */
-loadEnvConfig(
-  resolve(process.cwd(), "../.."),
-  process.env.NODE_ENV !== "production",
-  console,
-  true,
-);
+if (!process.env.VERCEL) {
+  loadEnvConfig(
+    resolve(process.cwd(), "../.."),
+    process.env.NODE_ENV !== "production",
+    console,
+    true,
+  );
+}
