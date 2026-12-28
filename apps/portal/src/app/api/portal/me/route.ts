@@ -125,7 +125,7 @@ export async function GET() {
     supabase.from("team_invites").select("*").order("created_at", { ascending: false }),
     supabase
       .from("guidance_requests")
-      .select("*, guidance_messages(*)")
+      .select("*, guidance_messages!guidance_id(*)")
       .eq("student_id", user.id)
       .order("updated_at", { ascending: false }),
     supabase.from("events").select("*").order("starts_at", { ascending: true }),
@@ -328,13 +328,21 @@ export async function GET() {
       .order("created_at", { ascending: false });
     if (data) reviewEvents = data;
   }
+  // Reviewer discussion stays between staff; students see decisions only.
+  reviewEvents = reviewEvents.filter((event) => event.action !== "comment");
 
   const latestReviewByProject = new Map<string, StudentProject["latestReview"]>();
   for (const rev of reviewEvents) {
+    if (rev.action === "started_review") continue;
     if (!latestReviewByProject.has(rev.project_id)) {
       latestReviewByProject.set(rev.project_id, {
         id: rev.id,
-        decision: rev.new_status ?? rev.action,
+        decision:
+          rev.new_status === "approved"
+            ? "approve"
+            : rev.new_status === "rejected"
+              ? "reject"
+              : "request_revision",
         feedback: rev.comments ?? "",
         requiredChanges: [],
         totalScore: null,
@@ -348,7 +356,7 @@ export async function GET() {
     const list = historyByProject.get(h.project_id) ?? [];
     list.push({
       id: h.id,
-      toStatus: h.new_status ?? h.action,
+      toStatus: h.new_status === "changes_requested" ? "revision_required" : h.new_status,
       note: h.comments || null,
       createdAt: h.created_at,
     });
@@ -451,7 +459,24 @@ export async function GET() {
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       history: historyByProject.get(row.id) ?? [],
-      latestReview: latestReviewByProject.get(row.id) ?? null,
+      // Older decisions kept their note on the project itself, without a review event.
+      latestReview:
+        latestReviewByProject.get(row.id) ??
+        (viewerProjectIds.includes(row.id) && row.review_notes
+          ? {
+              id: row.id,
+              decision:
+                mappedStatus === "rejected"
+                  ? "reject"
+                  : mappedStatus === "revision_required"
+                    ? "request_revision"
+                    : "approve",
+              feedback: row.review_notes,
+              requiredChanges: [],
+              totalScore: null,
+              createdAt: row.updated_at,
+            }
+          : null),
     };
   });
 

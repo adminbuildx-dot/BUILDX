@@ -70,7 +70,12 @@ export default function EventsPage() {
     () => new Map(organizations.map((organization) => [organization.id, organization])),
     [organizations],
   );
-  const visibleCampusEvents = eventFilter === "all" || eventFilter === "buildx" ? state.events : [];
+  // Events hosted by an organization arrive in both lists; show them once, under their organization.
+  const organizationEventIds = new Set(organizationEvents.map((event) => event.id));
+  const visibleCampusEvents =
+    eventFilter === "all" || eventFilter === "buildx"
+      ? state.events.filter((event) => !organizationEventIds.has(event.id))
+      : [];
   const visibleOrganizationEvents =
     eventFilter === "all"
       ? organizationEvents

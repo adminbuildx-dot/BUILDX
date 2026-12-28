@@ -75,6 +75,17 @@ function mapDbTicketCategory(category: string | null | undefined): TicketCategor
     return "Guidance Request";
   }
   const portalMap: Record<string, TicketCategory> = {
+    // Names the student portal saves
+    login_problem: "Login Problems",
+    registration_problem: "Registration Problems",
+    project_uploading_failure: "Project Upload Failures",
+    file_upload_error: "File Upload Errors",
+    technical_problem: "Technical Problems",
+    profile_problem: "Profile Problems",
+    incorrect_project_information: "Incorrect Project Information",
+    approval_question: "Approval Questions",
+    team_membership_issue: "Team Assistance",
+    // Older names
     login_issue: "Login Problems",
     registration_issue: "Registration Problems",
     project_upload: "Project Upload Failures",

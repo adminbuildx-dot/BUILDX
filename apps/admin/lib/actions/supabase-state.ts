@@ -971,14 +971,20 @@ export async function applyProjectDecisionInSupabaseAction(
       : { deliveryMode: "server_queue" as const };
 
   if (isUuid(resolvedActor?.id)) {
-    await supabase.from("project_review_events").insert({
+    // The table accepts a fixed list of actions, which differs from the status names.
+    const reviewAction =
+      { under_review: "started_review", changes_requested: "requested_changes" }[
+        dbStatus as string
+      ] ?? (dbStatus === "approved" || dbStatus === "rejected" ? dbStatus : "comment");
+    const { error: reviewError } = await supabase.from("project_review_events").insert({
       project_id: projectId,
       reviewer_id: resolvedActor!.id,
-      action: dbStatus,
+      action: reviewAction,
       previous_status: toDbProjectStatus(proj.status),
       new_status: dbStatus,
       comments: cleanNote ?? null,
     });
+    if (reviewError) console.error("Project review was not recorded:", reviewError.message);
   }
 
   if (planned.dispatches.length > 0) {
@@ -1178,7 +1184,7 @@ export async function submitProjectRevisionInSupabaseAction(
     await supabase.from("project_review_events").insert({
       project_id: projectId,
       reviewer_id: actorUser.id,
-      action: "revision_submitted",
+      action: "resubmitted",
       previous_status: toDbProjectStatus(proj.status),
       new_status: dbStatus,
       comments: `${input.documentName.trim()}: ${input.revisionNote.trim()}`,
