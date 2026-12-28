@@ -1,3 +1,4 @@
+import { eventTicketCode } from "@/lib/event-registration";
 import { NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createAdminSupabaseClient, createServerSupabaseClient } from "@/lib/supabase/server";
@@ -246,7 +247,7 @@ export async function GET() {
     if (!registrationByEvent.has(evId)) {
       registrationByEvent.set(evId, {
         status: "registered",
-        ticketCode: `BX-ORG-${String(reg.id).slice(0, 8).toUpperCase()}`,
+        ticketCode: eventTicketCode(String(reg.id)),
       });
     }
   }
