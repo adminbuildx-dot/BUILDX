@@ -166,8 +166,8 @@ test("isValidEmailLookupPrefix blocks bare years and 1-char strings, and allows 
   assert.equal(isValidEmailLookupPrefix("nikhil"), true);
   assert.equal(isValidEmailLookupPrefix("2024csm"), true);
   assert.equal(isValidEmailLookupPrefix("2024csm.r1"), true);
-  assert.equal(isValidEmailLookupPrefix("2024csm.r153@svce.edu.in"), true);
+  assert.equal(isValidEmailLookupPrefix("2024csm.r999@svce.edu.in"), true);
   assert.equal(isValidEmailLookupPrefix("2024it.r05"), true);
-  assert.equal(isValidEmailLookupPrefix("sri.yamini"), true);
-  assert.equal(isValidEmailLookupPrefix("sri.yamini@svce.edu.in"), true);
+  assert.equal(isValidEmailLookupPrefix("demo.name"), true);
+  assert.equal(isValidEmailLookupPrefix("demo.name@svce.edu.in"), true);
 });
