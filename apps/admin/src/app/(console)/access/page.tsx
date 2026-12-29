@@ -182,7 +182,10 @@ export default function LaunchControlsPage() {
         <CardContent className="divide-y divide-slate-100 p-0">
           {SWITCHES.map((item) => {
             const live = item.key === "portalOpen" ? openNow : saved[item.key];
-            const waiting = item.key === "signupsOpen" && saved.signupsOpen && !openNow;
+            const waiting =
+              !openNow &&
+              (item.key === "signupsOpen" || item.key === "uploadsOpen") &&
+              saved[item.key];
             return (
               <div key={item.key} className="flex items-start justify-between gap-6 px-5 py-4">
                 <div className="min-w-0">

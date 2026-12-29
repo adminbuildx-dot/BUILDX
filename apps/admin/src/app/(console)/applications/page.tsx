@@ -403,6 +403,7 @@ export default function ApplicationsPage() {
             ) : null}
             {roles.map((role) => {
               const open = roleIsOpen(role);
+              const count = applications.filter((item) => item.roleId === role.id).length;
               return (
                 <div
                   key={role.id}
@@ -418,7 +419,7 @@ export default function ApplicationsPage() {
                       {role.summary || "No description"}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
-                      {applications.filter((item) => item.roleId === role.id).length} applicants
+                      {count} {count === 1 ? "applicant" : "applicants"}
                       {role.closesAt ? `, closes ${istDate(role.closesAt)}` : ""}
                     </p>
                   </div>
