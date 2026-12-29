@@ -26,6 +26,7 @@ import { loadSupabaseBuildXState } from "@/lib/queries/supabase-state";
 import { appendBuildXNotificationAndAuditInSupabaseAction } from "@/lib/actions/supabase-state";
 import { findSupabaseAuthUserByEmail } from "@/lib/supabase/auth";
 import { hasSupabaseAdminEnv } from "@/lib/supabase/env";
+import { allowSignupFor } from "@/lib/signup-pass";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
   CertificateCategory,
@@ -676,6 +677,7 @@ export async function registerStudentForEventInSupabaseAction(input: {
       const adminClient = createSupabaseAdminClient();
       let authUser = await findSupabaseAuthUserByEmail(targetEmail);
       if (!authUser && regEntry) {
+        await allowSignupFor(targetEmail);
         const { data: created, error: createErr } = await adminClient.auth.admin.createUser({
           email: targetEmail,
           email_confirm: false,

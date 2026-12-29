@@ -40,7 +40,8 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const { state, actions } = useStudentStore();
   const user = state.viewer;
 
-  const isAuthRoute = AUTH_ROUTES.has(pathname);
+  const isAuthRoute =
+    AUTH_ROUTES.has(pathname) || pathname === "/closed" || /^\/join(\/|$)/.test(pathname);
   const shouldRedirectToLogin =
     !isAuthRoute && !state.authLoading && state.signedOut && !state.explicitlyLoggedOut;
 

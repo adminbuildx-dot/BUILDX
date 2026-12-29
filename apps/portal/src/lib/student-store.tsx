@@ -289,6 +289,7 @@ async function fetchPortalMeAndCommit() {
   try {
     const res = await fetch("/api/portal/me", { cache: "no-store" });
     const data = (await res.json()) as {
+      closed?: boolean;
       configured: boolean;
       authenticated: boolean;
       viewer?: StudentProfile;
@@ -312,6 +313,14 @@ async function fetchPortalMeAndCommit() {
       supportSubmissions?: SupportSubmission[];
       supportTickets?: SupportTicket[];
     };
+
+    if (data.closed) {
+      // Staff closed the portal while this page was open.
+      if (!/^\/(closed|join)(\/|$)/.test(window.location.pathname)) {
+        window.location.replace("/closed");
+      }
+      return;
+    }
 
     if (!data.configured) {
       commitState((prev) => ({

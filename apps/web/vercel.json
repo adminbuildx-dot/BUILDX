@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/join", "destination": "https://app.buildxsvce.me/join", "permanent": false },
+    {
+      "source": "/join/:code",
+      "destination": "https://app.buildxsvce.me/join/:code",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!assets/).*)",

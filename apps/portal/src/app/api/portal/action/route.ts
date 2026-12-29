@@ -1,3 +1,5 @@
+import { getSiteAccess } from "@/lib/site-access/server";
+import { UPLOADS_CLOSED_MESSAGE } from "@/lib/site-access/types";
 import { NextResponse } from "next/server";
 import { DEFAULT_NOTIFICATION_PREFS, GUILD_DOMAINS } from "@/lib/portal-constants";
 import { joinNameParts, splitFullName, validatePhoneNumber } from "@/lib/auth-config";
@@ -503,6 +505,13 @@ export async function POST(request: Request) {
 
   if (!profile) {
     return NextResponse.json({ ok: false, error: "Profile not found." }, { status: 404 });
+  }
+
+  const addsProject =
+    payload.action === "submitProject" ||
+    (payload.action === "saveProject" && (!payload.existingId || payload.intent === "submit"));
+  if (addsProject && !(await getSiteAccess()).uploadsOpen) {
+    return NextResponse.json({ ok: false, error: UPLOADS_CLOSED_MESSAGE }, { status: 403 });
   }
 
   switch (payload.action) {

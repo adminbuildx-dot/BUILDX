@@ -20,6 +20,7 @@ import {
   validateLoginInput,
   type LoginFieldErrors,
 } from "@/lib/auth-config";
+import { SIGNUPS_CLOSED_MESSAGE } from "@/lib/site-access/types";
 import { useStudentStore } from "@/lib/student-store";
 
 const CALLBACK_ERROR_MAP: Record<string, string> = {
@@ -29,6 +30,7 @@ const CALLBACK_ERROR_MAP: Record<string, string> = {
   oauth_failed:
     "We could not finish signing you in. If you opened a verification link on another device, your email is now verified: sign in below.",
   google_failed: "Google sign-in did not finish. Please try again.",
+  signups_closed: SIGNUPS_CLOSED_MESSAGE,
   oauth_missing_code: "Authentication callback is missing a verification code.",
   supabase_not_configured: "Sign-in is unavailable right now. Please try again later.",
 };

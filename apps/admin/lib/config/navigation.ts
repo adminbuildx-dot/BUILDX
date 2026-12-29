@@ -15,7 +15,9 @@ export type NavIconKey =
   | "organizations"
   | "events"
   | "settings"
-  | "certificates";
+  | "certificates"
+  | "access"
+  | "applications";
 
 export type NavBadgeKey =
   "pendingApprovals" | "inboxUnread" | "activeTickets" | "organizationsCount" | "upcomingEvents";
@@ -226,6 +228,24 @@ const STAFF_ADMIN_NAV: NavItemConfig[] = [
     requiredPermission: "events:read",
   },
   {
+    id: "m-app",
+    path: "/applications",
+    label: "Team Applications",
+    meta: "Join BuildX roles, codes & applicants",
+    icon: "applications",
+    section: "administration",
+    allowedRoles: ["super_admin", "admin"],
+  },
+  {
+    id: "m-acc",
+    path: "/access",
+    label: "Launch Controls",
+    meta: "Open or close the student portal",
+    icon: "access",
+    section: "administration",
+    allowedRoles: ["super_admin"],
+  },
+  {
     id: "m-set",
     path: "/settings",
     label: "Platform Settings",
@@ -352,7 +372,10 @@ export function getNavigationForRole(options: {
   }
 
   const workspace = STAFF_WORKSPACE_NAV.filter((item) => hasPerm(item.requiredPermission));
-  const administration = STAFF_ADMIN_NAV.filter((item) => hasPerm(item.requiredPermission));
+  const administration = STAFF_ADMIN_NAV.filter(
+    (item) =>
+      hasPerm(item.requiredPermission) && (!item.allowedRoles || item.allowedRoles.includes(role)),
+  );
 
   const eventSubCommands = EVENT_SUBMENU_ITEMS.filter(
     (sub) =>

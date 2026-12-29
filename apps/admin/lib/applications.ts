@@ -1,0 +1,107 @@
+import { formatCsv } from "@/lib/analytics";
+
+export const APPLICATION_STAGES = [
+  { id: "new", label: "New" },
+  { id: "shortlisted", label: "Shortlisted" },
+  { id: "interview", label: "Interview" },
+  { id: "selected", label: "Selected" },
+  { id: "not_selected", label: "Not selected" },
+] as const;
+
+export type ApplicationStage = (typeof APPLICATION_STAGES)[number]["id"];
+
+export interface JoinRoleRecord {
+  id: string;
+  code: string;
+  title: string;
+  summary: string;
+  isOpen: boolean;
+  closesAt: string | null;
+  createdAt: string;
+}
+
+export interface JoinApplicationRecord {
+  id: string;
+  reference: string;
+  roleId: string;
+  roleCode: string;
+  roleTitle: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  rollNumber: string;
+  departmentCode: string;
+  studyYear: number | null;
+  skills: string;
+  workUrl: string;
+  motivation: string;
+  source: string;
+  stage: ApplicationStage;
+  staffNotes: string;
+  createdAt: string;
+}
+
+export const ROLE_CODE_PATTERN = /^BX-[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/;
+
+export function stageLabel(stage: string): string {
+  return APPLICATION_STAGES.find((item) => item.id === stage)?.label ?? stage;
+}
+
+export function isApplicationStage(value: unknown): value is ApplicationStage {
+  return APPLICATION_STAGES.some((item) => item.id === value);
+}
+
+/** "Web Developer" -> "BX-WEB" */
+export function suggestRoleCode(title: string): string {
+  const word = title.toUpperCase().match(/[A-Z0-9]{2,}/)?.[0] ?? "";
+  return word ? `BX-${word.slice(0, 6)}` : "";
+}
+
+export function joinLink(code: string, source: string): string {
+  const from = source
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+  return `https://www.buildxsvce.me/join${code ? `/${code}` : ""}${from ? `?from=${from}` : ""}`;
+}
+
+export function applicationsCsv(rows: JoinApplicationRecord[]): string {
+  const header = [
+    "Reference",
+    "Applied at",
+    "Role code",
+    "Role",
+    "Stage",
+    "Name",
+    "Email",
+    "Phone",
+    "Roll number",
+    "Department",
+    "Year",
+    "Skills",
+    "Work link",
+    "Why they want to join",
+    "Source",
+    "Staff notes",
+  ];
+  const lines = rows.map((row) => [
+    row.reference,
+    row.createdAt,
+    row.roleCode,
+    row.roleTitle,
+    stageLabel(row.stage),
+    row.fullName,
+    row.email,
+    row.phone,
+    row.rollNumber,
+    row.departmentCode,
+    row.studyYear ?? "",
+    row.skills,
+    row.workUrl,
+    row.motivation,
+    row.source,
+    row.staffNotes,
+  ]);
+  return `\uFEFF${formatCsv(header, lines)}`;
+}

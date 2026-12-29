@@ -1,0 +1,76 @@
+/** Public state of the student portal, set by staff in the admin console. */
+export type SiteAccess = {
+  portalOpen: boolean;
+  signupsOpen: boolean;
+  uploadsOpen: boolean;
+  applicationsOpen: boolean;
+  opensAt: string | null;
+  title: string;
+  message: string;
+  buttonLabel: string;
+  buttonUrl: string;
+  contactEmail: string;
+  showJoinLink: boolean;
+  /** True when this visitor holds the staff preview link. */
+  preview: boolean;
+};
+
+export const OPEN_ACCESS: SiteAccess = {
+  portalOpen: true,
+  signupsOpen: true,
+  uploadsOpen: true,
+  applicationsOpen: true,
+  opensAt: null,
+  title: "",
+  message: "",
+  buttonLabel: "",
+  buttonUrl: "",
+  contactEmail: "",
+  showJoinLink: true,
+  preview: false,
+};
+
+export const PREVIEW_COOKIE = "buildx-preview";
+export const SIGNUPS_CLOSED_MESSAGE =
+  "New sign-ups are closed right now. Existing members can still sign in.";
+export const UPLOADS_CLOSED_MESSAGE =
+  "Project submissions are paused right now. Your existing projects are safe.";
+
+export type AccessDecision =
+  | { kind: "allow" }
+  | { kind: "redirect"; to: string }
+  | { kind: "refuse"; message: string; closed: boolean };
+
+const matches = (pathname: string, base: string) =>
+  pathname === base || pathname.startsWith(`${base}/`);
+
+/** Pages and endpoints that work whatever the switches say. */
+export function isAlwaysAvailable(pathname: string): boolean {
+  return ["/join", "/api/join", "/api/site-access", "/api/storage/r2", "/api/auth/logout"].some(
+    (base) => matches(pathname, base),
+  );
+}
+
+export function decideAccess(pathname: string, access: SiteAccess): AccessDecision {
+  if (isAlwaysAvailable(pathname)) return { kind: "allow" };
+  const isApi = matches(pathname, "/api");
+  const open = access.portalOpen || access.preview;
+
+  if (pathname === "/closed") return open ? { kind: "redirect", to: "/" } : { kind: "allow" };
+  if (!open) {
+    return isApi
+      ? {
+          kind: "refuse",
+          closed: true,
+          message: access.title || "The student portal is closed right now.",
+        }
+      : { kind: "redirect", to: "/closed" };
+  }
+  if (!access.signupsOpen) {
+    if (pathname === "/signup") return { kind: "redirect", to: "/login?error=signups_closed" };
+    if (pathname === "/api/auth/signup") {
+      return { kind: "refuse", closed: false, message: SIGNUPS_CLOSED_MESSAGE };
+    }
+  }
+  return { kind: "allow" };
+}

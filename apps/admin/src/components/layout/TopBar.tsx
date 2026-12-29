@@ -226,6 +226,8 @@ export function TopBar() {
       const id = route.slice("/events/".length);
       return [base, { label: "Event Management", path: "/events" }, { label: id }];
     }
+    if (route === "/access") return [base, { label: "Launch Controls" }];
+    if (route === "/applications") return [base, { label: "Team Applications" }];
     if (route === "/settings") return [base, { label: "Platform Settings" }];
     return [base, { label: "Page not found" }];
   }, [route, state.projects]);

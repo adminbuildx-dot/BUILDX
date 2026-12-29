@@ -14,7 +14,9 @@ import {
   ScrollText,
   Settings,
   Ticket,
+  ToggleRight,
   UserCheck,
+  UserPlus,
 } from "lucide-react";
 import type { NavIconKey } from "@/lib/config/navigation";
 
@@ -35,4 +37,6 @@ export const NAV_ICON_COMPONENTS: Record<
   events: CalendarDays,
   settings: Settings,
   certificates: Award,
+  access: ToggleRight,
+  applications: UserPlus,
 };

@@ -3,6 +3,7 @@ import "server-only";
 import { createClient, type User as SupabaseAuthUser } from "@supabase/supabase-js";
 import { supabasePublishableKey, supabaseUrl } from "@buildx/db/config";
 import type { Tables } from "@buildx/db/types";
+import { allowSignupFor } from "@/lib/signup-pass";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { hasSupabaseAdminEnv, SupabaseConfigError } from "@/lib/supabase/env";
 import { hasEmailPasswordIdentity, isVerifiedAuthEmail } from "@/lib/supabase/auth-helpers";
@@ -373,6 +374,7 @@ export async function ensureStaffAccount(input: {
   let invited = false;
 
   if (!userId) {
+    await allowSignupFor(email);
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
       data: { full_name: input.name.trim() },
       redirectTo: passwordSetupUrl(),
@@ -580,6 +582,7 @@ export async function inviteUserViaSupabaseAuth(input: {
   let resetLinkGenerated = false;
 
   if (!existingAuthUser) {
+    await allowSignupFor(cleanEmail);
     const { data, error } = await admin.auth.admin.inviteUserByEmail(cleanEmail, {
       data: {
         full_name: input.name,
@@ -683,6 +686,7 @@ export async function provisionAccountInSupabase(
       authUser = await findSupabaseAuthUserByEmail(emailLower);
     }
     if (!authUser) {
+      await allowSignupFor(emailLower);
       const { data: createdAuth, error: createAuthErr } = await admin.auth.admin.createUser({
         email: emailLower,
         email_confirm: false,

@@ -23,6 +23,12 @@ async function finishSignIn(): Promise<string> {
     nonce: pending?.nonce,
   });
   if (error || !data.user) {
+    const access = (await fetch("/api/site-access")
+      .then((res) => res.json())
+      .catch(() => null)) as { signupsOpen?: boolean } | null;
+    if (access?.signupsOpen === false && /database error|closed/i.test(error?.message ?? "")) {
+      return "/login?error=signups_closed";
+    }
     return /database error|svce|domain/i.test(error?.message ?? "")
       ? "/login?error=unauthorized_domain"
       : "/login?error=google_failed";
