@@ -97,7 +97,7 @@ test("isProjectEditableStatus allows editing only Drafts, Revision Required, and
   assert.equal(isProjectEditableStatus("featured"), false);
 });
 
-test("extractAiReplyText and resolveAiCandidateUrls handle apiai.buildxsvce.me payloads", () => {
+test("extractAiReplyText and resolveAiCandidateUrls handle ai.buildxsvce.me payloads", () => {
   assert.equal(
     extractAiReplyText({ reply: "Use Upload Project on the top right." }),
     "Use Upload Project on the top right.",
@@ -115,14 +115,14 @@ test("extractAiReplyText and resolveAiCandidateUrls handle apiai.buildxsvce.me p
   assert.equal(extractAiReplyText("  Plain text guidance  "), "Plain text guidance");
   assert.equal(extractAiReplyText({ empty: "" }), null);
 
-  assert.deepEqual(resolveAiCandidateUrls("https://apiai.buildxsvce.me"), [
-    "https://apiai.buildxsvce.me",
-    "https://apiai.buildxsvce.me/chat",
-    "https://apiai.buildxsvce.me/api/chat",
-    "https://apiai.buildxsvce.me/ask",
+  assert.deepEqual(resolveAiCandidateUrls("https://ai.buildxsvce.me"), [
+    "https://ai.buildxsvce.me",
+    "https://ai.buildxsvce.me/chat",
+    "https://ai.buildxsvce.me/api/chat",
+    "https://ai.buildxsvce.me/ask",
   ]);
-  assert.deepEqual(resolveAiCandidateUrls("https://apiai.buildxsvce.me/v1/ask"), [
-    "https://apiai.buildxsvce.me/v1/ask",
+  assert.deepEqual(resolveAiCandidateUrls("https://ai.buildxsvce.me/v1/ask"), [
+    "https://ai.buildxsvce.me/v1/ask",
   ]);
 });
 

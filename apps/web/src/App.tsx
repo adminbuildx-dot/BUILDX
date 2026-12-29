@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { AuthRequiredModal } from "./components/AuthRequiredModal";
+import { AiAssistantWidget } from "./components/support/AiAssistantWidget";
 import { AuthSuitePage } from "./pages/AuthSuitePage";
 import { DarkFooter } from "./components/DarkFooter";
 import { DashboardHeader } from "./components/DashboardHeader";
@@ -1370,6 +1371,8 @@ export default function App() {
       )}
 
       <main className="flex-1">{renderPage()}</main>
+
+      {route === "landing" ? <AiAssistantWidget studentName={user.name} /> : null}
 
       <DarkFooter
         isAuthenticated={isAuthenticated}

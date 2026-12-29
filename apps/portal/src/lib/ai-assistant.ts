@@ -24,7 +24,7 @@ export const AI_PORTAL_GUIDES: { label: string; href: string }[] = [
 
 /**
  * Extracts a displayable assistant answer from common JSON/text shapes returned by
- * `apiai.buildxsvce.me` or compatible LLM proxy endpoints.
+ * `ai.buildxsvce.me` or compatible LLM proxy endpoints.
  */
 export function extractAiReplyText(payload: unknown): string | null {
   if (typeof payload === "string") {
@@ -67,7 +67,7 @@ export function extractAiReplyText(payload: unknown): string | null {
 }
 
 export function resolveAiCandidateUrls(configuredBase?: string): string[] {
-  const raw = (configuredBase?.trim() || "https://apiai.buildxsvce.me").replace(/\/+$/, "");
+  const raw = (configuredBase?.trim() || "https://ai.buildxsvce.me").replace(/\/+$/, "");
   try {
     const parsed = new URL(raw);
     if (parsed.pathname && parsed.pathname !== "/") {
@@ -75,6 +75,6 @@ export function resolveAiCandidateUrls(configuredBase?: string): string[] {
     }
     return [raw, `${raw}/chat`, `${raw}/api/chat`, `${raw}/ask`];
   } catch {
-    return ["https://apiai.buildxsvce.me", "https://apiai.buildxsvce.me/chat"];
+    return ["https://ai.buildxsvce.me", "https://ai.buildxsvce.me/chat"];
   }
 }

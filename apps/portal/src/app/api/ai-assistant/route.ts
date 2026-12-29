@@ -68,7 +68,7 @@ export async function POST(request: Request) {
   });
 
   let lastStatus: number | null = null;
-  let lastError = "Unable to connect to apiai.buildxsvce.me.";
+  let lastError = "Unable to connect to ai.buildxsvce.me.";
 
   for (const endpoint of candidateUrls) {
     const controller = new AbortController();
@@ -117,7 +117,7 @@ export async function POST(request: Request) {
 
       if (!upstream.ok) {
         const upstreamMsg = extractAiReplyText(parsedBody);
-        lastError = upstreamMsg || `apiai.buildxsvce.me responded with status ${upstream.status}.`;
+        lastError = upstreamMsg || `ai.buildxsvce.me responded with status ${upstream.status}.`;
         continue;
       }
 
@@ -125,28 +125,28 @@ export async function POST(request: Request) {
       if (reply) {
         return NextResponse.json({
           ok: true,
-          source: "apiai.buildxsvce.me",
+          source: "ai.buildxsvce.me",
           endpoint,
           reply,
         });
       }
 
-      lastError = "apiai.buildxsvce.me returned an empty or unrecognized response.";
+      lastError = "ai.buildxsvce.me returned an empty or unrecognized response.";
     } catch (err) {
       clearTimeout(timer);
       lastError =
         err instanceof Error && err.name === "AbortError"
-          ? "Request to apiai.buildxsvce.me timed out."
+          ? "Request to ai.buildxsvce.me timed out."
           : err instanceof Error
             ? err.message
-            : "Network error contacting apiai.buildxsvce.me.";
+            : "Network error contacting ai.buildxsvce.me.";
     }
   }
 
   return NextResponse.json(
     {
       ok: false,
-      source: "apiai.buildxsvce.me",
+      source: "ai.buildxsvce.me",
       status: lastStatus,
       error: lastError,
     },

@@ -1,7 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { AI_PORTAL_GUIDES, AI_QUICK_PROMPTS, type AiChatMessage } from "@/lib/ai-assistant";
+import {
+  AI_PORTAL_GUIDES,
+  AI_QUICK_PROMPTS,
+  extractAiReplyText,
+  type AiChatMessage,
+} from "@/lib/ai-assistant";
 import { useStudentStore } from "@/lib/student-store";
 import { cn } from "@/lib/utils";
 import { Bot, Loader2, MessageCircle, RotateCcw, Send, Sparkles, X } from "lucide-react";
@@ -60,32 +65,43 @@ export function AiAssistantWidget() {
     setSending(true);
 
     try {
-      const res = await fetch("/api/ai-assistant", {
+      const res = await fetch("https://ai.buildxsvce.me", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          question: trimmed,
           message: trimmed,
+          prompt: trimmed,
+          query: trimmed,
           history: nextHistory.map((m) => ({ role: m.role, content: m.content })),
           context: {
+            platform: "Build-X Student Portal",
             currentPath: pathname,
             studentName: state.viewer.fullName,
           },
         }),
       });
 
-      const data = (await res.json().catch(() => null)) as {
-        ok?: boolean;
-        reply?: string;
-        error?: string;
-      } | null;
+      const rawResponse = await res.text();
+      let data: unknown = rawResponse;
+      try {
+        data = JSON.parse(rawResponse);
+      } catch {
+        // Plain-text responses are supported by extractAiReplyText.
+      }
+      const reply = extractAiReplyText(data);
+      const error =
+        data && typeof data === "object" && "error" in data && typeof data.error === "string"
+          ? data.error
+          : null;
 
-      if (res.ok && data?.ok && data.reply) {
+      if (res.ok && reply) {
         setMessages((prev) => [
           ...prev,
           {
             id: `ai-${crypto.randomUUID()}`,
             role: "assistant",
-            content: data.reply!,
+            content: reply,
             createdAt: new Date().toISOString(),
           },
         ]);
@@ -99,8 +115,8 @@ export function AiAssistantWidget() {
           role: "assistant",
           isError: true,
           content:
-            data?.error ||
-            "Could not reach apiai.buildxsvce.me right now. Please try again in a moment or use the quick links below.",
+            error ||
+            `Could not reach ai.buildxsvce.me${res.status ? ` (status ${res.status})` : ""}. Please try again in a moment or use the quick links below.`,
           createdAt: new Date().toISOString(),
         },
       ]);
@@ -112,7 +128,7 @@ export function AiAssistantWidget() {
           role: "assistant",
           isError: true,
           content:
-            "Network error while contacting apiai.buildxsvce.me. Check your connection or use the quick links below.",
+            "Network error while contacting ai.buildxsvce.me. Check your connection or use the quick links below.",
           createdAt: new Date().toISOString(),
         },
       ]);
@@ -137,7 +153,7 @@ export function AiAssistantWidget() {
               </div>
               <div className="min-w-0">
                 <h2 className="truncate text-sm font-bold">Build-X AI Assistant</h2>
-                <p className="truncate text-[11px] text-white/80">Powered by apiai.buildxsvce.me</p>
+                <p className="truncate text-[11px] text-white/80">Powered by ai.buildxsvce.me</p>
               </div>
             </div>
 
@@ -225,7 +241,7 @@ export function AiAssistantWidget() {
               <div className="flex items-start">
                 <div className="bg-card border-border text-muted-foreground inline-flex items-center gap-2 rounded-2xl rounded-bl-xs border px-3.5 py-2.5 text-xs">
                   <Loader2 className="text-accent-brand size-3.5 animate-spin" aria-hidden />
-                  Analyzing with apiai.buildxsvce.me...
+                  Analyzing with ai.buildxsvce.me...
                 </div>
               </div>
             ) : null}
