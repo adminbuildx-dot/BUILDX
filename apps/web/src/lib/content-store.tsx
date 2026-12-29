@@ -58,13 +58,13 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
         });
         const section = event.data.section;
         if (typeof section === "string" && section) {
-          window.setTimeout(
-            () =>
-              document
-                .querySelector(`[data-section="${CSS.escape(section)}"]`)
-                ?.scrollIntoView({ block: "start", behavior: "smooth" }),
-            80,
-          );
+          // Not scrollIntoView, which would also scroll the editor around this frame.
+          window.setTimeout(() => {
+            const target = document.querySelector(`[data-section="${CSS.escape(section)}"]`);
+            if (!target) return;
+            const top = target.getBoundingClientRect().top + window.scrollY - 72;
+            window.scrollTo({ top: section === "hero" ? 0 : top, behavior: "smooth" });
+          }, 80);
         }
       };
       window.addEventListener("message", onMessage);
@@ -102,7 +102,9 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 };
 
 /** Colours the brand name inside a heading. */
-export const Highlighted: React.FC<{ text: string }> = ({ text }) => {
+export const Highlighted: React.FC<{ text: string }> = ({ text: raw }) => {
+  // Keeps a bullet with the word before it, so no line starts with one.
+  const text = raw.replace(/ (?=[•·|])/g, "\u00a0");
   const word = useContent().hero.highlight.trim();
   if (!word || !text.includes(word)) return <>{text}</>;
   const parts = text.split(word);
