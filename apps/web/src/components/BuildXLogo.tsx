@@ -1,60 +1,53 @@
 import React, { useState } from "react";
-import { DESIGN_IMAGES } from "../assets/designImages";
+import { DEFAULT_BRANDING, useBranding } from "../lib/branding";
+
+/** A logo that falls back to the copy shipped with the site if the stored image cannot load. */
+export function LogoImage({
+  src,
+  fallback,
+  alt,
+  className,
+}: {
+  src: string;
+  fallback?: string;
+  alt: string;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState("");
+  const shown = failed === src && fallback ? fallback : src;
+  return (
+    <img
+      src={shown}
+      alt={alt}
+      decoding="async"
+      onError={() => setFailed(src)}
+      className={className}
+    />
+  );
+}
 
 interface BuildXLogoProps {
+  /** "dark" is for dark backgrounds. */
   variant?: "light" | "dark";
-  size?: "sm" | "md";
   onClick?: () => void;
 }
 
-export const BuildXLogo: React.FC<BuildXLogoProps> = ({
-  variant = "light",
-  size = "md",
-  onClick,
-}) => {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  const iconSize = size === "sm" ? "w-8 h-8" : "w-9 h-9";
-  const textSize = size === "sm" ? "text-lg" : "text-[22px]";
-  const buildColor = variant === "dark" ? "text-white" : "text-[#0B1026]";
-  const xColor = variant === "dark" ? "text-[#5A9BFF]" : "text-[#0055F5]";
-
+export const BuildXLogo: React.FC<BuildXLogoProps> = ({ variant = "light", onClick }) => {
+  const branding = useBranding();
+  const key = variant === "dark" ? "wordmarkLight" : "wordmark";
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group inline-flex cursor-pointer items-center gap-2.5 whitespace-nowrap focus:outline-none"
-      aria-label="Build-X Home"
+      className="inline-flex shrink-0 cursor-pointer items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0055F5]"
+      aria-label="BuildX home"
     >
-      {!imgFailed ? (
-        <img
-          src={DESIGN_IMAGES.brandLogo}
-          alt="Build-X Emblem"
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className={`${iconSize} shrink-0 rounded-xl object-contain transition-transform duration-200 group-hover:scale-105`}
-        />
-      ) : (
-        <div
-          className={`${iconSize} flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0055F5] to-[#0041BF] text-white shadow-sm`}
-        >
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.3"
-          >
-            <path d="M12 2L2 7l10 5 10-5-10-5z" />
-            <path d="M2 17l10 5 10-5" />
-            <path d="M2 12l10 5 10-5" />
-          </svg>
-        </div>
-      )}
-      <span className={`font-display font-extrabold tracking-tight ${textSize} leading-none`}>
-        <span className={buildColor}>Build-</span>
-        <span className={xColor}>X</span>
-      </span>
+      <LogoImage
+        src={branding[key]}
+        fallback={DEFAULT_BRANDING[key]}
+        alt=""
+        className="h-8 w-auto sm:h-9"
+      />
     </button>
   );
 };

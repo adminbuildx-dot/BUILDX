@@ -1,8 +1,8 @@
 "use client";
 
+import { BrandMark } from "@/components/layout/brand";
 import { PasswordInput } from "@/components/ui/password-input";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -227,6 +227,7 @@ export function TopBar() {
       return [base, { label: "Event Management", path: "/events" }, { label: id }];
     }
     if (route === "/access") return [base, { label: "Launch Controls" }];
+    if (route === "/branding") return [base, { label: "Logos & Partners" }];
     if (route === "/applications") return [base, { label: "Team Applications" }];
     if (route === "/settings") return [base, { label: "Platform Settings" }];
     return [base, { label: "Page not found" }];
@@ -353,13 +354,7 @@ export function TopBar() {
               </div>
             </div>
           )}
-          <Image
-            src="/assets/brand_buildx_x_mark.png"
-            alt={state.settings.general.platformName}
-            width={28}
-            height={28}
-            className="h-7 w-7 shrink-0 object-contain sm:hidden"
-          />
+          <BrandMark className="h-7 w-7 sm:hidden" />
           <div className="hidden min-w-0 items-center gap-2 sm:flex">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-500 ring-1 ring-amber-200/70">
               <Crown className="h-4 w-4" />

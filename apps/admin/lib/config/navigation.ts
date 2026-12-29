@@ -17,10 +17,16 @@ export type NavIconKey =
   | "settings"
   | "certificates"
   | "access"
-  | "applications";
+  | "applications"
+  | "branding";
 
 export type NavBadgeKey =
-  "pendingApprovals" | "inboxUnread" | "activeTickets" | "organizationsCount" | "upcomingEvents";
+  | "pendingApprovals"
+  | "inboxUnread"
+  | "activeTickets"
+  | "organizationsCount"
+  | "upcomingEvents"
+  | "newApplications";
 
 export interface NavSubItemConfig {
   key: string;
@@ -233,6 +239,7 @@ const STAFF_ADMIN_NAV: NavItemConfig[] = [
     label: "Team Applications",
     meta: "Join BuildX roles, codes & applicants",
     icon: "applications",
+    badgeKey: "newApplications",
     section: "administration",
     allowedRoles: ["super_admin", "admin"],
   },
@@ -242,6 +249,15 @@ const STAFF_ADMIN_NAV: NavItemConfig[] = [
     label: "Launch Controls",
     meta: "Open or close the student portal",
     icon: "access",
+    section: "administration",
+    allowedRoles: ["super_admin"],
+  },
+  {
+    id: "m-brd",
+    path: "/branding",
+    label: "Logos & Partners",
+    meta: "BuildX, GDG, AIM and other logos",
+    icon: "branding",
     section: "administration",
     allowedRoles: ["super_admin"],
   },

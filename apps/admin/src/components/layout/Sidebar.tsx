@@ -1,7 +1,7 @@
 "use client";
 
+import { Brand } from "@/components/layout/brand";
 import React, { Suspense, useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ChevronDown, ChevronRight, HelpCircle, Settings, Sparkles } from "lucide-react";
@@ -89,6 +89,7 @@ function SidebarInner() {
       activeTickets: activeTicketsCount,
       organizationsCount: state.organizationsCount,
       upcomingEvents: state.eventStats?.upcomingEvents,
+      newApplications: state.newApplicationsCount || undefined,
     }),
     [
       metrics.pendingApprovals,
@@ -96,6 +97,7 @@ function SidebarInner() {
       activeTicketsCount,
       state.organizationsCount,
       state.eventStats?.upcomingEvents,
+      state.newApplicationsCount,
     ],
   );
 
@@ -532,18 +534,7 @@ function SidebarInner() {
           aria-label={`${brandDisplayName} Console`}
           className="flex min-w-0 items-center gap-2.5"
         >
-          <Image
-            src="/assets/brand_buildx_x_mark.png"
-            alt={brandDisplayName}
-            width={32}
-            height={32}
-            className="h-8 w-8 shrink-0 object-contain"
-          />
-          <span className="min-w-0">
-            <span className="font-display block truncate text-[17px] font-extrabold tracking-tight text-slate-900">
-              {brandDisplayName}
-            </span>
-          </span>
+          <Brand className="h-7" />
         </Link>
         <button
           type="button"

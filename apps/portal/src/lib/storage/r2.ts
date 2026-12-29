@@ -12,7 +12,12 @@ export const MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 
 const ALLOWED_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const ALLOWED_IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "webp"]);
-const ALLOWED_KEY_PREFIXES: readonly string[] = ["avatar/", "project-cover/", "project-gallery/"];
+const ALLOWED_KEY_PREFIXES: readonly string[] = [
+  "avatar/",
+  "project-cover/",
+  "project-gallery/",
+  "brand/",
+];
 
 type R2Config = {
   accountId: string;

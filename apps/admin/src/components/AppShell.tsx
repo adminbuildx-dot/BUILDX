@@ -1,8 +1,8 @@
 "use client";
 
+import { Brand } from "@/components/layout/brand";
 import { PasswordInput } from "@/components/ui/password-input";
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 import { KeyRound, LogIn, LogOut, ShieldAlert } from "lucide-react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -101,13 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Card className="w-full max-w-md rounded-2xl border-slate-200/80 shadow-sm">
           <CardContent className="space-y-5 px-6 py-8">
             <div className="space-y-2 text-center">
-              <Image
-                src="/assets/brand_buildx_x_mark.png"
-                alt={platformName}
-                width={44}
-                height={44}
-                className="mx-auto h-11 w-11 object-contain"
-              />
+              <Brand className="mx-auto h-9" />
               <h1 className="font-display text-xl font-bold tracking-tight text-slate-900">
                 Sign in to {platformName}
               </h1>

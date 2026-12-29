@@ -13,11 +13,9 @@ export type JoinReceipt = {
   roleTitle: string;
   roleCode: string;
   reference: string;
-  source: string;
 };
 
 const FROM = { name: "BuildX", email: "noreply@buildxsvce.me" };
-const DEFAULT_TEAM_INBOX = "adminbuildx@gmail.com";
 
 export function escapeHtml(value: string): string {
   return value.replace(
@@ -27,6 +25,7 @@ export function escapeHtml(value: string): string {
 }
 
 function layout(input: {
+  logo: string;
   heading: string;
   paragraphs: string[];
   rows: [string, string][];
@@ -39,7 +38,7 @@ function layout(input: {
   const html = `<!doctype html><html lang="en"><body style="margin:0;background:#f3f7fc;font-family:Inter,Segoe UI,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px">
-<tr><td style="padding:24px 28px 0;font-size:20px;font-weight:800;color:#0b1026">Build-<span style="color:#0055f5">X</span></td></tr>
+<tr><td style="padding:24px 28px 0;font-size:20px;font-weight:800;color:#0b1026"><img src="${escapeHtml(input.logo)}" alt="BuildX" width="126" height="32" style="display:block;border:0;height:32px;width:auto"></td></tr>
 <tr><td style="padding:20px 28px 28px">
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#0b1026">${escapeHtml(input.heading)}</h1>
 ${input.paragraphs.map(p).join("")}
@@ -73,8 +72,9 @@ ${(input.after ?? []).map(p).join("")}
   return { html, text };
 }
 
-export function applicantMessage(receipt: JoinReceipt, manageUrl: string): Message {
+export function applicantMessage(receipt: JoinReceipt, manageUrl: string, logo: string): Message {
   const { html, text } = layout({
+    logo,
     heading: "We received your application",
     paragraphs: [
       `Hello ${receipt.fullName}, thank you for applying to join the BuildX team. Your details are saved as shown below.`,
@@ -104,41 +104,7 @@ export function applicantMessage(receipt: JoinReceipt, manageUrl: string): Messa
   };
 }
 
-export function teamMessage(receipt: JoinReceipt, to: string, countToday: number): Message {
-  const { html, text } = layout({
-    heading: `New application: ${receipt.roleTitle}`,
-    paragraphs: [`${receipt.fullName} applied. Applications today: ${countToday}.`],
-    rows: [
-      ["Reference", receipt.reference],
-      ["Name", receipt.fullName],
-      ["Email", receipt.email],
-      ["Mobile", receipt.phone],
-      ["Roll number", receipt.rollNumber],
-      ["Department", receipt.department],
-      ["Year", receipt.year],
-      ["Came from", receipt.source || "Direct link"],
-    ],
-    button: { label: "Open applications", url: "https://admin.buildxsvce.me/applications" },
-  });
-  return {
-    to,
-    subject: `New BuildX application: ${receipt.fullName} (${receipt.roleCode})`,
-    html,
-    text,
-    replyTo: receipt.email,
-  };
-}
-
-/**
- * Providers limit how many emails go out each day, and the applicant's own email matters most.
- * The team gets one for each of the first 20 applications of the day, then one for every 25th.
- */
-export function shouldTellTeam(countToday: number): boolean {
-  return countToday <= 20 || countToday % 25 === 0;
-}
-
 type Vault = {
-  backupEmail?: string;
   providers?: Record<string, { enabled?: boolean; apiKey?: string } | undefined>;
 };
 
@@ -156,7 +122,6 @@ export async function loadMailSettings(admin: SupabaseClient) {
   return {
     resend: key("resend", process.env.RESEND_API_KEY),
     brevo: key("brave", process.env.BREVO_API_KEY),
-    teamInbox: vault.backupEmail?.trim() || DEFAULT_TEAM_INBOX,
   };
 }
 

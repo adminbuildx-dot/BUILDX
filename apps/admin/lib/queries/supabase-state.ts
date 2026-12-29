@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { computeProjectSubmissionsLast6Months } from "@/lib/analytics";
 import {
   createEmptyBuildXState,
@@ -150,6 +151,7 @@ export async function loadSupabaseBuildXState(
     regsCountRes,
     certsCountRes,
     ticketsRes,
+    applicationsRes,
   ] = await Promise.all([
     supabase.from("buildx_platform_settings").select("setting_key, setting_value"),
     supabase.from("departments").select("*").order("department_code"),
@@ -192,6 +194,12 @@ export async function loadSupabaseBuildXState(
     supabase.from("buildx_event_registrations").select("id", { count: "exact", head: true }),
     supabase.from("buildx_certificates").select("id", { count: "exact", head: true }),
     supabase.from("buildx_support_tickets").select("id, status, assigned_to, category"),
+    (currentUser.role === "super_admin" || currentUser.role === "admin") && hasSupabaseAdminEnv()
+      ? (createSupabaseAdminClient() as unknown as SupabaseClient)
+          .from("buildx_join_applications")
+          .select("id", { count: "exact", head: true })
+          .eq("stage", "new")
+      : Promise.resolve({ count: 0 }),
   ]);
 
   const settingsMap = new Map<string, unknown>();
@@ -844,5 +852,6 @@ export async function loadSupabaseBuildXState(
     organizationsCount: orgsCountRes.count ?? 0,
     eventStats,
     ticketStats,
+    newApplicationsCount: applicationsRes.count ?? 0,
   };
 }

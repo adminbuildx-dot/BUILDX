@@ -26,6 +26,8 @@ export function buildCsp(opts: {
       "blob:",
       "data:",
       "https://cdn.buildxsvce.me",
+      // Logos stored in R2 are served by the student portal.
+      "https://app.buildxsvce.me",
       supabase.origin,
       ...(opts.extraImg ?? []),
     ],

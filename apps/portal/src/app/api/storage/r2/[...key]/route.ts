@@ -26,7 +26,7 @@ export async function GET(_request: Request, context: { params: Promise<{ key: s
       status: 200,
       headers: {
         "Content-Type": obj.contentType,
-        "Cache-Control": "public, max-age=31536000, immutable",
+        "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
       },
     });
   } catch {

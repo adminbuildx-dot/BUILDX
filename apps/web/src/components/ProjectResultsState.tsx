@@ -18,7 +18,10 @@ export const ProjectResultsState: React.FC<ProjectResultsStateProps> = ({
 }) => {
   if (!loading && !error) {
     return (
-      <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-10 text-center" role="status">
+      <div
+        className="space-y-2 rounded-2xl border border-slate-200 bg-white p-10 text-center"
+        role="status"
+      >
         <h2 className="font-display text-lg font-bold text-[#0B1026]">{emptyTitle}</h2>
         <p className="text-sm text-slate-500">{emptyDescription}</p>
       </div>
@@ -33,7 +36,10 @@ export const ProjectResultsState: React.FC<ProjectResultsStateProps> = ({
     >
       {loading ? (
         <>
-          <LoaderCircle className="mx-auto h-6 w-6 animate-spin text-[#0055F5]" aria-hidden="true" />
+          <LoaderCircle
+            className="mx-auto h-6 w-6 animate-spin text-[#0055F5]"
+            aria-hidden="true"
+          />
           <p className="font-semibold text-[#0B1026]">Loading approved projects…</p>
         </>
       ) : (

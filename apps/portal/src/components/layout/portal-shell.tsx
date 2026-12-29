@@ -139,7 +139,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   return (
     <AppShell
       brand={
-        <Link href="/" aria-label="Build-X home">
+        <Link href="/" aria-label="BuildX home">
           <Brand />
         </Link>
       }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { escapeHtml, shouldTellTeam } from "../join-email";
+import { applicantMessage, escapeHtml } from "../join-email";
 import { cleanJoinInput, validateJoinInput } from "../join";
 import { OPEN_ACCESS, decideAccess } from "../site-access/types";
 
@@ -76,10 +76,23 @@ test("only the college email domain is accepted", () => {
   assert.equal(validateJoinInput(cleanJoinInput({ email: "a.b1@svce.edu.in" })).email, undefined);
 });
 
-test("emails escape applicant text, and the team is not flooded", () => {
+test("emails escape applicant text", () => {
   assert.equal(escapeHtml(`<a href="x">`), "&lt;a href=&quot;x&quot;&gt;");
   assert.ok(validateJoinInput(cleanJoinInput({ fullName: "Win at http://x.co" })).fullName);
-  assert.equal(shouldTellTeam(20), true);
-  assert.equal(shouldTellTeam(21), false);
-  assert.equal(shouldTellTeam(50), true);
+  const message = applicantMessage(
+    {
+      fullName: "A <b>",
+      email: "a@svce.edu.in",
+      phone: "9000000001",
+      rollNumber: "24BF1A0001",
+      department: "CSE",
+      year: "3",
+      roleTitle: "Web",
+      roleCode: "BX-WEB",
+      reference: "BXA-1",
+    },
+    "https://app.buildxsvce.me/join/confirm/x",
+    "https://app.buildxsvce.me/brand/buildx-wordmark.png",
+  );
+  assert.ok(message.html.includes("A &lt;b&gt;") && !message.html.includes("A <b>"));
 });

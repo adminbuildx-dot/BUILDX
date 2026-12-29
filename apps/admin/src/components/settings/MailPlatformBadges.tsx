@@ -1,7 +1,7 @@
 "use client";
 
+import { BrandMark } from "@/components/layout/brand";
 import React from "react";
-import Image from "next/image";
 import { getInitials } from "@/lib/analytics";
 
 export type DetectedPlatform =
@@ -27,13 +27,9 @@ export function BuildXBrandMark({
   className?: string;
 }) {
   return (
-    <Image
-      src="/assets/brand_buildx_x_mark.png"
-      alt="Build-X"
-      width={size}
-      height={size}
-      className={`shrink-0 object-contain ${className}`}
-    />
+    <span style={{ width: size, height: size }} className={`inline-flex shrink-0 ${className}`}>
+      <BrandMark className="h-full w-full" />
+    </span>
   );
 }
 
@@ -51,12 +47,7 @@ export function MailPlatformIcon({
           className={`inline-flex shrink-0 items-center justify-center rounded-md bg-white p-[1.5px] ring-1 ring-blue-100 ${className}`}
           title="Build-X Mail"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/brand_buildx_x_mark.png"
-            alt="Build-X"
-            className="h-full w-full object-contain"
-          />
+          <BrandMark className="h-full w-full" />
         </span>
       );
     case "gmail":

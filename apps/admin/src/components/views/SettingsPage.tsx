@@ -1,7 +1,7 @@
 "use client";
 
+import { Brand } from "@/components/layout/brand";
 import React, { useState } from "react";
-import Image from "next/image";
 import {
   Bell,
   KeyRound,
@@ -169,16 +169,7 @@ function GeneralSettingsCard({
           <CardContent>
             <div className="flex flex-col items-center justify-center rounded-xl border border-blue-200/70 bg-[#f6f9ff] px-5 py-6 text-center">
               <div className="flex items-center gap-2.5">
-                <Image
-                  src="/assets/brand_buildx_x_mark.png"
-                  alt="Build-X Brand Logo"
-                  width={44}
-                  height={44}
-                  className="h-11 w-11 object-contain"
-                />
-                <span className="font-display text-xl font-extrabold tracking-tight text-slate-900">
-                  {general.platformName === "BuildX" ? "Build-X" : general.platformName}
-                </span>
+                <Brand className="h-9" />
               </div>
               <p className="mt-3 text-[11px] text-slate-500">
                 Active light-blue institutional palette

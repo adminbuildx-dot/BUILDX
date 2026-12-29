@@ -8,6 +8,7 @@ import {
   CalendarDays,
   FileCheck2,
   GraduationCap,
+  Image as ImageIcon,
   LayoutDashboard,
   Mail,
   Network,
@@ -39,4 +40,5 @@ export const NAV_ICON_COMPONENTS: Record<
   certificates: Award,
   access: ToggleRight,
   applications: UserPlus,
+  branding: ImageIcon,
 };

@@ -1305,6 +1305,8 @@ export interface BuildXState {
   hasCustomPassword?: boolean;
   currentUser?: UserAccount;
   ticketStats?: TicketSummaryStats;
+  /** Team applications nobody has looked at yet. */
+  newApplicationsCount?: number;
   eventStats?: EventSummaryStats;
   organizationsCount?: number;
   storageHealth?: StorageHealthInfo;

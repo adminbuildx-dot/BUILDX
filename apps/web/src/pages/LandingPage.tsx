@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { DESIGN_IMAGES } from "../assets/designImages";
 import { SafeImage } from "../components/SafeImage";
+import { PartnerStrip } from "../components/PartnerStrip";
 import { ProjectResultsState } from "../components/ProjectResultsState";
 import { publicSupabase } from "../lib/supabase";
 import { AppRoute, Project } from "../types";
@@ -287,6 +288,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
       </section>
+
+      <PartnerStrip />
 
       {/* ========================================================= */}
       {/* COMPONENT 2: HOW BUILD-X WORKS? (Matched to Reference)    */}
@@ -614,52 +617,49 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
-            {/* Left Support Info & FAQs */}
-            <div className="space-y-6 lg:col-span-5">
-              {/* FAQs */}
-              <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
-                <h3 className="font-display text-lg font-bold text-[#0B1026]">
-                  Frequently Asked Questions
-                </h3>
-                <div className="space-y-2.5">
-                  {faqs.length === 0 ? (
-                    <p className="text-sm text-slate-600">
-                      FAQs are unavailable because production has no FAQ table.
-                    </p>
-                  ) : null}
-                  {faqs.map((faq, idx) => {
-                    const isOpen = openFaq === idx;
-                    return (
-                      <div
-                        key={faq.question}
-                        className="overflow-hidden rounded-2xl border border-slate-200/80"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setOpenFaq(isOpen ? null : idx)}
-                          className="flex w-full cursor-pointer items-center justify-between gap-2 bg-[#F8FBFF] px-4 py-3 text-left hover:bg-[#F0F6FF]"
+            {/* FAQs appear once some are published */}
+            {faqs.length > 0 ? (
+              <div className="space-y-6 lg:col-span-5">
+                {/* FAQs */}
+                <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                  <h3 className="font-display text-lg font-bold text-[#0B1026]">
+                    Frequently Asked Questions
+                  </h3>
+                  <div className="space-y-2.5">
+                    {faqs.map((faq, idx) => {
+                      const isOpen = openFaq === idx;
+                      return (
+                        <div
+                          key={faq.question}
+                          className="overflow-hidden rounded-2xl border border-slate-200/80"
                         >
-                          <span className="text-xs font-bold text-[#0B1026]">{faq.question}</span>
-                          <ChevronDown
-                            className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
-                              isOpen ? "rotate-180" : ""
-                            }`}
-                          />
-                        </button>
-                        {isOpen && (
-                          <div className="border-t border-slate-100 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
-                            {faq.answer}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                          <button
+                            type="button"
+                            onClick={() => setOpenFaq(isOpen ? null : idx)}
+                            className="flex w-full cursor-pointer items-center justify-between gap-2 bg-[#F8FBFF] px-4 py-3 text-left hover:bg-[#F0F6FF]"
+                          >
+                            <span className="text-xs font-bold text-[#0B1026]">{faq.question}</span>
+                            <ChevronDown
+                              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                                isOpen ? "rotate-180" : ""
+                              }`}
+                            />
+                          </button>
+                          {isOpen && (
+                            <div className="border-t border-slate-100 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600">
+                              {faq.answer}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : null}
 
             {/* Right Message Form & Campus Map Banner */}
-            <div className="space-y-6 lg:col-span-7">
+            <div className={`space-y-6 ${faqs.length > 0 ? "lg:col-span-7" : "lg:col-span-12"}`}>
               <div className="space-y-5 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8">
                 <div className="flex items-center justify-between gap-2">
                   <div>
@@ -667,7 +667,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       Send us a Message
                     </h3>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      Creates a tracked campus support ticket with instant confirmation.
+                      Opens your email app with the message ready to send to our support team.
                     </p>
                   </div>
                   <MessageSquare className="h-6 w-6 text-[#0055F5]" />

@@ -1,17 +1,17 @@
 import { randomInt } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse, after } from "next/server";
+import { loadBranding } from "@/lib/branding";
 import { cleanJoinInput, validateJoinInput } from "@/lib/join";
 import {
   applicantMessage,
   loadMailSettings,
   sendMessage,
-  shouldTellTeam,
-  teamMessage,
   type JoinReceipt,
 } from "@/lib/join-email";
 import { DEVICE_COOKIE, createManageToken, fingerprint, isDeviceId } from "@/lib/join-identity";
 import { getSiteAccess } from "@/lib/site-access/server";
+import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/config";
 import { createAdminSupabaseClient } from "@/lib/supabase/server";
 
 // A whole seminar hall can share one college address, so this only stops scripted floods.
@@ -135,23 +135,21 @@ export async function POST(request: Request) {
     roleTitle: role.title,
     roleCode: input.roleCode,
     reference,
-    source: input.source,
   };
-  // The applicant sees the result straight away; the emails follow.
+  // The applicant sees the result straight away; the one email they get follows.
   after(async () => {
-    const keys = await loadMailSettings(admin);
+    const [keys, branding] = await Promise.all([
+      loadMailSettings(admin),
+      loadBranding(getSupabaseUrl(), getSupabaseAnonKey()),
+    ]);
+    const logo = new URL(branding.wordmark, SITE_URL).toString();
     const sent = await sendMessage(
       keys,
-      applicantMessage(receipt, `${SITE_URL}/join/confirm/${token}`),
+      applicantMessage(receipt, `${SITE_URL}/join/confirm/${token}`, logo),
     );
     await table()
       .update({ email_status: sent ? "sent" : "failed" })
       .eq("id", saved.id);
-    const today = await table()
-      .select("id", { count: "exact", head: true })
-      .gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
-    const count = today.count ?? 1;
-    if (shouldTellTeam(count)) await sendMessage(keys, teamMessage(receipt, keys.teamInbox, count));
   });
   return NextResponse.json({ ok: true, reference, roleTitle: role.title }, { status: 201 });
 }

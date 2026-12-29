@@ -1,7 +1,7 @@
 "use client";
 
+import { Brand } from "@/components/layout/brand";
 import { KeyRound } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -82,13 +82,7 @@ export function ResetPasswordCard() {
       <Card className="w-full max-w-md rounded-2xl border-slate-200/80 shadow-sm">
         <CardContent className="space-y-5 px-6 py-8">
           <div className="space-y-2 text-center">
-            <Image
-              src="/assets/brand_buildx_x_mark.png"
-              alt="BuildX"
-              width={44}
-              height={44}
-              className="mx-auto h-11 w-11 object-contain"
-            />
+            <Brand className="mx-auto h-9" />
             <h1 className="font-display text-xl font-bold tracking-tight">Choose a password</h1>
           </div>
           {phase === "checking" ? (

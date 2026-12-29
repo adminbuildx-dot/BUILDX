@@ -99,7 +99,8 @@ const DEFAULT_VAULT: StoredProviderVault = {
   universalPasswordHash: null,
   universalPasswordSalt: null,
   backupEmail: BACKUP_MAILBOX_EMAIL,
-  mirrorOutbound: true,
+  // A copy doubles every send against the daily limit, so staff must switch it on themselves.
+  mirrorOutbound: false,
   catchAllEnabled: true,
   routingMode: "auto",
   activeProvider: "resend",
@@ -179,7 +180,7 @@ function normalizeVault(raw: unknown): StoredProviderVault {
       typeof obj.backupEmail === "string" && obj.backupEmail.includes("@")
         ? obj.backupEmail.trim().toLowerCase()
         : BACKUP_MAILBOX_EMAIL,
-    mirrorOutbound: obj.mirrorOutbound !== false,
+    mirrorOutbound: obj.mirrorOutbound === true,
     catchAllEnabled: obj.catchAllEnabled !== false,
     routingMode: obj.routingMode === "self" ? "self" : "auto",
     activeProvider: validProviders.includes(obj.activeProvider as MailProviderId)
