@@ -104,15 +104,37 @@ export default function App() {
     if (!next.section) window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
-  // Runs again once projects arrive, because they push the later sections down.
+  // Projects and roles arrive after the page opens and push the later sections down, so keep the
+  // chosen section in place for a moment, unless the visitor starts scrolling.
   useEffect(() => {
     if (place.route !== "landing" || !place.section) return;
+    const { section } = place;
+    const settle = () =>
+      document.getElementById(section)?.scrollIntoView({ block: "start", behavior: "instant" });
     const timer = window.setTimeout(
-      () => document.getElementById(place.section!)?.scrollIntoView({ block: "start" }),
+      () => document.getElementById(section)?.scrollIntoView({ block: "start" }),
       60,
     );
-    return () => window.clearTimeout(timer);
-  }, [place, loading]);
+    let height = document.body.scrollHeight;
+    const observer = new ResizeObserver(() => {
+      if (document.body.scrollHeight === height) return;
+      height = document.body.scrollHeight;
+      settle();
+    });
+    observer.observe(document.body);
+    const stop = () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+    const end = window.setTimeout(() => observer.disconnect(), 4_000);
+    const events = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    events.forEach((name) => window.addEventListener(name, stop, { once: true, passive: true }));
+    return () => {
+      stop();
+      window.clearTimeout(end);
+      events.forEach((name) => window.removeEventListener(name, stop));
+    };
+  }, [place]);
 
   const project =
     place.route === "project" ? projects.find((item) => item.id === place.projectId) : undefined;
