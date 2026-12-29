@@ -301,7 +301,7 @@ export function RoleEditor({
 
   return (
     <form onSubmit={save} className="space-y-6">
-      <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/95 px-1 py-3 backdrop-blur">
+      <div className="sticky top-[109px] z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/95 px-1 py-3 backdrop-blur">
         <div className="flex min-w-0 items-center gap-3">
           <Button size="icon" variant="outline" aria-label="Back to roles" onClick={close}>
             <ArrowLeft className="h-4 w-4" />
@@ -494,7 +494,7 @@ export function RoleEditor({
           </Card>
         </div>
 
-        <div className="space-y-2 xl:sticky xl:top-20 xl:max-h-[calc(100svh-6rem)] xl:overflow-y-auto">
+        <div className="space-y-2 xl:sticky xl:top-[190px] xl:max-h-[calc(100svh-206px)] xl:overflow-y-auto xl:pr-1">
           <h2 className="text-base font-bold text-slate-900">Live preview</h2>
           <p className="text-xs text-slate-600">
             What applicants will see. Your changes go live when you save.

@@ -76,7 +76,7 @@ export function FormPreview({
   fields: JoinField[];
 }) {
   return (
-    <div className="space-y-5 rounded-xl border border-[#dbe4f0] bg-[#f3f7fc] p-5 text-[#0b1026]">
+    <div className="space-y-5 rounded-xl border border-[#dbe4f0] bg-[#f3f7fc] p-5 text-[#0b1026] [color-scheme:light]">
       <div className="flex gap-3 rounded-lg border border-[#0055f5] bg-[#ebf3ff] p-3">
         <span className="mt-1 size-3.5 shrink-0 rounded-full border-4 border-[#0055f5] bg-white" />
         <div className="min-w-0">
