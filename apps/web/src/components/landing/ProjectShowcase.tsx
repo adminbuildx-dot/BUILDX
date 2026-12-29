@@ -1,27 +1,15 @@
 import React from "react";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Project } from "../../types";
+import { ProjectCard } from "../ProjectCard";
 import { ProjectResultsState } from "../ProjectResultsState";
-
-const COVERS: [RegExp, string][] = [
-  [/health|medic|care/i, "health"],
-  [/ai|ml|data|intelligence/i, "ai"],
-  [/secur|cyber/i, "security"],
-  [/iot|robot|drone|sustain|agri/i, "drone"],
-];
-
-function coverFor(project: Project): string {
-  const text = String(project.category ?? "");
-  const name = COVERS.find(([pattern]) => pattern.test(text))?.[1] ?? "code";
-  return `/covers/${name}.svg`;
-}
 
 export const ProjectShowcase: React.FC<{
   projects: Project[];
   loading: boolean;
   error: string | null;
   onRetry: () => void;
-  onOpen: (project: Project) => void;
+  onOpen: (id: string) => void;
   onSeeAll: () => void;
 }> = ({ projects, loading, error, onRetry, onOpen, onSeeAll }) => {
   // A home page needs a taste, not the full list.
@@ -66,32 +54,7 @@ export const ProjectShowcase: React.FC<{
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((project) => (
                 <li key={project.id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpen(project)}
-                    className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition-colors hover:border-[#0055F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0055F5]"
-                  >
-                    <img
-                      src={project.images[0] || coverFor(project)}
-                      alt=""
-                      loading="lazy"
-                      className="aspect-[16/9] w-full object-cover"
-                    />
-                    <span className="flex flex-1 flex-col gap-2 p-5">
-                      <span className="font-display text-lg font-bold text-[#0C1836] group-hover:text-[#0055F5]">
-                        {project.title}
-                      </span>
-                      <span className="line-clamp-2 text-[15px] leading-relaxed text-[#475569]">
-                        {project.shortDesc}
-                      </span>
-                      <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3 text-sm text-[#475569]">
-                        <span className="inline-flex items-center gap-1.5 text-[#15803D]">
-                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Verified
-                        </span>
-                        {project.category ? <span>{project.category}</span> : null}
-                      </span>
-                    </span>
-                  </button>
+                  <ProjectCard project={project} onOpen={onOpen} />
                 </li>
               ))}
             </ul>

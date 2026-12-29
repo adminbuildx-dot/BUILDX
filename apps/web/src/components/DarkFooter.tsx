@@ -12,7 +12,7 @@ export const DarkFooter: React.FC<{
   const { applicationsOpen } = useSiteAccess();
   const links: { label: string; go: () => void }[] = [
     { label: "How it works", go: () => onNavigate("landing", { scrollToSection: "about" }) },
-    { label: "All projects", go: () => onNavigate("explore") },
+    { label: "All projects", go: () => onNavigate("projects") },
     {
       label: "Common questions",
       go: () => onNavigate("landing", { scrollToSection: "contact" }),

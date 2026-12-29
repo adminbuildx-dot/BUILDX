@@ -1,13 +1,12 @@
 import React from "react";
 import { Box, Compass, Lightbulb, Users, Zap } from "lucide-react";
-import { DESIGN_IMAGES } from "../assets/designImages";
 import { HowItWorks } from "../components/landing/HowItWorks";
 import { JoinTeam } from "../components/landing/JoinTeam";
 import { ProjectShowcase } from "../components/landing/ProjectShowcase";
 import { Questions } from "../components/landing/Questions";
 import { SafeImage } from "../components/SafeImage";
 import { useSiteAccess } from "../lib/site-access";
-import { AppRoute, Project } from "../types";
+import type { AppRoute, NavigateOptions, Project } from "../types";
 
 const primaryButton =
   "cursor-pointer rounded-xl bg-[#0055F5] px-6 py-3 text-[15px] font-bold text-white transition-colors hover:bg-[#0043B3]";
@@ -17,8 +16,8 @@ interface LandingPageProps {
   projectsLoading: boolean;
   projectsError: string | null;
   onRetryProjects: () => void;
-  onNavigate: (route: AppRoute, options?: { projectId?: string; scrollToSection?: string }) => void;
-  onOpenProject: (project: Project) => void;
+  onNavigate: (route: AppRoute, options?: NavigateOptions) => void;
+  onOpenProject: (id: string) => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
@@ -37,7 +36,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* Soft campus architectural wash on right half */}
         <div className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-30 lg:w-[60%] lg:opacity-45">
           <SafeImage
-            src={DESIGN_IMAGES.heroCampusBuilding}
+            src="/assets/aistudio/campus_building_landscape_30d37c21.png"
             alt=""
             className="h-full w-full object-cover object-center"
           />
@@ -165,7 +164,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         label: "Innovation",
                         icon: Lightbulb,
                         tilt: "rotate-2",
-                        onClick: () => onNavigate("explore"),
+                        onClick: () => onNavigate("projects"),
                       },
                     ].map((sign) => {
                       const Icon = sign.icon;
@@ -203,7 +202,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         error={projectsError}
         onRetry={onRetryProjects}
         onOpen={onOpenProject}
-        onSeeAll={() => onNavigate("explore")}
+        onSeeAll={() => onNavigate("projects")}
       />
       <JoinTeam />
       <Questions />

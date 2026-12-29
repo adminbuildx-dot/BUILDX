@@ -1,23 +1,6 @@
-export type AppRoute =
-  | "landing"
-  | "login"
-  | "signup"
-  | "dashboard"
-  | "projects"
-  | "project-details"
-  | "upload"
-  | "guidance-request"
-  | "explore"
-  | "contact"
-  | "privacy"
-  | "notifications"
-  | "profile"
-  | "my-projects"
-  | "guidance-requests"
-  | "following"
-  | "followers"
-  | "edit-profile"
-  | "change-password";
+export type AppRoute = "landing" | "projects" | "project" | "privacy" | "login" | "signup";
+
+export type NavigateOptions = { projectId?: string; scrollToSection?: string };
 
 export type UserRole = "public" | "student" | "admin";
 

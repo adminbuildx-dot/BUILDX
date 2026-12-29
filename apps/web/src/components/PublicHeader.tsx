@@ -42,7 +42,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
       isActive:
         (currentRoute === "landing" && activeAnchor === "projects") ||
         currentRoute === "projects" ||
-        currentRoute === "explore",
+        currentRoute === "project",
     },
     {
       label: "Contact",
@@ -58,9 +58,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
   };
 
   const getLinkHref = (route: AppRoute, section?: string) => {
-    if (section === "about") return "/about";
-    if (section === "projects" || section === "contact") return `/#${section}`;
-    if (route === "explore") return "/explore";
+    if (section) return `/#${section}`;
     return "/";
   };
 
