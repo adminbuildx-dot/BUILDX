@@ -361,7 +361,7 @@ export default function LaunchControlsPage() {
                 <div className="flex flex-wrap gap-2 text-xs font-semibold">
                   {draft.showJoinLink && draft.applicationsOpen ? (
                     <span className="rounded-md bg-slate-900 px-3 py-2 text-white">
-                      Join the BuildX team
+                      Join the team
                     </span>
                   ) : null}
                   {draft.buttonLabel && draft.buttonUrl ? (
