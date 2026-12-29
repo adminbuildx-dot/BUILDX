@@ -18,7 +18,7 @@ export function PublicFrame({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-6 px-4 py-5 sm:px-6">
           <PartnerLogos />
           <p className="text-muted-foreground text-xs">
-            BuildX · Sri Venkateswara College of Engineering
+            Sri Venkateswara College of Engineering, Tirupati
           </p>
         </div>
       </footer>

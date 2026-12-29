@@ -19,7 +19,10 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const { portalOpen, applicationsOpen } = useSiteAccess();
 
-  const { steps, questions, projects } = useContent();
+  const { steps, questions, projects, hero } = useContent();
+  // The banner on the home page already has this button, so the menu does not repeat it.
+  const inBanner =
+    currentRoute === "landing" && Boolean(portalOpen ? hero.signupLabel : hero.joinLabel);
   const allLinks: {
     label: string;
     route: AppRoute;
@@ -113,15 +116,17 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
               >
                 Login
               </button>
-              <button
-                type="button"
-                onClick={() => onNavigate("signup")}
-                className="cursor-pointer rounded-xl bg-[#0055F5] px-5 py-2 text-[14px] font-semibold whitespace-nowrap text-white shadow-sm shadow-blue-500/20 transition-all hover:bg-[#0043B3]"
-              >
-                Sign Up
-              </button>
+              {inBanner ? null : (
+                <button
+                  type="button"
+                  onClick={() => onNavigate("signup")}
+                  className="cursor-pointer rounded-xl bg-[#0055F5] px-5 py-2 text-[14px] font-semibold whitespace-nowrap text-white shadow-sm shadow-blue-500/20 transition-all hover:bg-[#0043B3]"
+                >
+                  Sign Up
+                </button>
+              )}
             </>
-          ) : applicationsOpen ? (
+          ) : applicationsOpen && !inBanner ? (
             <a
               href="/join"
               className="rounded-xl bg-[#0055F5] px-5 py-2 text-[14px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#0043B3]"
@@ -189,7 +194,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
                 Sign Up
               </button>
             </div>
-          ) : applicationsOpen ? (
+          ) : applicationsOpen && !inBanner ? (
             <div className="border-t border-slate-100 pt-3">
               <a
                 href="/join"

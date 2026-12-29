@@ -80,7 +80,7 @@ export function AuthCardShell({
 
       <footer className="relative z-10 text-center">
         <p className="text-muted-foreground text-xs">
-          BuildX Student Innovation Platform · Sri Venkateswara College of Engineering
+          Sri Venkateswara College of Engineering, Tirupati
         </p>
       </footer>
     </div>

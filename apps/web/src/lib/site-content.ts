@@ -56,7 +56,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     joinLabel: "Join the team",
     signupLabel: "Create your account",
     projectsLabel: "See projects",
-    points: ["Verified Projects", "Student Innovations", "Guidance & Support"],
+    points: ["", "", ""],
     signs: ["Projects", "Collaboration", "Guidance", "Innovation"],
   },
   order: ["steps", "projects", "team", "questions"],
@@ -81,7 +81,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       },
       {
         title: "Show it to campus",
-        text: "Verified projects appear here for everyone to see.",
+        text: "It appears on this site for everyone to see.",
         closedText: "",
       },
     ],
@@ -89,14 +89,14 @@ export const DEFAULT_CONTENT: SiteContent = {
   projects: {
     visible: true,
     title: "Built by SVCE students",
-    text: "Every project here has been checked by staff.",
-    emptyTitle: "The first verified projects will appear here soon",
-    emptyText: "Staff check every project before it is shown.",
+    text: "Checked by staff before they appear here.",
+    emptyTitle: "The first projects are on their way",
+    emptyText: "",
   },
   team: {
     visible: true,
-    title: "Help us build BuildX",
-    text: "BuildX is made by students. Pick a role and apply in about two minutes. You only need your @svce.edu.in email.",
+    title: "Work with us",
+    text: "Students run this platform. Pick a role below: applying takes about two minutes.",
   },
   questions: {
     visible: true,
@@ -111,7 +111,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       {
         question: "When can I sign up?",
         answer:
-          "Student accounts are not open yet. This page will show Login and Sign Up as soon as they are. You can already apply to join the team.",
+          "Student accounts are not open yet. Login and Sign Up will appear at the top of this page as soon as they are.",
         when: "closed",
       },
       {
@@ -133,18 +133,18 @@ export const DEFAULT_CONTENT: SiteContent = {
       },
     ],
     contactTitle: "Talk to us",
-    contactText: "Still have a question? Write to us.",
+    contactText: "",
   },
   contact: {
     email: "contact@buildxsvce.me",
     phone: "",
     address: "Sri Venkateswara College of Engineering, Tirupati",
   },
-  footer: { tagline: "Where SVCE students share what they build.", copyright: "BuildX" },
+  footer: { tagline: "", copyright: "BuildX" },
   launch: {
-    title: "Ready to launch BuildX?",
+    title: "Ready to launch?",
     button: "Launch",
-    liveTitle: "BuildX is live",
+    liveTitle: "We are live",
     liveText: "Scan to open it on your phone.",
   },
 };
@@ -299,8 +299,7 @@ export const DEFAULT_ASSISTANT: AssistantSettings = {
     "How do I create a team?",
     "How do I raise a support ticket?",
   ],
-  guestLimitMessage:
-    "You have used your free question. Sign in to the student portal to ask more, or write to us.",
+  guestLimitMessage: "You have used your free question. If you need more help, write to us.",
   studentLimitMessage: "You have reached today's limit. Please come back tomorrow.",
 };
 

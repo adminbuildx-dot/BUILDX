@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useContent } from "../../lib/content-store";
 import { useSiteAccess } from "../../lib/site-access";
-import { BuildXLogo } from "../BuildXLogo";
 
 /** Tells people already on the site that BuildX has just opened. */
 export const LaunchMoment: React.FC<{ onSignUp: () => void }> = ({ onSignUp }) => {
@@ -22,18 +21,13 @@ export const LaunchMoment: React.FC<{ onSignUp: () => void }> = ({ onSignUp }) =
       aria-labelledby="launch-title"
       className="m-auto w-[min(92vw,30rem)] rounded-3xl bg-white p-8 text-center shadow-2xl backdrop:bg-[#0B162C]/70 sm:p-10"
     >
-      <div className="flex justify-center">
-        <BuildXLogo />
-      </div>
       <h2
         id="launch-title"
-        className="font-display mt-6 text-3xl font-extrabold tracking-tight text-[#0C1836] sm:text-4xl"
+        className="font-display text-3xl font-extrabold tracking-tight text-[#0C1836] sm:text-4xl"
       >
         {launch.liveTitle}
       </h2>
-      <p className="mt-3 text-base text-[#475569]">
-        Student accounts are open. Sign up with your @svce.edu.in email.
-      </p>
+      <p className="mt-3 text-base text-[#475569]">All you need is your @svce.edu.in email.</p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
         <button
           type="button"

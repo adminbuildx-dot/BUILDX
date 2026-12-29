@@ -47,7 +47,7 @@ export default async function ClosedPage() {
         <div className="flex flex-wrap gap-3">
           {canJoin ? (
             <Button asChild size="lg">
-              <Link href="/join">Join the BuildX team</Link>
+              <Link href="/join">Join the team</Link>
             </Button>
           ) : null}
           {access.buttonLabel && access.buttonUrl ? (

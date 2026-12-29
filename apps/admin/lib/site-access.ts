@@ -37,21 +37,20 @@ export const HOLDING_PAGE_TEMPLATES = [
   {
     id: "launch",
     label: "Launching soon",
-    title: "The BuildX student portal opens soon",
+    title: "The student portal opens soon",
     message:
       "Share your projects, find teammates and get guidance from staff, all in one place.\nWe are finishing the last checks before opening to every SVCE student.",
   },
   {
     id: "maintenance",
     label: "Maintenance",
-    title: "BuildX is under maintenance",
-    message:
-      "We are improving the student portal and will be back shortly.\nYour projects and account are safe.",
+    title: "We will be right back",
+    message: "The student portal is being improved.\nYour projects and account are safe.",
   },
   {
     id: "busy",
     label: "High traffic",
-    title: "BuildX is very busy right now",
+    title: "It is very busy right now",
     message:
       "More students than usual are using the portal, so we have paused access for a short time.\nPlease try again in a few minutes.",
   },

@@ -79,7 +79,7 @@ export function LoginCard({ nextPath }: { nextPath: string }) {
           <div className="space-y-2 text-center">
             <Brand className="mx-auto h-9" />
             <h1 className="font-display text-xl font-bold tracking-tight text-slate-900">
-              Sign in to BuildX Admin
+              Admin sign in
             </h1>
             <p className="text-xs leading-relaxed text-slate-600">
               Use your college email or student ID.

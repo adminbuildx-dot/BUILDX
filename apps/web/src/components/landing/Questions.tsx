@@ -51,7 +51,11 @@ export const Questions: React.FC = () => {
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#0C1836]">
             {questions.contactTitle}
           </h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#475569]">{questions.contactText}</p>
+          {questions.contactText ? (
+            <p className="mt-2 text-[15px] leading-relaxed text-[#475569]">
+              {questions.contactText}
+            </p>
+          ) : null}
           <ul className="mt-6 space-y-4 text-[15px] text-[#0C1836]">
             {ways.map(({ icon: Icon, label, href }) => (
               <li key={label} className="flex items-start gap-3">

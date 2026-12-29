@@ -106,7 +106,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 ) : null}
               </div>
 
-              <ul className="flex flex-wrap items-center gap-x-7 gap-y-4 pt-4">
+              <ul className="flex flex-wrap items-center gap-x-7 gap-y-4 pt-4 empty:hidden">
                 {hero.points.map((point, index) => {
                   const Icon = POINT_ICONS[index]!;
                   return point.trim() ? (

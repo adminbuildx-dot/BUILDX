@@ -23,7 +23,7 @@ export const ProjectResultsState: React.FC<ProjectResultsStateProps> = ({
         role="status"
       >
         <h2 className="font-display text-lg font-bold text-[#0B1026]">{emptyTitle}</h2>
-        <p className="text-sm text-slate-500">{emptyDescription}</p>
+        {emptyDescription ? <p className="text-sm text-slate-500">{emptyDescription}</p> : null}
       </div>
     );
   }

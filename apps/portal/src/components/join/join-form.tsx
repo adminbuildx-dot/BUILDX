@@ -103,7 +103,7 @@ export function JoinForm({
     <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
       <div className="space-y-4">
         <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-          Join the BuildX team
+          Join the team
         </h1>
         <p className="text-muted-foreground leading-relaxed">
           Help build the platform where SVCE students share their projects. The form takes about two

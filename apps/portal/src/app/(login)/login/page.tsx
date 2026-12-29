@@ -166,7 +166,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthCardShell title="Welcome to BuildX" subtitle="Login to your account.">
+    <AuthCardShell title="Welcome" subtitle="Use your college account.">
       {displayError ? (
         <div
           role="alert"

@@ -63,9 +63,7 @@ export const ProjectsPage: React.FC<{
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0C1836] sm:text-4xl">
           Student projects
         </h1>
-        <p className="mt-2 text-base text-[#475569]">
-          Built by SVCE students and checked by staff.
-        </p>
+        <p className="mt-2 text-base text-[#475569]">Checked by staff before they appear here.</p>
 
         {projects.length > 0 ? (
           <div className="mt-8 space-y-4">
@@ -131,8 +129,8 @@ export const ProjectsPage: React.FC<{
               loading={loading}
               error={error}
               onRetry={onRetry}
-              emptyTitle="The first verified projects will appear here soon"
-              emptyDescription="Staff check every project before it is shown."
+              emptyTitle="The first projects are on their way"
+              emptyDescription=""
             />
           ) : results.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">

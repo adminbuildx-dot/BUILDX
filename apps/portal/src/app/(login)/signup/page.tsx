@@ -277,7 +277,7 @@ export default function SignUpPage() {
 
   return (
     <AuthCardShell
-      title="Welcome to BuildX"
+      title="Create your account"
       subtitle="Create your student account."
       maxWidthClass="max-w-xl"
     >
