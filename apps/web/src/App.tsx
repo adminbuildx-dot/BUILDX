@@ -3,13 +3,10 @@ import { AiAssistantWidget } from "./components/support/AiAssistantWidget";
 import { DarkFooter } from "./components/DarkFooter";
 import { PublicHeader } from "./components/PublicHeader";
 import { ToastContainer } from "./components/ToastContainer";
-import {
-  fetchPublicFaqs,
-  loadPublicProjects,
-  type PublicFaq,
-} from "./services/publicProjectsService";
+import { loadPublicProjects } from "./services/publicProjectsService";
 import { ExploreDiscoveryPage } from "./pages/ExploreDiscoveryPage";
 import { LandingPage } from "./pages/LandingPage";
+import { PrivacyPage } from "./pages/PrivacyPage";
 import { ProjectDetailsPage } from "./pages/ProjectDetailsPage";
 import { ProjectsDirectoryPage } from "./pages/ProjectsDirectoryPage";
 import {
@@ -95,6 +92,10 @@ function parseBrowserLocation(pathname: string, search: string, hash: string): P
 
   if (cleanPath === "/contact") {
     return { route: "landing", scrollToSection: "contact" };
+  }
+
+  if (cleanPath === "/privacy") {
+    return { route: "privacy" };
   }
 
   if (cleanPath === "/explore") {
@@ -191,6 +192,8 @@ function buildPathForRoute(
       if (options?.scrollToSection === "projects") return "/#projects";
       if (options?.scrollToSection === "contact") return "/#contact";
       return "/";
+    case "privacy":
+      return "/privacy";
     case "explore":
       return "/explore";
     case "projects":
@@ -216,7 +219,6 @@ export default function App() {
   const [publicProjectsLoading, setPublicProjectsLoading] = useState(true);
   const [publicProjectsError, setPublicProjectsError] = useState<string | null>(null);
   const [publicProjectsRetry, setPublicProjectsRetry] = useState(0);
-  const [publicFaqs, setPublicFaqs] = useState<PublicFaq[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>("");
 
   useEffect(() => {
@@ -243,20 +245,6 @@ export default function App() {
       cancelled = true;
     };
   }, [publicProjectsRetry]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetchPublicFaqs()
-      .then((faqs) => {
-        if (!cancelled) setPublicFaqs(faqs);
-      })
-      .catch(() => {
-        if (!cancelled) setPublicFaqs([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // Directory URL-synced filter state
   const [dirFilterDepts, setDirFilterDepts] = useState<DepartmentCode[]>([]);
@@ -459,14 +447,13 @@ export default function App() {
           projectsLoading={publicProjectsLoading}
           projectsError={publicProjectsError}
           onRetryProjects={() => setPublicProjectsRetry((value) => value + 1)}
-          faqs={publicFaqs}
-          isAuthenticated={false}
           onNavigate={navigate}
           onOpenProject={handleOpenProject}
-          onToast={(t, d) => addToast(t, d)}
         />
       );
     }
+
+    if (route === "privacy") return <PrivacyPage />;
 
     if (route === "projects") {
       return (
@@ -542,11 +529,7 @@ export default function App() {
 
       {route === "landing" ? <AiAssistantWidget /> : null}
 
-      <DarkFooter
-        isAuthenticated={false}
-        onNavigate={navigate}
-        onToast={(t, d) => addToast(t, d, "info")}
-      />
+      <DarkFooter onNavigate={navigate} />
 
       <ToastContainer
         toasts={toasts}

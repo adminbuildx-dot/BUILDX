@@ -1,11 +1,6 @@
 import { publicSupabase } from "../lib/supabase";
 import type { Project } from "../types";
 
-export type PublicFaq = {
-  question: string;
-  answer: string;
-};
-
 type PublicProjectRow = {
   id: string;
   title: string;
@@ -87,10 +82,6 @@ export async function fetchPublicProjects(signal?: AbortSignal): Promise<Project
     if (timeoutId !== undefined) window.clearTimeout(timeoutId);
     if (abortHandler) signal?.removeEventListener("abort", abortHandler);
   }
-}
-
-export async function fetchPublicFaqs(): Promise<PublicFaq[]> {
-  throw new Error("Public FAQs are unavailable because production has no FAQs table.");
 }
 
 export const loadPublicProjects = fetchPublicProjects;

@@ -91,7 +91,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|brand/).*)",
+      "source": "/((?!assets/|brand/|covers/).*)",
       "destination": "/index.html"
     }
   ]

@@ -30,7 +30,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
       isActive: currentRoute === "landing" && !activeAnchor,
     },
     {
-      label: "About",
+      label: "How it works",
       route: "landing",
       section: "about",
       isActive: currentRoute === "landing" && activeAnchor === "about",
@@ -40,12 +40,9 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
       route: "landing",
       section: "projects",
       isActive:
-        (currentRoute === "landing" && activeAnchor === "projects") || currentRoute === "projects",
-    },
-    {
-      label: "Explore",
-      route: "explore",
-      isActive: currentRoute === "explore",
+        (currentRoute === "landing" && activeAnchor === "projects") ||
+        currentRoute === "projects" ||
+        currentRoute === "explore",
     },
     {
       label: "Contact",

@@ -9,6 +9,7 @@ export type AppRoute =
   | "guidance-request"
   | "explore"
   | "contact"
+  | "privacy"
   | "notifications"
   | "profile"
   | "my-projects"
