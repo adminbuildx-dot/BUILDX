@@ -75,6 +75,7 @@ export async function PUT(req: NextRequest) {
       [
         ["portalOpen", "Student portal"],
         ["signupsOpen", "Sign-ups"],
+        ["emailSignupsOpen", "Sign-up by email"],
         ["uploadsOpen", "Project submissions"],
         ["applicationsOpen", "Team applications"],
       ] as const

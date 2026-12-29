@@ -3,6 +3,8 @@ export const SITE_ACCESS_KEY = "site_access";
 export interface SiteAccessSettings {
   portalOpen: boolean;
   signupsOpen: boolean;
+  /** Off means new students can only join with Google. */
+  emailSignupsOpen: boolean;
   uploadsOpen: boolean;
   applicationsOpen: boolean;
   /** Open the portal by itself once `opensAt` has passed. */
@@ -20,6 +22,7 @@ export interface SiteAccessSettings {
 export const DEFAULT_SITE_ACCESS: SiteAccessSettings = {
   portalOpen: true,
   signupsOpen: true,
+  emailSignupsOpen: true,
   uploadsOpen: true,
   applicationsOpen: true,
   autoOpen: false,
@@ -76,6 +79,8 @@ export function validateSiteAccess(
   const settings: SiteAccessSettings = {
     portalOpen: raw.portalOpen === true,
     signupsOpen: raw.signupsOpen === true,
+    // Older saved settings do not have this switch, so only an explicit "off" turns it off.
+    emailSignupsOpen: raw.emailSignupsOpen !== false,
     uploadsOpen: raw.uploadsOpen === true,
     applicationsOpen: raw.applicationsOpen === true,
     autoOpen: raw.autoOpen === true,

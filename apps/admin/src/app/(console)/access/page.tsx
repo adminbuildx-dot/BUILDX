@@ -11,7 +11,8 @@ import { useBuildX } from "@/context/BuildXContext";
 import { istDate, istTime, istToUtcIso } from "@/lib/ist";
 import { HOLDING_PAGE_TEMPLATES, isPortalOpen, type SiteAccessSettings } from "@/lib/site-access";
 
-type SwitchKey = "portalOpen" | "signupsOpen" | "uploadsOpen" | "applicationsOpen";
+type SwitchKey =
+  "portalOpen" | "signupsOpen" | "emailSignupsOpen" | "uploadsOpen" | "applicationsOpen";
 
 const SWITCHES: { key: SwitchKey; label: string; on: string; off: string }[] = [
   {
@@ -25,6 +26,12 @@ const SWITCHES: { key: SwitchKey; label: string; on: string; off: string }[] = [
     label: "New sign-ups",
     on: "New students can create accounts while the portal is open.",
     off: "Only existing members can sign in. You can still add people from this console.",
+  },
+  {
+    key: "emailSignupsOpen",
+    label: "Sign-up by email",
+    on: "New students can join with Google or with an email and password.",
+    off: "New students join with Google only. Members with a password can still log in.",
   },
   {
     key: "uploadsOpen",
@@ -184,7 +191,9 @@ export default function LaunchControlsPage() {
             const live = item.key === "portalOpen" ? openNow : saved[item.key];
             const waiting =
               !openNow &&
-              (item.key === "signupsOpen" || item.key === "uploadsOpen") &&
+              (item.key === "signupsOpen" ||
+                item.key === "emailSignupsOpen" ||
+                item.key === "uploadsOpen") &&
               saved[item.key];
             return (
               <div key={item.key} className="flex items-start justify-between gap-6 px-5 py-4">

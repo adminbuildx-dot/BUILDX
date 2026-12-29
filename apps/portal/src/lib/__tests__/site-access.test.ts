@@ -46,6 +46,15 @@ test("pausing sign-ups leaves sign-in open", () => {
   assert.deepEqual(decideAccess("/closed", OPEN_ACCESS), { kind: "redirect", to: "/" });
 });
 
+test("turning off email sign-up leaves Google sign-up and password login working", () => {
+  const googleOnly = { ...OPEN_ACCESS, emailSignupsOpen: false };
+  assert.equal(decideAccess("/api/auth/signup", googleOnly).kind, "refuse");
+  for (const path of ["/signup", "/login", "/api/auth/login", "/auth/google"]) {
+    assert.equal(decideAccess(path, googleOnly).kind, "allow", path);
+  }
+  assert.equal(decideAccess("/api/auth/signup", OPEN_ACCESS).kind, "allow");
+});
+
 const standard = defaultFields([
   { code: "AI&ML", name: "Artificial Intelligence" },
   { code: "CSE", name: "Computer Science" },

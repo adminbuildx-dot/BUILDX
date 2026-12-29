@@ -2,6 +2,8 @@
 export type SiteAccess = {
   portalOpen: boolean;
   signupsOpen: boolean;
+  /** False when new students can only join with Google. */
+  emailSignupsOpen: boolean;
   uploadsOpen: boolean;
   applicationsOpen: boolean;
   opensAt: string | null;
@@ -18,6 +20,7 @@ export type SiteAccess = {
 export const OPEN_ACCESS: SiteAccess = {
   portalOpen: true,
   signupsOpen: true,
+  emailSignupsOpen: true,
   uploadsOpen: true,
   applicationsOpen: true,
   opensAt: null,
@@ -33,6 +36,8 @@ export const OPEN_ACCESS: SiteAccess = {
 export const PREVIEW_COOKIE = "buildx-preview";
 export const SIGNUPS_CLOSED_MESSAGE =
   "New sign-ups are closed right now. Existing members can still sign in.";
+export const EMAIL_SIGNUPS_CLOSED_MESSAGE =
+  "Please use Continue with Google to create your account.";
 export const UPLOADS_CLOSED_MESSAGE =
   "Project submissions are paused right now. Your existing projects are safe.";
 
@@ -76,6 +81,9 @@ export function decideAccess(pathname: string, access: SiteAccess): AccessDecisi
     if (pathname === "/api/auth/signup") {
       return { kind: "refuse", closed: false, message: SIGNUPS_CLOSED_MESSAGE };
     }
+  }
+  if (!access.emailSignupsOpen && pathname === "/api/auth/signup") {
+    return { kind: "refuse", closed: false, message: EMAIL_SIGNUPS_CLOSED_MESSAGE };
   }
   return { kind: "allow" };
 }

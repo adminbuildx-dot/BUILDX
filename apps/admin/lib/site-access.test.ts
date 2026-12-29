@@ -34,6 +34,12 @@ test("holding page input is checked and the preview key cannot be chosen by the 
   assert.ok(errors.buttonUrl);
 });
 
+test("email sign-up only turns off when staff ask for it", () => {
+  assert.equal(validateSiteAccess({}, "k").settings.emailSignupsOpen, true);
+  const off = validateSiteAccess({ emailSignupsOpen: false }, "k").settings;
+  assert.equal(off.emailSignupsOpen, false);
+});
+
 test("role codes, links and exports are safe", () => {
   assert.equal(suggestRoleCode("Web Developer"), "BX-WEB");
   assert.match(suggestRoleCode("Marketing Lead"), ROLE_CODE_PATTERN);
