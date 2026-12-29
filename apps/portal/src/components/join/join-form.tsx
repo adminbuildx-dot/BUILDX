@@ -16,7 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const selectClass =
-  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-danger h-9 w-full rounded-md border px-3 text-base shadow-xs outline-none focus-visible:ring-[3px] md:text-sm";
+  "border-input bg-card focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-danger h-9 w-full rounded-lg border px-3 text-base shadow-xs outline-none focus-visible:ring-[3px] md:text-sm";
 
 export function JoinForm({
   roles,
@@ -109,8 +109,9 @@ export function JoinForm({
       <div className="max-w-xl space-y-5 py-8" role="status">
         <h1 className="text-3xl font-bold tracking-tight">Application received</h1>
         <p className="text-muted-foreground">
-          Thank you for applying for {done.roleTitle}. We read every application and will contact
-          you by email or phone if you are shortlisted.
+          Thank you for applying for {done.roleTitle}. We are sending a confirmation to{" "}
+          <span className="text-foreground font-medium">{values.email.trim()}</span>. Open it and
+          confirm that the application is yours. Check your spam folder if you do not see it.
         </p>
         <div className="border-border border-y py-4">
           <p className="text-muted-foreground text-sm">Your reference</p>
@@ -131,7 +132,8 @@ export function JoinForm({
         </h1>
         <p className="text-muted-foreground leading-relaxed">
           Help build the platform where SVCE students share their projects. The form takes about two
-          minutes, and you do not need an account.
+          minutes, and you do not need an account. Each student can apply once, with an @svce.edu.in
+          email.
         </p>
         <ol className="text-muted-foreground list-decimal space-y-1 pl-5 text-sm">
           <li>Apply for a role</li>
@@ -155,8 +157,8 @@ export function JoinForm({
             <label
               key={role.code}
               className={cn(
-                "border-border has-focus-visible:ring-ring/50 flex cursor-pointer gap-3 rounded-lg border p-3 has-focus-visible:ring-[3px]",
-                values.roleCode === role.code && "border-primary bg-muted/50",
+                "border-border bg-card has-focus-visible:ring-ring/50 flex cursor-pointer gap-3 rounded-lg border p-3 has-focus-visible:ring-[3px]",
+                values.roleCode === role.code && "border-primary bg-secondary",
               )}
             >
               <input
@@ -194,10 +196,16 @@ export function JoinForm({
           <FormField id="join-phone" label="Mobile number" required error={errors.phone}>
             <Input {...field("phone")} type="tel" autoComplete="tel" maxLength={20} />
           </FormField>
-          <FormField id="join-email" label="Email" required error={errors.email}>
-            <Input {...field("email")} type="email" autoComplete="email" maxLength={160} />
+          <FormField id="join-email" label="College email" required error={errors.email}>
+            <Input
+              {...field("email")}
+              type="email"
+              autoComplete="email"
+              maxLength={160}
+              placeholder="you@svce.edu.in"
+            />
           </FormField>
-          <FormField id="join-roll" label="Roll number" error={errors.rollNumber}>
+          <FormField id="join-roll" label="Roll number" required error={errors.rollNumber}>
             <Input {...field("rollNumber")} maxLength={20} />
           </FormField>
           <FormField id="join-department" label="Department">

@@ -119,7 +119,7 @@ export function StudentProfileView({
                 className={
                   isFollowing
                     ? "bg-white/95 font-semibold text-[var(--hero-via)] hover:bg-white"
-                    : "bg-accent-brand hover:bg-accent-brand/90 font-semibold text-white"
+                    : "bg-accent-brand hover:bg-brand-strong font-semibold text-white"
                 }
               >
                 {isFollowing ? (

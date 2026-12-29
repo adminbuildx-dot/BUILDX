@@ -273,7 +273,7 @@ export function HelpSupportView() {
               type="button"
               disabled={!cooldown.isEligible}
               onClick={() => setRaiseOpen(true)}
-              className="bg-accent-brand hover:bg-accent-brand/90 text-white"
+              className="bg-accent-brand hover:bg-brand-strong text-white"
             >
               <Plus className="size-4" aria-hidden /> Raise a Ticket
             </Button>
@@ -342,7 +342,7 @@ export function HelpSupportView() {
                 type="button"
                 disabled={!cooldown.isEligible}
                 onClick={() => setRaiseOpen(true)}
-                className="bg-accent-brand hover:bg-accent-brand/90 text-white"
+                className="bg-accent-brand hover:bg-brand-strong text-white"
               >
                 <Plus className="size-4" aria-hidden /> Raise a Ticket
               </Button>

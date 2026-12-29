@@ -363,6 +363,9 @@ export default function ApplicationsPage() {
                               {item.fullName}
                             </button>
                             <p className="text-slate-500">{item.email}</p>
+                            {item.emailState === "Confirmed" ? null : (
+                              <p className="text-amber-700">{item.emailState}</p>
+                            )}
                           </td>
                           <td className="px-4 py-3 font-mono">{item.roleCode}</td>
                           <td className="px-4 py-3">
@@ -622,7 +625,8 @@ export default function ApplicationsPage() {
                 <dd>
                   <a className="underline" href={`mailto:${selected.email}`}>
                     {selected.email}
-                  </a>
+                  </a>{" "}
+                  ({selected.emailState.toLowerCase()})
                 </dd>
                 <dt className="text-slate-500">Phone</dt>
                 <dd>

@@ -198,7 +198,7 @@ export default function ContactSettingsPage() {
 
               <Button
                 type="submit"
-                className="bg-accent-brand hover:bg-accent-brand/90 w-fit text-white"
+                className="bg-accent-brand hover:bg-brand-strong w-fit text-white"
               >
                 <Send className="size-4" aria-hidden /> Submit Support Message
               </Button>

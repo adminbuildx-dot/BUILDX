@@ -4,7 +4,7 @@ import { AppShell } from "@/components/blocks/app-shell";
 import { CommandMenu } from "@/components/blocks/command-menu";
 import { NotificationBell } from "@/components/blocks/notification-bell";
 import { PageSkeleton } from "@/components/blocks/states";
-import { ThemeToggle } from "@/components/blocks/theme";
+import { Brand, BrandMark } from "@/components/layout/brand";
 import { AiAssistantWidget } from "@/components/support/ai-assistant-widget";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
@@ -67,9 +67,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     return (
       <div className="bg-background flex min-h-svh flex-col items-center justify-center p-6">
         <div className="bg-card border-border max-w-md space-y-5 rounded-2xl border p-8 text-center shadow-sm">
-          <div className="bg-primary text-primary-foreground mx-auto flex size-12 items-center justify-center rounded-xl text-lg font-bold">
-            BX
-          </div>
+          <BrandMark className="mx-auto size-12" />
           <div className="space-y-2">
             <h1 className="text-2xl font-bold tracking-tight">Signed out of Student Portal</h1>
             <p className="text-muted-foreground text-sm">
@@ -82,7 +80,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                 Sign-in is unavailable right now. Please try again later.
               </p>
             ) : null}
-            <Button asChild className="bg-accent-brand hover:bg-accent-brand/90 w-full text-white">
+            <Button asChild className="bg-accent-brand hover:bg-brand-strong w-full text-white">
               <Link href="/login">
                 Login to Student Portal <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -141,13 +139,8 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   return (
     <AppShell
       brand={
-        <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
-          <span className="bg-primary text-primary-foreground flex size-7 items-center justify-center rounded-lg text-xs font-extrabold">
-            BX
-          </span>
-          <span>
-            Build<span className="text-accent-brand">X</span>
-          </span>
+        <Link href="/" aria-label="Build-X home">
+          <Brand />
         </Link>
       }
       nav={portalNav}
@@ -170,7 +163,6 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               onItemClick={(id) => actions.markNotificationRead(id)}
               viewAllHref="/notifications"
             />
-            <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button

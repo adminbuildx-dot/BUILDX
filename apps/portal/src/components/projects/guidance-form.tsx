@@ -170,7 +170,7 @@ export function GuidanceForm({
         </div>
 
         <div className="flex justify-end border-t pt-4">
-          <Button type="submit" className="bg-accent-brand hover:bg-accent-brand/90 text-white">
+          <Button type="submit" className="bg-accent-brand hover:bg-brand-strong text-white">
             <Send className="size-4" aria-hidden /> Submit Guidance Request
           </Button>
         </div>

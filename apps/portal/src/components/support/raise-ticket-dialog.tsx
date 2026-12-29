@@ -829,7 +829,7 @@ export function RaiseTicketDialog({
               <Button
                 type="submit"
                 disabled={submitting || missingProfileFields.length > 0}
-                className="bg-accent-brand hover:bg-accent-brand/90 text-white"
+                className="bg-accent-brand hover:bg-brand-strong text-white"
               >
                 <Send className="size-4" aria-hidden />
                 {submitting ? "Submitting..." : "Submit Ticket"}

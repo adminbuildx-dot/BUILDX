@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { escapeHtml, shouldTellTeam } from "../join-email";
 import { cleanJoinInput, validateJoinInput } from "../join";
 import { OPEN_ACCESS, decideAccess } from "../site-access/types";
 
@@ -40,7 +41,8 @@ test("applications are cleaned and checked", () => {
   const good = cleanJoinInput({
     roleCode: "bx-core",
     fullName: " Test Person ",
-    email: "Test@Example.com",
+    email: "Test.One@SVCE.edu.in",
+    rollNumber: "24bf1a0001",
     phone: "90000 00001",
     motivation: "I enjoy building things with other people.",
     consent: true,
@@ -57,6 +59,27 @@ test("applications are cleaned and checked", () => {
     "motivation",
     "phone",
     "roleCode",
+    "rollNumber",
     "workUrl",
   ]);
+});
+
+test("only the college email domain is accepted", () => {
+  for (const email of [
+    "a@gmail.com",
+    "a@svce.edu.in.evil.com",
+    "a@x.svce.edu.in",
+    "a@scc.edu.in",
+  ]) {
+    assert.ok(validateJoinInput(cleanJoinInput({ email })).email, email);
+  }
+  assert.equal(validateJoinInput(cleanJoinInput({ email: "a.b1@svce.edu.in" })).email, undefined);
+});
+
+test("emails escape applicant text, and the team is not flooded", () => {
+  assert.equal(escapeHtml(`<a href="x">`), "&lt;a href=&quot;x&quot;&gt;");
+  assert.ok(validateJoinInput(cleanJoinInput({ fullName: "Win at http://x.co" })).fullName);
+  assert.equal(shouldTellTeam(20), true);
+  assert.equal(shouldTellTeam(21), false);
+  assert.equal(shouldTellTeam(50), true);
 });

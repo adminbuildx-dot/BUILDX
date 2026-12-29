@@ -258,7 +258,7 @@ export default function EventsPage() {
                     <Button
                       type="button"
                       size="sm"
-                      className="bg-accent-brand hover:bg-accent-brand/90 text-white"
+                      className="bg-accent-brand hover:bg-brand-strong text-white"
                       onClick={() => {
                         const code = actions.registerEvent(ev.id);
                         toast.success(`Registered! Ticket code: ${code}`);
@@ -321,7 +321,7 @@ export default function EventsPage() {
                       disabled={
                         state.authLoading || isWorking || !organizationEventRegistrationAvailable
                       }
-                      className="bg-accent-brand hover:bg-accent-brand/90 text-white"
+                      className="bg-accent-brand hover:bg-brand-strong text-white"
                       onClick={() => void updateOrganizationRegistration(event)}
                     >
                       {isWorking

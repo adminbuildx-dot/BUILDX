@@ -285,7 +285,7 @@ export default function LoginPage() {
         <Button
           type="submit"
           disabled={submitting || googleSubmitting}
-          className="bg-accent-brand hover:bg-accent-brand/90 w-full text-white"
+          className="bg-accent-brand hover:bg-brand-strong w-full text-white"
         >
           {submitting ? (
             <>

@@ -1129,7 +1129,7 @@ export function ProjectEditorForm({ initial }: { initial?: StudentProject }) {
             <Button
               type="submit"
               disabled={isUploadingMedia || saving}
-              className="bg-accent-brand hover:bg-accent-brand/90 text-white"
+              className="bg-accent-brand hover:bg-brand-strong text-white"
             >
               {saving ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden />

@@ -732,7 +732,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             {project.demoUrl ? (
               <Button
                 asChild
-                className="bg-accent-brand hover:bg-accent-brand/90 h-11 rounded-xl font-semibold text-white"
+                className="bg-accent-brand hover:bg-brand-strong h-11 rounded-xl font-semibold text-white"
               >
                 <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="size-4" aria-hidden />
@@ -743,7 +743,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
               <Button
                 type="button"
                 onClick={() => setActiveTab("video")}
-                className="bg-accent-brand hover:bg-accent-brand/90 h-11 rounded-xl font-semibold text-white"
+                className="bg-accent-brand hover:bg-brand-strong h-11 rounded-xl font-semibold text-white"
               >
                 <Video className="size-4" aria-hidden />
                 {project.videoUrl ? "Watch Demo" : "No Live Demo"}
@@ -1234,7 +1234,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 type="submit"
                 size="sm"
                 disabled={!commentBody.trim()}
-                className="bg-accent-brand hover:bg-accent-brand/90 rounded-xl text-white"
+                className="bg-accent-brand hover:bg-brand-strong rounded-xl text-white"
               >
                 <Send className="size-3.5" aria-hidden />
                 Post Comment

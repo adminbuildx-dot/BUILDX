@@ -253,7 +253,7 @@ export default function SignUpPage() {
             )}
             Resend Verification
           </Button>
-          <Button asChild className="bg-accent-brand hover:bg-accent-brand/90 w-full text-white">
+          <Button asChild className="bg-accent-brand hover:bg-brand-strong w-full text-white">
             <Link href="/login">Go to Login</Link>
           </Button>
         </div>
@@ -565,7 +565,7 @@ export default function SignUpPage() {
         <Button
           type="submit"
           disabled={submitting || googleSubmitting}
-          className="bg-accent-brand hover:bg-accent-brand/90 w-full text-white"
+          className="bg-accent-brand hover:bg-brand-strong w-full text-white"
         >
           {submitting ? (
             <>

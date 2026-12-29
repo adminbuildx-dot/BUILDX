@@ -38,6 +38,8 @@ export interface JoinApplicationRecord {
   source: string;
   stage: ApplicationStage;
   staffNotes: string;
+  /** Whether the applicant opened the email and confirmed the application is theirs. */
+  emailState: "Confirmed" | "Not confirmed" | "Email not sent";
   createdAt: string;
 }
 
@@ -75,6 +77,7 @@ export function applicationsCsv(rows: JoinApplicationRecord[]): string {
     "Stage",
     "Name",
     "Email",
+    "Email confirmed",
     "Phone",
     "Roll number",
     "Department",
@@ -93,6 +96,7 @@ export function applicationsCsv(rows: JoinApplicationRecord[]): string {
     stageLabel(row.stage),
     row.fullName,
     row.email,
+    row.emailState,
     row.phone,
     row.rollNumber,
     row.departmentCode,

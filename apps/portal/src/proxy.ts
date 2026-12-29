@@ -1,11 +1,24 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { DEVICE_COOKIE, isDeviceId } from "@/lib/join-identity";
 import { getSiteAccess } from "@/lib/site-access/server";
 import { PREVIEW_COOKIE, decideAccess, isAlwaysAvailable } from "@/lib/site-access/types";
 
 /** Applies the switches staff set in the admin console before any page or endpoint runs. */
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
-  if (isAlwaysAvailable(pathname)) return NextResponse.next();
+  if (isAlwaysAvailable(pathname)) {
+    const response = NextResponse.next();
+    if (pathname.startsWith("/join") && !isDeviceId(request.cookies.get(DEVICE_COOKIE)?.value)) {
+      response.cookies.set(DEVICE_COOKIE, crypto.randomUUID(), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+      });
+    }
+    return response;
+  }
 
   const offeredKey = searchParams.get("preview") ?? undefined;
   const access = await getSiteAccess(offeredKey ?? request.cookies.get(PREVIEW_COOKIE)?.value);

@@ -86,7 +86,7 @@ function SidebarNav({
                     onClick={() => setOpenGroups((prev) => ({ ...prev, [item.href]: !isExpanded }))}
                     className={cn(
                       "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-sm transition-colors",
-                      active && "bg-sidebar-accent text-sidebar-foreground font-medium",
+                      active && "bg-sidebar-accent text-primary font-semibold",
                     )}
                   >
                     <item.icon className="size-4 shrink-0" aria-hidden />
@@ -112,7 +112,7 @@ function SidebarNav({
                             aria-current={subActive ? "page" : undefined}
                             className={cn(
                               "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground flex h-8 items-center gap-2 rounded-md px-2 text-sm transition-colors",
-                              subActive && "bg-sidebar-accent text-sidebar-foreground font-medium",
+                              subActive && "bg-sidebar-accent text-primary font-semibold",
                             )}
                           >
                             {sub.icon ? (
@@ -136,7 +136,7 @@ function SidebarNav({
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground flex h-8 items-center gap-2.5 rounded-md px-2 text-sm transition-colors",
-                  active && "bg-sidebar-accent text-sidebar-foreground font-medium",
+                  active && "bg-sidebar-accent text-primary font-semibold",
                   collapsed && "justify-center px-0",
                 )}
               >
@@ -238,7 +238,7 @@ export function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
-        <header className="bg-background/85 sticky top-0 z-20 flex h-14 items-center gap-3 border-b px-3 backdrop-blur md:px-5">
+        <header className="bg-card/95 sticky top-0 z-20 flex h-14 items-center gap-3 border-b px-3 backdrop-blur md:px-5">
           <div className="flex items-center gap-2.5">
             {!menuOpen ? (
               <Button

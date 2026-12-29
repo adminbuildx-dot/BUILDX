@@ -50,6 +50,11 @@ function toApplication(row: Row, roles: Map<string, JoinRoleRecord>): JoinApplic
     source: String(row.source ?? ""),
     stage: isApplicationStage(row.stage) ? row.stage : "new",
     staffNotes: String(row.staff_notes ?? ""),
+    emailState: row.email_confirmed_at
+      ? "Confirmed"
+      : row.email_status === "sent"
+        ? "Not confirmed"
+        : "Email not sent",
     createdAt: String(row.created_at),
   };
 }

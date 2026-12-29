@@ -313,7 +313,7 @@ export function TicketConversationDrawer({
                     type="submit"
                     size="sm"
                     disabled={sending || !replyText.trim()}
-                    className="bg-accent-brand hover:bg-accent-brand/90 shrink-0 text-white"
+                    className="bg-accent-brand hover:bg-brand-strong shrink-0 text-white"
                   >
                     <Send className="size-3.5" aria-hidden />
                     {sending ? "Sending..." : "Send"}

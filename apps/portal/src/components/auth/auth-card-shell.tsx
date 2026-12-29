@@ -1,7 +1,7 @@
 "use client";
 
 import { Info } from "lucide-react";
-import { ThemeToggle } from "@/components/blocks/theme";
+import { BrandMark } from "@/components/layout/brand";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -69,13 +69,8 @@ export function AuthCardShell({
 
       <main className="relative z-10 mx-auto my-8 flex w-full flex-col items-center">
         <Card className={cn("shadow-card relative w-full rounded-2xl border", maxWidthClass)}>
-          <div className="absolute top-4 right-4 z-10">
-            <ThemeToggle />
-          </div>
           <CardHeader className="space-y-2 pb-4 text-center">
-            <div className="bg-primary text-primary-foreground mx-auto mb-1 flex size-11 items-center justify-center rounded-xl text-sm font-bold">
-              BX
-            </div>
+            <BrandMark className="mx-auto mb-1 size-11" />
             <CardTitle className="text-2xl font-bold tracking-tight">{title}</CardTitle>
             <CardDescription className="text-sm">{subtitle}</CardDescription>
           </CardHeader>

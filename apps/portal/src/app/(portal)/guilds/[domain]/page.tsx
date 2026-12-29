@@ -373,7 +373,7 @@ export default function GuildDomainPage() {
             <Button
               type="button"
               size="sm"
-              className="bg-accent-brand hover:bg-accent-brand/90 text-white"
+              className="bg-accent-brand hover:bg-brand-strong text-white"
               onClick={handleOpenUpload}
             >
               <FilePlus2 className="size-4" aria-hidden /> Upload Guidance Required Project
@@ -813,7 +813,7 @@ export default function GuildDomainPage() {
               <Button
                 type="submit"
                 disabled={submitting}
-                className="bg-accent-brand hover:bg-accent-brand/90 text-white"
+                className="bg-accent-brand hover:bg-brand-strong text-white"
               >
                 {submitting ? (
                   <>

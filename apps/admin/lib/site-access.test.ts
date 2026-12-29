@@ -51,6 +51,7 @@ test("role codes, links and exports are safe", () => {
       source: "",
       stage: "new",
       staffNotes: "",
+      emailState: "Confirmed",
       createdAt: "2026-12-29T00:00:00Z",
     },
   ]);

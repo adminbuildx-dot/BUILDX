@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { JoinForm } from "@/components/join/join-form";
 import { PublicFrame } from "@/components/join/public-frame";
 import { cleanSource, type JoinRole } from "@/lib/join";
+import { DEVICE_COOKIE, fingerprint, isDeviceId } from "@/lib/join-identity";
 import { getSiteAccess } from "@/lib/site-access/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/server";
 
@@ -39,12 +41,35 @@ export default async function JoinPage({
     departments = (departmentRows.data ?? []).filter((row) => row.code && row.name);
   }
 
+  const deviceId = (await cookies()).get(DEVICE_COOKIE)?.value;
+  const { data: earlier } =
+    admin && isDeviceId(deviceId)
+      ? await admin
+          .from("buildx_join_applications")
+          .select("reference")
+          .eq("device_hash", fingerprint("device", deviceId))
+          .maybeSingle()
+      : { data: null };
+
   const requested = code?.[0]?.toUpperCase() ?? "";
   const matched = roles.some((role) => role.code === requested);
 
   return (
     <PublicFrame>
-      {roles.length === 0 ? (
+      {earlier ? (
+        <div className="max-w-xl space-y-4 py-8">
+          <h1 className="text-3xl font-bold tracking-tight">You have already applied</h1>
+          <p className="text-muted-foreground">
+            An application was sent from this device with reference{" "}
+            <span className="text-foreground font-mono font-semibold">{earlier.reference}</span>.
+            Each student applies once. To check or withdraw it, use the link in the confirmation
+            email.
+          </p>
+          <p className="text-muted-foreground text-sm">
+            Not you? Apply from your own phone or laptop.
+          </p>
+        </div>
+      ) : roles.length === 0 ? (
         <div className="max-w-xl space-y-3 py-8">
           <h1 className="text-3xl font-bold tracking-tight">Applications are closed</h1>
           <p className="text-muted-foreground">

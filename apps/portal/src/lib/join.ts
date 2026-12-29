@@ -55,12 +55,17 @@ export function cleanJoinInput(raw: Record<string, unknown>): JoinInput {
 export function validateJoinInput(input: JoinInput): JoinErrors {
   const errors: JoinErrors = {};
   if (!input.roleCode) errors.roleCode = "Choose a role.";
-  if (input.fullName.length < 2) errors.fullName = "Enter your full name.";
-  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(input.email)) {
-    errors.email = "Enter a valid email address.";
+  if (input.fullName.length < 2 || !/^[\p{L}\p{M} .'-]+$/u.test(input.fullName)) {
+    errors.fullName = "Enter your full name, using letters only.";
+  }
+  if (!/^[a-z0-9._%+-]+@svce\.edu\.in$/.test(input.email)) {
+    errors.email = "Use your college email ending in @svce.edu.in.";
   }
   if (!/^(\+?91)?[6-9]\d{9}$/.test(input.phone)) {
     errors.phone = "Enter a 10-digit Indian mobile number.";
+  }
+  if (!/^[A-Z0-9]{6,14}$/.test(input.rollNumber)) {
+    errors.rollNumber = "Enter your college roll number, for example 24BF1A6601.";
   }
   if (input.studyYear && !/^[1-5]$/.test(input.studyYear)) errors.studyYear = "Choose your year.";
   if (input.workUrl) {

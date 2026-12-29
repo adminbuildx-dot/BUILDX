@@ -379,7 +379,7 @@ export default function OrganizationProfilePage() {
                         <Button
                           type="button"
                           size="sm"
-                          className="bg-accent-brand hover:bg-accent-brand/90 mt-1 w-fit text-white"
+                          className="bg-accent-brand hover:bg-brand-strong mt-1 w-fit text-white"
                         >
                           Register Now
                         </Button>

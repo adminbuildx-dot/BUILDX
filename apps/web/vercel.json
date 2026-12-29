@@ -4,22 +4,88 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
         {
           "key": "Content-Security-Policy",
           "value": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
         },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
       ]
     }
   ],
   "redirects": [
-    { "source": "/join", "destination": "https://app.buildxsvce.me/join", "permanent": false },
+    {
+      "source": "/join",
+      "destination": "https://app.buildxsvce.me/join",
+      "permanent": false
+    },
     {
       "source": "/join/:code",
       "destination": "https://app.buildxsvce.me/join/:code",
+      "permanent": false
+    },
+    {
+      "source": "/login",
+      "destination": "https://app.buildxsvce.me/login",
+      "permanent": false
+    },
+    {
+      "source": "/signup",
+      "destination": "https://app.buildxsvce.me/signup",
+      "permanent": false
+    },
+    {
+      "source": "/home",
+      "destination": "https://app.buildxsvce.me/",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard",
+      "destination": "https://app.buildxsvce.me/",
+      "permanent": false
+    },
+    {
+      "source": "/upload",
+      "destination": "https://app.buildxsvce.me/projects/new",
+      "permanent": false
+    },
+    {
+      "source": "/notifications",
+      "destination": "https://app.buildxsvce.me/notifications",
+      "permanent": false
+    },
+    {
+      "source": "/profile/projects",
+      "destination": "https://app.buildxsvce.me/projects",
+      "permanent": false
+    },
+    {
+      "source": "/profile/settings",
+      "destination": "https://app.buildxsvce.me/settings/profile",
+      "permanent": false
+    },
+    {
+      "source": "/profile",
+      "destination": "https://app.buildxsvce.me/profile",
+      "permanent": false
+    },
+    {
+      "source": "/profile/:path*",
+      "destination": "https://app.buildxsvce.me/profile",
       "permanent": false
     }
   ],

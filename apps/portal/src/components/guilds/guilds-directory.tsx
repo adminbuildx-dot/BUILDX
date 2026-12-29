@@ -187,7 +187,7 @@ export function GuildsDirectory() {
                       type="button"
                       size="sm"
                       disabled={isJoining}
-                      className="bg-accent-brand hover:bg-accent-brand/90 shrink-0 text-white"
+                      className="bg-accent-brand hover:bg-brand-strong shrink-0 text-white"
                       onClick={async () => {
                         setJoiningSlug(domain.slug);
                         try {

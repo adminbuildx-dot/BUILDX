@@ -1,5 +1,4 @@
-import { createBrowserClient } from "@supabase/ssr";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 function firstConfigured(...values: (string | undefined)[]) {
   return values.map((value) => value?.trim()).find((value) => Boolean(value));
@@ -11,16 +10,10 @@ const publishableKey = firstConfigured(
   import.meta.env.VITE_SUPABASE_ANON_KEY,
 );
 
+/** Reads public data only. It never signs anyone in, and never reads another BuildX site's session. */
 export const publicSupabase: SupabaseClient | null =
   url && publishableKey
-    ? createBrowserClient(url, publishableKey, {
-        cookieOptions: {
-          domain: import.meta.env.PROD
-            ? firstConfigured(import.meta.env.VITE_COOKIE_DOMAIN)
-            : undefined,
-          path: "/",
-          sameSite: "lax",
-          secure: import.meta.env.PROD,
-        },
+    ? createClient(url, publishableKey, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
       })
     : null;

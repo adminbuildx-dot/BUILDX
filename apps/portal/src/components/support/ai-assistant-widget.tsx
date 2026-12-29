@@ -278,7 +278,7 @@ export function AiAssistantWidget() {
               size="icon"
               disabled={sending || !input.trim()}
               aria-label="Send question"
-              className="bg-accent-brand hover:bg-accent-brand/90 size-9 shrink-0 rounded-xl text-white"
+              className="bg-accent-brand hover:bg-brand-strong size-9 shrink-0 rounded-xl text-white"
             >
               {sending ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -296,7 +296,7 @@ export function AiAssistantWidget() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? "Close Build-X AI Assistant" : "Open Build-X AI Assistant"}
         aria-expanded={open}
-        className="bg-accent-brand hover:bg-accent-brand/90 focus-visible:ring-ring fixed right-5 bottom-5 z-50 flex size-13 items-center justify-center rounded-full text-white shadow-xl transition hover:scale-105 focus-visible:ring-2 focus-visible:outline-none"
+        className="bg-accent-brand hover:bg-brand-strong focus-visible:ring-ring fixed right-5 bottom-5 z-50 flex size-13 items-center justify-center rounded-full text-white shadow-xl transition hover:scale-105 focus-visible:ring-2 focus-visible:outline-none"
       >
         {open ? (
           <X className="size-6" aria-hidden />
