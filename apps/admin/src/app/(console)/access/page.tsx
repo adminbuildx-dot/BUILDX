@@ -298,7 +298,7 @@ export default function LaunchControlsPage() {
               />
             </label>
             <label className="flex items-center justify-between gap-4 text-xs text-slate-700">
-              Show the “Join the BuildX team” button
+              Show the “Join the team” button
               <Switch
                 checked={draft.showJoinLink}
                 onCheckedChange={(checked) => set("showJoinLink", checked)}
