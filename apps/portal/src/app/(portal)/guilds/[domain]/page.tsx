@@ -407,7 +407,7 @@ export default function GuildDomainPage() {
                 </CardHeader>
                 <CardContent className="grid gap-2 text-xs">
                   <p className="text-muted-foreground">
-                    Once verified by a Build-X administrator, your team and selected collaborators
+                    Once verified by a BuildX administrator, your team and selected collaborators
                     will appear on Teams.
                   </p>
                   {post.adminNote ? (
@@ -438,7 +438,7 @@ export default function GuildDomainPage() {
           <EmptyState
             icon={FolderKanban}
             title={`No verified ${domain.name} projects yet`}
-            description="Complete projects verified by Build-X administrators in this category will appear here automatically."
+            description="Complete projects verified by BuildX administrators in this category will appear here automatically."
             action={
               <Button asChild variant="outline">
                 <Link href="/upload">Upload a Project</Link>

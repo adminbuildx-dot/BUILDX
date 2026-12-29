@@ -96,7 +96,7 @@ export const ContactSupportPage: React.FC<ContactSupportPageProps> = ({ onToast 
               Campus Support &amp; Project Guidance Desk
             </span>
             <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
-              Get in Touch with Build-X Administrators
+              Get in Touch with BuildX Administrators
             </h1>
             <p className="text-sm leading-relaxed text-blue-100/90 sm:text-base">
               Questions about Admin Verification, lab equipment access, hackathon submissions, or

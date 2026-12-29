@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     query: question,
     history,
     context: {
-      platform: "Build-X Student Portal",
+      platform: "BuildX Student Portal",
       currentPath: body.context?.currentPath ?? "/",
       studentName: body.context?.studentName ?? undefined,
     },

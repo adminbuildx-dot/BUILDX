@@ -2,7 +2,7 @@
  * Centralized authentication configuration, @svce.edu.in domain policy,
  * validation helpers, and integration-ready auth service contracts.
  *
- * NOTE: The Build--X standalone frontend (`frontend-part`) does not yet have
+ * NOTE: The BuildX standalone frontend (`frontend-part`) does not yet have
  * Supabase Auth / OAuth / Edge Functions wired up. All auth actions go through
  * `AuthServiceAdapter` so the backend team can connect Supabase Auth without
  * rewriting UI components.

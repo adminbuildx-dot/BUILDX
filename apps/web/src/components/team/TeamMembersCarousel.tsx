@@ -68,7 +68,7 @@ export const TeamMembersCarousel: React.FC<TeamMembersCarouselProps> = ({ member
         <div
           className="relative hidden overflow-hidden py-2 md:block"
           role="region"
-          aria-label="Build-X student team members"
+          aria-label="BuildX student team members"
           onMouseEnter={() => setHoverPaused(true)}
           onMouseLeave={() => setHoverPaused(false)}
           onFocusCapture={() => setFocusPaused(true)}
@@ -120,7 +120,7 @@ export const TeamMembersCarousel: React.FC<TeamMembersCarouselProps> = ({ member
           prefersReducedMotion ? "block" : "md:hidden"
         } -mx-4 snap-x snap-mandatory overflow-x-auto px-4 pb-3`}
         role="region"
-        aria-label="Build-X student team members"
+        aria-label="BuildX student team members"
       >
         <div className="mx-auto flex w-max items-stretch gap-4">
           {members.map((member) => (

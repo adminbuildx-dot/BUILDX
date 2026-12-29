@@ -342,7 +342,7 @@ export function EmailManagementPage({
       {/* Unified Edge-to-Edge Mail Suite App Bar */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/85 bg-white px-4 py-2 lg:px-5">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
-          {/* Official Build-X Brand Mark */}
+          {/* Official BuildX Brand Mark */}
           <button
             type="button"
             onClick={() => setTabOverride("mailbox")}
@@ -357,7 +357,7 @@ export function EmailManagementPage({
             </motion.span>
             <div className="hidden sm:block">
               <span className="font-display block text-[15px] font-extrabold tracking-tight text-slate-900">
-                Build-X Mail
+                BuildX Mail
               </span>
             </div>
           </button>
@@ -439,7 +439,7 @@ export function EmailManagementPage({
                 Mail Keyboard Shortcuts
               </p>
               <p className="mt-0.5 text-[11px] text-slate-500">
-                Navigate and reply faster across Build-X Mail
+                Navigate and reply faster across BuildX Mail
               </p>
               <div className="mt-3 space-y-2">
                 {SHORTCUT_ITEMS.map((sc) => (

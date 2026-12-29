@@ -393,7 +393,7 @@ export function CampusBannerArtwork({ priority = false }: { priority?: boolean }
       <div className="absolute inset-y-0 right-0 w-full md:w-[62%] lg:w-[56%]">
         <Image
           src="/assets/campus_building_wide.png"
-          alt="Build-X Institutional Campus"
+          alt="BuildX Institutional Campus"
           width={759}
           height={269}
           priority={priority}

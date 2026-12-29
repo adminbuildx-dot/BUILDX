@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { AppRoute } from "../types";
+import { useSiteAccess } from "../lib/site-access";
 import { BuildXLogo } from "./BuildXLogo";
 
 interface PublicHeaderProps {
@@ -15,6 +16,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
   onNavigate,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { portalOpen, applicationsOpen } = useSiteAccess();
 
   const navLinks: {
     label: string;
@@ -95,24 +97,35 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
 
         {/* Auth Actions */}
         <div className="hidden shrink-0 items-center gap-3 md:flex">
-          <button
-            type="button"
-            onClick={() => onNavigate("login")}
-            className={`cursor-pointer rounded-xl border px-5 py-2 text-[14px] font-semibold whitespace-nowrap transition-colors ${
-              currentRoute === "login"
-                ? "border-[#0055F5] bg-[#EBF3FF] text-[#0055F5]"
-                : "border-[#0055F5]/60 bg-white text-[#0B1026] hover:bg-[#F0F6FF] hover:text-[#0055F5]"
-            }`}
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate("signup")}
-            className="cursor-pointer rounded-xl bg-[#0055F5] px-5 py-2 text-[14px] font-semibold whitespace-nowrap text-white shadow-sm shadow-blue-500/20 transition-all hover:bg-[#0043B3]"
-          >
-            Sign Up
-          </button>
+          {portalOpen ? (
+            <>
+              <button
+                type="button"
+                onClick={() => onNavigate("login")}
+                className={`cursor-pointer rounded-xl border px-5 py-2 text-[14px] font-semibold whitespace-nowrap transition-colors ${
+                  currentRoute === "login"
+                    ? "border-[#0055F5] bg-[#EBF3FF] text-[#0055F5]"
+                    : "border-[#0055F5]/60 bg-white text-[#0B1026] hover:bg-[#F0F6FF] hover:text-[#0055F5]"
+                }`}
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate("signup")}
+                className="cursor-pointer rounded-xl bg-[#0055F5] px-5 py-2 text-[14px] font-semibold whitespace-nowrap text-white shadow-sm shadow-blue-500/20 transition-all hover:bg-[#0043B3]"
+              >
+                Sign Up
+              </button>
+            </>
+          ) : applicationsOpen ? (
+            <a
+              href="/join"
+              className="rounded-xl bg-[#0055F5] px-5 py-2 text-[14px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#0043B3]"
+            >
+              Join the team
+            </a>
+          ) : null}
         </div>
 
         {/* Mobile Hamburger */}
@@ -150,28 +163,39 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
               {item.label}
             </a>
           ))}
-          <div className="flex items-center gap-3 border-t border-slate-100 pt-3">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onNavigate("login");
-              }}
-              className="flex-1 rounded-xl border border-[#0055F5]/50 bg-white py-2.5 text-sm font-semibold text-[#0055F5]"
-            >
-              Login
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onNavigate("signup");
-              }}
-              className="flex-1 rounded-xl bg-[#0055F5] py-2.5 text-sm font-semibold text-white"
-            >
-              Sign Up
-            </button>
-          </div>
+          {portalOpen ? (
+            <div className="flex items-center gap-3 border-t border-slate-100 pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onNavigate("login");
+                }}
+                className="flex-1 rounded-xl border border-[#0055F5]/50 bg-white py-2.5 text-sm font-semibold text-[#0055F5]"
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onNavigate("signup");
+                }}
+                className="flex-1 rounded-xl bg-[#0055F5] py-2.5 text-sm font-semibold text-white"
+              >
+                Sign Up
+              </button>
+            </div>
+          ) : applicationsOpen ? (
+            <div className="border-t border-slate-100 pt-3">
+              <a
+                href="/join"
+                className="block rounded-xl bg-[#0055F5] py-2.5 text-center text-sm font-semibold text-white"
+              >
+                Join the team
+              </a>
+            </div>
+          ) : null}
         </div>
       )}
     </header>

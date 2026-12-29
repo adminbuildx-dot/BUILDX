@@ -139,21 +139,19 @@ export default function EventsPage() {
     <div className="grid gap-6">
       <PageHeader
         title="Campus Events & Demo Days"
-        description="Browse and register for Build-X events and events hosted by approved organizations."
+        description="Browse and register for BuildX events and events hosted by approved organizations."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Events" }]}
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted-foreground text-sm">
-          Filter events by Build-X or by organization.
-        </p>
+        <p className="text-muted-foreground text-sm">Filter events by BuildX or by organization.</p>
         <Select value={eventFilter} onValueChange={(value) => setEventFilter(value as EventFilter)}>
           <SelectTrigger className="sm:w-64">
             <SelectValue placeholder="All organizations" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All events</SelectItem>
-            <SelectItem value="buildx">Build-X</SelectItem>
+            <SelectItem value="buildx">BuildX</SelectItem>
             {organizations.map((organization) => (
               <SelectItem key={organization.id} value={`organization:${organization.id}`}>
                 {organization.name}

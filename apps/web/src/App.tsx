@@ -20,6 +20,7 @@ import {
   ToastMessage,
   UserProfile,
 } from "./types";
+import { useSiteAccess } from "./lib/site-access";
 import { buildProjectsSearchString, parseProjectFiltersFromSearch } from "./utils/urlFilters";
 
 /** Everything that needs an account lives in the student portal. This site never asks for a password. */
@@ -206,6 +207,7 @@ function buildPathForRoute(
 }
 
 export default function App() {
+  const { portalOpen } = useSiteAccess();
   const [route, setRoute] = useState<AppRoute>("landing");
   const [prevRoute, setPrevRoute] = useState<AppRoute>("landing");
   const [activeAnchor, setActiveAnchor] = useState<string | null>(null);
@@ -342,6 +344,10 @@ export default function App() {
 
       const portalPath = PORTAL_ROUTES[normalizedRoute];
       if (portalPath) {
+        if (!portalOpen) {
+          addToast("Opening soon", "Student accounts are not open yet.", "info");
+          return;
+        }
         window.location.assign(portalUrl(portalPath));
         return;
       }
@@ -394,7 +400,7 @@ export default function App() {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     },
-    [route, scrollToElement],
+    [route, scrollToElement, portalOpen, addToast],
   );
 
   // Sync ProjectsDirectory or Explore filter changes cleanly into URL query params
@@ -441,7 +447,7 @@ export default function App() {
   );
 
   /** Liking, saving and commenting need an account. */
-  const openPortal = () => window.location.assign(portalUrl("/login"));
+  const openPortal = () => navigate("login");
 
   const activeProject = projects.find((p) => p.id === selectedProjectId) ?? projects[0];
 

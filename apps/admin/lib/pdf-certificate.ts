@@ -396,7 +396,7 @@ export async function generateCertificatePdfBuffer(
           `BT /${fontKey} ${fontSize} Tf ${r} ${g} ${b} rg 1 0 0 1 ${tx.toFixed(2)} ${(lineY - fontSize - 4).toFixed(2)} Tm (${pdfEscapeText(sigText)}) Tj ET`,
         );
       } else {
-        // Vector Build-X monogram emblem + label
+        // Vector BuildX monogram emblem + label
         const text = renderPersonalizedTemplate(el.content || "BuildX Institution", values);
         const badgeR = Math.min(18, hPt * 0.4);
         const cx = el.align === "center" ? xPt + wPt / 2 : xPt + badgeR;

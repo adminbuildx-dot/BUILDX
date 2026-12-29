@@ -548,7 +548,7 @@ export function EmailSendersPanel({
               </span>
               <div>
                 <h3 className="font-display text-sm font-semibold text-slate-900">
-                  Build-X Cloudflare Inbound Routing, Catch-All &amp; Backup Mirror
+                  BuildX Cloudflare Inbound Routing, Catch-All &amp; Backup Mirror
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-600">
                   Every inbound &amp; outbound email across{" "}

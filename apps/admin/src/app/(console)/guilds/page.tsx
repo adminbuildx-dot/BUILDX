@@ -600,7 +600,7 @@ export default function GuildsModerationPage() {
             <DialogDescription className="text-xs">
               {editingPost
                 ? "Update the guild domain, project title, team name, or technical abstract."
-                : "Launch an official or student-led Guild collaboration team across Build-X domains."}
+                : "Launch an official or student-led Guild collaboration team across BuildX domains."}
             </DialogDescription>
           </DialogHeader>
 

@@ -164,7 +164,7 @@ export function DashboardPage() {
         : roleId === "hod"
           ? `Oversee ${currentUser?.departmentCode ?? "department"} project submissions, review statuses, and support tickets.`
           : roleId === "principal"
-            ? "Monitor institutional project approvals, department performance, and verification governance across Build-X."
+            ? "Monitor institutional project approvals, department performance, and verification governance across BuildX."
             : "Approvals waiting on you, recent activity, and how each department is doing.";
 
   if (roleId === "organization_lead" || roleId === "domain_lead") {

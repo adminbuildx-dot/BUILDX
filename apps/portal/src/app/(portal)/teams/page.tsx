@@ -771,7 +771,7 @@ export default function TeamsPage() {
                           </p>
                         ) : lookupResults.length === 0 ? (
                           <p className="text-muted-foreground px-3 py-2 text-xs">
-                            No registered Build-X student found matching &ldquo;{cleanInvEmail}
+                            No registered BuildX student found matching &ldquo;{cleanInvEmail}
                             &rdquo;.
                           </p>
                         ) : (
@@ -829,7 +829,7 @@ export default function TeamsPage() {
                 <FormField
                   label="Student Name"
                   htmlFor="inv-name"
-                  hint="Automatically filled from the student's Build-X profile."
+                  hint="Automatically filled from the student's BuildX profile."
                 >
                   <div className="relative w-full min-w-0">
                     <Input

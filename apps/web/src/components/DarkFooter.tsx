@@ -1,7 +1,9 @@
 import React from "react";
 import { Github, Globe, Linkedin, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { AppRoute } from "../types";
+import { useSiteAccess } from "../lib/site-access";
 import { BuildXLogo } from "./BuildXLogo";
+import { PartnerLine } from "./PartnerLine";
 
 interface DarkFooterProps {
   isAuthenticated: boolean;
@@ -10,6 +12,7 @@ interface DarkFooterProps {
 }
 
 export const DarkFooter: React.FC<DarkFooterProps> = ({ isAuthenticated, onNavigate, onToast }) => {
+  const { portalOpen } = useSiteAccess();
   return (
     <footer className="border-t border-slate-800/80 bg-[#0B162C] text-slate-300">
       <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8">
@@ -22,7 +25,7 @@ export const DarkFooter: React.FC<DarkFooterProps> = ({ isAuthenticated, onNavig
             />
             <p className="max-w-xs text-sm leading-relaxed text-slate-400">
               A college project platform to showcase, discover, collaborate and grow student
-              innovations with Build-X admin verification and project guidance.
+              innovations with BuildX admin verification and project guidance.
             </p>
             <div className="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-800/70 px-3 py-1.5 text-xs text-slate-300">
               <ShieldCheck className="h-4 w-4 text-[#5A9BFF]" />
@@ -96,31 +99,35 @@ export const DarkFooter: React.FC<DarkFooterProps> = ({ isAuthenticated, onNavig
                   {isAuthenticated ? "Browse Projects" : "Explore Projects"}
                 </button>
               </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate(isAuthenticated ? "upload" : "signup")}
-                  className="cursor-pointer transition-colors hover:text-white"
-                >
-                  Upload Project
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate(isAuthenticated ? "guidance-request" : "login")}
-                  className="cursor-pointer transition-colors hover:text-white"
-                >
-                  Request Guidance
-                </button>
-              </li>
+              {portalOpen ? (
+                <>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(isAuthenticated ? "upload" : "signup")}
+                      className="cursor-pointer transition-colors hover:text-white"
+                    >
+                      Upload Project
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(isAuthenticated ? "guidance-request" : "login")}
+                      className="cursor-pointer transition-colors hover:text-white"
+                    >
+                      Request Guidance
+                    </button>
+                  </li>
+                </>
+              ) : null}
               <li>
                 <button
                   type="button"
                   onClick={() =>
                     onToast(
                       "Admin Verification Policy",
-                      "All Build-X submissions are reviewed and verified by Build-X Administrators each semester.",
+                      "All BuildX submissions are reviewed and verified by BuildX Administrators each semester.",
                     )
                   }
                   className="cursor-pointer transition-colors hover:text-white"
@@ -159,7 +166,7 @@ export const DarkFooter: React.FC<DarkFooterProps> = ({ isAuthenticated, onNavig
                 <button
                   key={label}
                   type="button"
-                  onClick={() => onToast(label, "Opened campus link preview inside Build-X.")}
+                  onClick={() => onToast(label, "Opened campus link preview inside BuildX.")}
                   className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-slate-800/80 text-slate-300 transition-colors hover:bg-[#0055F5] hover:text-white"
                   aria-label={label}
                 >
@@ -170,8 +177,12 @@ export const DarkFooter: React.FC<DarkFooterProps> = ({ isAuthenticated, onNavig
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-6 text-xs text-slate-400 sm:flex-row">
-          <p>© {new Date().getFullYear()} Build-X Innovation Hub. Built for student creators.</p>
+        <div className="mt-12 border-t border-slate-800 py-6">
+          <PartnerLine />
+        </div>
+
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-6 text-xs text-slate-400 sm:flex-row">
+          <p>© {new Date().getFullYear()} BuildX Innovation Hub. Built for student creators.</p>
           <div className="flex items-center gap-6">
             <button
               type="button"

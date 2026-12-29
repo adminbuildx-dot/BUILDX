@@ -380,7 +380,7 @@ export function StudentProfileView({
           <CardDescription>
             {isOwnProfile
               ? "Owned builds and team collaborations"
-              : "Verified and published builds contributed to on Build-X"}
+              : "Verified and published builds contributed to on BuildX"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -455,7 +455,7 @@ export function StudentProfileView({
               ) : null}
             </div>
           </div>
-          <CardDescription>Earned Build-X credentials</CardDescription>
+          <CardDescription>Earned BuildX credentials</CardDescription>
         </CardHeader>
         <CardContent>
           {certificates.length === 0 ? (

@@ -53,7 +53,7 @@ export const ReportCommentDialog: React.FC<ReportCommentDialogProps> = ({
               <h3 id="report-comment-title" className="text-sm font-bold text-[#0F172A]">
                 Report Comment
               </h3>
-              <p className="text-[11px] text-[#64748B]">Flagged for Build-X Administrator review</p>
+              <p className="text-[11px] text-[#64748B]">Flagged for BuildX Administrator review</p>
             </div>
           </div>
           <button
@@ -111,7 +111,7 @@ export const ReportCommentDialog: React.FC<ReportCommentDialogProps> = ({
               maxLength={300}
               value={details}
               onChange={(e) => setDetails(e.target.value)}
-              placeholder="Add any helpful details for Build-X administrators..."
+              placeholder="Add any helpful details for BuildX administrators..."
               className="w-full resize-none rounded-xl border border-[#DCE8FF] bg-[#F8FAFF] px-3 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0055F5] focus:ring-2 focus:ring-[#0055F5]/25 focus:outline-none"
             />
           </div>

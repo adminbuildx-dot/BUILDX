@@ -64,7 +64,7 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
     if (hasMedia) {
       e.preventDefault();
       setError(
-        "Images, GIFs, stickers, and file attachments are not allowed. Build-X discussions are text-only.",
+        "Images, GIFs, stickers, and file attachments are not allowed. BuildX discussions are text-only.",
       );
       return;
     }
@@ -222,7 +222,7 @@ export const CommentComposer: React.FC<CommentComposerProps> = ({
             <span>
               Your registered name and roll number (
               <span className="font-semibold text-[#334155]">{studentIdentity}</span>) will be
-              visible to authenticated Build-X students. Plain text only — GIFs, stickers, and media
+              visible to authenticated BuildX students. Plain text only — GIFs, stickers, and media
               attachments are disabled.
             </span>
           </p>

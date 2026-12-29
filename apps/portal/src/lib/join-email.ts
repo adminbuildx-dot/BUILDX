@@ -38,7 +38,7 @@ function layout(input: {
   const html = `<!doctype html><html lang="en"><body style="margin:0;background:#f3f7fc;font-family:Inter,Segoe UI,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px">
-<tr><td style="padding:24px 28px 0;font-size:20px;font-weight:800;color:#0b1026"><img src="${escapeHtml(input.logo)}" alt="BuildX" width="126" height="32" style="display:block;border:0;height:32px;width:auto"></td></tr>
+<tr><td style="padding:24px 28px 0;font-size:20px;font-weight:800;color:#0b1026"><img src="${escapeHtml(input.logo)}" alt="BuildX" width="122" height="32" style="display:block;border:0;height:32px;width:auto"></td></tr>
 <tr><td style="padding:20px 28px 28px">
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#0b1026">${escapeHtml(input.heading)}</h1>
 ${input.paragraphs.map(p).join("")}

@@ -218,7 +218,7 @@ export default function SignUpPage() {
     return (
       <AuthCardShell
         title="Verify Your Email"
-        subtitle="Confirm your official SVCE email to activate your Build-X account."
+        subtitle="Confirm your official SVCE email to activate your BuildX account."
         maxWidthClass="max-w-lg"
       >
         <div className="bg-muted/30 grid justify-items-center gap-3 rounded-xl border p-6 text-center">
@@ -230,7 +230,7 @@ export default function SignUpPage() {
             <p className="text-muted-foreground text-sm leading-relaxed">
               We sent a verification link to{" "}
               <span className="text-foreground font-semibold">{verificationEmail}</span>. Click the
-              link in that email to verify your account and sign in to Build-X.
+              link in that email to verify your account and sign in to BuildX.
             </p>
           </div>
           {pendingMessage ? (

@@ -86,15 +86,15 @@ type ListDensity = "comfortable" | "compact";
 const SMART_REPLY_STARTERS = [
   {
     label: "Received & reviewing",
-    text: "Thank you for reaching out to Build-X SVCE. We have received your message and our team is reviewing the details.",
+    text: "Thank you for reaching out to BuildX SVCE. We have received your message and our team is reviewing the details.",
   },
   {
     label: "Approved — check portal",
-    text: "Your request has been reviewed and approved. Please sign in to the Build-X Portal (app.buildxsvce.me) to view the latest status.",
+    text: "Your request has been reviewed and approved. Please sign in to the BuildX Portal (app.buildxsvce.me) to view the latest status.",
   },
   {
     label: "Request SVCE Roll No.",
-    text: "Could you please reply with your SVCE Roll Number, Department, and Build-X Project Code so we can assist you right away?",
+    text: "Could you please reply with your SVCE Roll Number, Department, and BuildX Project Code so we can assist you right away?",
   },
 ];
 
@@ -1682,7 +1682,7 @@ export function MailboxClientPanel({
               >
                 <Image
                   src="/assets/icon_email_envelope.png"
-                  alt="Build-X Mail"
+                  alt="BuildX Mail"
                   width={38}
                   height={38}
                   className="h-9 w-9 object-contain"
@@ -1969,7 +1969,7 @@ export function MailboxClientPanel({
                             <span className="text-right text-slate-400">security:</span>
                             <span className="inline-flex items-center gap-1 text-emerald-700">
                               <ShieldCheck className="h-3 w-3" />
-                              Standard TLS · Build-X Cloudflare Mail Routing
+                              Standard TLS · BuildX Cloudflare Mail Routing
                             </span>
                           </motion.div>
                         )}

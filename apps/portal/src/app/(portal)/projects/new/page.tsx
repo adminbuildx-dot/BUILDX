@@ -41,7 +41,7 @@ function NewProjectContent() {
             </h1>
             <p className="text-sm text-white/85 sm:text-base">
               {mode === "project"
-                ? "Publish working prototypes to the Build-X directory for Admin Verification, or save a draft anytime."
+                ? "Publish working prototypes to the BuildX directory for Admin Verification, or save a draft anytime."
                 : "Stuck on architecture, hardware, or scope? Submit your issue for faculty mentors and club leads."}
             </p>
           </div>

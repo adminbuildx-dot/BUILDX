@@ -330,7 +330,7 @@ export function RaiseTicketDialog({
                     <span>Missing profile details: {missingProfileFields.join(", ")}.</span>
                   </div>
                   <p className="text-muted-foreground text-xs">
-                    Please update your Build-X profile before raising a support ticket.{" "}
+                    Please update your BuildX profile before raising a support ticket.{" "}
                     <Link
                       href="/settings/profile"
                       className="text-accent-brand font-medium underline underline-offset-2"
@@ -400,7 +400,7 @@ export function RaiseTicketDialog({
                   </div>
                 </div>
                 <p className="text-muted-foreground text-xs">
-                  These details are automatically retrieved from your Build-X profile.
+                  These details are automatically retrieved from your BuildX profile.
                 </p>
               </div>
 

@@ -30,7 +30,7 @@ function createWelcomeMessage(): AiChatMessage {
     id: "welcome-ai",
     role: "assistant",
     content:
-      "Hi! I am the Build-X AI Assistant. Ask me anything about uploading a project, checking or editing your projects, raising a support ticket, creating a team, or requesting mentor guidance.",
+      "Hi! I am the BuildX AI Assistant. Ask me anything about uploading a project, checking or editing your projects, raising a support ticket, creating a team, or requesting mentor guidance.",
     createdAt: new Date().toISOString(),
   };
 }
@@ -128,7 +128,7 @@ export function AiAssistantWidget({ studentName }: AiAssistantWidgetProps) {
             content: message.content,
           })),
           context: {
-            platform: "Build-X Student Portal",
+            platform: "BuildX Student Portal",
             currentPath: window.location.pathname,
             studentName,
           },
@@ -195,7 +195,7 @@ export function AiAssistantWidget({ studentName }: AiAssistantWidgetProps) {
       {open ? (
         <section
           role="dialog"
-          aria-label="Build-X AI Assistant"
+          aria-label="BuildX AI Assistant"
           className="fixed right-4 bottom-20 z-50 flex h-[min(540px,calc(100svh-6.5rem))] w-[calc(100vw-2rem)] max-w-[390px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:right-5"
         >
           <div className="flex items-center justify-between gap-3 bg-[#0055f5] px-4 py-3 text-white">
@@ -204,7 +204,7 @@ export function AiAssistantWidget({ studentName }: AiAssistantWidgetProps) {
                 <Bot className="size-5" aria-hidden />
               </div>
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-bold">Build-X AI Assistant</h2>
+                <h2 className="truncate text-sm font-bold">BuildX AI Assistant</h2>
                 <p className="truncate text-[11px] text-white/80">Powered by ai.buildxsvce.me</p>
               </div>
             </div>
@@ -319,7 +319,7 @@ export function AiAssistantWidget({ studentName }: AiAssistantWidgetProps) {
                 }
               }}
               placeholder="Ask how to upload, edit, create teams..."
-              aria-label="Ask Build-X AI Assistant"
+              aria-label="Ask BuildX AI Assistant"
               disabled={sending}
               className="max-h-24 min-h-9 flex-1 resize-none rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-70"
             />
@@ -342,7 +342,7 @@ export function AiAssistantWidget({ studentName }: AiAssistantWidgetProps) {
       <button
         type="button"
         onClick={() => setOpen((previous) => !previous)}
-        aria-label={open ? "Close Build-X AI Assistant" : "Open Build-X AI Assistant"}
+        aria-label={open ? "Close BuildX AI Assistant" : "Open BuildX AI Assistant"}
         aria-expanded={open}
         className="fixed right-5 bottom-5 z-50 flex size-13 items-center justify-center rounded-full bg-[#0055f5] text-white shadow-xl transition hover:scale-105 hover:bg-[#0043b3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >

@@ -310,7 +310,7 @@ export function ProjectEditorForm({ initial }: { initial?: StudentProject }) {
           title: cleanTitle,
           departmentCode,
           categorySlug,
-          tagline: tagline.trim() || "Draft engineering project on Build-X",
+          tagline: tagline.trim() || "Draft engineering project on BuildX",
           problem: problem.trim(),
           solution: solution.trim(),
           kind,
@@ -672,7 +672,7 @@ export function ProjectEditorForm({ initial }: { initial?: StudentProject }) {
                           </p>
                         ) : lookupResults.length === 0 ? (
                           <p className="text-muted-foreground px-3.5 py-2.5 text-xs">
-                            No registered Build-X account found matching &ldquo;{cleanMemberQuery}
+                            No registered BuildX account found matching &ldquo;{cleanMemberQuery}
                             &rdquo;.
                           </p>
                         ) : (

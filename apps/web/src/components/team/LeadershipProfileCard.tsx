@@ -12,7 +12,7 @@ export const LeadershipProfileCard: React.FC<LeadershipProfileCardProps> = ({ pr
 
   return (
     <article className="relative flex h-full w-full max-w-[356px] flex-col items-center overflow-hidden rounded-3xl border border-[#DCE8FF] bg-white px-6 py-7 text-center shadow-[0_12px_32px_rgba(15,23,42,0.06)] transition-all duration-300 hover:border-[#BFD6FF] hover:shadow-[0_18px_40px_rgba(0,85,245,0.10)]">
-      {/* Subtle Build-X royal-blue top accent bar */}
+      {/* Subtle BuildX royal-blue top accent bar */}
       <div
         className={`absolute inset-x-0 top-0 h-1.5 ${
           isFaculty

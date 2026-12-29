@@ -450,7 +450,7 @@ export function StudentsPage() {
         title="Students & Accounts"
         description="Manage student portal enrollment, institutional accounts, verification, and access controls."
         illustrationSrc="/assets/students_group_hero.png"
-        illustrationAlt="Build-X Students"
+        illustrationAlt="BuildX Students"
         actions={
           <>
             <Button

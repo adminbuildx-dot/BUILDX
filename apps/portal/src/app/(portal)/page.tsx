@@ -234,7 +234,7 @@ export default function HomePage() {
               Recent Certificates
             </h2>
             <p className="text-muted-foreground text-sm">
-              Your verified Build-X credentials and awards.
+              Your verified BuildX credentials and awards.
             </p>
           </div>
           <Button asChild variant="ghost" size="sm">

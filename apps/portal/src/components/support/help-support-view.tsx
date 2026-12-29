@@ -176,7 +176,7 @@ export function HelpSupportView() {
       }
       setReplyDrafts((prev) => ({ ...prev, [ticketId]: "" }));
       actions.markSupportTicketRead(ticketId);
-      toast.success("Reply sent to the Build-X admin team.");
+      toast.success("Reply sent to the BuildX admin team.");
     } finally {
       setSendingTicketId(null);
     }
@@ -206,7 +206,7 @@ export function HelpSupportView() {
     <div className="grid gap-6">
       <PageHeader
         title="Help & Support"
-        description="Get assistance with your account, projects, teams, and technical issues on Build-X."
+        description="Get assistance with your account, projects, teams, and technical issues on BuildX."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Help & Support" }]}
       />
 
@@ -336,7 +336,7 @@ export function HelpSupportView() {
           <EmptyState
             icon={Headset}
             title="No support requests yet."
-            description="If you experience an issue while using Build-X, raise a ticket and our support team will assist you."
+            description="If you experience an issue while using BuildX, raise a ticket and our support team will assist you."
             action={
               <Button
                 type="button"
@@ -463,7 +463,7 @@ export function HelpSupportView() {
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="text-foreground font-semibold">
-                                {latestAdminReply.authorName || "Build-X Admin Support"}
+                                {latestAdminReply.authorName || "BuildX Admin Support"}
                               </span>
                               <span className="text-muted-foreground">
                                 · {formatDateTime(latestAdminReply.createdAt)}
@@ -513,7 +513,7 @@ export function HelpSupportView() {
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="text-muted-foreground text-xs italic">
                             Your request has been submitted and is awaiting a response from the
-                            Build-X support team. Need urgent help? Email{" "}
+                            BuildX support team. Need urgent help? Email{" "}
                             <a
                               href={`mailto:${DIRECT_SUPPORT_EMAIL}?subject=${encodeURIComponent(`[${ticket.referenceNumber}] ${ticket.subject}`)}`}
                               className="text-accent-brand font-semibold not-italic hover:underline"
@@ -558,7 +558,7 @@ export function HelpSupportView() {
                                 <span className="font-semibold">
                                   {msg.authorRole === "student"
                                     ? "You"
-                                    : msg.authorName || "Build-X Support"}
+                                    : msg.authorName || "BuildX Support"}
                                 </span>
                                 <span className="text-muted-foreground text-[11px]">
                                   {formatDateTime(msg.createdAt)}
@@ -595,7 +595,7 @@ export function HelpSupportView() {
                           placeholder={
                             isResolvedOrClosed
                               ? "Optional note explaining why you are reopening this ticket..."
-                              : "Write a follow-up message to Build-X support..."
+                              : "Write a follow-up message to BuildX support..."
                           }
                           className="bg-background h-9 text-xs"
                         />
@@ -647,7 +647,7 @@ export function HelpSupportView() {
         cooldownBlocked={!cooldown.isEligible}
         cooldownMessage={
           !cooldown.isEligible
-            ? `You can raise another ticket in ${cooldown.remainingText}. Use the Build-X AI Assistant at the bottom-right corner or email ${DIRECT_SUPPORT_EMAIL} if you need immediate assistance.`
+            ? `You can raise another ticket in ${cooldown.remainingText}. Use the BuildX AI Assistant at the bottom-right corner or email ${DIRECT_SUPPORT_EMAIL} if you need immediate assistance.`
             : undefined
         }
         onCreated={() => {

@@ -212,7 +212,8 @@ export default function BrandingPage() {
           <div>
             <h2 className="text-base font-bold text-slate-900">Partner logos</h2>
             <p className="text-xs text-slate-600">
-              Shown on the public home page, the join page and the holding page, in this order.
+              Shown on one line in the footer of the public site, the join page and the holding
+              page. Use a simple symbol: small text inside a picture looks blurry.
             </p>
           </div>
           <Button
@@ -230,6 +231,7 @@ export default function BrandingPage() {
                     name: "",
                     image: "",
                     link: "",
+                    showName: true,
                     visible: true,
                   },
                 ],
@@ -247,7 +249,7 @@ export default function BrandingPage() {
             {draft.partners.map((partner, index) => (
               <div key={partner.id} className="flex flex-wrap items-start gap-5 p-4">
                 <div className="flex w-44 shrink-0 flex-col items-center gap-2">
-                  <div className="flex h-20 w-full items-center justify-center rounded-lg border border-slate-200 bg-white p-2">
+                  <div className="flex h-20 w-full items-center justify-center rounded-lg border border-slate-200 bg-[#0b162c] p-4 text-white">
                     {partner.image ? (
                       <LogoImage
                         src={partner.image}
@@ -255,7 +257,7 @@ export default function BrandingPage() {
                         className="max-h-full max-w-full object-contain"
                       />
                     ) : (
-                      <span className="text-xs text-slate-500">No logo yet</span>
+                      <span className="text-xs text-slate-300">No logo yet</span>
                     )}
                   </div>
                   <UploadButton
@@ -304,6 +306,14 @@ export default function BrandingPage() {
                       onChange={(event) => setPartner(index, { link: event.target.value })}
                     />
                   </div>
+                  <label className="flex items-center gap-2.5 text-xs text-slate-700 sm:col-span-2">
+                    <Switch
+                      checked={partner.showName}
+                      onCheckedChange={(showName) => setPartner(index, { showName })}
+                      aria-label={`Write the name beside ${partner.name || "this logo"}`}
+                    />
+                    Write the name beside the logo
+                  </label>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch

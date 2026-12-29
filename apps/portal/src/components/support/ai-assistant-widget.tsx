@@ -19,7 +19,7 @@ function createWelcomeMessage(): AiChatMessage {
     id: "welcome-ai",
     role: "assistant",
     content:
-      "Hi! I am the Build-X AI Assistant. Ask me anything about uploading a project, checking or editing your projects, raising a support ticket, creating a team, or requesting mentor guidance.",
+      "Hi! I am the BuildX AI Assistant. Ask me anything about uploading a project, checking or editing your projects, raising a support ticket, creating a team, or requesting mentor guidance.",
     createdAt: new Date().toISOString(),
   };
 }
@@ -75,7 +75,7 @@ export function AiAssistantWidget() {
           query: trimmed,
           history: nextHistory.map((m) => ({ role: m.role, content: m.content })),
           context: {
-            platform: "Build-X Student Portal",
+            platform: "BuildX Student Portal",
             currentPath: pathname,
             studentName: state.viewer.fullName,
           },
@@ -142,7 +142,7 @@ export function AiAssistantWidget() {
       {open ? (
         <section
           role="dialog"
-          aria-label="Build-X AI Assistant"
+          aria-label="BuildX AI Assistant"
           className="bg-card border-border fixed right-4 bottom-20 z-50 flex h-[min(540px,calc(100svh-6.5rem))] w-[calc(100vw-2rem)] max-w-[390px] flex-col overflow-hidden rounded-2xl border shadow-2xl sm:right-5"
         >
           {/* Header */}
@@ -152,7 +152,7 @@ export function AiAssistantWidget() {
                 <Bot className="size-5" aria-hidden />
               </div>
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-bold">Build-X AI Assistant</h2>
+                <h2 className="truncate text-sm font-bold">BuildX AI Assistant</h2>
                 <p className="truncate text-[11px] text-white/80">Powered by ai.buildxsvce.me</p>
               </div>
             </div>
@@ -269,7 +269,7 @@ export function AiAssistantWidget() {
                 }
               }}
               placeholder="Ask how to upload, edit, create teams..."
-              aria-label="Ask Build-X AI Assistant"
+              aria-label="Ask BuildX AI Assistant"
               disabled={sending}
               className="border-input bg-muted/30 placeholder:text-muted-foreground focus-visible:ring-ring max-h-24 min-h-9 flex-1 resize-none rounded-xl border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
             />
@@ -294,7 +294,7 @@ export function AiAssistantWidget() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label={open ? "Close Build-X AI Assistant" : "Open Build-X AI Assistant"}
+        aria-label={open ? "Close BuildX AI Assistant" : "Open BuildX AI Assistant"}
         aria-expanded={open}
         className="bg-accent-brand hover:bg-brand-strong focus-visible:ring-ring fixed right-5 bottom-5 z-50 flex size-13 items-center justify-center rounded-full text-white shadow-xl transition hover:scale-105 focus-visible:ring-2 focus-visible:outline-none"
       >

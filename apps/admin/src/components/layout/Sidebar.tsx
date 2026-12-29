@@ -77,10 +77,7 @@ function SidebarInner() {
     : 0;
   const isStudent = state.currentUser?.role === "student";
 
-  const brandDisplayName =
-    state.settings.general.platformName === "BuildX"
-      ? "Build-X"
-      : state.settings.general.platformName;
+  const brandDisplayName = state.settings.general.platformName;
 
   const badgeMap: Record<NavBadgeKey, number | undefined> = useMemo(
     () => ({

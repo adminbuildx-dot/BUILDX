@@ -71,7 +71,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           <div className="space-y-2">
             <h1 className="text-2xl font-bold tracking-tight">Signed out of Student Portal</h1>
             <p className="text-muted-foreground text-sm">
-              You have logged out of the Build-X student workspace. Your drafts are saved.
+              You have logged out of the BuildX student workspace. Your drafts are saved.
             </p>
           </div>
           <div className="grid gap-2.5">

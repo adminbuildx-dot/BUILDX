@@ -18,6 +18,7 @@ import {
 import { DESIGN_IMAGES } from "../assets/designImages";
 import { SafeImage } from "../components/SafeImage";
 import { CATEGORIES, DEPARTMENTS } from "../data/taxonomy";
+import { useSiteAccess } from "../lib/site-access";
 import { AppRoute, DepartmentCode, Project, ProjectCategory } from "../types";
 
 interface ExploreDiscoveryPageProps {
@@ -48,6 +49,7 @@ export const ExploreDiscoveryPage: React.FC<ExploreDiscoveryPageProps> = ({
   onNavigate,
   onOpenProject,
 }) => {
+  const { portalOpen } = useSiteAccess();
   const [searchInput, setSearchInput] = useState(initialSearch);
   const [selectedDept, setSelectedDept] = useState<"ALL" | DepartmentCode>(
     initialDepartment ?? "ALL",
@@ -186,7 +188,7 @@ export const ExploreDiscoveryPage: React.FC<ExploreDiscoveryPageProps> = ({
               </h1>
 
               <p className="max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                Browse all verified student innovations published on Build-X. Search by keyword,
+                Browse all verified student innovations published on BuildX. Search by keyword,
                 select any branch, or filter by technical domain right here.
               </p>
 
@@ -371,7 +373,7 @@ export const ExploreDiscoveryPage: React.FC<ExploreDiscoveryPageProps> = ({
               </h2>
               <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
                 Showing {pagedProjects.length} of {filteredProjects.length} verified projects on
-                Build-X
+                BuildX
               </p>
             </div>
 
@@ -690,24 +692,26 @@ export const ExploreDiscoveryPage: React.FC<ExploreDiscoveryPageProps> = ({
           <div className="max-w-xl space-y-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5A9BFF]">
               <Sparkles className="h-4 w-4" />
-              Build-X Campus Innovation Hub
+              BuildX Campus Innovation Hub
             </span>
             <h2 className="font-display text-2xl font-extrabold sm:text-3xl">
               Ready to Showcase Your Own Student Build?
             </h2>
             <p className="text-sm text-slate-300">
-              Create your Build-X student account to publish projects, earn Admin Verification, and
+              Create your BuildX student account to publish projects, earn Admin Verification, and
               get direct Project Guidance from campus administrators.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate("signup")}
-              className="cursor-pointer rounded-xl bg-[#0055F5] px-5 py-3 text-xs font-bold text-white hover:bg-[#0043B3]"
-            >
-              Sign Up Free
-            </button>
+            {portalOpen ? (
+              <button
+                type="button"
+                onClick={() => onNavigate("signup")}
+                className="cursor-pointer rounded-xl bg-[#0055F5] px-5 py-3 text-xs font-bold text-white hover:bg-[#0043B3]"
+              >
+                Sign Up Free
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => onNavigate("contact")}

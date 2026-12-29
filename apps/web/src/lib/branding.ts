@@ -7,6 +7,8 @@ export type Partner = {
   name: string;
   image: string;
   link: string;
+  /** Writes the name beside the logo. Off for logos that already contain it. */
+  showName: boolean;
   visible: boolean;
 };
 
@@ -28,16 +30,18 @@ export const DEFAULT_BRANDING: Branding = {
       id: "gdg-svce",
       label: "Powered by",
       name: "Google Developer Groups On Campus SVCE",
-      image: "/brand/gdg-svce.png",
+      image: "/brand/gdg-mark.png",
       link: "",
+      showName: true,
       visible: true,
     },
     {
       id: "aim",
       label: "Backed by",
-      name: "Association of Intellectual Minds (AIM)",
+      name: "Association of Intellectual Minds",
       image: "/brand/aim.png",
       link: "",
+      showName: true,
       visible: true,
     },
   ],

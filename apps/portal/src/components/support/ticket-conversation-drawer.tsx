@@ -104,7 +104,7 @@ export function TicketConversationDrawer({
         return;
       }
       setReplyText("");
-      toast.success("Reply sent to Build-X Support Team.");
+      toast.success("Reply sent to BuildX Support Team.");
     } finally {
       setSending(false);
     }
@@ -209,7 +209,7 @@ export function TicketConversationDrawer({
 
             {visibleMessages.length === 0 ? (
               <p className="text-muted-foreground py-6 text-center text-xs">
-                Your request has been submitted and is awaiting a response from the Build-X support
+                Your request has been submitted and is awaiting a response from the BuildX support
                 team.
               </p>
             ) : (

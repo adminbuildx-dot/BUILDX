@@ -84,10 +84,10 @@ export const GUILD_DOMAINS: GuildDomainOption[] = [
 
 export const DEFAULT_GUILD_INVITE_TEMPLATE = {
   subjectTemplate:
-    "[Build-X Guild Collaboration] Interest in {{project_title}} — {{applicant_name}} ({{applicant_roll_number}})",
+    "[BuildX Guild Collaboration] Interest in {{project_title}} — {{applicant_name}} ({{applicant_roll_number}})",
   bodyTemplate: `Hello {{owner_name}},
 
-I am {{applicant_name}} (Roll Number: {{applicant_roll_number}}, Department: {{applicant_department}}) from Build-X.
+I am {{applicant_name}} (Roll Number: {{applicant_roll_number}}, Department: {{applicant_department}}) from BuildX.
 
 I reviewed your verified project "{{project_title}}" (Team: {{team_name}}) in the {{domain_name}} Guild and I am very interested in collaborating with your team to help build and integrate the required features.
 
@@ -97,7 +97,7 @@ Applicant Details:
 - Email: {{applicant_email}}
 - Contact Number: {{applicant_phone}}
 
-Please let me know when we can connect and coordinate next steps on Build-X Teams.
+Please let me know when we can connect and coordinate next steps on BuildX Teams.
 
 Regards,
 {{applicant_name}} ({{applicant_roll_number}})`,
@@ -175,9 +175,9 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferenceItem[] = [
 export const PORTAL_FAQS: FaqItem[] = [
   {
     id: "faq-1",
-    question: "How does Admin Verification work on Build-X?",
+    question: "How does Admin Verification work on BuildX?",
     answer:
-      "Uploaded projects start in Unverified until reviewed by a Build-X administrator, moving to In Review and Verified upon approval.",
+      "Uploaded projects start in Unverified until reviewed by a BuildX administrator, moving to In Review and Verified upon approval.",
   },
   {
     id: "faq-2",
@@ -189,6 +189,6 @@ export const PORTAL_FAQS: FaqItem[] = [
     id: "faq-3",
     question: "How are student identities displayed in discussions?",
     answer:
-      "Discussions show your registered full name paired with your institutional roll number from your Build-X profile.",
+      "Discussions show your registered full name paired with your institutional roll number from your BuildX profile.",
   },
 ];

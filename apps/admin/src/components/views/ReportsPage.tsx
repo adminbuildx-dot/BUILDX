@@ -215,7 +215,7 @@ export function ReportsPage() {
                     : activeTab === "projects"
                       ? "approvals"
                       : "departments",
-                  "Downloaded Build-X analytics CSV report.",
+                  "Downloaded BuildX analytics CSV report.",
                 )
               }
               className="gap-1.5 text-xs font-semibold"

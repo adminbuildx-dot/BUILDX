@@ -310,7 +310,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       : "100% Verified"
     : statusLabel(project.status);
   const verifiedByText = isVerified
-    ? project.verifiedBy || "Build-X Admin Review Panel"
+    ? project.verifiedBy || "BuildX Admin Review Panel"
     : project.status === "in_progress" ||
         project.status === "under_review" ||
         project.status === "submitted"
@@ -1222,7 +1222,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
               <span>
                 Your registered name and roll number (
                 <strong className="text-foreground font-semibold">{viewerTag}</strong>) will be
-                visible to authenticated Build-X students. Plain text only — GIFs, stickers, and
+                visible to authenticated BuildX students. Plain text only — GIFs, stickers, and
                 media attachments are disabled.
               </span>
             </p>

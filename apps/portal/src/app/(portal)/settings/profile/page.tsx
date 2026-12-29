@@ -306,7 +306,7 @@ function EditProfileForm() {
     <div className="mx-auto grid w-full max-w-4xl gap-6">
       <PageHeader
         title="Edit Profile"
-        description="Manage your Build-X profile, skills, education, social links, and password."
+        description="Manage your BuildX profile, skills, education, social links, and password."
         breadcrumbs={[{ label: "Settings", href: "/settings/profile" }, { label: "Edit Profile" }]}
       />
 

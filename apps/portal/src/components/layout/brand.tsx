@@ -68,24 +68,25 @@ export function Brand({ className }: { className?: string }) {
   );
 }
 
-/** Organizations behind BuildX. Staff choose them in the admin console. */
-export function PartnerLogos({ className }: { className?: string }) {
+/** Organizations behind BuildX, on one line. Staff choose them in the admin console. */
+export function PartnerLogos() {
   const partners = useBranding().partners.filter((partner) => partner.visible && partner.image);
   if (partners.length === 0) return null;
   return (
-    <ul className={cn("flex flex-wrap items-center gap-x-10 gap-y-5", className)}>
+    <ul className="flex flex-col gap-x-8 gap-y-3 text-xs lg:flex-row lg:items-center">
       {partners.map((partner) => {
-        const logo = (
+        const row = (
           <>
-            <span className="text-muted-foreground text-xs font-medium whitespace-nowrap">
-              {partner.label}
-            </span>
+            {partner.label ? (
+              <span className="text-muted-foreground whitespace-nowrap">{partner.label}</span>
+            ) : null}
             <LogoImage
               src={partner.image}
               fallback={DEFAULT_BRANDING.partners.find((item) => item.id === partner.id)?.image}
-              alt={partner.name}
-              className="h-14 w-auto max-w-[200px] object-contain"
+              alt={partner.showName ? "" : partner.name}
+              className="h-7 w-auto max-w-[120px] shrink-0 object-contain"
             />
+            {partner.showName ? <span className="font-medium">{partner.name}</span> : null}
           </>
         );
         return (
@@ -95,12 +96,12 @@ export function PartnerLogos({ className }: { className?: string }) {
                 href={partner.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3"
+                className="flex items-center gap-2 hover:underline hover:underline-offset-4"
               >
-                {logo}
+                {row}
               </a>
             ) : (
-              <span className="flex items-center gap-3">{logo}</span>
+              <span className="flex items-center gap-2">{row}</span>
             )}
           </li>
         );

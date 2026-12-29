@@ -51,7 +51,7 @@ export function getProjectRoleBadge(
 }
 
 /**
- * Strict text-only validation for Build-X Project Discussions.
+ * Strict text-only validation for BuildX Project Discussions.
  * Rejects empty/whitespace text, >1000 characters, HTML/script tags,
  * data URIs, GIF/sticker links, and embedded image/video/audio URLs.
  * Allows plain text and standard Unicode emojis.
@@ -109,7 +109,7 @@ export function validatePlainTextComment(rawText: string): {
     return {
       valid: false,
       error:
-        "GIFs, stickers, and embedded media links are not permitted in Build-X discussions. Use plain text only.",
+        "GIFs, stickers, and embedded media links are not permitted in BuildX discussions. Use plain text only.",
       sanitized: trimmed,
     };
   }

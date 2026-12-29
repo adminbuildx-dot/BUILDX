@@ -45,7 +45,7 @@ export function MailPlatformIcon({
       return (
         <span
           className={`inline-flex shrink-0 items-center justify-center rounded-md bg-white p-[1.5px] ring-1 ring-blue-100 ${className}`}
-          title="Build-X Mail"
+          title="BuildX Mail"
         >
           <BrandMark className="h-full w-full" />
         </span>
@@ -149,7 +149,7 @@ const PLATFORM_LABEL: Record<string, string> = {
   yahoo: "Yahoo",
   icloud: "iCloud",
   svce: "SVCE Campus",
-  buildx: "Build-X Mail",
+  buildx: "BuildX Mail",
   custom: "External Mail",
 };
 

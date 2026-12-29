@@ -163,7 +163,7 @@ function GeneralSettingsCard({
               Platform Logo
             </CardTitle>
             <CardDescription className="text-xs">
-              Displayed across the global Build-X shell
+              Displayed across the global BuildX shell
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -23,7 +23,6 @@ import {
 } from "lucide-react";
 import { DESIGN_IMAGES } from "../assets/designImages";
 import { SafeImage } from "../components/SafeImage";
-import { PartnerStrip } from "../components/PartnerStrip";
 import { ProjectResultsState } from "../components/ProjectResultsState";
 import { publicSupabase } from "../lib/supabase";
 import { AppRoute, Project } from "../types";
@@ -155,7 +154,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <h1 className="font-display text-[28px] leading-[1.15] font-extrabold tracking-tight text-[#0C1836] sm:text-[38px] lg:text-[34px] xl:text-[42px]">
                 <span className="sm:whitespace-nowrap">Showcase • Collaborate • Build</span>
                 <br />
-                with <span className="text-[#0055F5]">Build-X</span>
+                with <span className="text-[#0055F5]">BuildX</span>
               </h1>
 
               <p className="max-w-[520px] text-[15px] leading-relaxed text-[#475569] sm:text-[17px]">
@@ -221,7 +220,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 {/* Three Students Illustration */}
                 <SafeImage
                   src={DESIGN_IMAGES.heroStudentsGroup}
-                  alt="Build-X Student Innovators"
+                  alt="BuildX Student Innovators"
                   className="relative z-10 -mb-6 max-h-[340px] w-[80%] object-contain drop-shadow-[0_14px_24px_rgba(12,24,54,0.16)] sm:w-[76%] lg:-mb-10"
                 />
 
@@ -289,8 +288,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      <PartnerStrip />
-
       {/* ========================================================= */}
       {/* COMPONENT 2: HOW BUILD-X WORKS? (Matched to Reference)    */}
       {/* ========================================================= */}
@@ -311,7 +308,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Header & Compass Rose */}
           <div className="relative mx-auto mb-12 max-w-2xl text-center lg:mb-14">
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#0C1836] sm:text-4xl">
-              How <span className="text-[#0055F5]">Build-X</span> Works?
+              How <span className="text-[#0055F5]">BuildX</span> Works?
             </h2>
             <p className="mt-2 text-[15px] font-medium text-[#64748B]">
               A simple journey from idea to impact.
@@ -607,7 +604,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 Campus Support &amp; Project Guidance Desk
               </span>
               <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#0C1836] sm:text-4xl">
-                Get in Touch with <span className="text-[#0055F5]">Build-X</span> Administrators
+                Get in Touch with <span className="text-[#0055F5]">BuildX</span> Administrators
               </h2>
               <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
                 Questions about Admin Verification, lab equipment access, hackathon submissions, or

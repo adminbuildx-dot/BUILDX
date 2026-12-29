@@ -24,7 +24,7 @@ export default function ContactSettingsPage() {
   return (
     <div className="grid max-w-6xl gap-6">
       <PageHeader
-        title="Contact Build-X Administrators"
+        title="Contact BuildX Administrators"
         description="Reach the SVCE campus engineering team or inspect common verification FAQs."
         breadcrumbs={[{ label: "Settings", href: "/settings/profile" }, { label: "Contact" }]}
       />
@@ -32,7 +32,7 @@ export default function ContactSettingsPage() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-xl space-y-1.5">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Get in Touch with <span className="text-accent-brand">Build-X</span> Administrators
+            Get in Touch with <span className="text-accent-brand">BuildX</span> Administrators
           </h2>
           <p className="text-muted-foreground text-sm">
             Questions about Admin Verification, lab equipment access, hackathon submissions, or

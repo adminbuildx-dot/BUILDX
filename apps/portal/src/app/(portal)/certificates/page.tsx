@@ -23,7 +23,7 @@ export default function CertificatesPage() {
     <div className="grid gap-6">
       <PageHeader
         title="Earned Certificates"
-        description="Verifiable credentials awarded for verified Build-X projects, hackathons, and campus showcases."
+        description="Verifiable credentials awarded for verified BuildX projects, hackathons, and campus showcases."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Certificates" }]}
       />
 
