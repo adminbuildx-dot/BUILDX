@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import { DarkFooter } from "./components/DarkFooter";
 import { projectPath } from "./components/ProjectCard";
 import { PublicHeader } from "./components/PublicHeader";
-import { AiAssistantWidget } from "./components/support/AiAssistantWidget";
+import { Announcement } from "./components/landing/Announcement";
+import { LaunchMoment } from "./components/landing/LaunchMoment";
+import { AssistantWidget } from "./components/support/AssistantWidget";
 import { LandingPage } from "./pages/LandingPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { ProjectDetailsPage } from "./pages/ProjectDetailsPage";
@@ -150,6 +152,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
+      <Announcement />
       <PublicHeader
         currentRoute={place.route}
         activeAnchor={place.section ?? null}
@@ -185,7 +188,8 @@ export default function App() {
           />
         )}
       </main>
-      {place.route === "landing" ? <AiAssistantWidget /> : null}
+      {place.route === "landing" ? <AssistantWidget /> : null}
+      <LaunchMoment onSignUp={() => navigate("signup")} />
       <DarkFooter onNavigate={navigate} />
     </div>
   );

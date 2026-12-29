@@ -46,9 +46,14 @@ const matches = (pathname: string, base: string) =>
 
 /** Pages and endpoints that work whatever the switches say. */
 export function isAlwaysAvailable(pathname: string): boolean {
-  return ["/join", "/api/join", "/api/site-access", "/api/storage/r2", "/api/auth/logout"].some(
-    (base) => matches(pathname, base),
-  );
+  return [
+    "/join",
+    "/api/join",
+    "/api/assistant",
+    "/api/site-access",
+    "/api/storage/r2",
+    "/api/auth/logout",
+  ].some((base) => matches(pathname, base));
 }
 
 export function decideAccess(pathname: string, access: SiteAccess): AccessDecision {

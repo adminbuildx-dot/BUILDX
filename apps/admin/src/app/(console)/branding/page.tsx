@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/controls";
 import { Input, Label } from "@/components/ui/input-primitives";
 import { EmptyState, PageHeroBanner } from "@/components/common/UiPrimitives";
+import { ImageUpload } from "@/components/site/ImageUpload";
 import { LogoImage } from "@/components/layout/brand";
 import { useBuildX } from "@/context/BuildXContext";
 import { MAX_PARTNERS, type Branding, type Partner } from "@/lib/branding";
@@ -16,74 +17,6 @@ const BUILDX_LOGOS = [
   { key: "wordmarkLight", label: "Light logo", hint: "Dark areas such as the footer", dark: true },
   { key: "mark", label: "Icon", hint: "Browser tab and small square spaces", dark: false },
 ] as const;
-
-/** Turns any image the browser can open, SVG included, into a PNG no larger than needed. */
-async function toPng(file: File): Promise<Blob> {
-  const source = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = source;
-    await image.decode();
-    const width = image.naturalWidth || 600;
-    const height = image.naturalHeight || 300;
-    const scale =
-      file.type === "image/svg+xml"
-        ? 800 / Math.max(width, height)
-        : Math.min(1, 800 / Math.max(width, height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(width * scale));
-    canvas.height = Math.max(1, Math.round(height * scale));
-    canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
-    if (!blob) throw new Error("convert");
-    return blob;
-  } catch {
-    throw new Error("This file is not an image the browser can open. Try a PNG or SVG.");
-  } finally {
-    URL.revokeObjectURL(source);
-  }
-}
-
-function UploadButton({ label, onUploaded }: { label: string; onUploaded: (url: string) => void }) {
-  const { showToast } = useBuildX();
-  const [busy, setBusy] = useState(false);
-
-  const upload = async (file: File) => {
-    setBusy(true);
-    try {
-      const res = await fetch("/api/branding", {
-        method: "POST",
-        headers: { "Content-Type": "image/png" },
-        body: await toPng(file),
-      });
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(data.error ?? "The logo could not be uploaded.");
-      onUploaded(data.url);
-    } catch (err) {
-      showToast((err as Error).message, "error");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 has-focus-visible:outline-2 has-focus-visible:outline-[var(--bx-accent)]">
-      <Upload className="h-3.5 w-3.5" /> {busy ? "Uploading" : "Upload"}
-      <input
-        type="file"
-        accept="image/png,image/jpeg,image/webp,image/svg+xml"
-        aria-label={label}
-        disabled={busy}
-        className="sr-only"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          event.target.value = "";
-          if (file) void upload(file);
-        }}
-      />
-    </label>
-  );
-}
 
 export default function BrandingPage() {
   const { state, showToast } = useBuildX();
@@ -196,7 +129,7 @@ export default function BrandingPage() {
                     <p className="text-sm font-semibold text-slate-900">{item.label}</p>
                     <p className="text-xs text-slate-500">{item.hint}</p>
                   </div>
-                  <UploadButton
+                  <ImageUpload
                     label={`Upload ${item.label.toLowerCase()}`}
                     onUploaded={(url) => setDraft((d) => (d ? { ...d, [item.key]: url } : d))}
                   />
@@ -260,7 +193,7 @@ export default function BrandingPage() {
                       <span className="text-xs text-slate-300">No logo yet</span>
                     )}
                   </div>
-                  <UploadButton
+                  <ImageUpload
                     label={`Upload logo for ${partner.name || "new partner"}`}
                     onUploaded={(url) =>
                       setDraft((d) =>

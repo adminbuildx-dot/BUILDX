@@ -6,14 +6,6 @@ export type AiChatMessage = {
   isError?: boolean;
 };
 
-export const AI_QUICK_PROMPTS = [
-  "How do I upload a project?",
-  "How can I view or edit my projects?",
-  "How do I raise a support ticket?",
-  "How do I create a team?",
-  "How do I request project guidance?",
-] as const;
-
 export const AI_PORTAL_GUIDES: { label: string; href: string }[] = [
   { label: "Upload Project", href: "/projects/new" },
   { label: "Your Projects", href: "/projects" },

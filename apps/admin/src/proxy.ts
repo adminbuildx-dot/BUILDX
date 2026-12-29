@@ -16,6 +16,8 @@ export async function proxy(request: NextRequest) {
   const csp = buildCsp({
     nonce,
     supabaseUrl: env.NEXT_PUBLIC_SUPABASE_URL || "http://127.0.0.1:54321",
+    // The landing page editor shows the real public site as its preview.
+    extraFrame: ["https://www.buildxsvce.me"],
   });
 
   // When Supabase public env vars are absent locally, skip auth middleware so diagnostic UI / 503 JSON renders cleanly.

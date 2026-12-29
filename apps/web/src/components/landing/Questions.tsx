@@ -1,56 +1,34 @@
 import React from "react";
 import { ChevronDown, Mail, MapPin, Phone } from "lucide-react";
-import { SUPPORT_EMAIL, SUPPORT_PHONE } from "../../lib/contact";
+import { useContent } from "../../lib/content-store";
 import { useSiteAccess } from "../../lib/site-access";
 
 /** Common questions, with the ways to reach a person beside them. */
 export const Questions: React.FC = () => {
   const { portalOpen } = useSiteAccess();
-  const items = [
-    {
-      question: "Who can use BuildX?",
-      answer:
-        "Students of Sri Venkateswara College of Engineering with an @svce.edu.in email. Anyone can look at verified projects on this site.",
-    },
-    ...(portalOpen
-      ? []
-      : [
-          {
-            question: "When can I sign up?",
-            answer:
-              "Student accounts are not open yet. This page will show Login and Sign Up as soon as they are. You can already apply to join the team.",
-          },
-        ]),
-    {
-      question: "What kind of project can I add?",
-      answer:
-        "Anything you built, alone or with a team, in any department. It does not have to be finished: you can save a draft and submit it when it is ready.",
-    },
-    {
-      question: "What does verified mean?",
-      answer:
-        "Staff looked at the project and approved it for the public site. If something is missing, they send it back with a note so you can fix it and submit it again.",
-    },
-    {
-      question: "Can I apply for more than one team role?",
-      answer: "No. Each student can apply once, so choose the role that fits you best.",
-    },
-  ];
-  const contact = [
-    { icon: Mail, label: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` },
-    { icon: Phone, label: SUPPORT_PHONE, href: `tel:${SUPPORT_PHONE.replace(/\s/g, "")}` },
-    { icon: MapPin, label: "Sri Venkateswara College of Engineering, Tirupati", href: "" },
-  ];
+  const { questions, contact } = useContent();
+  if (!questions.visible) return null;
+  const items = questions.items.filter(
+    (item) =>
+      item.question.trim() &&
+      (item.when === "always" || (item.when === "open" ? portalOpen : !portalOpen)),
+  );
+  const ways = [
+    { icon: Mail, label: contact.email, href: `mailto:${contact.email}` },
+    { icon: Phone, label: contact.phone, href: `tel:${contact.phone.replace(/[^+\d]/g, "")}` },
+    { icon: MapPin, label: contact.address, href: "" },
+  ].filter((way) => way.label.trim());
 
   return (
     <section
       id="contact"
+      data-section="questions"
       className="scroll-mt-20 border-t border-slate-200/70 bg-[#F3F7FC] py-16 lg:py-24"
     >
       <div className="mx-auto grid max-w-[1280px] gap-12 px-4 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:gap-16 lg:px-8">
         <div>
           <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#0C1836] sm:text-4xl">
-            Common questions
+            {questions.title}
           </h2>
           <div className="mt-6 divide-y divide-slate-200 border-y border-slate-200">
             {items.map((item) => (
@@ -62,7 +40,7 @@ export const Questions: React.FC = () => {
                     aria-hidden="true"
                   />
                 </summary>
-                <p className="max-w-prose pb-5 text-[15px] leading-relaxed text-[#475569]">
+                <p className="max-w-prose pb-5 text-[15px] leading-relaxed whitespace-pre-line text-[#475569]">
                   {item.answer}
                 </p>
               </details>
@@ -71,13 +49,11 @@ export const Questions: React.FC = () => {
         </div>
         <div>
           <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#0C1836]">
-            Talk to us
+            {questions.contactTitle}
           </h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#475569]">
-            Still have a question? Write to us or call.
-          </p>
+          <p className="mt-2 text-[15px] leading-relaxed text-[#475569]">{questions.contactText}</p>
           <ul className="mt-6 space-y-4 text-[15px] text-[#0C1836]">
-            {contact.map(({ icon: Icon, label, href }) => (
+            {ways.map(({ icon: Icon, label, href }) => (
               <li key={label} className="flex items-start gap-3">
                 <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#0055F5]" aria-hidden="true" />
                 {href ? (

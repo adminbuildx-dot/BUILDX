@@ -11,7 +11,10 @@ import {
   Image as ImageIcon,
   LayoutDashboard,
   Mail,
+  MessageCircle,
   Network,
+  PanelsTopLeft,
+  Rocket,
   ScrollText,
   Settings,
   Ticket,
@@ -41,4 +44,7 @@ export const NAV_ICON_COMPONENTS: Record<
   access: ToggleRight,
   applications: UserPlus,
   branding: ImageIcon,
+  landing: PanelsTopLeft,
+  assistant: MessageCircle,
+  launch: Rocket,
 };

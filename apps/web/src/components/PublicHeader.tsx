@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { AppRoute } from "../types";
+import { useContent } from "../lib/content-store";
 import { useSiteAccess } from "../lib/site-access";
 import { BuildXLogo } from "./BuildXLogo";
 
@@ -18,7 +19,8 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const { portalOpen, applicationsOpen } = useSiteAccess();
 
-  const navLinks: {
+  const { steps, questions, projects } = useContent();
+  const allLinks: {
     label: string;
     route: AppRoute;
     section?: string;
@@ -51,10 +53,16 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
       isActive: currentRoute === "landing" && activeAnchor === "contact",
     },
   ];
+  const navLinks = allLinks.filter(
+    ({ section }) =>
+      (section !== "about" || steps.visible) && (section !== "contact" || questions.visible),
+  );
 
   const handleLinkClick = (route: AppRoute, section?: string) => {
     setMobileOpen(false);
-    onNavigate(route, { scrollToSection: section });
+    // The home page may be arranged without a projects section.
+    if (section === "projects" && !projects.visible) onNavigate("projects");
+    else onNavigate(route, { scrollToSection: section });
   };
 
   const getLinkHref = (route: AppRoute, section?: string) => {

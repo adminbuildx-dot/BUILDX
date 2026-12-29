@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
+import { Highlighted, useContent } from "../../lib/content-store";
 import { useOpenRoles } from "../../lib/open-roles";
 import { useSiteAccess } from "../../lib/site-access";
 
@@ -7,19 +8,17 @@ import { useSiteAccess } from "../../lib/site-access";
 export const JoinTeam: React.FC = () => {
   const { applicationsOpen } = useSiteAccess();
   const roles = useOpenRoles();
-  if (!applicationsOpen || roles.length === 0) return null;
+  const { team } = useContent();
+  if (!team.visible || !applicationsOpen || roles.length === 0) return null;
 
   return (
-    <section id="team" className="scroll-mt-20 bg-white py-16 lg:py-24">
+    <section id="team" data-section="team" className="scroll-mt-20 bg-white py-16 lg:py-24">
       <div className="mx-auto grid max-w-[1280px] gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-16 lg:px-8">
         <div>
           <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#0C1836] sm:text-4xl">
-            Help us build BuildX
+            <Highlighted text={team.title} />
           </h2>
-          <p className="mt-3 max-w-md text-base leading-relaxed text-[#475569]">
-            BuildX is made by students. Pick a role and apply in about two minutes. You only need
-            your @svce.edu.in email.
-          </p>
+          <p className="mt-3 max-w-md text-base leading-relaxed text-[#475569]">{team.text}</p>
         </div>
         <ul className="divide-y divide-slate-200 border-y border-slate-200">
           {roles.map((role) => (

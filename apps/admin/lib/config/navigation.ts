@@ -18,7 +18,10 @@ export type NavIconKey =
   | "certificates"
   | "access"
   | "applications"
-  | "branding";
+  | "branding"
+  | "landing"
+  | "assistant"
+  | "launch";
 
 export type NavBadgeKey =
   | "pendingApprovals"
@@ -249,6 +252,33 @@ const STAFF_ADMIN_NAV: NavItemConfig[] = [
     label: "Launch Controls",
     meta: "Open or close the student portal",
     icon: "access",
+    section: "administration",
+    allowedRoles: ["super_admin"],
+  },
+  {
+    id: "m-gl",
+    path: "/launch",
+    label: "Grand Launch",
+    meta: "Full-screen launch button for the stage",
+    icon: "launch",
+    section: "administration",
+    allowedRoles: ["super_admin"],
+  },
+  {
+    id: "m-lnd",
+    path: "/landing",
+    label: "Landing Page",
+    meta: "Edit every section of the public site",
+    icon: "landing",
+    section: "administration",
+    allowedRoles: ["super_admin"],
+  },
+  {
+    id: "m-ai",
+    path: "/assistant",
+    label: "Chat Assistant",
+    meta: "Chatbot limits and wording",
+    icon: "assistant",
     section: "administration",
     allowedRoles: ["super_admin"],
   },

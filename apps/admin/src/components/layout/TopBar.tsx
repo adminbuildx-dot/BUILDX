@@ -227,6 +227,9 @@ export function TopBar() {
       return [base, { label: "Event Management", path: "/events" }, { label: id }];
     }
     if (route === "/access") return [base, { label: "Launch Controls" }];
+    if (route === "/launch") return [base, { label: "Grand Launch" }];
+    if (route === "/landing") return [base, { label: "Landing Page" }];
+    if (route === "/assistant") return [base, { label: "Chat Assistant" }];
     if (route === "/branding") return [base, { label: "Logos & Partners" }];
     if (route === "/applications") return [base, { label: "Team Applications" }];
     if (route === "/settings") return [base, { label: "Platform Settings" }];

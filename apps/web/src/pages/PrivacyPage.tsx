@@ -1,5 +1,5 @@
 import React from "react";
-import { SUPPORT_EMAIL } from "../lib/contact";
+import { useContent } from "../lib/content-store";
 
 const SECTIONS: { title: string; text: string }[] = [
   {
@@ -20,7 +20,7 @@ const SECTIONS: { title: string; text: string }[] = [
   },
   {
     title: "The assistant",
-    text: "Questions you type into the chat assistant are sent to our assistant service to be answered. Please do not share private details there.",
+    text: "Questions you type into the chat assistant are sent to our assistant service to be answered. We count how many you ask, but do not keep the questions here. Please do not share private details there.",
   },
   {
     title: "Your choices",
@@ -28,33 +28,36 @@ const SECTIONS: { title: string; text: string }[] = [
   },
 ];
 
-export const PrivacyPage: React.FC = () => (
-  <div className="bg-white">
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-20">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0C1836] sm:text-4xl">
-        Privacy
-      </h1>
-      <p className="mt-3 text-base text-[#475569]">
-        What BuildX knows about you, and what we do with it.
-      </p>
-      <div className="mt-10 space-y-8">
-        {SECTIONS.map((section) => (
-          <section key={section.title}>
-            <h2 className="font-display text-xl font-bold text-[#0C1836]">{section.title}</h2>
-            <p className="mt-2 text-base leading-relaxed text-[#475569]">{section.text}</p>
-          </section>
-        ))}
+export const PrivacyPage: React.FC = () => {
+  const { email } = useContent().contact;
+  return (
+    <div className="bg-white">
+      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-20">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0C1836] sm:text-4xl">
+          Privacy
+        </h1>
+        <p className="mt-3 text-base text-[#475569]">
+          What BuildX knows about you, and what we do with it.
+        </p>
+        <div className="mt-10 space-y-8">
+          {SECTIONS.map((section) => (
+            <section key={section.title}>
+              <h2 className="font-display text-xl font-bold text-[#0C1836]">{section.title}</h2>
+              <p className="mt-2 text-base leading-relaxed text-[#475569]">{section.text}</p>
+            </section>
+          ))}
+        </div>
+        <p className="mt-10 border-t border-slate-200 pt-6 text-base text-[#475569]">
+          Questions about your data? Write to{" "}
+          <a
+            href={`mailto:${email}`}
+            className="font-medium text-[#0055F5] underline underline-offset-4"
+          >
+            {email}
+          </a>
+          .
+        </p>
       </div>
-      <p className="mt-10 border-t border-slate-200 pt-6 text-base text-[#475569]">
-        Questions about your data? Write to{" "}
-        <a
-          href={`mailto:${SUPPORT_EMAIL}`}
-          className="font-medium text-[#0055F5] underline underline-offset-4"
-        >
-          {SUPPORT_EMAIL}
-        </a>
-        .
-      </p>
     </div>
-  </div>
-);
+  );
+};

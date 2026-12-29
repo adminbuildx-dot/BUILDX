@@ -5,9 +5,11 @@ import { JoinTeam } from "../components/landing/JoinTeam";
 import { ProjectShowcase } from "../components/landing/ProjectShowcase";
 import { Questions } from "../components/landing/Questions";
 import { SafeImage } from "../components/SafeImage";
+import { Highlighted, useContent } from "../lib/content-store";
 import { useSiteAccess } from "../lib/site-access";
 import type { AppRoute, NavigateOptions, Project } from "../types";
 
+const POINT_ICONS = [Box, Users, Zap];
 const primaryButton =
   "cursor-pointer rounded-xl bg-[#0055F5] px-6 py-3 text-[15px] font-bold text-white transition-colors hover:bg-[#0043B3]";
 
@@ -29,10 +31,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenProject,
 }) => {
   const { portalOpen, applicationsOpen } = useSiteAccess();
+  const { hero, order, projects: projectsSection } = useContent();
+  const sections = {
+    steps: <HowItWorks />,
+    projects: (
+      <ProjectShowcase
+        projects={projects}
+        loading={projectsLoading}
+        error={projectsError}
+        onRetry={onRetryProjects}
+        onOpen={onOpenProject}
+        onSeeAll={() => onNavigate("projects")}
+      />
+    ),
+    team: <JoinTeam />,
+    questions: <Questions />,
+  };
 
   return (
     <div className="bg-white text-[#0B1026]">
-      <section className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-b from-[#EDF5FE] via-[#F4F8FF] to-white">
+      <section
+        data-section="hero"
+        className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-b from-[#EDF5FE] via-[#F4F8FF] to-white"
+      >
         {/* Soft campus architectural wash on right half */}
         <div className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-30 lg:w-[60%] lg:opacity-45">
           <SafeImage
@@ -48,81 +69,58 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6">
             {/* Left Copy */}
             <div className="space-y-6 lg:col-span-6">
-              <h1 className="font-display text-[28px] leading-[1.15] font-extrabold tracking-tight text-[#0C1836] sm:text-[38px] lg:text-[34px] xl:text-[42px]">
-                <span className="whitespace-nowrap">Showcase • Collaborate</span>
-                <span className="hidden sm:inline"> •</span>
-                <br className="sm:hidden" /> Build
-                <br className="hidden sm:block" /> with{" "}
-                <span className="text-[#0055F5]">BuildX</span>
+              <h1 className="font-display text-[28px] leading-[1.15] font-extrabold tracking-tight text-balance text-[#0C1836] sm:text-[38px] lg:text-[36px] xl:text-[42px]">
+                <Highlighted text={hero.title} />
               </h1>
 
               <p className="max-w-[520px] text-[15px] leading-relaxed text-[#475569] sm:text-[17px]">
-                A college project hub to showcase student innovations, discover exciting projects,
-                collaborate with peers and get guidance from staff, all in one place.
+                {hero.text}
               </p>
 
               <div className="flex flex-wrap gap-3 pt-1">
-                {portalOpen ? (
+                {portalOpen && hero.signupLabel ? (
                   <button
                     type="button"
                     onClick={() => onNavigate("signup")}
                     className={primaryButton}
                   >
-                    Create your account
+                    {hero.signupLabel}
                   </button>
-                ) : applicationsOpen ? (
+                ) : applicationsOpen && hero.joinLabel ? (
                   <a href="/join?from=home-page" className={primaryButton}>
-                    Join the team
+                    {hero.joinLabel}
                   </a>
                 ) : null}
-                <button
-                  type="button"
-                  onClick={() => onNavigate("landing", { scrollToSection: "projects" })}
-                  className="cursor-pointer rounded-xl border border-[#0055F5]/50 bg-white px-6 py-3 text-[15px] font-bold text-[#0055F5] transition-colors hover:bg-[#F0F6FF]"
-                >
-                  See projects
-                </button>
+                {hero.projectsLabel ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      projectsSection.visible
+                        ? onNavigate("landing", { scrollToSection: "projects" })
+                        : onNavigate("projects")
+                    }
+                    className="cursor-pointer rounded-xl border border-[#0055F5]/50 bg-white px-6 py-3 text-[15px] font-bold text-[#0055F5] transition-colors hover:bg-[#F0F6FF]"
+                  >
+                    {hero.projectsLabel}
+                  </button>
+                ) : null}
               </div>
 
-              {/* Three Horizontal Pillars */}
-              <div className="flex flex-wrap items-center gap-5 pt-4 sm:gap-7">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EBF3FF] text-[#0055F5]">
-                    <Box className="h-5 w-5" />
-                  </div>
-                  <span className="font-display text-[13.5px] leading-tight font-bold text-[#0C1836]">
-                    Verified
-                    <br />
-                    Projects
-                  </span>
-                </div>
-
-                <div className="hidden h-8 w-px bg-slate-200/90 sm:block" />
-
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EBF3FF] text-[#0055F5]">
-                    <Users className="h-5 w-5" />
-                  </div>
-                  <span className="font-display text-[13.5px] leading-tight font-bold text-[#0C1836]">
-                    Student
-                    <br />
-                    Innovations
-                  </span>
-                </div>
-
-                <div className="hidden h-8 w-px bg-slate-200/90 sm:block" />
-
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EBF3FF] text-[#0055F5]">
-                    <Zap className="h-5 w-5" />
-                  </div>
-                  <span className="font-display text-[13.5px] leading-tight font-bold text-[#0C1836]">
-                    Guidance &amp;
-                    <br />
-                    Support
-                  </span>
-                </div>
-              </div>
+              <ul className="flex flex-wrap items-center gap-x-7 gap-y-4 pt-4">
+                {hero.points.map((point, index) => {
+                  const Icon = POINT_ICONS[index]!;
+                  return point.trim() ? (
+                    <li key={index} className="flex items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EBF3FF] text-[#0055F5]">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-display max-w-24 text-sm leading-tight font-bold text-[#0C1836]">
+                        {point}
+                      </span>
+                    </li>
+                  ) : null;
+                })}
+              </ul>
             </div>
 
             {/* Right Hero Illustration: Three Students + Directional Signpost */}
@@ -130,8 +128,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="relative flex w-full max-w-[590px] items-end justify-center lg:justify-start">
                 {/* Three Students Illustration */}
                 <SafeImage
-                  src="/assets/students-hero.png"
-                  alt="BuildX Student Innovators"
+                  src={hero.image}
+                  alt=""
                   className="relative z-10 -mb-6 max-h-[340px] w-[80%] object-contain drop-shadow-[0_14px_24px_rgba(12,24,54,0.16)] sm:w-[76%] lg:-mb-10"
                 />
 
@@ -143,34 +141,38 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                     {[
                       {
-                        label: "Projects",
+                        label: hero.signs[0] ?? "",
                         icon: Box,
                         tilt: "-rotate-3",
-                        onClick: () => onNavigate("landing", { scrollToSection: "projects" }),
+                        onClick: () =>
+                          projectsSection.visible
+                            ? onNavigate("landing", { scrollToSection: "projects" })
+                            : onNavigate("projects"),
                       },
                       {
-                        label: "Collaboration",
+                        label: hero.signs[1] ?? "",
                         icon: Users,
                         tilt: "rotate-1",
                         onClick: () => onNavigate("landing", { scrollToSection: "about" }),
                       },
                       {
-                        label: "Guidance",
+                        label: hero.signs[2] ?? "",
                         icon: Compass,
                         tilt: "-rotate-2",
                         onClick: () => onNavigate("landing", { scrollToSection: "contact" }),
                       },
                       {
-                        label: "Innovation",
+                        label: hero.signs[3] ?? "",
                         icon: Lightbulb,
                         tilt: "rotate-2",
                         onClick: () => onNavigate("projects"),
                       },
                     ].map((sign) => {
                       const Icon = sign.icon;
+                      if (!sign.label.trim()) return null;
                       return (
                         <button
-                          key={sign.label}
+                          key={sign.tilt}
                           type="button"
                           onClick={sign.onClick}
                           className={`relative z-10 ${sign.tilt} flex cursor-pointer items-center gap-2 rounded-xl border border-[#CFE0FC] bg-white/95 py-2 pr-5 pl-3 text-left shadow-[0_6px_16px_rgba(11,22,44,0.1)] backdrop-blur-xs transition-transform hover:scale-105`}
@@ -195,17 +197,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      <HowItWorks />
-      <ProjectShowcase
-        projects={projects}
-        loading={projectsLoading}
-        error={projectsError}
-        onRetry={onRetryProjects}
-        onOpen={onOpenProject}
-        onSeeAll={() => onNavigate("projects")}
-      />
-      <JoinTeam />
-      <Questions />
+      {order.map((id) => (
+        <React.Fragment key={id}>{sections[id]}</React.Fragment>
+      ))}
     </div>
   );
 };

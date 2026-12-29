@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OpeningCountdown } from "@/components/join/opening-countdown";
 import { PublicFrame } from "@/components/join/public-frame";
+import { WaitForOpening } from "@/components/join/wait-for-opening";
 import { Button } from "@/components/ui/button";
 import { getSiteAccess } from "@/lib/site-access/server";
 import { SUPPORT_EMAIL } from "@/lib/utils";
@@ -27,6 +28,7 @@ export default async function ClosedPage() {
 
   return (
     <PublicFrame>
+      <WaitForOpening />
       <div className="max-w-2xl space-y-8 sm:py-10">
         <div className="space-y-4">
           <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">

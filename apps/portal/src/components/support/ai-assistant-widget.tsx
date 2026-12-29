@@ -1,39 +1,30 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  AI_PORTAL_GUIDES,
-  AI_QUICK_PROMPTS,
-  extractAiReplyText,
-  type AiChatMessage,
-} from "@/lib/ai-assistant";
-import { useStudentStore } from "@/lib/student-store";
+import { AI_PORTAL_GUIDES, extractAiReplyText, type AiChatMessage } from "@/lib/ai-assistant";
 import { cn } from "@/lib/utils";
 import { Bot, Loader2, MessageCircle, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-function createWelcomeMessage(): AiChatMessage {
-  return {
-    id: "welcome-ai",
-    role: "assistant",
-    content:
-      "Hi! I am the BuildX AI Assistant. Ask me anything about uploading a project, checking or editing your projects, raising a support ticket, creating a team, or requesting mentor guidance.",
-    createdAt: new Date().toISOString(),
-  };
-}
+type Settings = { enabled: boolean; name: string; welcome: string; suggestions: string[] };
 
 export function AiAssistantWidget() {
-  const pathname = usePathname();
-  const { state } = useStudentStore();
+  const [settings, setSettings] = useState<Settings | null>(null);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [messages, setMessages] = useState<AiChatMessage[]>(() => [createWelcomeMessage()]);
+  const [messages, setMessages] = useState<AiChatMessage[]>([]);
 
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    void fetch("/api/ai-assistant")
+      .then((res) => (res.ok ? (res.json() as Promise<Settings>) : null))
+      .then(setSettings)
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (open) {
@@ -59,41 +50,26 @@ export function AiAssistantWidget() {
       createdAt: new Date().toISOString(),
     };
 
-    const nextHistory = [...messages, userMsg].filter((m) => !m.isError);
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setSending(true);
 
     try {
-      const res = await fetch("https://ai.buildxsvce.me", {
+      const res = await fetch("/api/ai-assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          question: trimmed,
           message: trimmed,
-          prompt: trimmed,
-          query: trimmed,
-          history: nextHistory.map((m) => ({ role: m.role, content: m.content })),
-          context: {
-            platform: "BuildX Student Portal",
-            currentPath: pathname,
-            studentName: state.viewer.fullName,
-          },
+          history: messages
+            .filter((m) => !m.isError)
+            .map((m) => ({ role: m.role, content: m.content })),
         }),
       });
-
-      const rawResponse = await res.text();
-      let data: unknown = rawResponse;
-      try {
-        data = JSON.parse(rawResponse);
-      } catch {
-        // Plain-text responses are supported by extractAiReplyText.
-      }
-      const reply = extractAiReplyText(data);
-      const error =
-        data && typeof data === "object" && "error" in data && typeof data.error === "string"
-          ? data.error
-          : null;
+      const data = (await res.json().catch(() => null)) as {
+        reply?: string;
+        error?: string;
+      } | null;
+      const reply = data?.reply;
 
       if (res.ok && reply) {
         setMessages((prev) => [
@@ -114,9 +90,7 @@ export function AiAssistantWidget() {
           id: `ai-err-${crypto.randomUUID()}`,
           role: "assistant",
           isError: true,
-          content:
-            error ||
-            `Could not reach ai.buildxsvce.me${res.status ? ` (status ${res.status})` : ""}. Please try again in a moment or use the quick links below.`,
+          content: data?.error ?? "No answer came back. Please try again.",
           createdAt: new Date().toISOString(),
         },
       ]);
@@ -127,8 +101,7 @@ export function AiAssistantWidget() {
           id: `ai-err-${crypto.randomUUID()}`,
           role: "assistant",
           isError: true,
-          content:
-            "Network error while contacting ai.buildxsvce.me. Check your connection or use the quick links below.",
+          content: "The assistant could not be reached. Check your connection.",
           createdAt: new Date().toISOString(),
         },
       ]);
@@ -137,12 +110,14 @@ export function AiAssistantWidget() {
     }
   };
 
+  if (!settings?.enabled) return null;
+
   return (
     <>
       {open ? (
         <section
           role="dialog"
-          aria-label="BuildX AI Assistant"
+          aria-label={settings.name}
           className="bg-card border-border fixed right-4 bottom-20 z-50 flex h-[min(540px,calc(100svh-6.5rem))] w-[calc(100vw-2rem)] max-w-[390px] flex-col overflow-hidden rounded-2xl border shadow-2xl sm:right-5"
         >
           {/* Header */}
@@ -152,8 +127,7 @@ export function AiAssistantWidget() {
                 <Bot className="size-5" aria-hidden />
               </div>
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-bold">BuildX AI Assistant</h2>
-                <p className="truncate text-[11px] text-white/80">Powered by ai.buildxsvce.me</p>
+                <h2 className="truncate text-sm font-bold">{settings.name}</h2>
               </div>
             </div>
 
@@ -162,7 +136,7 @@ export function AiAssistantWidget() {
                 type="button"
                 aria-label="Reset conversation"
                 title="New conversation"
-                onClick={() => setMessages([createWelcomeMessage()])}
+                onClick={() => setMessages([])}
                 className="inline-flex size-8 items-center justify-center rounded-lg text-white/85 transition hover:bg-white/15 hover:text-white"
               >
                 <RotateCcw className="size-4" aria-hidden />
@@ -180,6 +154,9 @@ export function AiAssistantWidget() {
 
           {/* Conversation */}
           <div className="bg-muted/20 flex-1 space-y-3 overflow-y-auto p-3.5">
+            {settings.welcome ? (
+              <p className="text-sm leading-relaxed whitespace-pre-wrap">{settings.welcome}</p>
+            ) : null}
             {messages.map((msg) => {
               const isUser = msg.role === "user";
               return (
@@ -217,13 +194,13 @@ export function AiAssistantWidget() {
               );
             })}
 
-            {messages.length <= 1 && !sending ? (
+            {messages.length === 0 && !sending ? (
               <div className="space-y-2 pt-1">
                 <p className="text-muted-foreground flex items-center gap-1 text-[11px] font-medium">
                   <Sparkles className="size-3" aria-hidden /> Suggested questions
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {AI_QUICK_PROMPTS.map((prompt) => (
+                  {settings.suggestions.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
@@ -241,7 +218,7 @@ export function AiAssistantWidget() {
               <div className="flex items-start">
                 <div className="bg-card border-border text-muted-foreground inline-flex items-center gap-2 rounded-2xl rounded-bl-xs border px-3.5 py-2.5 text-xs">
                   <Loader2 className="text-accent-brand size-3.5 animate-spin" aria-hidden />
-                  Analyzing with ai.buildxsvce.me...
+                  Thinking
                 </div>
               </div>
             ) : null}
@@ -268,8 +245,8 @@ export function AiAssistantWidget() {
                   void sendQuestion(input);
                 }
               }}
-              placeholder="Ask how to upload, edit, create teams..."
-              aria-label="Ask BuildX AI Assistant"
+              placeholder="Ask a question"
+              aria-label="Your question"
               disabled={sending}
               className="border-input bg-muted/30 placeholder:text-muted-foreground focus-visible:ring-ring max-h-24 min-h-9 flex-1 resize-none rounded-xl border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
             />
@@ -294,7 +271,7 @@ export function AiAssistantWidget() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label={open ? "Close BuildX AI Assistant" : "Open BuildX AI Assistant"}
+        aria-label={open ? "Close the assistant" : `Open ${settings.name}`}
         aria-expanded={open}
         className="bg-accent-brand hover:bg-brand-strong focus-visible:ring-ring fixed right-5 bottom-5 z-50 flex size-13 items-center justify-center rounded-full text-white shadow-xl transition hover:scale-105 focus-visible:ring-2 focus-visible:outline-none"
       >
