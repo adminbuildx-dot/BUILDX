@@ -2,13 +2,15 @@ import { randomInt } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse, after } from "next/server";
 import { loadBranding } from "@/lib/branding";
-import { cleanJoinInput, validateJoinInput } from "@/lib/join";
+import { CONSENT_ERROR, cleanSource } from "@/lib/join";
 import {
   applicantMessage,
   loadMailSettings,
   sendMessage,
   type JoinReceipt,
 } from "@/lib/join-email";
+import { checkValues, cleanValues, toAnswers } from "@/lib/join-fields";
+import { loadRoleForms } from "@/lib/join-form-server";
 import { DEVICE_COOKIE, createManageToken, fingerprint, isDeviceId } from "@/lib/join-identity";
 import { getSiteAccess } from "@/lib/site-access/server";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/config";
@@ -48,7 +50,7 @@ export async function POST(request: Request) {
   }
 
   const raw = await request.text();
-  if (raw.length > 8_000) return refuse(413, "The application is too long.");
+  if (raw.length > 60_000) return refuse(413, "The application is too long.");
   let body: Record<string, unknown>;
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -60,10 +62,6 @@ export async function POST(request: Request) {
 
   // Hidden field that people never see. Automated form fillers usually complete it.
   if (body.website) return refuse(400, "The application could not be sent.");
-
-  const input = cleanJoinInput(body);
-  const errors = validateJoinInput(input);
-  if (Object.keys(errors).length > 0) return refuse(400, "Please check the marked fields.", errors);
 
   if (!(await getSiteAccess()).applicationsOpen) {
     return refuse(403, "Applications are closed right now.");
@@ -77,12 +75,26 @@ export async function POST(request: Request) {
 
   const { data: role } = await admin
     .from("buildx_join_roles")
-    .select("id, title, is_open, closes_at")
-    .eq("code", input.roleCode)
+    .select("id, code, title, is_open, closes_at, form_fields")
+    .eq(
+      "code",
+      String(body.roleCode ?? "")
+        .toUpperCase()
+        .slice(0, 24),
+    )
     .maybeSingle();
   if (!role || !role.is_open || (role.closes_at && new Date(role.closes_at) <= new Date())) {
     return refuse(409, "This role is no longer taking applications.");
   }
+
+  const fields = (await loadRoleForms(admin))(role.form_fields);
+  const values = cleanValues(fields, body.values);
+  const errors = checkValues(fields, values);
+  if (body.consent !== true) errors.consent = CONSENT_ERROR;
+  if (Object.keys(errors).length > 0) return refuse(400, "Please check the marked fields.", errors);
+  const text = (id: string) => (typeof values[id] === "string" ? values[id] : "");
+  const departmentCode = text("department").split(" · ")[0]!.slice(0, 20);
+  const year = /^[1-4]/.exec(text("year"))?.[0] ?? (text("year") === "Graduate" ? "5" : "");
 
   const address = request.headers.get("x-real-ip") ?? "unknown";
   const ipHash = fingerprint("address", address);
@@ -103,16 +115,14 @@ export async function POST(request: Request) {
       manage_token_hash: fingerprint("token", token),
       device_hash: fingerprint("device", deviceId),
       role_id: role.id,
-      full_name: input.fullName,
-      email: input.email,
-      phone: input.phone,
-      roll_number: input.rollNumber,
-      department_code: input.departmentCode,
-      study_year: input.studyYear ? Number(input.studyYear) : null,
-      skills: input.skills,
-      work_url: input.workUrl,
-      motivation: input.motivation,
-      source: input.source,
+      full_name: text("fullName"),
+      email: text("email"),
+      phone: text("phone"),
+      roll_number: text("rollNumber"),
+      department_code: departmentCode,
+      study_year: year ? Number(year) : null,
+      answers: toAnswers(fields, values),
+      source: cleanSource(body.source),
       ip_hash: ipHash,
     })
     .select("id")
@@ -126,14 +136,14 @@ export async function POST(request: Request) {
     return refuse(500, "Your application could not be saved. Please try again.");
   }
   const receipt: JoinReceipt = {
-    fullName: input.fullName,
-    email: input.email,
-    phone: input.phone,
-    rollNumber: input.rollNumber,
-    department: input.departmentCode,
-    year: input.studyYear,
+    fullName: text("fullName"),
+    email: text("email"),
+    phone: text("phone"),
+    rollNumber: text("rollNumber"),
+    department: departmentCode,
+    year: text("year"),
     roleTitle: role.title,
-    roleCode: input.roleCode,
+    roleCode: role.code,
     reference,
   };
   // The applicant sees the result straight away; the one email they get follows.

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
 import { Copy, Download, Pencil, Plus, QrCode, RefreshCw } from "lucide-react";
+import { RoleEditor } from "@/components/applications/RoleEditor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -20,35 +21,15 @@ import {
   APPLICATION_STAGES,
   joinLink,
   stageLabel,
-  suggestRoleCode,
   type ApplicationStage,
   type JoinApplicationRecord,
   type JoinRoleRecord,
 } from "@/lib/applications";
-import { istDate, istTime, istToUtcIso } from "@/lib/ist";
+import { istDate, istTime } from "@/lib/ist";
 
 const selectClass =
   "h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-800 focus-visible:outline-2 focus-visible:outline-[var(--bx-accent)]/40";
 const SHOWN = 100;
-
-type RoleForm = {
-  id?: string;
-  code: string;
-  codeEdited: boolean;
-  title: string;
-  summary: string;
-  closesOn: string;
-  isOpen: boolean;
-};
-
-const emptyRole: RoleForm = {
-  code: "",
-  codeEdited: false,
-  title: "",
-  summary: "",
-  closesOn: "",
-  isOpen: true,
-};
 
 const roleIsOpen = (role: JoinRoleRecord) =>
   role.isOpen && (!role.closesAt || new Date(role.closesAt) > new Date());
@@ -65,7 +46,7 @@ export default function ApplicationsPage() {
   const [roleId, setRoleId] = useState("all");
   const [source, setSource] = useState("all");
   const [selected, setSelected] = useState<JoinApplicationRecord | null>(null);
-  const [roleForm, setRoleForm] = useState<RoleForm | null>(null);
+  const [roleForm, setRoleForm] = useState<JoinRoleRecord | "new" | null>(null);
   const [sharing, setSharing] = useState<JoinRoleRecord | null>(null);
   const [shareSource, setShareSource] = useState("");
   const [qr, setQr] = useState("");
@@ -121,7 +102,14 @@ export default function ApplicationsPage() {
         (roleId === "all" || item.roleId === roleId) &&
         (source === "all" || item.source === source) &&
         (!text ||
-          [item.fullName, item.email, item.phone, item.rollNumber, item.reference, item.skills]
+          [
+            item.fullName,
+            item.email,
+            item.phone,
+            item.rollNumber,
+            item.reference,
+            ...item.answers.map((answer) => answer.value),
+          ]
             .join(" ")
             .toLowerCase()
             .includes(text)),
@@ -152,20 +140,21 @@ export default function ApplicationsPage() {
     }
   };
 
-  const saveRole = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!roleForm) return;
-    const payload = {
-      type: "role",
-      id: roleForm.id,
-      code: roleForm.code,
-      title: roleForm.title,
-      summary: roleForm.summary,
-      isOpen: roleForm.isOpen,
-      closesAt: roleForm.closesOn ? istToUtcIso(roleForm.closesOn, "23:59") : null,
-    };
-    if (await request(roleForm.id ? "PATCH" : "POST", payload)) {
-      showToast(roleForm.id ? "Role saved." : `Role ${roleForm.code.toUpperCase()} created.`);
+  const saveRole = async (payload: object) => {
+    const isNew = roleForm === "new";
+    const saved = await request(isNew ? "POST" : "PATCH", payload);
+    if (saved) {
+      showToast(isNew ? "Role created. Share it when you are ready." : "Role saved.");
+      setRoleForm(null);
+    }
+    return saved;
+  };
+
+  const deleteRole = async () => {
+    if (!roleForm || roleForm === "new") return;
+    if (!window.confirm(`Permanently delete ${roleForm.title} (${roleForm.code})?`)) return;
+    if (await request("DELETE", null, `/api/applications?role=${roleForm.id}`)) {
+      showToast("Role deleted.");
       setRoleForm(null);
     }
   };
@@ -210,6 +199,22 @@ export default function ApplicationsPage() {
     }
   };
 
+  if (roleForm) {
+    return (
+      <RoleEditor
+        role={roleForm === "new" ? null : roleForm}
+        roles={roles}
+        applicants={
+          roleForm === "new" ? 0 : applications.filter((item) => item.roleId === roleForm.id).length
+        }
+        busy={busy}
+        onSave={saveRole}
+        onDelete={deleteRole}
+        onClose={() => setRoleForm(null)}
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       <PageHeroBanner
@@ -232,7 +237,7 @@ export default function ApplicationsPage() {
               className="gap-1.5"
               onClick={() => {
                 setTab("roles");
-                setRoleForm(emptyRole);
+                setRoleForm("new");
               }}
             >
               <Plus className="h-3.5 w-3.5" /> New role
@@ -441,17 +446,7 @@ export default function ApplicationsPage() {
                       size="sm"
                       variant="outline"
                       className="gap-1.5"
-                      onClick={() =>
-                        setRoleForm({
-                          id: role.id,
-                          code: role.code,
-                          codeEdited: true,
-                          title: role.title,
-                          summary: role.summary,
-                          closesOn: role.closesAt ? istDate(role.closesAt) : "",
-                          isOpen: role.isOpen,
-                        })
-                      }
+                      onClick={() => setRoleForm(role)}
                     >
                       <Pencil className="h-3.5 w-3.5" /> Edit
                     </Button>
@@ -470,90 +465,6 @@ export default function ApplicationsPage() {
           </CardContent>
         </Card>
       )}
-
-      <Dialog open={Boolean(roleForm)} onOpenChange={(open) => !open && setRoleForm(null)}>
-        <DialogContent>
-          {roleForm ? (
-            <form onSubmit={saveRole} className="space-y-4">
-              <DialogHeader>
-                <DialogTitle>{roleForm.id ? `Edit ${roleForm.code}` : "New role"}</DialogTitle>
-                <DialogDescription>
-                  The code goes in the link and on slides. It cannot change after the role is
-                  created, so printed QR codes keep working.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-1.5">
-                <Label htmlFor="role-title">Title</Label>
-                <Input
-                  id="role-title"
-                  required
-                  minLength={3}
-                  maxLength={80}
-                  placeholder="Web Developer"
-                  value={roleForm.title}
-                  onChange={(event) =>
-                    setRoleForm({
-                      ...roleForm,
-                      title: event.target.value,
-                      code: roleForm.codeEdited
-                        ? roleForm.code
-                        : suggestRoleCode(event.target.value),
-                    })
-                  }
-                />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="role-code">Code</Label>
-                  <Input
-                    id="role-code"
-                    required
-                    disabled={Boolean(roleForm.id)}
-                    placeholder="BX-WEB"
-                    className="font-mono uppercase"
-                    value={roleForm.code}
-                    onChange={(event) =>
-                      setRoleForm({
-                        ...roleForm,
-                        code: event.target.value.toUpperCase(),
-                        codeEdited: true,
-                      })
-                    }
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="role-closes">Last day to apply (optional)</Label>
-                  <Input
-                    id="role-closes"
-                    type="date"
-                    value={roleForm.closesOn}
-                    onChange={(event) => setRoleForm({ ...roleForm, closesOn: event.target.value })}
-                  />
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="role-summary">Description</Label>
-                <Textarea
-                  id="role-summary"
-                  rows={4}
-                  maxLength={1200}
-                  placeholder="What they will do, and what helps them do it well."
-                  value={roleForm.summary}
-                  onChange={(event) => setRoleForm({ ...roleForm, summary: event.target.value })}
-                />
-              </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setRoleForm(null)}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={busy}>
-                  {roleForm.id ? "Save role" : "Create role"}
-                </Button>
-              </DialogFooter>
-            </form>
-          ) : null}
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={Boolean(sharing)} onOpenChange={(open) => !open && setSharing(null)}>
         <DialogContent>
@@ -636,36 +547,28 @@ export default function ApplicationsPage() {
                 </dd>
                 <dt className="text-slate-500">Roll number</dt>
                 <dd>{selected.rollNumber || "Not given"}</dd>
-                <dt className="text-slate-500">Department</dt>
-                <dd>
-                  {[selected.departmentCode, selected.studyYear ? `Year ${selected.studyYear}` : ""]
-                    .filter(Boolean)
-                    .join(", ") || "Not given"}
-                </dd>
-                <dt className="text-slate-500">Skills</dt>
-                <dd>{selected.skills || "Not given"}</dd>
-                <dt className="text-slate-500">Work</dt>
-                <dd className="break-all">
-                  {/^https?:\/\//.test(selected.workUrl) ? (
-                    <a
-                      className="underline"
-                      href={selected.workUrl}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                    >
-                      {selected.workUrl}
-                    </a>
-                  ) : (
-                    "Not given"
-                  )}
-                </dd>
               </dl>
-              <div className="border-t border-slate-100 pt-3">
-                <p className="text-xs text-slate-500">Why they want to join</p>
-                <p className="mt-1 text-sm whitespace-pre-wrap text-slate-800">
-                  {selected.motivation}
-                </p>
-              </div>
+              <dl className="space-y-3 border-t border-slate-100 pt-3">
+                {selected.answers.map((answer) => (
+                  <div key={answer.id}>
+                    <dt className="text-xs text-slate-500">{answer.label}</dt>
+                    <dd className="mt-0.5 text-sm break-words whitespace-pre-wrap text-slate-800">
+                      {/^https?:\/\/\S+$/.test(answer.value) ? (
+                        <a
+                          className="underline"
+                          href={answer.value}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                        >
+                          {answer.value}
+                        </a>
+                      ) : (
+                        answer.value
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
               <div className="space-y-1.5">
                 <Label htmlFor="app-stage">Stage</Label>
                 <select

@@ -1,4 +1,5 @@
 import { formatCsv } from "@/lib/analytics";
+import type { JoinAnswer, JoinField } from "@/lib/join-fields";
 
 export const APPLICATION_STAGES = [
   { id: "new", label: "New" },
@@ -16,6 +17,8 @@ export interface JoinRoleRecord {
   title: string;
   summary: string;
   isOpen: boolean;
+  /** Null means the standard form. */
+  fields: JoinField[] | null;
   closesAt: string | null;
   createdAt: string;
 }
@@ -32,9 +35,7 @@ export interface JoinApplicationRecord {
   rollNumber: string;
   departmentCode: string;
   studyYear: number | null;
-  skills: string;
-  workUrl: string;
-  motivation: string;
+  answers: JoinAnswer[];
   source: string;
   stage: ApplicationStage;
   staffNotes: string;
@@ -69,6 +70,8 @@ export function joinLink(code: string, source: string): string {
 }
 
 export function applicationsCsv(rows: JoinApplicationRecord[]): string {
+  // One column per question. Roles that ask the same question share a column.
+  const questions = [...new Set(rows.flatMap((row) => row.answers.map((item) => item.label)))];
   const header = [
     "Reference",
     "Applied at",
@@ -80,11 +83,7 @@ export function applicationsCsv(rows: JoinApplicationRecord[]): string {
     "Email confirmed",
     "Phone",
     "Roll number",
-    "Department",
-    "Year",
-    "Skills",
-    "Work link",
-    "Why they want to join",
+    ...questions,
     "Source",
     "Staff notes",
   ];
@@ -99,11 +98,7 @@ export function applicationsCsv(rows: JoinApplicationRecord[]): string {
     row.emailState,
     row.phone,
     row.rollNumber,
-    row.departmentCode,
-    row.studyYear ?? "",
-    row.skills,
-    row.workUrl,
-    row.motivation,
+    ...questions.map((label) => row.answers.find((item) => item.label === label)?.value ?? ""),
     row.source,
     row.staffNotes,
   ]);

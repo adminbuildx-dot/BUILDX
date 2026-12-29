@@ -46,9 +46,7 @@ test("role codes, links and exports are safe", () => {
       rollNumber: "",
       departmentCode: "",
       studyYear: null,
-      skills: "",
-      workUrl: "",
-      motivation: "line one\nline two",
+      answers: [{ id: "q1", label: "Why?", value: "=1+1" }],
       source: "",
       stage: "new",
       staffNotes: "",
@@ -57,6 +55,7 @@ test("role codes, links and exports are safe", () => {
     },
   ]);
   assert.ok(csv.includes(`"'=HYPERLINK(""x"")"`));
+  assert.ok(csv.split("\n")[0].includes("Why?") && csv.includes("'=1+1"));
 });
 
 test("only the right staff see launch controls and applications", () => {

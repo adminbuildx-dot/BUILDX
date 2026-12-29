@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { JoinForm } from "@/components/join/join-form";
 import { PublicFrame } from "@/components/join/public-frame";
 import { cleanSource, type JoinRole } from "@/lib/join";
+import { loadRoleForms } from "@/lib/join-form-server";
 import { DEVICE_COOKIE, fingerprint, isDeviceId } from "@/lib/join-identity";
 import { getSiteAccess } from "@/lib/site-access/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/server";
@@ -23,22 +24,25 @@ export default async function JoinPage({
   const [{ code }, { from }, access] = await Promise.all([params, searchParams, getSiteAccess()]);
   const admin = createAdminSupabaseClient();
   let roles: JoinRole[] = [];
-  let departments: { code: string; name: string }[] = [];
 
   if (admin && access.applicationsOpen) {
-    const [roleRows, departmentRows] = await Promise.all([
+    const [roleRows, formFor] = await Promise.all([
       admin
         .from("buildx_join_roles")
-        .select("code, title, summary, closes_at")
+        .select("code, title, summary, closes_at, form_fields")
         .eq("is_open", true)
         .order("created_at"),
-      admin.from("departments").select("code, name").order("code"),
+      loadRoleForms(admin),
     ]);
     const now = new Date();
     roles = (roleRows.data ?? [])
       .filter((role) => !role.closes_at || new Date(role.closes_at) > now)
-      .map(({ code: roleCode, title, summary }) => ({ code: roleCode, title, summary }));
-    departments = (departmentRows.data ?? []).filter((row) => row.code && row.name);
+      .map((role) => ({
+        code: role.code,
+        title: role.title,
+        summary: role.summary,
+        fields: formFor(role.form_fields),
+      }));
   }
 
   const deviceId = (await cookies()).get(DEVICE_COOKIE)?.value;
@@ -79,7 +83,6 @@ export default async function JoinPage({
       ) : (
         <JoinForm
           roles={roles}
-          departments={departments}
           initialCode={matched ? requested : roles.length === 1 ? roles[0]!.code : ""}
           closedCode={requested && !matched ? requested : ""}
           source={cleanSource(Array.isArray(from) ? from[0] : from)}

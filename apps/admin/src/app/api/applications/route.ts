@@ -8,6 +8,7 @@ import {
   type JoinApplicationRecord,
   type JoinRoleRecord,
 } from "@/lib/applications";
+import { readFields, type JoinAnswer } from "@/lib/join-fields";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import type { RoleId } from "@/types/buildx";
 
@@ -20,12 +21,18 @@ const fail = (error: string, status = 400) => NextResponse.json({ error }, { sta
 
 type Row = Record<string, unknown>;
 
+function savedFields(raw: unknown): JoinRoleRecord["fields"] {
+  const result = raw ? readFields(raw) : null;
+  return result?.ok ? result.fields : null;
+}
+
 const toRole = (row: Row): JoinRoleRecord => ({
   id: String(row.id),
   code: String(row.code),
   title: String(row.title),
   summary: String(row.summary ?? ""),
   isOpen: row.is_open === true,
+  fields: savedFields(row.form_fields),
   closesAt: (row.closes_at as string | null) ?? null,
   createdAt: String(row.created_at),
 });
@@ -44,9 +51,7 @@ function toApplication(row: Row, roles: Map<string, JoinRoleRecord>): JoinApplic
     rollNumber: String(row.roll_number ?? ""),
     departmentCode: String(row.department_code ?? ""),
     studyYear: (row.study_year as number | null) ?? null,
-    skills: String(row.skills ?? ""),
-    workUrl: String(row.work_url ?? ""),
-    motivation: String(row.motivation),
+    answers: Array.isArray(row.answers) ? (row.answers as JoinAnswer[]) : [],
     source: String(row.source ?? ""),
     stage: isApplicationStage(row.stage) ? row.stage : "new",
     staffNotes: String(row.staff_notes ?? ""),
@@ -121,11 +126,15 @@ function readRole(body: Row) {
   if (title.length < 3 || title.length > 80) return "Enter a role title of 3 to 80 characters.";
   if (summary.length > 1200) return "Keep the description under 1,200 characters.";
   if (closesAt && Number.isNaN(closesAt.getTime())) return "Enter a valid closing date.";
+  // Opening or closing a role from the list leaves its form as it is.
+  const form = body.fields ? readFields(body.fields) : null;
+  if (form && !form.ok) return form.error;
   return {
     title,
     summary,
     is_open: body.isOpen !== false,
     closes_at: closesAt?.toISOString() ?? null,
+    ...(form ? { form_fields: form.fields } : {}),
   };
 }
 
@@ -165,12 +174,30 @@ export async function PATCH(req: NextRequest) {
   if (body.type === "role") {
     const role = readRole(body);
     if (typeof role === "string") return fail(role);
+    const code = String(body.code ?? "")
+      .trim()
+      .toUpperCase();
+    const { data: current } = await db()
+      .from("buildx_join_roles")
+      .select("code")
+      .eq("id", id)
+      .maybeSingle();
+    if (!current) return fail("The role was not found.", 404);
+    if (code && code !== current.code) {
+      if (!ROLE_CODE_PATTERN.test(code)) return fail("Use a code like BX-WEB or BX-WEB-02.");
+      const { count } = await db()
+        .from("buildx_join_applications")
+        .select("id", { count: "exact", head: true })
+        .eq("role_id", id);
+      if (count !== 0) return fail("The code is fixed once someone has applied.", 409);
+    }
     const { data, error } = await db()
       .from("buildx_join_roles")
-      .update(role)
+      .update({ ...role, code: code || current.code })
       .eq("id", id)
       .select("*")
       .maybeSingle();
+    if (error?.code === "23505") return fail(`${code} is already used by another role.`, 409);
     if (error || !data) return fail("The role could not be saved.", error ? 500 : 404);
     await audit(auth.user.id, `Updated team role ${data.code}.`, "buildx_join_roles", id);
     return NextResponse.json({ role: toRole(data as Row) });
@@ -199,10 +226,27 @@ export async function PATCH(req: NextRequest) {
   return NextResponse.json({ ok: true });
 }
 
-/** Permanently removes one application, for example when the applicant asks. */
+/** Permanently removes one application, or a role nobody has applied for. */
 export async function DELETE(req: NextRequest) {
   const auth = await requireAuth(req, { requireOrigin: true, allowedRoles: ["super_admin"] });
   if (auth.errorResponse) return auth.errorResponse;
+  const roleId = req.nextUrl.searchParams.get("role");
+  if (roleId) {
+    if (!/^[0-9a-f-]{36}$/i.test(roleId)) return fail("The role was not found.", 404);
+    // The database refuses this while the role still has applications.
+    const { data, error } = await db()
+      .from("buildx_join_roles")
+      .delete()
+      .eq("id", roleId)
+      .select("code")
+      .maybeSingle();
+    if (error?.code === "23503") {
+      return fail("People have applied for this role, so close it instead.", 409);
+    }
+    if (error || !data) return fail("The role could not be deleted.", error ? 500 : 404);
+    await audit(auth.user.id, `Deleted team role ${data.code}.`, "buildx_join_roles", roleId);
+    return NextResponse.json({ ok: true });
+  }
   const id = req.nextUrl.searchParams.get("id") ?? "";
   if (!/^[0-9a-f-]{36}$/i.test(id)) return fail("The application was not found.", 404);
   const { data, error } = await db()
