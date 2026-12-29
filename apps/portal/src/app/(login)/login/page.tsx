@@ -317,9 +317,6 @@ export default function LoginPage() {
           )}
           Continue with Google
         </Button>
-        <p className="text-muted-foreground text-center text-xs">
-          Only official SVCE college email accounts are permitted.
-        </p>
       </div>
 
       <p className="text-muted-foreground pt-1 text-center text-sm">
