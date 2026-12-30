@@ -62,6 +62,12 @@ export function isAlwaysAvailable(pathname: string): boolean {
   ].some((base) => matches(pathname, base));
 }
 
+/** Where visitors go while the portal is closed: the registration form, if it is taking answers. */
+export function closedDestination(pathname: string, access: SiteAccess): string {
+  if (!access.applicationsOpen) return "/closed";
+  return pathname === "/signup" ? "/join?from=signup" : "/join?from=login";
+}
+
 export function decideAccess(pathname: string, access: SiteAccess): AccessDecision {
   if (isAlwaysAvailable(pathname)) return { kind: "allow" };
   const isApi = matches(pathname, "/api");
@@ -75,7 +81,7 @@ export function decideAccess(pathname: string, access: SiteAccess): AccessDecisi
           closed: true,
           message: access.title || "The student portal is closed right now.",
         }
-      : { kind: "redirect", to: "/closed" };
+      : { kind: "redirect", to: closedDestination(pathname, access) };
   }
   if (!access.signupsOpen) {
     if (pathname === "/signup") return { kind: "redirect", to: "/login?error=signups_closed" };

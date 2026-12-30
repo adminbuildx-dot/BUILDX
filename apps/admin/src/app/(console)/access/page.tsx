@@ -19,7 +19,7 @@ const SWITCHES: { key: SwitchKey; label: string; on: string; off: string }[] = [
     key: "portalOpen",
     label: "Student portal",
     on: "Students can sign in and use the portal.",
-    off: "Every student sees the holding page. Sign-in, sign-up and the portal are closed.",
+    off: "Every student is sent to the registration form. If applications are closed, they see the holding page.",
   },
   {
     key: "signupsOpen",
@@ -143,7 +143,7 @@ export default function LaunchControlsPage() {
     if (
       closing &&
       !window.confirm(
-        "Close the student portal? Everyone using it now will be moved to the holding page within a few seconds.",
+        "Close the student portal? Everyone using it now will be moved to the registration form.",
       )
     ) {
       return;

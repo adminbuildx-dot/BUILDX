@@ -323,7 +323,7 @@ async function fetchPortalMeAndCommit() {
     if (data.closed) {
       // Staff closed the portal while this page was open.
       if (!/^\/(closed|join)(\/|$)/.test(window.location.pathname)) {
-        window.location.replace("/closed");
+        window.location.replace("/");
       }
       return;
     }

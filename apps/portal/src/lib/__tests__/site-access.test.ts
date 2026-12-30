@@ -15,9 +15,12 @@ import { OPEN_ACCESS, decideAccess } from "../site-access/types";
 
 const closed = { ...OPEN_ACCESS, portalOpen: false, signupsOpen: false };
 
-test("a closed portal sends pages to the holding page and refuses endpoints", () => {
+test("a closed portal sends pages to the form and refuses endpoints", () => {
+  const full = { ...closed, applicationsOpen: false };
   for (const path of ["/", "/login", "/signup", "/auth/google", "/projects/new"]) {
-    assert.deepEqual(decideAccess(path, closed), { kind: "redirect", to: "/closed" });
+    const from = path === "/signup" ? "signup" : "login";
+    assert.deepEqual(decideAccess(path, closed), { kind: "redirect", to: `/join?from=${from}` });
+    assert.deepEqual(decideAccess(path, full), { kind: "redirect", to: "/closed" });
   }
   for (const path of ["/api/auth/login", "/api/portal/me", "/api/portal/action", "/api"]) {
     const decision = decideAccess(path, closed);
