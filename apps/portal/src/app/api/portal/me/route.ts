@@ -11,6 +11,7 @@ import {
   DEFAULT_NOTIFICATION_PREFS,
   GUILD_DOMAINS,
 } from "@/lib/portal-constants";
+import { needsDetails, readDetails } from "@/lib/student-details";
 import { normalizeEducationEntries } from "@/lib/profile-details";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createAdminSupabaseClient, createServerSupabaseClient } from "@/lib/supabase/server";
@@ -251,6 +252,16 @@ export async function GET() {
       return { id: code, code, name };
     })
     .filter((d) => Boolean(d.code));
+  if (needsDetails(p)) {
+    // Nothing else is sent until the student has said who they are.
+    return NextResponse.json({
+      configured: true,
+      authenticated: true,
+      viewer,
+      departments,
+      detailsNeeded: readDetails(p),
+    });
+  }
   const deptNameByCode = new Map(departments.map((d) => [d.code, d.name]));
   const admin = createAdminSupabaseClient();
   let peerRows = peersRes.data ?? [];

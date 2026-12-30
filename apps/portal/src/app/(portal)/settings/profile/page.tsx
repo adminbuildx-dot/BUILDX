@@ -9,7 +9,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FormField } from "@/components/ui/form-field";
 import { Input, Textarea } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
-import { joinNameParts, splitFullName, validatePhoneNumber } from "@/lib/auth-config";
+import {
+  STUDY_YEAR_OPTIONS,
+  joinNameParts,
+  splitFullName,
+  validatePhoneNumber,
+} from "@/lib/auth-config";
 import {
   addSkillName,
   formatEducationBatch,
@@ -150,6 +155,7 @@ function EditProfileForm() {
   const [departmentCode, setDepartmentCode] = useState(
     viewer.departmentCode || taxonomy.departments[0]?.code || "CSE",
   );
+  const [studyYear, setStudyYear] = useState(viewer.studyYear ?? 0);
   const [bio, setBio] = useState(viewer.bio ?? "");
   const [avatarUrl, setAvatarUrl] = useState(viewer.avatarUrl ?? "");
   const [avatarUploading, setAvatarUploading] = useState(false);
@@ -188,6 +194,7 @@ function EditProfileForm() {
       viewer.rollNumber,
       viewer.phone,
       viewer.departmentCode,
+      viewer.studyYear,
       viewer.bio,
       viewer.avatarUrl,
       viewer.githubUrl,
@@ -207,6 +214,7 @@ function EditProfileForm() {
     setRollNumber(viewer.rollNumber ?? "");
     setPhone(viewer.phone ?? "");
     setDepartmentCode(viewer.departmentCode || taxonomy.departments[0]?.code || "CSE");
+    setStudyYear(viewer.studyYear ?? 0);
     setBio(viewer.bio ?? "");
     setAvatarUrl(viewer.avatarUrl ?? "");
     setGithubUrl(viewer.githubUrl ?? "");
@@ -367,6 +375,7 @@ function EditProfileForm() {
               rollNumber: rollNumber.trim(),
               phone: phone.trim() || null,
               departmentCode,
+              ...(studyYear ? { studyYear } : {}),
               bio: bio.trim(),
               avatarUrl: avatarUrl || null,
               githubUrl: githubUrl.trim(),
@@ -470,7 +479,7 @@ function EditProfileForm() {
               </FormField>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
               <FormField label="Contact Number" htmlFor="ep-phone">
                 <Input
                   id="ep-phone"
@@ -491,6 +500,21 @@ function EditProfileForm() {
                   {taxonomy.departments.map((d) => (
                     <option key={d.code} value={d.code}>
                       {d.code} — {d.name}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+              <FormField label="Year" htmlFor="ep-year">
+                <select
+                  id="ep-year"
+                  className={selectClass}
+                  value={studyYear}
+                  onChange={(e) => setStudyYear(Number(e.target.value))}
+                >
+                  {studyYear ? null : <option value={0}>Select</option>}
+                  {STUDY_YEAR_OPTIONS.map((year) => (
+                    <option key={year.value} value={year.value}>
+                      {year.label}
                     </option>
                   ))}
                 </select>

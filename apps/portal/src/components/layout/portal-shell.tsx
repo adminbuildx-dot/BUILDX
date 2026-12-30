@@ -4,6 +4,7 @@ import { AppShell } from "@/components/blocks/app-shell";
 import { CommandMenu } from "@/components/blocks/command-menu";
 import { NotificationBell } from "@/components/blocks/notification-bell";
 import { PageSkeleton } from "@/components/blocks/states";
+import { FirstDetails } from "@/components/auth/first-details";
 import { Brand, BrandMark } from "@/components/layout/brand";
 import { AiAssistantWidget } from "@/components/support/ai-assistant-widget";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/misc";
@@ -90,6 +91,8 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
+
+  if (state.detailsNeeded) return <FirstDetails saved={state.detailsNeeded} />;
 
   const visibleNotifications = pruneExpiredNotifications(state.notifications);
   const unreadCount = visibleNotifications.filter((n) => !n.readAt).length;

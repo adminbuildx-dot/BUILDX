@@ -1,5 +1,6 @@
 "use client";
 
+import type { StudentDetails } from "@/lib/student-details";
 import { toast } from "@/components/ui/sonner";
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import {
@@ -74,6 +75,8 @@ export type StudentStoreState = {
   signedOut: boolean;
   explicitlyLoggedOut: boolean;
   viewer: StudentProfile;
+  /** Set while a new student still has to give roll number, department and year. */
+  detailsNeeded: StudentDetails | null;
   departments: DepartmentOption[];
   projects: StudentProject[];
   commentsByProject: Record<string, StudentComment[]>;
@@ -102,6 +105,7 @@ function createInitialState(): StudentStoreState {
     signedOut: false,
     explicitlyLoggedOut: false,
     viewer: EMPTY_VIEWER,
+    detailsNeeded: null,
     departments: [],
     projects: [],
     commentsByProject: {},
@@ -244,6 +248,7 @@ type StudentStoreActions = {
     patch: Partial<Pick<NotificationPreferenceItem, "inApp" | "email" | "digest">>,
   ) => void;
   updateProfile: (patch: Partial<StudentProfile>) => Promise<{ ok: boolean; error?: string }>;
+  saveFirstDetails: (details: StudentDetails) => Promise<{ ok: boolean; error?: string }>;
   addOrganizationNotification: (input: { title: string; body: string; href: string }) => void;
   createSupportMessage: (input: {
     name: string;
@@ -293,6 +298,7 @@ async function fetchPortalMeAndCommit() {
       configured: boolean;
       authenticated: boolean;
       viewer?: StudentProfile;
+      detailsNeeded?: StudentDetails;
       departments?: DepartmentOption[];
       projects?: StudentProject[];
       savedProjectIds?: string[];
@@ -344,6 +350,19 @@ async function fetchPortalMeAndCommit() {
       return;
     }
 
+    if (data.detailsNeeded) {
+      commitState((prev) => ({
+        ...createInitialState(),
+        authMode: "supabase",
+        authLoading: false,
+        viewer: data.viewer!,
+        // Keep the same object, so a background refresh does not restart the form.
+        detailsNeeded: prev.detailsNeeded ?? data.detailsNeeded!,
+        departments: data.departments ?? [],
+      }));
+      return;
+    }
+
     const dbEducation = normalizeEducationEntries(data.viewer.education);
     const mergedEducation = dbEducation.length > 0 ? dbEducation : loadEducations(data.viewer.id);
     if (dbEducation.length > 0) {
@@ -360,6 +379,7 @@ async function fetchPortalMeAndCommit() {
         ...data.viewer!,
         education: mergedEducation,
       },
+      detailsNeeded: null,
       departments: data.departments ?? [],
       projects: data.projects ?? [],
       savedProjectIds: data.savedProjectIds ?? [],
@@ -1156,6 +1176,25 @@ export function StudentStoreProvider({ children }: { children: React.ReactNode }
           return { ok: true };
         } catch {
           return { ok: false, error: "Network error while saving profile." };
+        }
+      },
+
+      async saveFirstDetails(details) {
+        try {
+          const res = await fetch("/api/portal/action", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "saveFirstDetails", details }),
+          });
+          const data = (await res.json().catch(() => null)) as {
+            ok?: boolean;
+            error?: string;
+          } | null;
+          if (!res.ok || !data?.ok) return { ok: false, error: data?.error };
+          await fetchPortalMeAndCommit();
+          return { ok: true };
+        } catch {
+          return { ok: false, error: "You seem to be offline. Please try again." };
         }
       },
 

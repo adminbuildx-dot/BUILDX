@@ -2,11 +2,25 @@ import { getSiteAccess } from "@/lib/site-access/server";
 import { UPLOADS_CLOSED_MESSAGE } from "@/lib/site-access/types";
 import { NextResponse } from "next/server";
 import { DEFAULT_NOTIFICATION_PREFS, GUILD_DOMAINS } from "@/lib/portal-constants";
-import { joinNameParts, splitFullName, validatePhoneNumber } from "@/lib/auth-config";
+import {
+  joinNameParts,
+  splitFullName,
+  validatePhoneNumber,
+  validateRollNumber,
+} from "@/lib/auth-config";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { deleteProjectMediaFromR2 } from "@/lib/storage/r2";
 import { notifyUserAndAdmins } from "@/lib/supabase/notifications";
 import { withNotificationDateMessage } from "@/lib/notifications";
+import {
+  DETAILS_NEEDED_MESSAGE,
+  ROLL_NUMBER_TAKEN_MESSAGE,
+  checkDetails,
+  graduationYear,
+  isStudyYear,
+  needsDetails,
+  type StudentDetails,
+} from "@/lib/student-details";
 import { normalizeEducationEntries, validateEducationEntries } from "@/lib/profile-details";
 import type { EducationEntry } from "@/lib/types";
 import { createAdminSupabaseClient, createServerSupabaseClient } from "@/lib/supabase/server";
@@ -104,6 +118,18 @@ async function notifyGuildDomainMembersOnUpload({
       href,
     })),
   );
+}
+
+type Db = NonNullable<Awaited<ReturnType<typeof createServerSupabaseClient>>>;
+
+/** True when another account, or another student on the college list, has this roll number. */
+async function isRollNumberTaken(db: Db, rollNumber: string, userId: string, email: string) {
+  const [accounts, listed] = await Promise.all([
+    db.from("profiles").select("id").eq("roll_number", rollNumber).neq("id", userId).limit(1),
+    db.from("student_registry").select("college_email").eq("roll_number", rollNumber).limit(1),
+  ]);
+  const owner = (listed.data?.[0]?.college_email ?? "").trim().toLowerCase();
+  return Boolean(accounts.data?.length) || Boolean(owner && owner !== email.trim().toLowerCase());
 }
 
 /** Registers for an event published from the admin console; null when the id is not one of those. */
@@ -368,6 +394,7 @@ async function syncProjectTeamMembers({
 }
 
 type ActionBody =
+  | { action: "saveFirstDetails"; details: StudentDetails }
   | {
       action: "updateProfile";
       patch: {
@@ -378,6 +405,7 @@ type ActionBody =
         rollNumber?: string;
         phone?: string | null;
         departmentCode?: string;
+        studyYear?: number;
         bio?: string;
         avatarUrl?: string | null;
         githubUrl?: string;
@@ -507,6 +535,53 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Profile not found." }, { status: 404 });
   }
 
+  if (payload.action === "saveFirstDetails") {
+    // Only fills in what is missing; later changes are made in Settings.
+    if (!needsDetails(profile)) return NextResponse.json({ ok: true });
+    const details: StudentDetails = {
+      rollNumber: String(payload.details?.rollNumber ?? "")
+        .trim()
+        .toUpperCase(),
+      departmentCode: String(payload.details?.departmentCode ?? "").trim(),
+      studyYear: String(payload.details?.studyYear ?? ""),
+    };
+    const refuse = (error: string, status = 400) =>
+      NextResponse.json({ ok: false, error }, { status });
+    const problem = Object.values(checkDetails(details))[0];
+    if (problem) return refuse(problem);
+
+    const db = createAdminSupabaseClient() ?? supabase;
+    const { data: department } = await db
+      .from("departments")
+      .select("code")
+      .eq("code", details.departmentCode)
+      .neq("is_active", false)
+      .maybeSingle();
+    if (!department) return refuse("Choose your department from the list.");
+    if (await isRollNumberTaken(db, details.rollNumber, user.id, user.email ?? "")) {
+      return refuse(ROLL_NUMBER_TAKEN_MESSAGE, 409);
+    }
+    const studyYear = Number(details.studyYear);
+    const { error } = await db
+      .from("profiles")
+      .update({
+        roll_number: details.rollNumber,
+        department_code: department.code,
+        study_year: studyYear,
+        graduation_year: graduationYear(studyYear),
+      })
+      .eq("id", user.id);
+    if (error?.code === "23505") return refuse(ROLL_NUMBER_TAKEN_MESSAGE, 409);
+    if (error) {
+      console.error("First details were not saved:", error.message);
+      return refuse("That was not saved. Please try again.", 500);
+    }
+    return NextResponse.json({ ok: true });
+  }
+  if (needsDetails(profile)) {
+    return NextResponse.json({ ok: false, error: DETAILS_NEEDED_MESSAGE }, { status: 403 });
+  }
+
   const addsProject =
     payload.action === "submitProject" ||
     (payload.action === "saveProject" && (!payload.existingId || payload.intent === "submit"));
@@ -550,7 +625,21 @@ export async function POST(request: Request) {
         updateRow.username = cleanHandle || null;
       }
       if (p.rollNumber !== undefined) {
-        updateRow.roll_number = p.rollNumber.trim().toUpperCase() || null;
+        const rollNumber = p.rollNumber.trim().toUpperCase();
+        if (rollNumber !== (profile.roll_number ?? "")) {
+          const problem =
+            validateRollNumber(rollNumber) ??
+            ((await isRollNumberTaken(
+              createAdminSupabaseClient() ?? supabase,
+              rollNumber,
+              user.id,
+              user.email ?? "",
+            ))
+              ? ROLL_NUMBER_TAKEN_MESSAGE
+              : null);
+          if (problem) return NextResponse.json({ ok: false, error: problem }, { status: 400 });
+          updateRow.roll_number = rollNumber;
+        }
       }
       if (p.phone !== undefined) {
         const cleanPhone = (p.phone ?? "").trim();
@@ -565,6 +654,13 @@ export async function POST(request: Request) {
           updateRow.phone = null;
           updateRow.phone_number = null;
         }
+      }
+      if (p.studyYear !== undefined && p.studyYear !== profile.study_year) {
+        if (!isStudyYear(p.studyYear)) {
+          return NextResponse.json({ ok: false, error: "Choose your year." }, { status: 400 });
+        }
+        updateRow.study_year = p.studyYear;
+        updateRow.graduation_year = graduationYear(p.studyYear);
       }
       if (p.departmentCode !== undefined)
         updateRow.department_code = p.departmentCode.trim().toUpperCase();

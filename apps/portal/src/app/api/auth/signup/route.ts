@@ -7,6 +7,7 @@ import {
   splitFullName,
   validateSignUpInput,
 } from "@/lib/auth-config";
+import { graduationYear } from "@/lib/student-details";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createAdminSupabaseClient, createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -165,7 +166,6 @@ export async function POST(request: Request) {
 
   const origin = resolveAppOrigin(request);
   const parsedYear = Number(studyYear);
-  const graduationYear = new Date().getFullYear() + Math.max(0, 4 - parsedYear);
 
   // Create Supabase Auth user with email verification redirect to /api/auth/callback
   const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
@@ -220,7 +220,7 @@ export async function POST(request: Request) {
     phone: phone || null,
     department_code: departmentCode,
     study_year: parsedYear,
-    graduation_year: graduationYear,
+    graduation_year: graduationYear(parsedYear),
     visibility: "campus" as const,
     open_to_collab: true,
     role: "student" as const,
