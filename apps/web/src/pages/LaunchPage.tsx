@@ -103,6 +103,7 @@ export const LaunchPage: React.FC = () => {
         return;
       }
       if (state?.mode === "rehearsal") {
+        rehearsed.current = true;
         setPhase("done");
         return;
       }
@@ -113,6 +114,16 @@ export const LaunchPage: React.FC = () => {
     }, 1_000);
     return () => window.clearTimeout(timer);
   }, [phase, count, state?.mode, stageKey]);
+
+  // After a rehearsal, choosing Real launch brings the button back without a reload.
+  const mode = state?.mode;
+  const rehearsed = useRef(false);
+  useEffect(() => {
+    if (mode === "live" && rehearsed.current) {
+      rehearsed.current = false;
+      setPhase("ready");
+    }
+  }, [mode]);
 
   const running = phase !== "ready";
   const off = state?.mode === "off" && !state.open && !running;
@@ -222,6 +233,15 @@ export const LaunchPage: React.FC = () => {
         <p className="absolute top-5 left-5 rounded-full bg-amber-400 px-4 py-1.5 text-sm font-bold text-[#0B162C]">
           Rehearsal: nothing will open
         </p>
+      ) : null}
+      {rehearsal && phase === "done" ? (
+        <button
+          type="button"
+          onClick={() => setPhase("ready")}
+          className="absolute top-4 right-4 cursor-pointer rounded-full px-4 py-2.5 text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
+        >
+          Rehearse again
+        </button>
       ) : null}
       {stage === "yes" && !full && phase === "ready" && document.fullscreenEnabled ? (
         <button
