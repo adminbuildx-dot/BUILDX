@@ -27,8 +27,10 @@ export const LaunchMoment: React.FC<{ onSignUp: () => void }> = ({ onSignUp }) =
       >
         {launch.liveTitle}
       </h2>
-      <p className="mt-3 text-base text-[#475569]">All you need is your @svce.edu.in email.</p>
-      <div className="mt-7 flex flex-wrap justify-center gap-3">
+      <p className="mt-3 text-base text-balance text-[#475569]">
+        All you need is your @svce.edu.in email.
+      </p>
+      <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
         <button
           type="button"
           autoFocus

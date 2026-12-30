@@ -17,12 +17,24 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
   onNavigate,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { portalOpen, applicationsOpen } = useSiteAccess();
+  const { portalOpen } = useSiteAccess();
 
-  const { steps, questions, projects, hero } = useContent();
-  // The banner on the home page already has this button, so the menu does not repeat it.
-  const inBanner =
-    currentRoute === "landing" && Boolean(portalOpen ? hero.signupLabel : hero.joinLabel);
+  const { steps, questions, projects } = useContent();
+  // Until launch both buttons lead to the team registration form, which explains why.
+  const accountLinks = [
+    {
+      label: "Login",
+      route: "login" as const,
+      href: portalOpen ? "/login" : "/join?from=login",
+      look: "border-[#0055F5]/50 bg-white text-[#0055F5] hover:bg-[#F0F6FF]",
+    },
+    {
+      label: "Sign Up",
+      route: "signup" as const,
+      href: portalOpen ? "/signup" : "/join?from=signup",
+      look: "border-[#0055F5] bg-[#0055F5] text-white hover:border-[#0043B3] hover:bg-[#0043B3]",
+    },
+  ];
   const allLinks: {
     label: string;
     route: AppRoute;
@@ -75,7 +87,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-100 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 md:h-[72px] lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 md:h-[72px] lg:px-8">
         <BuildXLogo onClick={() => handleLinkClick("landing")} />
 
         {/* Desktop Nav */}
@@ -101,39 +113,21 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
           ))}
         </nav>
 
-        {/* Auth Actions */}
-        <div className="hidden shrink-0 items-center gap-3 md:flex">
-          {portalOpen ? (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigate("login")}
-                className={`cursor-pointer rounded-xl border px-5 py-2 text-[14px] font-semibold whitespace-nowrap transition-colors ${
-                  currentRoute === "login"
-                    ? "border-[#0055F5] bg-[#EBF3FF] text-[#0055F5]"
-                    : "border-[#0055F5]/60 bg-white text-[#0B1026] hover:bg-[#F0F6FF] hover:text-[#0055F5]"
-                }`}
-              >
-                Login
-              </button>
-              {inBanner ? null : (
-                <button
-                  type="button"
-                  onClick={() => onNavigate("signup")}
-                  className="cursor-pointer rounded-xl bg-[#0055F5] px-5 py-2 text-[14px] font-semibold whitespace-nowrap text-white shadow-sm shadow-blue-500/20 transition-all hover:bg-[#0043B3]"
-                >
-                  Sign Up
-                </button>
-              )}
-            </>
-          ) : applicationsOpen && !inBanner ? (
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3 md:ml-0">
+          {accountLinks.map((item) => (
             <a
-              href="/join"
-              className="rounded-xl bg-[#0055F5] px-5 py-2 text-[14px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-[#0043B3]"
+              key={item.label}
+              href={item.href}
+              onClick={(event) => {
+                if (!portalOpen) return;
+                event.preventDefault();
+                onNavigate(item.route);
+              }}
+              className={`rounded-xl border px-3 py-2 text-[14px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0055F5] sm:px-5 ${item.look}`}
             >
-              Join the team
+              {item.label}
             </a>
-          ) : null}
+          ))}
         </div>
 
         {/* Mobile Hamburger */}
@@ -171,39 +165,6 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({
               {item.label}
             </a>
           ))}
-          {portalOpen ? (
-            <div className="flex items-center gap-3 border-t border-slate-100 pt-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onNavigate("login");
-                }}
-                className="flex-1 rounded-xl border border-[#0055F5]/50 bg-white py-2.5 text-sm font-semibold text-[#0055F5]"
-              >
-                Login
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onNavigate("signup");
-                }}
-                className="flex-1 rounded-xl bg-[#0055F5] py-2.5 text-sm font-semibold text-white"
-              >
-                Sign Up
-              </button>
-            </div>
-          ) : applicationsOpen && !inBanner ? (
-            <div className="border-t border-slate-100 pt-3">
-              <a
-                href="/join"
-                className="block rounded-xl bg-[#0055F5] py-2.5 text-center text-sm font-semibold text-white"
-              >
-                Join the team
-              </a>
-            </div>
-          ) : null}
         </div>
       )}
     </header>

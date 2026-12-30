@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { JoinForm } from "@/components/join/join-form";
 import { PublicFrame } from "@/components/join/public-frame";
 import { cleanSource, type JoinRole } from "@/lib/join";
@@ -22,6 +23,10 @@ export default async function JoinPage({
   searchParams: Promise<{ from?: string | string[] }>;
 }) {
   const [{ code }, { from }, access] = await Promise.all([params, searchParams, getSiteAccess()]);
+  const source = cleanSource(Array.isArray(from) ? from[0] : from);
+  // Login and Sign Up on the public site lead here until the portal opens.
+  const wantedAccount = source === "login" || source === "signup";
+  if (wantedAccount && (access.portalOpen || access.preview)) redirect(`/${source}`);
   const admin = createAdminSupabaseClient();
   let roles: JoinRole[] = [];
 
@@ -45,6 +50,8 @@ export default async function JoinPage({
       }));
   }
 
+  if (wantedAccount && roles.length === 0) redirect("/closed");
+
   const deviceId = (await cookies()).get(DEVICE_COOKIE)?.value;
   const { data: earlier } =
     admin && isDeviceId(deviceId)
@@ -60,6 +67,12 @@ export default async function JoinPage({
 
   return (
     <PublicFrame>
+      {wantedAccount ? (
+        <p className="bg-card mb-8 rounded-xl border px-4 py-3 text-sm sm:mb-10">
+          <strong className="font-semibold">Student accounts open at launch.</strong> Until then,
+          you can register for the BuildX team here.
+        </p>
+      ) : null}
       {earlier ? (
         <div className="max-w-xl space-y-4 py-8">
           <h1 className="text-3xl font-bold tracking-tight">You have already applied</h1>
@@ -85,7 +98,7 @@ export default async function JoinPage({
           roles={roles}
           initialCode={matched ? requested : roles.length === 1 ? roles[0]!.code : ""}
           closedCode={requested && !matched ? requested : ""}
-          source={cleanSource(Array.isArray(from) ? from[0] : from)}
+          source={source}
         />
       )}
     </PublicFrame>

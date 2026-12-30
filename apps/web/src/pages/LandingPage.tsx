@@ -11,7 +11,7 @@ import type { AppRoute, NavigateOptions, Project } from "../types";
 
 const POINT_ICONS = [Box, Users, Zap];
 const primaryButton =
-  "cursor-pointer rounded-xl bg-[#0055F5] px-6 py-3 text-[15px] font-bold text-white transition-colors hover:bg-[#0043B3]";
+  "cursor-pointer rounded-xl border border-[#0055F5] bg-[#0055F5] px-6 py-3 text-[15px] font-bold text-white transition-colors hover:border-[#0043B3] hover:bg-[#0043B3]";
 
 interface LandingPageProps {
   projects: Project[];
@@ -69,7 +69,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6">
             {/* Left Copy */}
             <div className="space-y-6 lg:col-span-6">
-              <h1 className="font-display text-[28px] leading-[1.15] font-extrabold tracking-tight text-balance text-[#0C1836] sm:text-[38px] lg:text-[36px] xl:text-[42px]">
+              <h1 className="font-display text-[clamp(21px,6.8vw,28px)] leading-[1.15] font-extrabold tracking-tight text-balance text-[#0C1836] sm:text-[38px] lg:text-[36px] xl:text-[42px]">
                 <Highlighted text={hero.title} />
               </h1>
 
@@ -124,19 +124,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Right Hero Illustration: Three Students + Directional Signpost */}
-            <div className="relative flex min-h-[300px] items-end justify-center sm:min-h-[350px] lg:col-span-6 lg:justify-end">
+            <div className="relative flex items-end justify-center sm:min-h-[350px] lg:col-span-6 lg:justify-end">
               <div className="relative flex w-full max-w-[590px] items-end justify-center lg:justify-start">
                 {/* Three Students Illustration */}
                 <SafeImage
                   src={hero.image}
                   alt=""
-                  className="relative z-10 -mb-6 max-h-[340px] w-[80%] object-contain drop-shadow-[0_14px_24px_rgba(12,24,54,0.16)] sm:w-[76%] lg:-mb-10"
+                  className="relative z-10 -mb-6 max-h-[340px] w-[62%] object-contain drop-shadow-[0_14px_24px_rgba(12,24,54,0.16)] sm:w-[76%] lg:-mb-10"
                 />
 
                 {/* Angled Directional Signpost on Right */}
-                <div className="relative z-20 mb-4 -ml-6 flex shrink-0 flex-col items-center sm:mb-6 sm:-ml-8">
+                <div className="relative z-20 mb-2 -ml-5 flex shrink-0 flex-col items-center sm:mb-6 sm:-ml-8">
                   {/* Post pole */}
-                  <div className="relative flex flex-col gap-2.5">
+                  <div className="relative flex flex-col gap-2 sm:gap-2.5">
                     <div className="pointer-events-none absolute top-2 -bottom-10 left-1/2 w-2.5 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#6B9DFC] to-[#2B5BB8] shadow-inner" />
 
                     {[
@@ -175,7 +175,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           key={sign.tilt}
                           type="button"
                           onClick={sign.onClick}
-                          className={`relative z-10 ${sign.tilt} flex cursor-pointer items-center gap-2 rounded-xl border border-[#CFE0FC] bg-white/95 py-2 pr-5 pl-3 text-left shadow-[0_6px_16px_rgba(11,22,44,0.1)] backdrop-blur-xs transition-transform hover:scale-105`}
+                          className={`relative z-10 ${sign.tilt} flex cursor-pointer items-center gap-2 rounded-xl border border-[#CFE0FC] bg-white/95 py-1.5 pr-4 pl-2 text-left shadow-[0_6px_16px_rgba(11,22,44,0.1)] backdrop-blur-xs transition-transform hover:scale-105 sm:py-2 sm:pr-5 sm:pl-3`}
                           style={{
                             clipPath: "polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%)",
                           }}
@@ -183,7 +183,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EBF3FF] text-[#0055F5]">
                             <Icon className="h-3.5 w-3.5" />
                           </span>
-                          <span className="font-display pr-2 text-xs font-bold whitespace-nowrap text-[#0C1836] sm:text-[13px]">
+                          <span className="font-display pr-1 text-xs font-bold whitespace-nowrap text-[#0C1836] sm:pr-2 sm:text-[13px]">
                             {sign.label}
                           </span>
                         </button>

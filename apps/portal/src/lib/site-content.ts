@@ -111,7 +111,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       {
         question: "When can I sign up?",
         answer:
-          "Student accounts are not open yet. Login and Sign Up will appear at the top of this page as soon as they are.",
+          "Student accounts open at launch. Until then, Login and Sign Up take you to the BuildX team registration form.",
         when: "closed",
       },
       {
@@ -142,7 +142,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
   footer: { tagline: "", copyright: "BuildX" },
   launch: {
-    title: "Ready to launch?",
+    title: "Ready, SVCE?",
     button: "Launch",
     liveTitle: "We are live",
     liveText: "Scan to open it on your phone.",

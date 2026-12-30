@@ -88,9 +88,13 @@ export function LaunchStage({
   useEffect(() => {
     const element = dialog.current;
     if (element && !element.open) element.showModal();
+    // The page behind must not show its scroll bar on the projector.
+    const { overflow } = document.documentElement.style;
+    document.documentElement.style.overflow = "hidden";
     void document.documentElement.requestFullscreen?.().catch(() => undefined);
     void QRCode.toDataURL(SITE, { width: 720, margin: 2 }).then(setQr);
     return () => {
+      document.documentElement.style.overflow = overflow;
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     };
   }, []);
@@ -155,7 +159,7 @@ export function LaunchStage({
                 type="button"
                 autoFocus
                 onClick={start}
-                className="font-display mt-[7vh] cursor-pointer rounded-full bg-[#0055f5] px-[clamp(3rem,7vw,7rem)] py-[clamp(1.25rem,3.5vh,2.5rem)] text-[clamp(1.75rem,4vw,3.75rem)] font-extrabold transition-colors hover:bg-[#1f6bff] focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-white"
+                className="font-display mt-[7vh] cursor-pointer rounded-full bg-[#0055f5] px-[clamp(3rem,7vw,7rem)] py-[clamp(1.25rem,3.5vh,2.5rem)] text-[clamp(1.75rem,4vw,3.75rem)] font-extrabold ring-[clamp(0.75rem,1.8vh,1.25rem)] ring-[#0055f5]/25 transition hover:bg-[#1f6bff] hover:ring-[#0055f5]/40 focus-visible:outline-none active:scale-95"
               >
                 {words.button || "Launch"}
               </button>

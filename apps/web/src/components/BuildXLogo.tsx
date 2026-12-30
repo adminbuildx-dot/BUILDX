@@ -46,7 +46,7 @@ export const BuildXLogo: React.FC<BuildXLogoProps> = ({ variant = "light", onCli
         src={branding[key]}
         fallback={DEFAULT_BRANDING[key]}
         alt=""
-        className="h-8 w-auto sm:h-9"
+        className="h-8 w-auto max-[359px]:h-6 sm:h-9"
       />
     </button>
   );
