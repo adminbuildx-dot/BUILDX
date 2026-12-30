@@ -87,6 +87,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/launch",
+      "destination": "https://app.buildxsvce.me/api/launch"
+    },
+    {
       "source": "/api/assistant",
       "destination": "https://app.buildxsvce.me/api/assistant"
     },

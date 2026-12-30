@@ -55,6 +55,7 @@ export function isAlwaysAvailable(pathname: string): boolean {
     "/join",
     "/api/join",
     "/api/assistant",
+    "/api/launch",
     "/api/site-access",
     "/api/storage/r2",
     "/api/auth/logout",

@@ -6,6 +6,7 @@ import { Announcement } from "./components/landing/Announcement";
 import { LaunchMoment } from "./components/landing/LaunchMoment";
 import { AssistantWidget } from "./components/support/AssistantWidget";
 import { LandingPage } from "./pages/LandingPage";
+import { LaunchPage } from "./pages/LaunchPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { ProjectDetailsPage } from "./pages/ProjectDetailsPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
@@ -44,6 +45,7 @@ function readAddress(): Place {
     }
   }
   if (path === "/privacy") return { route: "privacy" };
+  if (path === "/launch") return { route: "launch" };
   return { route: "landing", section: SECTIONS.includes(hash) ? hash : undefined };
 }
 
@@ -143,13 +145,16 @@ export default function App() {
   const title =
     place.route === "project"
       ? project?.title
-      : { projects: "Student projects", privacy: "Privacy" }[place.route as string];
+      : { projects: "Student projects", privacy: "Privacy", launch: "Launch" }[
+          place.route as string
+        ];
   useEffect(() => {
     document.title = title ? `${title} | ${SITE}` : `${SITE} | Student projects at SVCE`;
   }, [title]);
 
   const openProject = (projectId: string) => navigate("project", { projectId });
 
+  if (place.route === "launch") return <LaunchPage />;
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <Announcement />

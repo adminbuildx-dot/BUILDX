@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import { EmptyState, PageHeroBanner } from "@/components/common/UiPrimitives";
-import { LaunchStage } from "@/components/site/LaunchStage";
+import { StageControls } from "@/components/site/StageControls";
 import { TextField } from "@/components/site/fields";
 import { useSiteContent, useUnsavedWarning } from "@/components/site/useSiteContent";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,6 @@ export default function GrandLaunchPage() {
   const { data, error, saving, save } = useSiteContent();
   const [access, setAccess] = useState<SiteAccessSettings | null>(null);
   const [edited, setEdited] = useState<SiteContent["launch"] | null>(null);
-  const [stage, setStage] = useState<"rehearsal" | "real" | null>(null);
   const words = edited ?? data?.content.launch ?? null;
   const dirty = Boolean(
     edited && data && JSON.stringify(edited) !== JSON.stringify(data.content.launch),
@@ -45,21 +44,6 @@ export default function GrandLaunchPage() {
   const open = isPortalOpen(access);
   const set = (patch: Partial<SiteContent["launch"]>) => setEdited({ ...words, ...patch });
 
-  /** Opens the portal and sign-ups for everyone. Reads the settings again first. */
-  const launch = async () => {
-    const current = await fetch("/api/site-access", { cache: "no-store" });
-    const { settings } = (await current.json()) as { settings?: SiteAccessSettings };
-    if (!current.ok || !settings) throw new Error("load");
-    const res = await fetch("/api/site-access", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        settings: { ...settings, portalOpen: true, signupsOpen: true, autoOpen: false },
-      }),
-    });
-    if (!res.ok) throw new Error("save");
-  };
-
   const checks = [
     {
       ok: !open,
@@ -78,18 +62,9 @@ export default function GrandLaunchPage() {
     <div className="space-y-6">
       <PageHeroBanner
         title="Grand Launch"
-        description="A full-screen launch button for the stage. Pressing it counts down and really opens BuildX to every student."
-        actions={
-          <>
-            <Button variant="outline" onClick={() => setStage("rehearsal")}>
-              Rehearse
-            </Button>
-            <Button disabled={open || dirty} onClick={() => setStage("real")}>
-              Open the launch screen
-            </Button>
-          </>
-        }
+        description="A launch screen on the public site that everyone can watch. Only the stage link has the button."
       />
+      <StageControls canLaunch={!open && !dirty} />
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Card>
           <CardContent className="space-y-4 p-5">
@@ -107,13 +82,13 @@ export default function GrandLaunchPage() {
               ))}
             </ul>
             <ol className="list-decimal space-y-1.5 border-t border-slate-100 pt-4 pl-5 text-sm text-slate-700">
-              <li>Rehearse on the hall projector. Nothing opens during a rehearsal.</li>
-              <li>Open the launch screen and leave it showing.</li>
+              <li>Choose Rehearsal and open the stage link on the hall computer. Nothing opens.</li>
+              <li>When you are ready, choose Real launch. The same page updates by itself.</li>
               <li>Your guest presses the button, or the space bar.</li>
               <li>After 5, 4, 3, 2, 1, BuildX opens and a QR code appears.</li>
             </ol>
             <p className="text-sm text-slate-700">
-              People already on the site or the holding page are told within about 15 seconds.
+              Everyone watching sees it within about 10 seconds.
             </p>
             <p className="text-xs text-slate-500">
               Changed your mind? Close the portal again in{" "}
@@ -170,17 +145,6 @@ export default function GrandLaunchPage() {
           </CardContent>
         </Card>
       </div>
-      {stage ? (
-        <LaunchStage
-          words={words}
-          rehearsal={stage === "rehearsal"}
-          onLaunch={launch}
-          onClose={() => {
-            setStage(null);
-            void loadAccess();
-          }}
-        />
-      ) : null}
     </div>
   );
 }

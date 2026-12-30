@@ -1,4 +1,5 @@
-export type AppRoute = "landing" | "projects" | "project" | "privacy" | "login" | "signup";
+export type AppRoute =
+  "landing" | "projects" | "project" | "privacy" | "launch" | "login" | "signup";
 
 export type NavigateOptions = { projectId?: string; scrollToSection?: string };
 
